@@ -1,16 +1,16 @@
 {
   "split": "blind_v3",
   "dataset_sha256": "a01fd6520579f14f66c883a5ed603701b57a5db280ffe7bc4f9bcc9d29c9589b",
-  "chunks": 8080,
+  "chunks": 12511,
   "threshold": 0.7,
   "generator": "extractive (no LLM)",
   "retrieval": {
     "recall@1": {
-      "pct": 65.3,
-      "n": "81/124",
+      "pct": 63.7,
+      "n": "79/124",
       "ci95": [
-        56.6,
-        73.1
+        55.0,
+        71.6
       ]
     },
     "recall@3": {
@@ -22,110 +22,110 @@
       ]
     },
     "recall@5": {
-      "pct": 86.3,
-      "n": "107/124",
+      "pct": 87.1,
+      "n": "108/124",
       "ci95": [
-        79.1,
-        91.3
+        80.1,
+        91.9
       ]
     },
     "recall@10": {
-      "pct": 91.9,
-      "n": "114/124",
+      "pct": 90.3,
+      "n": "112/124",
       "ci95": [
-        85.8,
-        95.6
+        83.8,
+        94.4
       ]
     },
-    "mrr@10": 0.74,
-    "ndcg@10": 0.783
+    "mrr@10": 0.729,
+    "ndcg@10": 0.771
   },
   "end_to_end": {
     "evidence_in_answer": {
-      "pct": 69.4,
-      "n": "86/124",
+      "pct": 71.8,
+      "n": "89/124",
       "ci95": [
-        60.8,
-        76.8
+        63.3,
+        78.9
       ]
     },
     "correct": {
-      "pct": 71.0,
-      "n": "88/124",
+      "pct": 73.4,
+      "n": "91/124",
       "ci95": [
-        62.4,
-        78.2
+        65.0,
+        80.4
       ]
     },
     "false_refusal": {
-      "pct": 15.3,
-      "n": "19/124",
+      "pct": 13.7,
+      "n": "17/124",
       "ci95": [
-        10.0,
-        22.7
+        8.7,
+        20.9
       ]
     },
     "precision_when_answering": {
-      "pct": 83.8,
-      "n": "88/105",
+      "pct": 85.0,
+      "n": "91/107",
       "ci95": [
-        75.6,
-        89.6
+        77.1,
+        90.6
       ]
     },
     "negative_rejection": {
-      "pct": 95.6,
-      "n": "43/45",
+      "pct": 88.9,
+      "n": "40/45",
       "ci95": [
-        85.2,
-        98.8
+        76.5,
+        95.2
       ]
     },
-    "truthfulness": 0.663
+    "truthfulness": 0.651
   },
   "by_confidence": {
     "high": {
-      "questions": 76,
-      "answered": 76,
+      "questions": 79,
+      "answered": 79,
       "evidence_in_answer": {
-        "pct": 84.2,
-        "n": "64/76",
+        "pct": 82.3,
+        "n": "65/79",
         "ci95": [
-          74.4,
-          90.7
+          72.4,
+          89.1
         ]
       },
       "cited_right_passage": {
-        "pct": 85.5,
-        "n": "65/76",
+        "pct": 83.5,
+        "n": "66/79",
         "ci95": [
-          75.9,
-          91.7
+          73.9,
+          90.1
         ]
       }
     },
     "medium": {
-      "questions": 31,
-      "answered": 31,
+      "questions": 33,
+      "answered": 33,
       "evidence_in_answer": {
-        "pct": 71.0,
-        "n": "22/31",
+        "pct": 72.7,
+        "n": "24/33",
         "ci95": [
-          53.4,
-          83.9
+          55.8,
+          84.9
         ]
       },
       "cited_right_passage": {
-        "pct": 74.2,
-        "n": "23/31",
+        "pct": 75.8,
+        "n": "25/33",
         "ci95": [
-          56.8,
-          86.3
+          59.0,
+          87.2
         ]
       }
     },
     "low": {
-      "questions": 62,
+      "questions": 57,
       "answered": 0,
       "evidence_in_answer": {
         "pct": null,
@@ -148,33 +148,33 @@
   "related": {
     "supported": true,
     "evidence_when_wrongly_refused": {
-      "pct": 68.4,
-      "n": "13/19",
+      "pct": 58.8,
+      "n": "10/17",
       "ci95": [
-        46.0,
-        84.6
+        36.0,
+        78.4
       ]
     },
     "shown_when_wrongly_refused": {
-      "pct": 94.7,
-      "n": "18/19",
+      "pct": 94.1,
+      "n": "16/17",
       "ci95": [
-        75.4,
-        99.1
+        73.0,
+        99.0
       ]
     },
     "shown_when_rightly_refused": {
-      "pct": 53.5,
-      "n": "23/43",
+      "pct": 62.5,
+      "n": "25/40",
       "ci95": [
-        38.9,
-        67.5
+        47.0,
+        75.8
       ]
     }
   },
   "latency_ms": {
-    "p50": 226.1,
-    "p95": 319.1
+    "p50": 240.7,
+    "p95": 331.5
   },
   "rows": [
     {
@@ -258,7 +258,7 @@
       "grade": 1,
       "in_answer": false,
       "confidence": "low",
-      "related": 1,
+      "related": 0,
       "in_related": false
     },
     {
@@ -277,7 +277,7 @@
       "id": "bench-blind-v3-011",
       "query": "container dies at startup before I can exec in. can I get a copy of the pod that just starts a shell instead?",
       "answerable": true,
-      "rank": 7,
+      "rank": null,
       "refused": false,
       "grade": -1,
       "in_answer": false,
@@ -330,7 +330,7 @@
       "grade": 1,
       "in_answer": false,
       "confidence": "low",
-      "related": 1,
+      "related": 3,
       "in_related": false
     },
     {
@@ -342,14 +342,14 @@
       "grade": 1,
       "in_answer": false,
       "confidence": "low",
-      "related": 2,
+      "related": 3,
       "in_related": false
     },
     {
       "id": "bench-blind-v3-019",
       "query": "metrics older than this morning are gone from the istio sample prometheus, how long does it keep data",
       "answerable": true,
-      "rank": 6,
+      "rank": 5,
       "refused": true,
       "grade": 0,
       "in_answer": false,
@@ -445,12 +445,12 @@
       "id": "bench-blind-v3-029",
       "query": "one web pod throws all the 500s, why shouldnt I just delete it",
       "answerable": true,
-      "rank": 5,
+      "rank": null,
       "refused": true,
       "grade": 0,
       "in_answer": false,
       "confidence": "low",
-      "related": 2,
+      "related": 1,
       "in_related": false
     },
     {
@@ -469,7 +469,7 @@
       "id": "bench-blind-v3-031",
       "query": "what does a container see as its hostname inside a pod by default",
       "answerable": true,
-      "rank": 7,
+      "rank": 6,
       "refused": false,
       "grade": -1,
       "in_answer": false,
@@ -510,7 +510,7 @@
       "grade": 1,
       "in_answer": false,
       "confidence": "low",
-      "related": 2,
+      "related": 3,
       "in_related": false
     },
     {
@@ -553,10 +553,10 @@
       "id": "bench-blind-v3-039",
       "query": "SPIRE agent sds config for istio, what value goes in default_all_bundles_name",
       "answerable": true,
-      "rank": 6,
+      "rank": 5,
       "refused": false,
-      "grade": -1,
-      "in_answer": false,
+      "grade": 1,
+      "in_answer": true,
       "confidence": "medium",
       "related": 0,
       "in_related": false
@@ -565,12 +565,12 @@
       "id": "bench-blind-v3-040",
       "query": "NodePort service times out when I curl it from the windows node itself. bug on our side?",
       "answerable": true,
-      "rank": 1,
+      "rank": 2,
       "refused": true,
       "grade": 0,
       "in_answer": false,
       "confidence": "low",
-      "related": 1,
+      "related": 2,
       "in_related": true
     },
     {
@@ -709,7 +709,7 @@
       "id": "bench-blind-v3-055",
       "query": "If a pod has restartPolicy Always, what policy applies when one of its init containers fails?",
       "answerable": true,
-      "rank": 10,
+      "rank": 9,
       "refused": false,
       "grade": -1,
       "in_answer": false,
@@ -722,12 +722,12 @@
       "query": "old docs mention a PodHasNetwork condition, what is it called now?",
       "answerable": true,
       "rank": 1,
-      "refused": true,
-      "grade": 0,
-      "in_answer": false,
-      "confidence": "low",
-      "related": 2,
-      "in_related": true
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "medium",
+      "related": 0,
+      "in_related": false
     },
     {
       "id": "bench-blind-v3-057",
@@ -770,11 +770,11 @@
       "query": "evictionSoft grace period, what does the kubelet use by default for memory.available",
       "answerable": false,
       "rank": null,
-      "refused": true,
-      "grade": 1,
+      "refused": false,
+      "grade": -1,
       "in_answer": false,
-      "confidence": "low",
-      "related": 3,
+      "confidence": "medium",
+      "related": 0,
       "in_related": false
     },
     {
@@ -786,7 +786,7 @@
       "grade": 0,
       "in_answer": false,
       "confidence": "low",
-      "related": 1,
+      "related": 2,
       "in_related": true
     },
     {
@@ -817,7 +817,7 @@
       "id": "bench-blind-v3-067",
       "query": "How can I test the TLS handshake to a mesh service by hand from the client's istio-proxy container?",
       "answerable": true,
-      "rank": 4,
+      "rank": 3,
       "refused": false,
       "grade": -1,
       "in_answer": false,
@@ -846,7 +846,7 @@
       "grade": 1,
       "in_answer": false,
       "confidence": "low",
-      "related": 0,
+      "related": 3,
       "in_related": false
     },
     {
@@ -938,11 +938,11 @@
       "query": "in-place resize refused when it would turn a Burstable pod into Guaranteed. expected?",
       "answerable": true,
       "rank": null,
-      "refused": true,
-      "grade": 0,
+      "refused": false,
+      "grade": -1,
       "in_answer": false,
-      "confidence": "low",
-      "related": 3,
+      "confidence": "medium",
+      "related": 0,
       "in_related": false
     },
     {
@@ -1009,7 +1009,7 @@
       "id": "bench-blind-v3-084",
       "query": "istio webhooks time out, webhook pod is healthy. could proxy env vars on the kube-apiserver be to blame?",
       "answerable": true,
-      "rank": 3,
+      "rank": 2,
       "refused": false,
       "grade": -1,
       "in_answer": false,
@@ -1026,14 +1026,14 @@
       "grade": 1,
       "in_answer": false,
       "confidence": "low",
-      "related": 0,
+      "related": 1,
       "in_related": false
     },
     {
       "id": "bench-blind-v3-087",
       "query": "which cluster addon has to be running for kubectl top and HPA cpu metrics to work",
       "answerable": true,
-      "rank": 4,
+      "rank": 5,
       "refused": false,
       "grade": 1,
       "in_answer": true,
@@ -1045,7 +1045,7 @@
       "id": "bench-blind-v3-088",
       "query": "drained a node, the only istiod went with it and then no pods could be created anywhere. how do we prevent a repeat?",
       "answerable": true,
-      "rank": 1,
+      "rank": 2,
       "refused": false,
       "grade": 1,
       "in_answer": true,
@@ -1146,7 +1146,7 @@
       "grade": 1,
       "in_answer": false,
       "confidence": "low",
-      "related": 0,
+      "related": 1,
       "in_related": false
     },
     {
@@ -1165,12 +1165,12 @@
       "id": "bench-blind-v3-099",
       "query": "deployment with hostPort 8080 has more replicas than nodes and the extras sit in pending",
       "answerable": true,
-      "rank": 4,
-      "refused": false,
-      "grade": -1,
+      "rank": 5,
+      "refused": true,
+      "grade": 0,
       "in_answer": false,
-      "confidence": "medium",
-      "related": 0,
+      "confidence": "low",
+      "related": 3,
       "in_related": false
     },
     {
@@ -1214,10 +1214,10 @@
       "query": "HPA flapping, which stabilizationWindowSeconds should I set for scale down",
       "answerable": false,
       "rank": null,
-      "refused": true,
-      "grade": 1,
+      "refused": false,
+      "grade": -1,
       "in_answer": false,
-      "confidence": "low",
+      "confidence": "high",
       "related": 0,
       "in_related": false
     },
@@ -1422,7 +1422,7 @@
       "grade": 1,
       "in_answer": false,
       "confidence": "low",
-      "related": 2,
+      "related": 3,
       "in_related": false
     },
     {
@@ -1494,7 +1494,7 @@
       "grade": 1,
       "in_answer": false,
       "confidence": "low",
-      "related": 0,
+      "related": 1,
       "in_related": false
     },
     {
@@ -1550,12 +1550,12 @@
       "query": "audit log mode blocking vs blocking-strict, whats the actual difference",
       "answerable": true,
       "rank": 1,
-      "refused": true,
-      "grade": 0,
-      "in_answer": false,
-      "confidence": "low",
-      "related": 1,
-      "in_related": true
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "medium",
+      "related": 0,
+      "in_related": false
     },
     {
       "id": "bench-blind-v3-137",
@@ -1573,13 +1573,13 @@
       "id": "bench-blind-v3-138",
       "query": "node disk is full of old unused images on containerd, whats the cleanup command",
       "answerable": true,
-      "rank": 1,
+      "rank": 5,
       "refused": true,
       "grade": 0,
       "in_answer": false,
       "confidence": "low",
       "related": 3,
-      "in_related": true
+      "in_related": false
     },
     {
       "id": "bench-blind-v3-140",
@@ -1626,7 +1626,7 @@
       "grade": 1,
       "in_answer": false,
       "confidence": "low",
-      "related": 0,
+      "related": 2,
       "in_related": false
     },
     {
@@ -1674,14 +1674,14 @@
       "grade": 0,
       "in_answer": false,
       "confidence": "low",
-      "related": 3,
+      "related": 2,
       "in_related": true
     },
     {
       "id": "bench-blind-v3-149",
       "query": "Will a Job hang forever if I put a log shipper as a restartable init container next to the main one?",
       "answerable": true,
-      "rank": 3,
+      "rank": 1,
       "refused": true,
       "grade": 0,
       "in_answer": false,
@@ -1705,7 +1705,7 @@
       "id": "bench-blind-v3-151",
       "query": "changed the node problem detector config through a ConfigMap but the addon version ignores it, why",
       "answerable": true,
-      "rank": 2,
+      "rank": 3,
       "refused": false,
       "grade": 1,
       "in_answer": true,
@@ -1901,7 +1901,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
-      "confidence": "medium",
+      "confidence": "high",
       "related": 0,
       "in_related": false
     },
@@ -2018,11 +2018,11 @@
       "query": "how do I restore etcd from a snapshot with etcdctl",
       "answerable": false,
       "rank": null,
-      "refused": true,
-      "grade": 1,
+      "refused": false,
+      "grade": -1,
       "in_answer": false,
-      "confidence": "low",
-      "related": 3,
+      "confidence": "high",
+      "related": 0,
       "in_related": false
     },
     {
@@ -2058,7 +2058,7 @@
       "grade": 1,
       "in_answer": false,
       "confidence": "low",
-      "related": 1,
+      "related": 3,
       "in_related": false
     },
     {

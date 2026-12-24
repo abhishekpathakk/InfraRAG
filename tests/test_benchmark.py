@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
@@ -201,6 +202,15 @@ def test_benchmark_doc_matches_the_committed_reports():
     assert results in sync.BENCHMARK_DOC_PATH.read_text(encoding="utf-8")
 
 
+def pages_at(source: str) -> list[Path]:
+    """The file a question names. Kubernetes pages have moved since, so those are found by name."""
+    path = benchmark.ROOT_DIR / source
+    if path.exists():
+        return [path]
+    assert source.startswith("data/public/kubernetes/"), f"{source} is missing"
+    return sorted((benchmark.ROOT_DIR / "data/public/kubernetes").rglob(path.name))
+
+
 def test_second_blind_set_is_valid_locked_and_backed_by_the_corpus():
     path = benchmark.ROOT_DIR / "evaluation" / "bench_blind_v2.json"
     items = json.loads(path.read_text(encoding="utf-8"))
@@ -215,7 +225,7 @@ def test_second_blind_set_is_valid_locked_and_backed_by_the_corpus():
         for item in items
         if item["answerable"]
         and not all(
-            item["evidence"] in (benchmark.ROOT_DIR / source).read_text(encoding="utf-8")
+            any(item["evidence"] in page.read_text(encoding="utf-8") for page in pages_at(source))
             for source in item["sources"]
         )
     ]

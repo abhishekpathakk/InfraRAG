@@ -94,7 +94,7 @@ def show_sidebar(chain: RAGChain) -> None:
         mode = "It quotes them word for word." if settings.USE_MOCK_BEDROCK else "Amazon Bedrock writes the answers."
         st.markdown(f"InfraRAG answers from **{len(chain.vector_store.chunks):,} passages** of runbooks and docs. {mode}")
         with st.expander("Maintenance"):
-            st.caption("Rebuild after adding or changing a runbook. It takes about 15 minutes or more.")
+            st.caption("Rebuild after adding or changing a runbook. It can take 20 minutes or more.")
             if st.button("Rebuild index", width="stretch"):
                 with st.spinner("Rebuilding the index..."):
                     rebuild_index()

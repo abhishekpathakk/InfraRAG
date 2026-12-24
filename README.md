@@ -6,7 +6,7 @@
 [![AWS Bedrock](https://img.shields.io/badge/AWS-Amazon%20Bedrock%20(Optional)-orange.svg)](https://aws.amazon.com/bedrock/)
 [![Terraform](https://img.shields.io/badge/IaC-Terraform-purple.svg)](https://www.terraform.io/)
 
-InfraRAG answers DevOps and SRE questions from 821 runbooks (Kubernetes, Istio, GitLab and internal
+InfraRAG answers DevOps and SRE questions from 1,133 runbooks and pages (Kubernetes, Istio, GitLab and internal
 guides) and cites the passage it used. When the runbooks do not hold the answer, it says so. It runs
 locally at no cost and can be deployed to AWS Lambda.
 
@@ -22,23 +22,22 @@ Bedrock can write the answers instead, but that path has not been tested live.
 <!-- results:start -->
 | Metric | Earlier pipeline | Current pipeline |
 |---|---|---|
-| **Answer text shows the evidence** | 52/124 | 86/124 |
-| Answer cites a passage holding the evidence | 85/124 | 88/124 |
-| Answered, but cited only other passages | 28/124 | 17/124 |
-| Refused a question it could have answered | 11/124 | 19/124 |
-| Correctly refused unanswerable questions | 23/45 | 43/45 |
-| Right passage in the top 5 | 106/124 | 107/124 |
-| Truthfulness (-1 to +1) | 0.343 | 0.663 |
-| Median latency on a laptop | 10 ms | 226 ms |
+| **Answer text shows the evidence** | 52/124 | 89/124 |
+| Answer cites a passage holding the evidence | 85/124 | 91/124 |
+| Answered, but cited only other passages | 28/124 | 16/124 |
+| Refused a question it could have answered | 11/124 | 17/124 |
+| Correctly refused unanswerable questions | 23/45 | 40/45 |
+| Right passage in the top 5 | 106/124 | 108/124 |
+| Truthfulness (-1 to +1) | 0.343 | 0.651 |
+| Median latency on a laptop | 10 ms | 241 ms |
 <!-- results:end -->
 
 **These questions are no longer unseen:** they helped choose the latest settings. The first run on the newest blind
-set was weaker: of the 36 questions its loaded documents cover, 19 answers showed the evidence and 4 cited only the wrong
-passages, and 27 of 34 unanswerable questions were refused. "High" confidence was right in 14 of 20. After one more change
-to the answer step, a second run gave 22, 1, 27 and 15 of 20.
+set was weaker: 57 of 96 answers showed the evidence, 13 cited only the wrong passages, and 25 of 34 unanswerable
+questions were refused. After later changes to the answer step, a second run gave 61, 8 and 25.
 
 **Known weaknesses:** it misses its targets for correct answers, precision and truthfulness. "High"
-confidence was right in 65 of 76 answers above, so check the cited passage before acting. It often answers a
+confidence was right in 66 of 79 answers above, so check the cited passage before acting. It often answers a
 question about a missing detail, such as a default value, from a page on the same topic. The questions were
 written by an AI model that saw only the corpus. Method, targets and limits:
 [docs/RAG_BENCHMARK.md](docs/RAG_BENCHMARK.md).
@@ -63,7 +62,7 @@ python cli.py interactive
 ```
 
 The index is included. The first question downloads two small models (about 160 MB). After changing
-`data/`, rebuild the index with `python cli.py ingest`, which takes about 15 minutes on a laptop.
+`data/`, rebuild the index with `python cli.py ingest`, which can take 20 minutes or more on a laptop.
 
 ```bash
 pytest                                                # tests
@@ -84,7 +83,7 @@ Other ways to use it:
 ```mermaid
 flowchart LR
     subgraph Index
-        D[821 Markdown files] --> C[Chunker<br/>whole blocks, max 400 tokens]
+        D[1,133 Markdown files] --> C[Chunker<br/>whole blocks, max 400 tokens]
         C --> E[BGE-small vectors + BM25]
     end
     subgraph Query
@@ -108,7 +107,7 @@ different model fails.
 
 | Decision | Why |
 |---|---|
-| Exact in-memory search, no vector database | Searching about 8,000 vectors takes milliseconds. A managed vector store has a monthly cost even when idle. |
+| Exact in-memory search, no vector database | Searching about 12,500 vectors takes milliseconds. A managed vector store has a monthly cost even when idle. |
 | Cross-encoder decides when to refuse | Cosine scores do not separate the cases: nonsense text scored 0.64 and real questions started at 0.70. |
 | Chunks capped at 400 tokens | BGE-small ignores text after 512 tokens. |
 | Quoting instead of generating by default | It is free, and commands reach the reader exactly as written. The cost is longer, less direct answers. |
@@ -157,7 +156,7 @@ The code and the internal runbooks are licensed under [Apache 2.0](LICENSE). The
 Sources are listed in [SOURCES.md](SOURCES.md). The upstream commits were not recorded.
 
 1. **`internal`** ([data/internal/](data/internal/)): 10 sample runbooks written for this project (OOMKilled, CrashLoopBackOff, NodeDiskPressure, 504 Timeout, Istio 503 UF/UC, STRICT mTLS bypass, Docker out-of-space, AWS NLB unhealthy hosts, AWS RDS storage and snapshots, and this RAG pipeline). Licensed under [Apache 2.0](LICENSE).
-2. **`kubernetes`** ([data/public/kubernetes/](data/public/kubernetes/)): 69 Markdown files (37 distinct; the rest are copies in subfolders) from [kubernetes/website](https://github.com/kubernetes/website). Licensed under [CC BY 4.0](licenses/kubernetes-website-CC-BY-4.0.txt).
+2. **`kubernetes`** ([data/public/kubernetes/](data/public/kubernetes/)): 381 pages (the Tasks and Concepts sections, converted to plain Markdown by `scripts/fetch_kubernetes_docs.py`) from [kubernetes/website](https://github.com/kubernetes/website). Licensed under [CC BY 4.0](licenses/kubernetes-website-CC-BY-4.0.txt).
 3. **`istio`** ([data/public/istio/](data/public/istio/)): 71 Markdown docs from [istio/istio.io](https://github.com/istio/istio.io). Licensed under [Apache 2.0](licenses/istio-io-Apache-2.0.txt).
 4. **`gitlab`** ([data/public/gitlab/](data/public/gitlab/)): 671 Markdown production runbooks from [gitlab-com/runbooks](https://gitlab.com/gitlab-com/runbooks). Licensed under the [MIT License](licenses/gitlab-runbooks-MIT.txt).
 

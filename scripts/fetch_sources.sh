@@ -20,7 +20,7 @@ echo "🚀 InfraRAG Public Corpus Ingestion Pipeline"
 echo "============================================================"
 echo "Target Directory: ${PUBLIC_DIR}"
 
-mkdir -p "${PUBLIC_DIR}/kubernetes" "${PUBLIC_DIR}/istio" "${PUBLIC_DIR}/gitlab"
+mkdir -p "${PUBLIC_DIR}/istio" "${PUBLIC_DIR}/gitlab"
 mkdir -p "${TMP_DIR}"
 
 cleanup() {
@@ -30,31 +30,10 @@ cleanup() {
 trap cleanup EXIT
 
 # ------------------------------------------------------------------------------
-# 1. Kubernetes Website (Troubleshooting, Pod Lifecycle, Debug Tasks)
+# 1. Kubernetes Website (how-to and concept pages, from one pinned commit)
 # ------------------------------------------------------------------------------
-echo "📦 [1/3] Shallow cloning kubernetes/website (docs only)..."
-K8S_TMP="${TMP_DIR}/k8s"
-git clone --depth 1 --filter=blob:none --sparse https://github.com/kubernetes/website.git "${K8S_TMP}" 2>/dev/null || \
-git clone --depth 1 https://github.com/kubernetes/website.git "${K8S_TMP}"
-
-(
-  cd "${K8S_TMP}"
-  if git sparse-checkout init --cone 2>/dev/null; then
-    git sparse-checkout set content/en/docs/tasks/debug content/en/docs/concepts/workloads/pods
-  fi
-)
-
-echo "📂 Extracting Kubernetes debugging and pod lifecycle Markdown docs..."
-if [ -d "${K8S_TMP}/content/en/docs/tasks/debug" ]; then
-  mkdir -p "${PUBLIC_DIR}/kubernetes/debug"
-  cp -R "${K8S_TMP}/content/en/docs/tasks/debug/"* "${PUBLIC_DIR}/kubernetes/debug/" 2>/dev/null || true
-fi
-if [ -d "${K8S_TMP}/content/en/docs/concepts/workloads/pods" ]; then
-  mkdir -p "${PUBLIC_DIR}/kubernetes/pods"
-  cp -R "${K8S_TMP}/content/en/docs/concepts/workloads/pods/"* "${PUBLIC_DIR}/kubernetes/pods/" 2>/dev/null || true
-fi
-# Remove any non-markdown assets (png, svg, yaml) to keep only Markdown docs
-find "${PUBLIC_DIR}/kubernetes" -type f ! -name "*.md" -delete 2>/dev/null || true
+echo "📦 [1/3] Importing the Kubernetes how-to and concept pages..."
+"${PYTHON:-python3}" "${REPO_ROOT}/scripts/fetch_kubernetes_docs.py"
 
 # ------------------------------------------------------------------------------
 # 2. Istio.io (Diagnostic Tools, Common Ops Problems, Traffic Management)

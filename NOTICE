@@ -9,6 +9,7 @@ index_cache/, belong to their authors and keep their own licenses:
 
 - data/public/kubernetes/  Kubernetes documentation, The Kubernetes Authors
   https://github.com/kubernetes/website
+  Changed: Hugo markup converted to Markdown, examples inlined, link lists removed
   CC BY 4.0, see licenses/kubernetes-website-CC-BY-4.0.txt
 
 - data/public/istio/  Istio documentation, Istio Authors
