@@ -10,6 +10,24 @@ resource "random_string" "suffix" {
 
 locals {
   bucket_name = "${var.project_name}-storage-${random_string.suffix.result}"
+
+  # A cross-region inference profile ID is a geography prefix plus the model ID,
+  # e.g. apac.amazon.nova-micro-v1:0. Calling one needs access to the profile and
+  # to the same model in every region it can route to.
+  geo_prefix = "/^(global|us-gov|us|eu|apac|jp|au|ca)\\./"
+
+  bedrock_resources = {
+    for name, id in { embedding = var.embedding_model_id, llm = var.llm_model_id } :
+    name => replace(id, local.geo_prefix, "") == id ? [
+      "arn:aws:bedrock:${var.aws_region}::foundation-model/${id}"
+      ] : [
+      "arn:aws:bedrock:${var.aws_region}:${data.aws_caller_identity.current.account_id}:inference-profile/${id}",
+      "arn:aws:bedrock:*::foundation-model/${replace(id, local.geo_prefix, "")}"
+    ]
+  }
+
+  # Empty when neither is set. The precondition on the ask function rejects that.
+  ask_image_uri = var.lambda_image_digest != "" ? "${aws_ecr_repository.ask_repo.repository_url}@${var.lambda_image_digest}" : var.lambda_image_uri
 }
 
 # ---------------------------------------------------------------------------
@@ -97,14 +115,10 @@ resource "aws_iam_policy" "lambda_ingest_policy" {
         Resource = ["${aws_s3_bucket.storage.arn}/*"]
       },
       {
-        Sid    = "BedrockEmbeddingAccess"
-        Effect = "Allow"
-        Action = ["bedrock:InvokeModel"]
-        Resource = [
-          "arn:aws:bedrock:${var.aws_region}::foundation-model/${var.embedding_model_id}",
-          "arn:aws:bedrock:${var.aws_region}:${data.aws_caller_identity.current.account_id}:inference-profile/*",
-          "arn:aws:bedrock:*:*:inference-profile/*"
-        ]
+        Sid      = "BedrockEmbeddingAccess"
+        Effect   = "Allow"
+        Action   = ["bedrock:InvokeModel"]
+        Resource = local.bedrock_resources.embedding
       },
       {
         Sid    = "CloudWatchLogsIngest"
@@ -167,19 +181,10 @@ resource "aws_iam_policy" "lambda_ask_policy" {
         Resource = ["${aws_s3_bucket.storage.arn}/faiss_index/*"]
       },
       {
-        Sid    = "BedrockRuntimeAccess"
-        Effect = "Allow"
-        Action = ["bedrock:InvokeModel"]
-        Resource = [
-          "arn:aws:bedrock:${var.aws_region}::foundation-model/${var.embedding_model_id}",
-          "arn:aws:bedrock:${var.aws_region}::foundation-model/${var.llm_model_id}",
-          "arn:aws:bedrock:us-east-1::foundation-model/*",
-          "arn:aws:bedrock:us-west-2::foundation-model/*",
-          "arn:aws:bedrock:ap-southeast-1::foundation-model/*",
-          "arn:aws:bedrock:ap-northeast-1::foundation-model/*",
-          "arn:aws:bedrock:${var.aws_region}:${data.aws_caller_identity.current.account_id}:inference-profile/*",
-          "arn:aws:bedrock:*:*:inference-profile/*"
-        ]
+        Sid      = "BedrockRuntimeAccess"
+        Effect   = "Allow"
+        Action   = ["bedrock:InvokeModel"]
+        Resource = distinct(concat(local.bedrock_resources.embedding, local.bedrock_resources.llm))
       },
       {
         Sid    = "CloudWatchLogsAsk"
@@ -237,6 +242,9 @@ resource "aws_ecr_repository" "ask_repo" {
   }
 }
 
+# ECR never lets a later rule expire an image whose tags match an earlier rule.
+# So an image tagged deployed-* is safe from the "last 3" rule. Add that tag before
+# each apply; the CI job summary prints the command.
 resource "aws_ecr_lifecycle_policy" "ask_repo_lifecycle" {
   repository = aws_ecr_repository.ask_repo.name
 
@@ -244,7 +252,20 @@ resource "aws_ecr_lifecycle_policy" "ask_repo_lifecycle" {
     rules = [
       {
         rulePriority = 1
-        description  = "Keep last 3 container images to minimize storage cost"
+        description  = "Keep the last 3 deployed images"
+        selection = {
+          tagStatus     = "tagged"
+          tagPrefixList = ["deployed-"]
+          countType     = "imageCountMoreThan"
+          countNumber   = 3
+        }
+        action = {
+          type = "expire"
+        }
+      },
+      {
+        rulePriority = 2
+        description  = "Expire other images outside the newest 3 to limit storage cost"
         selection = {
           tagStatus   = "any"
           countType   = "imageCountMoreThan"
@@ -262,7 +283,7 @@ resource "aws_lambda_function" "ask" {
   function_name = "${var.project_name}-ask"
   role          = aws_iam_role.lambda_ask_exec.arn
   package_type  = var.lambda_package_type
-  image_uri     = var.lambda_package_type == "Image" ? (var.lambda_image_digest != "" ? "${aws_ecr_repository.ask_repo.repository_url}@${var.lambda_image_digest}" : (var.lambda_image_uri != "" ? var.lambda_image_uri : "${aws_ecr_repository.ask_repo.repository_url}:latest")) : null
+  image_uri     = var.lambda_package_type == "Image" ? local.ask_image_uri : null
 
   handler          = var.lambda_package_type == "Zip" ? "src.lambda_handlers.ask.handler" : null
   runtime          = var.lambda_package_type == "Zip" ? "python3.12" : null
@@ -281,12 +302,28 @@ resource "aws_lambda_function" "ask" {
       BEDROCK_LLM_MODEL_ID       = var.llm_model_id
       USE_MOCK_BEDROCK           = var.use_mock_bedrock
       INFRARAG_API_KEY           = var.infrarag_api_key
+      REQUIRE_API_KEY            = tostring(var.require_api_key)
       INDEX_CACHE_PATH           = "/var/task/index_cache/local_bge_small"
       FASTEMBED_CACHE_PATH       = "/var/task/.cache/fastembed"
     }
   }
 
+  lifecycle {
+    precondition {
+      condition     = var.lambda_package_type != "Image" || var.lambda_image_digest != "" || var.lambda_image_uri != ""
+      error_message = "Set lambda_image_digest (sha256:... from the CI job summary) or lambda_image_uri. There is no default image, so an apply cannot roll production back by accident."
+    }
+  }
+
   depends_on = [aws_cloudwatch_log_group.ask_logs]
+}
+
+# A warning only: with no key set, /ask stays closed and answers 401.
+check "ask_api_key" {
+  assert {
+    condition     = !var.require_api_key || var.infrarag_api_key != ""
+    error_message = "require_api_key is true but infrarag_api_key is empty, so /ask will reject every request. Set a key, or set require_api_key=false for a public demo."
+  }
 }
 
 # ---------------------------------------------------------------------------
@@ -360,6 +397,9 @@ resource "aws_sns_topic" "ops_agent_alerts" {
   name  = "${var.project_name}-ops-agent-alerts-${var.environment}"
 }
 
+# SNS cannot send the HMAC signature or bearer token that Ops Agent webhooks require.
+# This only works with an endpoint that accepts plain SNS messages, such as your own
+# signing relay. See docs/aws-ops-agent.md.
 resource "aws_sns_topic_subscription" "ops_agent_webhook" {
   count     = var.enable_ops_agent && var.ops_agent_webhook_url != "" ? 1 : 0
   topic_arn = aws_sns_topic.ops_agent_alerts[0].arn
@@ -390,7 +430,7 @@ resource "aws_cloudwatch_metric_alarm" "ask_lambda_errors" {
 resource "aws_cloudwatch_metric_alarm" "ask_lambda_duration" {
   count               = var.enable_ops_agent ? 1 : 0
   alarm_name          = "${var.project_name}-ask-duration-${var.environment}"
-  alarm_description   = "Triggers AWS Ops Agent investigation when infrarag-ask p95/avg duration exceeds 5s."
+  alarm_description   = "Triggers AWS Ops Agent investigation when infrarag-ask average duration exceeds 5s."
   comparison_operator = "GreaterThanThreshold"
   evaluation_periods  = 2
   metric_name         = "Duration"

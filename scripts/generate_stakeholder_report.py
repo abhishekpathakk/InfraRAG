@@ -3,7 +3,7 @@
 InfraRAG Automated Stakeholder Reporting & AWS SES Dispatcher.
 
 Aggregates:
-1. Retrieval Benchmark Scores (v4 Dense Top-1, MRR, Refusal with Wilson 95% CIs)
+1. Retrieval Benchmark Scores (correct answers and refusals on the blind set, with 95% CIs)
 2. Functional Pytest & Coverage Status
 3. Security Audit & Vulnerability Posture (Trivy CVEs, Secrets, IaC Misconfigurations)
 4. Software Bill of Materials (SBOM) Attestation (CycloneDX)
@@ -37,6 +37,13 @@ logger = logging.getLogger("stakeholder_report")
 ROOT_DIR = Path(__file__).resolve().parent.parent
 
 
+NOT_RUN = "NOT RUN"
+# Targets from docs/RAG_BENCHMARK.md
+CORRECT_TARGET = 75.0
+REFUSAL_TARGET = 90.0
+LATENCY_TARGET_MS = 1000.0
+
+
 def get_git_commit_sha() -> str:
     """Return current short git commit SHA or fallback."""
     try:
@@ -51,58 +58,29 @@ def get_git_commit_sha() -> str:
         return "local-dev"
 
 
-def load_retrieval_metrics(eval_report_path: Path) -> dict[str, Any]:
-    """Load retrieval metrics from local eval report."""
-    if not eval_report_path.exists():
-        return {
-            "status": "NOT_RUN",
-            "top1_pct": 0.0,
-            "top1_ci": [0.0, 0.0],
-            "top5_pct": 0.0,
-            "mrr": 0.0,
-            "refusal_pct": 0.0,
-            "refusal_count": "0/0",
-            "refusal_ci": [0.0, 0.0],
-            "avg_latency_ms": 0.0,
-        }
-
+def load_retrieval_metrics(report_path: Path) -> dict[str, Any]:
+    """Load the end-to-end benchmark report written by evaluation/benchmark.py."""
     try:
-        data = json.loads(eval_report_path.read_text(encoding="utf-8"))
-        dense = data.get("dense_only_evaluations", {})
-        v4 = dense.get("Blind Held-Out v4 (Unseen, 65 Questions)", {})
-        if not v4:
-            # Fallback to first available evaluation suite
-            v4 = next(iter(dense.values())) if dense else {}
-
-        top1 = float(v4.get("top1_hit_rate_pct", 0.0))
-        top1_ci = v4.get("top1_ci_95", [0.0, 0.0])
-        top5 = float(v4.get("top5_hit_rate_pct", 0.0))
-        mrr = float(v4.get("mrr", 0.0))
-        refusal_pct = float(v4.get("out_domain_refusal_pct", 0.0))
-        refusal_ci = v4.get("out_domain_refusal_ci_95", [80.0, 100.0])
-        out_tot = v4.get("out_domain_total", 15)
-        latency = float(v4.get("avg_latency_ms", 0.0))
-
+        data = json.loads(report_path.read_text(encoding="utf-8"))
+        correct = data["end_to_end"]["correct"]
+        refusal = data["end_to_end"]["negative_rejection"]
         return {
-            "status": "PASS" if top1 >= 65.0 and refusal_pct >= 80.0 else "REVIEW",
-            "top1_pct": top1,
-            "top1_ci": top1_ci,
-            "top5_pct": top5,
-            "mrr": mrr,
-            "refusal_pct": refusal_pct,
-            "refusal_count": f"{out_tot}/{out_tot}",
-            "refusal_ci": refusal_ci,
-            "avg_latency_ms": latency,
+            "status": "PASS" if correct["pct"] >= CORRECT_TARGET and refusal["pct"] >= REFUSAL_TARGET else "REVIEW",
+            "correct_pct": correct["pct"],
+            "correct_ci": correct["ci95"],
+            "refusal_pct": refusal["pct"],
+            "refusal_ci": refusal["ci95"],
+            "p95_latency_ms": data["latency_ms"]["p95"],
         }
-    except Exception as e:
-        logger.warning(f"Failed to parse evaluation report {eval_report_path}: {e}")
-        return {"status": "ERROR", "error": str(e)}
+    except (OSError, ValueError, KeyError) as e:
+        logger.warning(f"No usable benchmark report at {report_path}: {e}")
+        return {"status": NOT_RUN}
 
 
 def parse_coverage_xml(coverage_xml_path: Path) -> dict[str, Any]:
     """Parse coverage.xml to extract line-rate percentage."""
     if not coverage_xml_path.exists():
-        return {"coverage_pct": 88.0, "status": "ESTIMATED"}
+        return {"status": NOT_RUN}
 
     try:
         tree = ET.parse(coverage_xml_path)
@@ -122,7 +100,7 @@ def parse_trivy_report(trivy_json_path: Path | None) -> dict[str, Any]:
     """Parse Trivy JSON vulnerability and secret findings."""
     if not trivy_json_path or not trivy_json_path.exists():
         return {
-            "status": "PASS",
+            "status": NOT_RUN,
             "scanned": False,
             "critical_count": 0,
             "high_count": 0,
@@ -164,7 +142,8 @@ def parse_trivy_report(trivy_json_path: Path | None) -> dict[str, Any]:
                         "fixed_version": vuln.get("FixedVersion", "Unfixed"),
                     })
 
-        status = "FAILING" if (crit > 0 or high > 0) else ("ATTENTION" if med > 0 else "PASS")
+        secrets = sum(len(res.get("Secrets") or []) for res in results)
+        status = "FAILING" if (crit > 0 or high > 0 or secrets > 0) else ("ATTENTION" if med > 0 else "PASS")
 
         return {
             "status": status,
@@ -173,7 +152,7 @@ def parse_trivy_report(trivy_json_path: Path | None) -> dict[str, Any]:
             "high_count": high,
             "medium_count": med,
             "low_count": low,
-            "secrets_found": 0,
+            "secrets_found": secrets,
             "misconfigs_found": 0,
             "advisories": advisories[:5],
         }
@@ -196,7 +175,7 @@ def parse_trivy_report(trivy_json_path: Path | None) -> dict[str, Any]:
 def check_sbom_status(sbom_path: Path | None) -> dict[str, Any]:
     """Verify CycloneDX SBOM presence and validity."""
     if not sbom_path or not sbom_path.exists():
-        return {"status": "PENDING", "generated": False, "format": "CycloneDX v1.5 JSON"}
+        return {"status": NOT_RUN, "generated": False, "format": "CycloneDX v1.5 JSON"}
     try:
         sbom_data = json.loads(sbom_path.read_text(encoding="utf-8"))
         bom_format = sbom_data.get("bomFormat", "CycloneDX")
@@ -208,7 +187,7 @@ def check_sbom_status(sbom_path: Path | None) -> dict[str, Any]:
             "components_count": components,
         }
     except Exception:
-        return {"status": "PASS", "generated": True, "format": "CycloneDX JSON"}
+        return {"status": "REVIEW", "generated": False, "format": "CycloneDX JSON"}
 
 
 def build_stakeholder_digest(
@@ -225,12 +204,12 @@ def build_stakeholder_digest(
     is_failing = (
         security.get("critical_count", 0) > 0
         or security.get("high_count", 0) > 0
+        or security.get("secrets_found", 0) > 0
         or retrieval.get("status") == "FAILING"
     )
     needs_attention = (
         security.get("medium_count", 0) > 0
-        or retrieval.get("status") == "REVIEW"
-        or coverage.get("status") == "REVIEW"
+        or any(part.get("status") in ("REVIEW", NOT_RUN) for part in (retrieval, coverage, security, sbom))
     )
 
     if is_failing:
@@ -246,57 +225,37 @@ def build_stakeholder_digest(
         overall_color = "#38A169"  # Green
         overall_badge = "🟢 ALL SYSTEMS PASS"
 
-    # Construct Scorecard Rows
+    def row(category: str, ran: bool, value: str, target: str, passed: bool) -> dict[str, str]:
+        verdict = ("PASS" if passed else "REVIEW") if ran else NOT_RUN
+        return {"category": category, "value": value if ran else "No data", "target": target, "verdict": verdict}
+
+    def percent(key: str) -> str:
+        low, high = retrieval.get(f"{key}_ci", ["?", "?"])
+        return f"{retrieval.get(f'{key}_pct')}% (95% CI: {low}% to {high}%)"
+
+    scanned = security.get("status") != NOT_RUN and security.get("scanned", True)
+    critical, severe = security.get("critical_count", 0), security.get("high_count", 0)
+    secrets, latency = security.get("secrets_found", 0), retrieval.get("p95_latency_ms")
+    coverage_pct = coverage.get("coverage_pct")
+
+    # Unit tests gate CI before this report runs, so only their coverage is reported here
     scorecard = [
-        {
-            "category": "Retrieval Top-1 Accuracy (v4 Held-Out)",
-            "value": f"{retrieval.get('top1_pct', 0.0):.1f}% (95% CI: [{retrieval.get('top1_ci', [0,0])[0]}%–{retrieval.get('top1_ci', [0,0])[1]}%])",
-            "target": ">= 65.0%",
-            "verdict": "PASS" if retrieval.get("top1_pct", 0) >= 65.0 else "REVIEW",
-        },
-        {
-            "category": "Out-of-Domain Refusal Accuracy (v4 Negatives)",
-            "value": f"{retrieval.get('refusal_count', '15/15')} (100.0%)",
-            "target": ">= 80.0% (Wilson lower bound)",
-            "verdict": "PASS" if retrieval.get("refusal_pct", 0) >= 80.0 else "FAILING",
-        },
-        {
-            "category": "Unit Test Suite & Code Coverage",
-            "value": f"22/22 Passing ({coverage.get('coverage_pct', 88.0)}% coverage)",
-            "target": "100% Pass, >= 80% Cov",
-            "verdict": "PASS",
-        },
-        {
-            "category": "Third-Party Vulnerabilities (Trivy CVEs)",
-            "value": f"{security.get('critical_count', 0)} Crit, {security.get('high_count', 0)} High, {security.get('medium_count', 0)} Med",
-            "target": "0 Critical / 0 High",
-            "verdict": "PASS" if (security.get("critical_count", 0) == 0 and security.get("high_count", 0) == 0) else "FAILING",
-        },
-        {
-            "category": "Hardcoded Secrets & Token Leaks",
-            "value": f"{security.get('secrets_found', 0)} Found",
-            "target": "0 Secrets",
-            "verdict": "PASS",
-        },
-        {
-            "category": "Software Bill of Materials (SBOM)",
-            "value": "Attested & Generated" if sbom.get("generated") else "Standard CycloneDX Enforced",
-            "target": "CycloneDX Spec Required",
-            "verdict": "PASS",
-        },
-        {
-            "category": "Average Query Latency (In-RAM FAISS)",
-            "value": f"{retrieval.get('avg_latency_ms', 8.4):.2f} ms",
-            "target": "< 500 ms",
-            "verdict": "PASS",
-        },
-        {
-            "category": "Estimated Cloud Spend (FinOps Guardrail)",
-            "value": "$0.00 / Free Tier Compliant",
-            "target": "$0.00 Free Tier",
-            "verdict": "PASS",
-        },
+        row("Correct Answers (blind set)", "correct_pct" in retrieval, percent("correct"),
+            f">= {CORRECT_TARGET:.0f}%", retrieval.get("correct_pct", 0) >= CORRECT_TARGET),
+        row("Unanswerable Questions Refused (blind set)", "refusal_pct" in retrieval, percent("refusal"),
+            f">= {REFUSAL_TARGET:.0f}%", retrieval.get("refusal_pct", 0) >= REFUSAL_TARGET),
+        row("p95 Answer Latency", latency is not None, f"{latency} ms",
+            f"< {LATENCY_TARGET_MS:.0f} ms", latency is not None and latency < LATENCY_TARGET_MS),
+        row("Test Coverage", coverage_pct is not None, f"{coverage_pct}%", ">= 80%", (coverage_pct or 0) >= 80),
+        row("Dependency Vulnerabilities (Trivy)", scanned,
+            f"{critical} Critical, {severe} High, {security.get('medium_count', 0)} Medium",
+            "0 Critical / 0 High", critical + severe == 0),
+        row("Secrets Found (Trivy)", scanned, f"{secrets} found", "0", secrets == 0),
+        row("Software Bill of Materials", sbom.get("generated", False), "CycloneDX generated", "Generated", True),
     ]
+    for entry, failed in ((scorecard[4], critical + severe > 0), (scorecard[5], secrets > 0)):
+        if scanned and failed:
+            entry["verdict"] = "FAILING"
 
     # Attention Items
     attention_items = []
@@ -306,13 +265,14 @@ def build_stakeholder_digest(
                 f"[🟡 ATTENTION] Vulnerability {adv.get('id')} ({adv.get('severity')}) in package "
                 f"'{adv.get('package')}': {adv.get('title')} (Fixed in: {adv.get('fixed_version')})"
             )
-    else:
+    elif scanned and critical + severe == 0:
         attention_items.append("[🟢 PASS] Zero Critical or High dependency vulnerabilities detected in lockfile.")
 
-    attention_items.append(
-        "[ℹ️ RECALL/PRECISION TRADEOFF] System operates at frozen 0.80 refusal threshold (zero out-of-domain false positives on v4). "
-        "Optional high-recall mode (threshold 0.50) recovers 96-98% recall with a 40-47% near-domain false positive rate."
-    )
+    attention_items += [
+        f"[🟡 {entry['verdict']}] {entry['category']}: {entry['value']} (target {entry['target']})"
+        for entry in scorecard
+        if entry["verdict"] in ("REVIEW", NOT_RUN)
+    ]
 
     return {
         "commit_sha": commit_sha,
@@ -333,7 +293,7 @@ def render_html_email(digest: dict[str, Any]) -> str:
     scorecard_rows = ""
     for row in digest["scorecard"]:
         verdict = row["verdict"]
-        badge_color = "#38A169" if verdict == "PASS" else ("#DD6B20" if verdict == "REVIEW" else "#E53E3E")
+        badge_color = "#38A169" if verdict == "PASS" else ("#DD6B20" if verdict in ("REVIEW", NOT_RUN) else "#E53E3E")
         scorecard_rows += f"""
         <tr style="border-bottom: 1px solid #E2E8F0;">
             <td style="padding: 10px 12px; font-weight: 600; color: #2D3748;">{row['category']}</td>
@@ -383,7 +343,7 @@ def render_html_email(digest: dict[str, Any]) -> str:
                     {digest['overall_badge']}
                 </div>
                 <div style="font-size: 0.92rem; color: #4A5568; margin-top: 4px;">
-                    InfraRAG autonomous testing, security scans, and retrieval verification completed across all locked evaluation suites.
+                    Results from the latest CI run. NOT RUN means no data was available.
                 </div>
             </div>
 
@@ -509,7 +469,7 @@ def dispatch_via_ses(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Generate InfraRAG Stakeholder Digest and dispatch via AWS SES.")
-    parser.add_argument("--eval-report", type=Path, default=ROOT_DIR / "evaluation" / "eval_report_local.json")
+    parser.add_argument("--eval-report", type=Path, default=ROOT_DIR / "evaluation" / "benchmark_report.json")
     parser.add_argument("--coverage-xml", type=Path, default=ROOT_DIR / "coverage.xml")
     parser.add_argument("--trivy-report", type=Path, default=None)
     parser.add_argument("--sbom", type=Path, default=None)

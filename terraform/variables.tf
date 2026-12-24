@@ -29,10 +29,16 @@ variable "llm_model_id" {
 }
 
 variable "infrarag_api_key" {
-  description = "Optional API key for /ask endpoint (enforces x-api-key authentication when non-empty)"
+  description = "API key for the /ask endpoint, sent by callers as x-api-key. Always enforced when non-empty"
   type        = string
   default     = ""
   sensitive   = true
+}
+
+variable "require_api_key" {
+  description = "When true, /ask rejects every request without a valid x-api-key, even if no key is configured. For a public demo, set this to false and leave infrarag_api_key empty: anyone can then call /ask, limited only by API Gateway throttling. The bundled browser UI sends no key, so it needs the public setting"
+  type        = bool
+  default     = true
 }
 
 variable "use_mock_bedrock" {
@@ -66,15 +72,25 @@ variable "lambda_package_type" {
 }
 
 variable "lambda_image_uri" {
-  description = "ECR or local container image URI for the /ask Lambda function when package_type is 'Image'"
+  description = "Full ECR image URI for the /ask Lambda function, used when lambda_image_digest is empty. The :latest tag is rejected because it is stale"
   type        = string
   default     = ""
+
+  validation {
+    condition     = !endswith(var.lambda_image_uri, ":latest")
+    error_message = "Do not deploy :latest. Use lambda_image_digest, or a URI with a commit tag or digest."
+  }
 }
 
 variable "lambda_image_digest" {
-  description = "Pinned immutable SHA-256 digest of the ECR container image (e.g. sha256:...)"
+  description = "SHA-256 digest of the ECR container image to deploy (sha256:...), shown in the CI job summary. Required for package type Image unless lambda_image_uri is set"
   type        = string
   default     = ""
+
+  validation {
+    condition     = var.lambda_image_digest == "" || can(regex("^sha256:[0-9a-f]{64}$", var.lambda_image_digest))
+    error_message = "lambda_image_digest must be sha256: followed by 64 lowercase hex characters."
+  }
 }
 
 variable "enable_ops_agent" {
@@ -84,7 +100,7 @@ variable "enable_ops_agent" {
 }
 
 variable "ops_agent_webhook_url" {
-  description = "Optional HTTPS webhook URL for AWS Ops Agent Space notifications"
+  description = "Optional HTTPS endpoint for alarm messages. It must accept plain SNS messages; an AWS Ops Agent webhook does not, because SNS cannot send its signature or token"
   type        = string
   default     = ""
   sensitive   = true
