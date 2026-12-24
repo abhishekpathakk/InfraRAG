@@ -22,16 +22,20 @@ Bedrock can write the answers instead, but that path has not been tested live.
 <!-- results:start -->
 | Metric | Earlier pipeline | Current pipeline |
 |---|---|---|
-| Right passage in the top 5 | 66/80 | 73/80 |
-| Answered, citing the right passage | 48/80 | 51/80 |
-| Answered wrongly | 23/80 | 10/80 |
-| Correctly refused unanswerable questions | 24/40 | 36/40 |
-| Truthfulness (-1 to +1) | 0.275 | 0.608 |
-| Median latency on a laptop | 49 ms | 526 ms |
+| **Answer text shows the evidence** | 19/80 | 43/80 |
+| Answer cites a passage holding the evidence | 41/80 | 46/80 |
+| Answered, but cited only other passages | 29/80 | 20/80 |
+| Refused a question it could have answered | 10/80 | 14/80 |
+| Correctly refused unanswerable questions | 27/40 | 32/40 |
+| Right passage in the top 5 | 60/80 | 64/80 |
+| Truthfulness (-1 to +1) | 0.217 | 0.417 |
+| Median latency on a laptop | 10 ms | 235 ms |
 <!-- results:end -->
 
-**Known weaknesses:** it refuses 19 of 80 questions it could answer, and 4 of 40 unanswerable questions still get an answer. The questions were written by an AI
-model that saw only the corpus. Method, targets and limits: [docs/RAG_BENCHMARK.md](docs/RAG_BENCHMARK.md).
+**Known weaknesses:** it misses most of its own quality targets on this set. Three in ten answers cite
+only the wrong passages, 8 of 40 unanswerable questions still get an answer, and "high" confidence was
+right in 33 of 47 answers, so check the cited passage before acting. The questions were written by an
+AI model that saw only the corpus. Method, targets and limits: [docs/RAG_BENCHMARK.md](docs/RAG_BENCHMARK.md).
 
 The deployed AWS endpoint still runs the earlier pipeline.
 
@@ -107,8 +111,9 @@ different model fails.
 
 Read these first:
 
-- The new pipeline is **not deployed yet**. At 1024 MB, Lambda may be too slow for the reranker
-  within the 30 second timeout. Measure it before switching traffic.
+- The new pipeline is **not deployed yet**. In a container limited to 0.58 CPU, about what Lambda gives
+  1024 MB, reranking took about 3 seconds per question. That is a simulation on an ARM laptop and
+  excludes cold starts, so measure it on Lambda before switching traffic.
 - `/ask` requires an API key by default, set with `infrarag_api_key`. The web page has a field for it.
   A public demo without a key needs `require_api_key=false`.
 - Terraform requires an image digest, which CI prints in its job summary.

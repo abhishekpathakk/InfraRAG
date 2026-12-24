@@ -1443,7 +1443,7 @@ GitHub Actions CI Run [40473494328](https://github.com/abhishekpathakk/InfraRAG/
    - Added `mock-evaluation-suite` to `.github/workflows/ci.yml` running `USE_MOCK_BEDROCK=true uv run python evaluation/evaluate.py` on every PR and push to `main`.
 4. **Verified CI Green Status & Dispatched Stakeholder Digest**:
    - Inspected CI runs `41636492498` and `41647411881` via `gh run view`, verifying all jobs passed with conclusion `success`.
-   - Verified automated AWS SES stakeholder email delivery to verified identities (`mr.abhishekpathak@gmail.com` and `abhisheknaa@gmail.com`).
+   - Verified automated AWS SES stakeholder email delivery to verified identities (`<redacted>` and `<redacted>`).
 5. **Audited and Cleared Blanket Guarantee Claims**:
    - Audited all occurrences of `guarantee` and `100%` across the codebase using `grep -nE "guarantee|100%"`. Verified zero occurrences in active code and documentation; remaining occurrences in `learn.md` are exclusively educational analogies or changelog retrospectives documenting what was eliminated.
 
@@ -1803,3 +1803,33 @@ GitHub Actions CI Run [40473494328](https://github.com/abhishekpathakk/InfraRAG/
 ### Dataset changelog
 
 - **`v6.0.0-eval-frozen` (24 December 2026):** added `evaluation/bench_blind_v2.json`, 120 questions (80 answerable, 40 unanswerable, of which 34 are near-domain and 6 off-topic). It was written from `data/` before its author read the pipeline, and frozen before its first run. SHA-256 starts `66440ac7`. It replaces `bench_blind.json` as the headline set, because that set has been run and published. No existing dataset, label or hash changed.
+
+## Phase 27: Independent Review, Fixes, and a Second Blind Set
+
+### 1. What was done
+- A reviewer with no background on the project scored it 6.8 out of 10 and listed ten problems. Five agents reproduced and worked on them separately.
+- **Fixed:** the ingest Lambda that could overwrite a good index with an empty one, deployment from a clean clone, AWS key exposure in CI, API document drift, missing headings and cut-off remedies in answers, and hidden missed targets.
+- **Added:** closest runbooks on a refusal, a "medium" confidence level, typing-slip repair, and a stricter rule for questions with words no runbook uses.
+
+### 2. Concepts in plain language
+- **Fresh blind set:** questions are locked before the first run and never tuned on. *Analogy:* a new exam paper, because the class has already seen the last one.
+- **Padding cost:** scoring passages as one batch stretches each to the longest. *Analogy:* posting every letter in the biggest envelope.
+
+### 3. Measured results (second blind set, 120 questions, one run per version)
+| Metric | Original | Before these fixes | After |
+| :--- | :--- | :--- | :--- |
+| Answer text shows the evidence | 19/80 | 46/80 | 43/80 |
+| Cites the right passage | 41/80 | 49/80 | 46/80 |
+| Precision when answering | 41/70 | 49/69 | 46/66 |
+| Correct refusals | 27/40 | 31/40 | 32/40 |
+| Truthfulness | 0.217 | 0.425 | 0.417 |
+| Median laptop latency | 10 ms | 437 ms | 235 ms |
+
+- **The refusal changes did not improve quality here.** They lost three correct answers and gained one correct refusal, which is within noise. Dev had suggested a gain (truthfulness 0.791 to 0.884), so that gain did not generalise.
+- Of 14 wrongly refused questions, 13 now show related passages, and 8 of those lists hold the evidence.
+- The first blind set was easier: truthfulness was 0.608 there and 0.425 here for the same version. Seven of eight targets are now missed. Cost $0.00.
+
+### 4. Decisions and trade-offs
+- **The refusal rules were kept as measured.** Changing them after seeing this set would make its numbers describe a pipeline that does not exist.
+- **Reranking one passage at a time** halves CPU work with identical scores. Lambda uses one thread.
+- **The 43-question dev set is too small** to choose rules on. The next step is a larger one, then retrieval, because the right passage is missing from the top 5 for 16 of 80 questions.

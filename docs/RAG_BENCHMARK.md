@@ -53,6 +53,27 @@ The targets are this project's own. The sources above define the metrics, not th
 is held to it too. `scripts/sync_readme_metrics.py` writes this section from the benchmark reports.
 
 <!-- results:start -->
+### `bench_blind_v2.json`
+
+| Area | Metric | Target | Result | 95% interval | Verdict |
+|---|---|---|---|---|---|
+| Answers | **Answer text shows the evidence** | at least 75% | 53.8% (43/80) | 42.9% to 64.3% | **missed** |
+| Answers | Cites a passage holding the evidence ("correct") | at least 75% | 57.5% (46/80) | 46.6% to 67.7% | **missed** |
+| Answers | Precision when answering | at least 90% | 69.7% (46/66) | 57.8% to 79.4% | **missed** |
+| Refusal | Negative rejection | at least 90% | 80.0% (32/40) | 65.2% to 89.5% | **missed** |
+| Overall | Truthfulness | at least 0.70 | 0.417 | - | **missed** |
+| Retrieval | Recall@5 | at least 85% | 80.0% (64/80) | 70.0% to 87.3% | **missed** |
+| Retrieval | nDCG@10 | at least 0.75 | 0.645 | - | **missed** |
+| Speed | p95 latency on a laptop | under 1000 ms | 322 ms | - | met |
+
+| Confidence | Questions | Answered | Answer text shows the evidence | Cites the right passage |
+|---|---|---|---|---|
+| high | 47 | 47 | 30/47 | 33/47 |
+| medium | 27 | 27 | 13/27 | 13/27 |
+| low | 46 | 0 | 0/0 | 0/0 |
+
+Wrongly refused questions whose evidence was among the related passages: 8/14. Rightly refused questions that still showed related passages: 12/32.
+
 ### `bench_blind.json`
 
 | Area | Metric | Target | Result | 95% interval | Verdict |
@@ -77,7 +98,7 @@ Active sets:
 |---|---|---|
 | `bench_dev.json` | 25 answerable, 18 unanswerable | Tuning. |
 | `bench_test.json` | 37 answerable, 26 unanswerable | The CI gate. Written by the author of the pipeline changes, before those changes. |
-| `bench_blind_v2.json` | 80 answerable, 40 unanswerable | The next headline result. Written from `data/` alone, before its author read the pipeline. Run it once, after its freeze tag; after that it is spent too. |
+| `bench_blind_v2.json` | 80 answerable, 40 unanswerable | **Spent.** The headline result. Written from `data/` alone, before its author read the pipeline, tagged, then run once per pipeline version. |
 
 Historic sets. They stay in the repository, hash-locked where listed in `frozen_dataset_hashes.json`,
 so that old results can be checked. Do not report new gains from them:
@@ -102,3 +123,14 @@ so that old results can be checked. Do not report new gains from them:
   slightly understated.
 - No language model writes the answers in offline mode, so this does not measure hallucination.
   Doing that needs a live model and claim-level checking.
+
+## Refusal and confidence rules
+
+Both cutoffs apply to the reranker score of the best passage and were chosen on questions already seen.
+
+- Below 0.7 the pipeline refuses, and lists up to 3 passages scoring at least 0.05 as related reading.
+- A question with a word that no runbook uses must score at least 0.95 to be answered.
+- "High" confidence means at least 0.95 and no such word. Other answers are "medium".
+
+On the dev set "high" was right 21 times in 22. On the second blind set it was right 33 times in 47, so
+the label separates better answers from worse ones but is not a guarantee.
