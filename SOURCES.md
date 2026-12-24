@@ -45,8 +45,8 @@ Where the runbooks in `data/` come from, and their licences.
 - **Upstream Documentation:** [https://kubernetes.io/docs/](https://kubernetes.io/docs/)
 - **License:** Creative Commons Attribution 4.0 International ([CC BY 4.0](https://github.com/kubernetes/website/blob/main/LICENSE))
 - **Ingestion Scope:**
-  - `content/en/docs/tasks/debug/` (Application debugging, cluster troubleshooting, coredns diagnostics)
-  - `content/en/docs/concepts/workloads/pods/` (Pod lifecycle, container restart policies, termination status)
+  - `content/en/docs/tasks/` and `content/en/docs/concepts/`, 381 pages from commit `1c12e12808b6b92492bdbd90be226ffb8407e1cb`
+  - Changed: Hugo markup converted to plain Markdown, example files inlined, "What's next" lists removed (`scripts/fetch_kubernetes_docs.py`)
 
 ---
 
