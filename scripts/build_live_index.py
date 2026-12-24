@@ -28,7 +28,7 @@ from src.chunker import MarkdownChunker  # noqa: E402
 from src.config import settings  # noqa: E402
 from src.embeddings import BedrockTitanEmbeddingProvider, MockEmbeddingProvider  # noqa: E402
 from src.models import DocumentChunk  # noqa: E402
-from src.vector_store import FAISSVectorStore  # noqa: E402
+from src.vector_store import InMemoryVectorStore  # noqa: E402
 
 console = Console()
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
@@ -167,7 +167,7 @@ def main():
         )
         active_model_id = args.model_id
 
-    vector_store = FAISSVectorStore(dimension=settings.EMBEDDING_DIMENSION)
+    vector_store = InMemoryVectorStore(dimension=settings.EMBEDDING_DIMENSION)
 
     # 2. Chunk runbooks
     start_time = time.time()
@@ -208,7 +208,7 @@ def main():
         console.print(f"[bold green]Index successfully uploaded to S3 bucket '{args.bucket}'![/bold green]")
 
     # 6. Verify index can be re-loaded cleanly
-    test_store = FAISSVectorStore(dimension=settings.EMBEDDING_DIMENSION)
+    test_store = InMemoryVectorStore(dimension=settings.EMBEDDING_DIMENSION)
     test_store.load_local(args.output_dir, expected_model_id=active_model_id)
     console.print(f"[bold green]Self-test verification passed: loaded {len(test_store.chunks)} chunks.[/bold green]\n")
 

@@ -29,7 +29,7 @@ sys.path.insert(0, str(ROOT_DIR))
 from src.chain import RAGChain
 from src.embeddings import LocalFastEmbedProvider
 from src.lambda_handlers import ask
-from src.vector_store import FAISSVectorStore
+from src.vector_store import InMemoryVectorStore
 
 
 TEST_QUESTION = "What causes container Exit Code 137 and OOMKilled termination?"
@@ -41,7 +41,7 @@ def run_local_benchmark(question: str) -> dict:
     print("▶ Running query against Local Sovereign Neural Pipeline...")
     t0 = time.perf_counter()
     provider = LocalFastEmbedProvider()
-    store = FAISSVectorStore(dimension=provider.dimension)
+    store = InMemoryVectorStore(dimension=provider.dimension)
     store.load_local(
         INDEX_PATH,
         expected_model_id=provider.model_id,

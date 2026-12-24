@@ -13,7 +13,7 @@ from src.chain import RAGChain
 from src.embeddings import LocalFastEmbedProvider, get_embedding_provider
 from src.generator import MockLLMProvider
 from src.models import DocumentChunk
-from src.vector_store import FAISSVectorStore
+from src.vector_store import InMemoryVectorStore
 
 
 def test_default_embedding_provider_is_local():
@@ -70,7 +70,7 @@ def test_local_neural_pipeline_end_to_end_smoke():
     using real BAAI/bge-small-en-v1.5 neural embeddings with default settings.
     """
     provider = get_embedding_provider()
-    store = FAISSVectorStore(dimension=provider.dimension)
+    store = InMemoryVectorStore(dimension=provider.dimension)
     llm = MockLLMProvider()
 
     chain = RAGChain(

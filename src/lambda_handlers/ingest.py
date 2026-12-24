@@ -1,7 +1,7 @@
 """
 AWS Lambda Handler: /ingest
 Triggered via API Gateway POST /ingest or S3 ObjectCreated events.
-Chunks, embeds, builds FAISS index, and persists it to S3.
+Chunks, embeds, builds the index, and persists it to S3.
 """
 
 import json
@@ -58,7 +58,7 @@ def handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
             "headers": {"Content-Type": "application/json"},
             "body": json.dumps({
                 "status": "success",
-                "message": f"Successfully ingested {total_chunks} chunks into FAISS vector store.",
+                "message": f"Successfully ingested {total_chunks} chunks into the vector store.",
                 "total_chunks": total_chunks,
                 "latency_ms": round(elapsed_ms, 2),
             }),

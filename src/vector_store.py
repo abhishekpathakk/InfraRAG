@@ -408,7 +408,3 @@ class InMemoryVectorStore(BaseVectorStore):
                     except Exception as e:
                         logger.debug("Optional S3 index file %s not present: %s", s3_key, e)
                 self.load_local(tmp_path, expected_model_id=expected_model_id)
-
-
-# Earlier name, still imported by scripts and tests. The store no longer uses FAISS.
-FAISSVectorStore = InMemoryVectorStore

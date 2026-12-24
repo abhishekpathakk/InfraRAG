@@ -1781,7 +1781,7 @@ GitHub Actions CI Run [40473494328](https://github.com/abhishekpathakk/InfraRAG/
 | Off-topic questions answered with high confidence | Cosine threshold was 0.25, while nonsense scores about 0.64 | The reranker score decides. Refusals are always low confidence. |
 | Commands and YAML flattened | Chunker re-joined words with spaces | Chunks are built from whole lines and blocks |
 | 16% of corpus tokens never embedded | Chunk size counted words, and BGE stops at 512 tokens | Sizes use the model's tokenizer |
-| Mock evaluation gate fails on v2 and v3 | It scores keyword-bucket mock vectors, which lost ground under equal-weight fusion | **Open.** Tolerances were not changed. |
+| Mock evaluation gate failed on v2 and v3 | It scored keyword-bucket mock vectors, which lost ground under equal-weight fusion | Replaced with a gate on the real models. The mock evaluators and reports were removed; git history keeps them. |
 
 ### 4. Measured results (blind set, 120 questions, run once)
 - Truthfulness 0.275 → 0.608. Wrong answers 23 → 10 of 80. Correct refusals 24 → 36 of 40.
@@ -1791,4 +1791,11 @@ GitHub Actions CI Run [40473494328](https://github.com/abhishekpathakk/InfraRAG/
 ### 5. Decisions and trade-offs
 - **Slower but more trustworthy:** the reranker adds about half a second on a laptop, and much more on a 1024 MB Lambda.
 - **Threshold 0.7** was chosen on 143 already-seen questions. The blind set was not used for tuning.
-- **The new datasets are hash-locked but not yet tagged**, because nothing was committed. Tag them with the commit that adds them.
+- **The new datasets are tagged `v5.0.0-eval-frozen`**, but the tag was cut after the first run, not before it.
+
+### Repository cleanup (24 December 2026)
+
+- **Removed:** the mock evaluators and their reports, three index and threshold scripts that other scripts had replaced, the unused `src/observability.py`, and the `FAISSVectorStore` alias.
+- **README:** cut to install, usage, architecture, decisions, deployment and licences. The historic benchmark tables remain in git history.
+- **API description:** `docs/openapi.yaml` no longer lists `POST /ingest`, which API Gateway never exposed, and now lists `GET /health`.
+- **Checks after the cleanup:** 64 tests passed (5 fewer, because the old gate's tests went with it), and ruff and mypy were clean.

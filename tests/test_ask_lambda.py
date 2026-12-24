@@ -9,13 +9,13 @@ from src.config import settings
 from src.lambda_handlers import ask
 from src.models import DocumentChunk
 from src.embeddings import MockEmbeddingProvider
-from src.vector_store import FAISSVectorStore
+from src.vector_store import InMemoryVectorStore
 
 
 def test_ask_handler_warm_cache_local():
     """Tests handler execution with a pre-populated local index cache."""
     provider = MockEmbeddingProvider()
-    store = FAISSVectorStore()
+    store = InMemoryVectorStore()
     chunk = DocumentChunk(
         chunk_id="k8s-c1",
         source_file="kubernetes_oom_killed.md",

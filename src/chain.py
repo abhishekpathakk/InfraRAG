@@ -2,7 +2,7 @@
 RAG Orchestration Chain for InfraRAG.
 
 Coordinates the complete lifecycle:
-- Ingestion: Documents -> Chunker -> Embeddings -> FAISS Vector Store -> S3/Disk
+- Ingestion: Documents -> Chunker -> Embeddings -> vector store -> S3/Disk
 - Query: User Question -> Embedding -> Vector Search -> Grounded LLM Prompt -> Answer + Citations
 - Observability: Latency, token metrics, and cost calculation
 """
@@ -18,7 +18,7 @@ from src.generator import REFUSAL, BaseLLMProvider, get_llm_provider
 from src.models import DocumentChunk, RAGResponse
 from src.reranker import BaseReranker, get_reranker
 from src.retriever import Retriever
-from src.vector_store import BaseVectorStore, FAISSVectorStore
+from src.vector_store import BaseVectorStore, InMemoryVectorStore
 
 logger = logging.getLogger(__name__)
 
@@ -38,7 +38,7 @@ class RAGChain:
         reranker: BaseReranker | None = None,
     ):
         self.embedding_provider = embedding_provider or get_embedding_provider()
-        self.vector_store = vector_store or FAISSVectorStore(dimension=self.embedding_provider.dimension)
+        self.vector_store = vector_store or InMemoryVectorStore(dimension=self.embedding_provider.dimension)
         self.llm_provider = llm_provider or get_llm_provider()
         self.chunker = MarkdownChunker(
             chunk_size=chunk_size,

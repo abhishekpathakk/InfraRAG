@@ -4,12 +4,12 @@ from src.chain import RAGChain
 from src.embeddings import MockEmbeddingProvider
 from src.generator import MockLLMProvider
 from src.models import DocumentChunk
-from src.vector_store import FAISSVectorStore
+from src.vector_store import InMemoryVectorStore
 
 
 def test_rag_chain_grounded_answer():
     provider = MockEmbeddingProvider()
-    store = FAISSVectorStore()
+    store = InMemoryVectorStore()
     llm = MockLLMProvider()
 
     chain = RAGChain(embedding_provider=provider, vector_store=store, llm_provider=llm)
@@ -32,7 +32,7 @@ def test_rag_chain_grounded_answer():
 
 def test_rag_chain_ungrounded_fallback():
     provider = MockEmbeddingProvider()
-    store = FAISSVectorStore()
+    store = InMemoryVectorStore()
     llm = MockLLMProvider()
 
     chain = RAGChain(embedding_provider=provider, vector_store=store, llm_provider=llm)

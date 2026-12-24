@@ -1,29 +1,27 @@
 openapi: 3.1.0
 info:
   title: InfraRAG API
-  description: Serverless Autonomous DevOps & SRE Incident Runbook Assistant
+  description: Answers DevOps questions from runbooks, with citations
   version: 1.0.0
   contact:
-    name: InfraRAG Core Team
-    url: https://github.com/infrarag
+    name: InfraRAG
+    url: https://github.com/abhishekpathakk/InfraRAG
 servers:
   - url: https://{api-id}.execute-api.{region}.amazonaws.com
-    description: Production API Gateway HTTP API v2 (Zero-Idle Free Tier)
+    description: AWS API Gateway
     variables:
       api-id:
         default: infrarag-api
       region:
         default: ap-south-1
-  - url: http://localhost:8000
-    description: Local Offline Development Server (100% Free Mock Bedrock)
 
 paths:
   /ask:
     post:
       summary: Query Runbooks & Generate Grounded Answer
       description: |
-        Performs hybrid dense (Titan v2 / FAISS) and sparse (Okapi BM25) retrieval over incident runbooks,
-        synthesizes grounded answers via AWS Bedrock Nova Micro, and provides source citations and latency telemetry.
+        Combines vector and keyword search, reranks the results, and answers with citations. The answer is
+        "I don't know based on the provided runbooks." when no passage is relevant enough.
       operationId: askQuestion
       security:
         - ApiKeyAuth: []
@@ -63,36 +61,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
 
-  /ingest:
-    post:
-      summary: Incremental Runbook Ingestion
-      description: |
-        Ingests a single runbook Markdown document into the vector index and updates S3 persistence.
-        Bulk indexing across hundreds of files is restricted to offline builds (scripts/build_live_index.py)
-        to prevent Lambda 60s execution timeout ceiling breaches.
-      operationId: ingestRunbook
-      security:
-        - ApiKeyAuth: []
-        - {}
-      requestBody:
-        required: false
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/IngestRequest'
+  /health:
+    get:
+      summary: Service health
+      operationId: getHealth
       responses:
         '200':
-          description: Ingestion complete
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/IngestResponse'
-        '400':
-          description: Synchronous bulk indexing rejected; use offline live indexer
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          description: The service is up
 
 components:
   securitySchemes:
@@ -199,29 +174,6 @@ components:
           enum: [high, low]
         metrics:
           $ref: '#/components/schemas/TelemetryMetrics'
-
-    IngestRequest:
-      type: object
-      properties:
-        file_path:
-          type: string
-          example: "data/internal/kubernetes_crashloopbackoff.md"
-        s3_key:
-          type: string
-          example: "runbooks/k8s.md"
-
-    IngestResponse:
-      type: object
-      properties:
-        status:
-          type: string
-          example: "success"
-        total_chunks:
-          type: integer
-          example: 12
-        latency_ms:
-          type: number
-          example: 450.2
 
     ErrorResponse:
       type: object

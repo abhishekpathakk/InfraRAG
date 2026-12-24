@@ -11,12 +11,12 @@ from src.embeddings import MockEmbeddingProvider
 from src.generator import MockLLMProvider
 from src.mcp_server import handle_jsonrpc_message, search_runbooks
 from src.models import DocumentChunk
-from src.vector_store import FAISSVectorStore
+from src.vector_store import InMemoryVectorStore
 
 
 def _build_test_chain() -> RAGChain:
     emb = MockEmbeddingProvider(dimension=1024)
-    store = FAISSVectorStore(dimension=1024)
+    store = InMemoryVectorStore(dimension=1024)
     llm = MockLLMProvider()
     chain = RAGChain(
         embedding_provider=emb,

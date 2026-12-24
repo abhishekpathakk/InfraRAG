@@ -31,7 +31,7 @@ locals {
 }
 
 # ---------------------------------------------------------------------------
-# S3 Storage (Runbooks & Serialized FAISS Vectors)
+# S3 Storage (Runbooks & Search Index)
 # ---------------------------------------------------------------------------
 resource "aws_s3_bucket" "storage" {
   bucket        = local.bucket_name
@@ -138,7 +138,7 @@ resource "aws_iam_role_policy_attachment" "lambda_ingest_policy_attach" {
   policy_arn = aws_iam_policy.lambda_ingest_policy.arn
 }
 
-# Ask Role: Read-ONLY access to FAISS vectors and Bedrock InvokeModel
+# Ask Role: Read-ONLY access to the index and Bedrock InvokeModel
 resource "aws_iam_role" "lambda_ask_exec" {
   name = "${var.project_name}-lambda-ask-role"
 

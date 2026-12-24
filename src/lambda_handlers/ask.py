@@ -1,7 +1,7 @@
 """
 AWS Lambda Handler: /ask
 Receives questions via API Gateway HTTP API POST /ask,
-performs similarity search against cached FAISS index, and generates answers.
+performs similarity search against the cached index, and generates answers.
 """
 
 import base64
@@ -22,7 +22,7 @@ logger.setLevel(logging.INFO)
 MAX_QUESTION_LENGTH = 1000
 ALLOWED_TYPES = {"internal", "public"}
 
-# Global warm cache for FAISS index across Lambda invocations
+# Global warm cache for the index across Lambda invocations
 _CACHED_CHAIN: RAGChain | None = None
 
 

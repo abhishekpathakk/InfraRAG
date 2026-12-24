@@ -23,7 +23,7 @@ if str(ROOT_DIR) not in sys.path:
 
 from src.chain import RAGChain
 from src.embeddings import LocalFastEmbedProvider
-from src.vector_store import FAISSVectorStore
+from src.vector_store import InMemoryVectorStore
 
 TEST_QUESTION = "What causes container Exit Code 137 and OOMKilled termination?"
 INDEX_PATH = ROOT_DIR / "index_cache" / "local_bge_small"
@@ -243,7 +243,7 @@ def main() -> int:
     # 3. Initialize Local Pipeline for Baseline Comparison
     print("\n🧠 Initializing Local Sovereign Neural Pipeline for Matched Baseline...")
     provider = LocalFastEmbedProvider()
-    store = FAISSVectorStore(dimension=provider.dimension)
+    store = InMemoryVectorStore(dimension=provider.dimension)
     store.load_local(
         INDEX_PATH,
         expected_model_id=provider.model_id,
