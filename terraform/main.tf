@@ -26,6 +26,11 @@ locals {
     ]
   }
 
+  # Mirrors get_embedding_provider() in src/embeddings.py
+  uses_local = contains(["local", "fastembed"], lower(var.embedding_provider))
+  uses_mock  = !local.uses_local && (lower(var.embedding_provider) == "mock" || contains(["true", "1", "yes"], lower(var.use_mock_bedrock)))
+  uses_titan = !local.uses_local && !local.uses_mock
+
   # Empty when neither is set. The precondition on the ask function rejects that.
   ask_image_uri = var.lambda_image_digest != "" ? "${aws_ecr_repository.ask_repo.repository_url}@${var.lambda_image_digest}" : var.lambda_image_uri
 }
@@ -35,7 +40,7 @@ locals {
 # ---------------------------------------------------------------------------
 resource "aws_s3_bucket" "storage" {
   bucket        = local.bucket_name
-  force_destroy = true
+  force_destroy = var.force_destroy_bucket
 }
 
 resource "aws_s3_bucket_public_access_block" "storage_block" {
@@ -74,7 +79,7 @@ resource "aws_cloudwatch_log_group" "ask_logs" {
 # ---------------------------------------------------------------------------
 # IAM Roles & Policies (Separated Least-Privilege per Lambda)
 # ---------------------------------------------------------------------------
-# Ingest Role: Needs S3 PutObject/GetObject and Titan Embeddings
+# Ingest Role: logs only. The function refuses every request, so it needs no data access
 resource "aws_iam_role" "lambda_ingest_exec" {
   name = "${var.project_name}-lambda-ingest-role"
 
@@ -94,32 +99,11 @@ resource "aws_iam_role" "lambda_ingest_exec" {
 
 resource "aws_iam_policy" "lambda_ingest_policy" {
   name        = "${var.project_name}-ingest-policy"
-  description = "Scoped permissions for S3 write, Bedrock embeddings, and CloudWatch logs"
+  description = "Scoped permissions for S3 write, Bedrock embeddings, and CloudWatch logs" # Changing this text would replace the policy
 
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
-      {
-        Sid      = "S3BucketList"
-        Effect   = "Allow"
-        Action   = ["s3:ListBucket"]
-        Resource = [aws_s3_bucket.storage.arn]
-      },
-      {
-        Sid    = "S3ObjectReadWrite"
-        Effect = "Allow"
-        Action = [
-          "s3:GetObject",
-          "s3:PutObject"
-        ]
-        Resource = ["${aws_s3_bucket.storage.arn}/*"]
-      },
-      {
-        Sid      = "BedrockEmbeddingAccess"
-        Effect   = "Allow"
-        Action   = ["bedrock:InvokeModel"]
-        Resource = local.bedrock_resources.embedding
-      },
       {
         Sid    = "CloudWatchLogsIngest"
         Effect = "Allow"
@@ -207,25 +191,24 @@ resource "aws_iam_role_policy_attachment" "lambda_ask_policy_attach" {
 # ---------------------------------------------------------------------------
 # Lambda Functions
 # ---------------------------------------------------------------------------
+# This function refuses every request (see the handler) and has no trigger. It is kept because
+# it is already deployed. Terraform builds its one-file zip, so a clean clone needs no build step.
+data "archive_file" "ingest" {
+  type             = "zip"
+  source_file      = "${path.module}/../src/lambda_handlers/ingest.py"
+  output_path      = "${path.module}/build/ingest.zip"
+  output_file_mode = "0644" # same hash on every machine
+}
+
 resource "aws_lambda_function" "ingest" {
   function_name    = "${var.project_name}-ingest"
   role             = aws_iam_role.lambda_ingest_exec.arn
-  handler          = "src.lambda_handlers.ingest.handler"
+  handler          = "ingest.handler"
   runtime          = "python3.12"
-  filename         = "${path.module}/build/lambda_payload.zip"
-  source_code_hash = fileexists("${path.module}/build/lambda_payload.zip") ? filebase64sha256("${path.module}/build/lambda_payload.zip") : null
-  timeout          = 60
-  memory_size      = 1024
-  layers           = var.lambda_layers
-
-  environment {
-    variables = {
-      S3_BUCKET_NAME             = local.bucket_name
-      EMBEDDING_PROVIDER         = var.embedding_provider
-      BEDROCK_EMBEDDING_MODEL_ID = var.embedding_model_id
-      USE_MOCK_BEDROCK           = var.use_mock_bedrock
-    }
-  }
+  filename         = data.archive_file.ingest.output_path
+  source_code_hash = data.archive_file.ingest.output_base64sha256
+  timeout          = 10
+  memory_size      = 128
 
   depends_on = [aws_cloudwatch_log_group.ingest_logs]
 }
@@ -312,6 +295,21 @@ resource "aws_lambda_function" "ask" {
     precondition {
       condition     = var.lambda_package_type != "Image" || var.lambda_image_digest != "" || var.lambda_image_uri != ""
       error_message = "Set lambda_image_digest (sha256:... from the CI job summary) or lambda_image_uri. There is no default image, so an apply cannot roll production back by accident."
+    }
+
+    precondition {
+      condition     = var.lambda_package_type != "Zip" || fileexists("${path.module}/build/lambda_payload.zip")
+      error_message = "Package type Zip needs terraform/build/lambda_payload.zip, which nothing in this repository builds. It must hold src, its dependencies and the index. Use package type Image instead."
+    }
+
+    precondition {
+      condition     = !local.uses_titan || contains([256, 512, 1024], var.embedding_dimension)
+      error_message = "Titan Text Embeddings V2 returns 256, 512 or 1024 dimensions. Set embedding_dimension to the value the index was built with (scripts/build_live_index.py defaults to 1024)."
+    }
+
+    precondition {
+      condition     = !local.uses_mock || var.embedding_dimension >= 865
+      error_message = "The mock embeddings need embedding_dimension of at least 865; use 1024. They are active when embedding_provider is mock, or is bedrock while use_mock_bedrock is true."
     }
   }
 
