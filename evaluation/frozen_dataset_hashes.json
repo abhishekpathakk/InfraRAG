@@ -3,5 +3,8 @@
   "evaluation/held_out_dataset.json": "46d421102ef2a932397225dfaf191e300f1f5da0dd568b3dea811f603485ab40",
   "evaluation/held_out_dataset_v2.json": "37429d9ccc274516017e311dfe6f605f6b46b67797c8fa54004df99f6daccba3",
   "evaluation/held_out_dataset_v3.json": "e1eb7c592152cd69e4a267f61c5712ccd3be554de8d8f4874e2ecf80918fb472",
-  "evaluation/held_out_dataset_v4.json": "7fa1e42ed46ef7b222b4cc390707f54ac4baebbebb4a4d9b75b338a5c4a63c84"
+  "evaluation/held_out_dataset_v4.json": "7fa1e42ed46ef7b222b4cc390707f54ac4baebbebb4a4d9b75b338a5c4a63c84",
+  "evaluation/bench_dev.json": "c18f3aee5eb334db79d5698116671e623968d54e39446247164929d8e029fd01",
+  "evaluation/bench_test.json": "424373fb5261e2bcb5d7eb5ae30ba10389429fcd9848b221675c075ca7df9c04",
+  "evaluation/bench_blind.json": "7771ac43635b8de5868511793d811e7f3ced0d9df4431f6629ca55dbbe94c57c"
 }

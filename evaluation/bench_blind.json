@@ -1,0 +1,1023 @@
+[
+ {
+  "id": "blind-001",
+  "query": "locked out of a self-managed gitlab, how do i reset the root user's password from the server",
+  "answerable": false,
+  "evidence": null,
+  "sources": []
+ },
+ {
+  "id": "blind-002",
+  "query": "planning to put the sample kiali install on a public url with login turned on. anything I must change first?",
+  "answerable": true,
+  "evidence": "be sure to change the `signing_key` in Kiali's ConfigMap",
+  "sources": [
+   "data/public/istio/integrations/kiali/index.md"
+  ]
+ },
+ {
+  "id": "blind-003",
+  "query": "think the docker-machine CA on a runner manager ran out, how do I check when it expires",
+  "answerable": true,
+  "evidence": "sudo cat /root/.docker/machine/certs/ca.pem | openssl x509 -noout -enddate",
+  "sources": [
+   "data/public/gitlab/CiRunnersServiceCiRunnerJobsApdexSLOViolationSingleShard.md"
+  ]
+ },
+ {
+  "id": "blind-004",
+  "query": "lost my kubeconfig for a self-hosted cluster, where on the control plane can I copy one from",
+  "answerable": true,
+  "evidence": "you can copy it from your Kubernetes control plane's `/etc/kubernetes/admin.conf` directory",
+  "sources": [
+   "data/public/kubernetes/debug/debug-cluster/troubleshoot-kubectl.md",
+   "data/public/kubernetes/troubleshoot-kubectl.md"
+  ]
+ },
+ {
+  "id": "blind-005",
+  "query": "app logs are full of 'connection reset by peer' every time the http health check runs. endpoint returns a really big json. related?",
+  "answerable": true,
+  "evidence": "it will close the connection after reaching the 10KiB limit",
+  "sources": [
+   "data/public/kubernetes/pods/probes.md",
+   "data/public/kubernetes/probes.md"
+  ]
+ },
+ {
+  "id": "blind-006",
+  "query": "command to look at the tls certs a client pod's envoy is actually holding?",
+  "answerable": true,
+  "evidence": "istioctl proxy-config secret <client-pod>.<namespace>",
+  "sources": [
+   "data/internal/istio_mtls_strict_failures.md"
+  ]
+ },
+ {
+  "id": "blind-007",
+  "query": "cloudformation stack is stuck in UPDATE_ROLLBACK_FAILED, how to get out of it",
+  "answerable": false,
+  "evidence": null,
+  "sources": []
+ },
+ {
+  "id": "blind-008",
+  "query": "gitlab runner with the kubernetes executor: how do I allow privileged builds in config.toml",
+  "answerable": false,
+  "evidence": null,
+  "sources": []
+ },
+ {
+  "id": "blind-009",
+  "query": "set up a canary with argo rollouts that aborts by itself when error rate goes up",
+  "answerable": false,
+  "evidence": null,
+  "sources": []
+ },
+ {
+  "id": "blind-010",
+  "query": "need to find which project owns a custom pages domain, whats the rails console command",
+  "answerable": true,
+  "evidence": "domain=PagesDomain.find_by!(domain:\"example.com\")",
+  "sources": [
+   "data/public/gitlab/pages-domain-lookup.md"
+  ]
+ },
+ {
+  "id": "blind-011",
+  "query": "messages keep ending up in the SQS dead letter queue, how do I redrive them to the source queue",
+  "answerable": false,
+  "evidence": null,
+  "sources": []
+ },
+ {
+  "id": "blind-012",
+  "query": "how many months validity does my passport need to travel to japan",
+  "answerable": false,
+  "evidence": null,
+  "sources": []
+ },
+ {
+  "id": "blind-013",
+  "query": "why did rate limiting get its own redis instead of staying on the cache one?",
+  "answerable": true,
+  "evidence": "this was for CPU saturation; the cache instance was peaking at a little over 90% CPU",
+  "sources": [
+   "data/public/gitlab/redis-survival-guide-for-sres.md"
+  ]
+ },
+ {
+  "id": "blind-014",
+  "query": "setting up subuid for the kubelet user, what are the rules for the first uid in the range",
+  "answerable": true,
+  "evidence": "multiple of 65536 and must also be greater than or equal to 65536",
+  "sources": [
+   "data/public/kubernetes/pods/user-namespaces.md",
+   "data/public/kubernetes/user-namespaces.md"
+  ]
+ },
+ {
+  "id": "blind-015",
+  "query": "zoekt node nearly full, ok to just make its PVC bigger by hand?",
+  "answerable": true,
+  "evidence": "PVC size must never be increased manually",
+  "sources": [
+   "data/public/gitlab/ZoektNodeStorageCritical.md"
+  ]
+ },
+ {
+  "id": "blind-016",
+  "query": "suspect packet loss between two GCP zones in prod, is there a console page that shows it",
+  "answerable": true,
+  "evidence": "https://console.cloud.google.com/net-intelligence/performance/dashboard/packet-loss?project=gitlab-production",
+  "sources": [
+   "data/public/gitlab/gcp-network-intelligence.md"
+  ]
+ },
+ {
+  "id": "blind-017",
+  "query": "every container is ready but the pod still shows not Ready. what else can hold it back?",
+  "answerable": true,
+  "evidence": "If the Pod specifies `readinessGates`, all of those custom conditions must also be `True` for the Pod to be `Ready`.",
+  "sources": [
+   "data/public/kubernetes/pod-condition.md",
+   "data/public/kubernetes/pods/pod-condition.md"
+  ]
+ },
+ {
+  "id": "blind-018",
+  "query": "osqueryd is hogging cpu on a prod host, am I allowed to turn it off right now",
+  "answerable": true,
+  "evidence": "it is 100% ok to disable it and investigate later",
+  "sources": [
+   "data/public/gitlab/osquery.md"
+  ]
+ },
+ {
+  "id": "blind-019",
+  "query": "how can i tell from the kube-proxy log whether it's in iptables mode",
+  "answerable": true,
+  "evidence": "the line `Using iptables Proxier` indicates that kube-proxy is running in \"iptables\" mode",
+  "sources": [
+   "data/public/kubernetes/debug-service.md",
+   "data/public/kubernetes/debug/debug-application/debug-service.md"
+  ]
+ },
+ {
+  "id": "blind-020",
+  "query": "deployed skywalking from the istio samples but no traces show up from the mesh",
+  "answerable": true,
+  "evidence": "Istio proxies by default don't send traces to SkyWalking. You will also need to enable the SkyWalking tracing extension provider",
+  "sources": [
+   "data/public/istio/integrations/skywalking/index.md"
+  ]
+ },
+ {
+  "id": "blind-021",
+  "query": "my AuthorizationPolicy should need path /foo AND the right namespace but it lets either one through. how do i fix the yaml",
+  "answerable": true,
+  "evidence": "just remove the extra `-` to make the policy have only 1 rule",
+  "sources": [
+   "data/public/istio/common-problems/security-issues/index.md"
+  ]
+ },
+ {
+  "id": "blind-022",
+  "query": "security wants elliptic curve certs on the sidecars instead of rsa, what do I set",
+  "answerable": true,
+  "evidence": "If you want to change it to ECC, you need to set `ECC_SIGNATURE_ALGORITHM` to `ECDSA`.",
+  "sources": [
+   "data/public/istio/configuration/traffic-management/manage-mesh-certificates/index.md"
+  ]
+ },
+ {
+  "id": "blind-023",
+  "query": "how can a release manager keep post deploy migrations from running on cells?",
+  "answerable": true,
+  "evidence": "PDM execution on Cells can be skipped by setting the `SKIP_RING_PDM_EXECUTION` environment variable to `true`.",
+  "sources": [
+   "data/public/gitlab/post-deployment-migrations.md"
+  ]
+ },
+ {
+  "id": "blind-024",
+  "query": "docker swarm lost its manager quorum after two hosts died, how do I recover the cluster",
+  "answerable": false,
+  "evidence": null,
+  "sources": []
+ },
+ {
+  "id": "blind-025",
+  "query": "build one image for both amd64 and arm64 with buildx and push it",
+  "answerable": false,
+  "evidence": null,
+  "sources": []
+ },
+ {
+  "id": "blind-026",
+  "query": "how to key the CI cache on package-lock.json in .gitlab-ci.yml so it only rebuilds when deps change",
+  "answerable": false,
+  "evidence": null,
+  "sources": []
+ },
+ {
+  "id": "blind-027",
+  "query": "search es exporter is down and logs say HTTP Request failed with code 401. how come it didn't pick up the new password?",
+  "answerable": true,
+  "evidence": "a password rotated on the Elastic side is never re-fetched until someone bumps the version",
+  "sources": [
+   "data/public/gitlab/advanced-search-cluster-metrics.md"
+  ]
+ },
+ {
+  "id": "blind-028",
+  "query": "swapped a TLS cert in the chef data bag and now clients complain about verification, what did I probably get wrong",
+  "answerable": true,
+  "evidence": "Always make sure to take the chained certificate - else you will see cert verify issues later!",
+  "sources": [
+   "data/public/gitlab/chef_vault.md"
+  ]
+ },
+ {
+  "id": "blind-029",
+  "query": "pod with a finalizer has been Terminating for hours and won't go away. what in the cluster could be blocking it?",
+  "answerable": true,
+  "evidence": "check if your cluster has any ValidatingWebhookConfiguration or MutatingWebhookConfiguration that target `UPDATE` operations for `pods` resources",
+  "sources": [
+   "data/public/kubernetes/debug-pods.md",
+   "data/public/kubernetes/debug/debug-application/debug-pods.md"
+  ]
+ },
+ {
+  "id": "blind-030",
+  "query": "ALB targets are all unhealthy because the app returns 404 on / , health endpoint lives on another path. how do I repoint the check from the aws cli?",
+  "answerable": true,
+  "evidence": "aws elbv2 modify-target-group \\ --target-group-arn <target-group-arn> \\ --health-check-path \"/healthz\"",
+  "sources": [
+   "data/internal/aws_network_load_balancer_unhealthy_hosts.md"
+  ]
+ },
+ {
+  "id": "blind-031",
+  "query": "explain the lbw rule in cricket when the ball pitches outside leg",
+  "answerable": false,
+  "evidence": null,
+  "sources": []
+ },
+ {
+  "id": "blind-032",
+  "query": "how often should I run nodetool repair on our cassandra ring and is it safe during peak",
+  "answerable": false,
+  "evidence": null,
+  "sources": []
+ },
+ {
+  "id": "blind-033",
+  "query": "one disk dropped out of a linux software raid 1, steps to swap it with mdadm?",
+  "answerable": false,
+  "evidence": null,
+  "sources": []
+ },
+ {
+  "id": "blind-034",
+  "query": "got paged that a single gitaly node stopped taking traffic, but its log file is still scrolling with new lines. real or not?",
+  "answerable": true,
+  "evidence": "Checking the log file for new log entries (e.g. tail -f /var/opt/gitlab/gitaly/current), if there are then it's a false-positive alert.",
+  "sources": [
+   "data/public/gitlab/GitalyServiceGoserverTrafficCessationSingleNode.md"
+  ]
+ },
+ {
+  "id": "blind-035",
+  "query": "ambient mesh with lots of remote clusters, istiod memory keeps climbing. will adding more istiod replicas help",
+  "answerable": true,
+  "evidence": "horizontally scaling the control plane will not help, as each control plane instance maintains a complete cache of remote services",
+  "sources": [
+   "data/public/istio/deployment/ambient-mc-perf/index.md"
+  ]
+ },
+ {
+  "id": "blind-036",
+  "query": "jenkins agent keeps showing offline after the controller upgrade, how do I reconnect it",
+  "answerable": false,
+  "evidence": null,
+  "sources": []
+ },
+ {
+  "id": "blind-037",
+  "query": "java app pod keeps dying with 137 but the node itself looks fine. which jvm flag should I set?",
+  "answerable": true,
+  "evidence": "For JVM applications: set `-XX:MaxRAMPercentage=75.0` or `-Xmx` explicitly.",
+  "sources": [
+   "data/internal/kubernetes_oom_killed.md"
+  ]
+ },
+ {
+  "id": "blind-038",
+  "query": "istio-proxy is a distroless image so exec gives me no shell, what command gets me a debug session next to it",
+  "answerable": true,
+  "evidence": "kubectl debug --image istio/base --target istio-proxy -it",
+  "sources": [
+   "data/public/istio/configuration/security/harden-docker-images/index.md"
+  ]
+ },
+ {
+  "id": "blind-039",
+  "query": "multicluster mesh: how do I stop one service's requests from going over to the other cluster",
+  "answerable": true,
+  "evidence": "mark hostnames or wildcards as `clusterLocal`",
+  "sources": [
+   "data/public/istio/configuration/traffic-management/multicluster/index.md"
+  ]
+ },
+ {
+  "id": "blind-040",
+  "query": "how do I make an init container stay up for the whole life of the pod, like a proper sidecar",
+  "answerable": true,
+  "evidence": "specify `restartPolicy: Always` for init containers",
+  "sources": [
+   "data/public/kubernetes/_index.md",
+   "data/public/kubernetes/pods/_index.md"
+  ]
+ },
+ {
+  "id": "blind-041",
+  "query": "runner autoscaling graph has a stuck-on-removing line climbing, when does a machine get counted there",
+  "answerable": true,
+  "evidence": "`stuck-on-removing` when we tried to remove a machine 3 times",
+  "sources": [
+   "data/public/gitlab/autoscaling.md"
+  ]
+ },
+ {
+  "id": "blind-042",
+  "query": "browser preflight requests fail through the istio gateway, how do I set a CORS policy on the VirtualService?",
+  "answerable": false,
+  "evidence": null,
+  "sources": []
+ },
+ {
+  "id": "blind-043",
+  "query": "sidekiq quarantine redis shows zero traffic, could that be harmless?",
+  "answerable": true,
+  "evidence": "The shard exists to isolate specific workers, so an empty routing table means zero traffic by design.",
+  "sources": [
+   "data/public/gitlab/MemorystoreRedisSkQuarantineServicePrimaryServerTrafficAbsent.md"
+  ]
+ },
+ {
+  "id": "blind-044",
+  "query": "sidecars stopped getting injected after we put the kube-apiserver behind the corporate http proxy",
+  "answerable": true,
+  "evidence": "Make sure both pod and service CIDRs are not proxied according to `*_proxy` variables.",
+  "sources": [
+   "data/public/istio/common-problems/injection/index.md"
+  ]
+ },
+ {
+  "id": "blind-045",
+  "query": "started a kubectl debug session on a node, where do I find the node's own files",
+  "answerable": true,
+  "evidence": "The root filesystem of the Node will be mounted at `/host`.",
+  "sources": [
+   "data/public/kubernetes/debug-running-pod.md",
+   "data/public/kubernetes/debug/debug-application/debug-running-pod.md",
+   "data/public/kubernetes/debug/debug-cluster/kubectl-node-debug.md",
+   "data/public/kubernetes/kubectl-node-debug.md"
+  ]
+ },
+ {
+  "id": "blind-046",
+  "query": "orbit jetstream redeliveries are all piling up on a single subject, whats the usual cause",
+  "answerable": true,
+  "evidence": "Poison message: a task that fails on every attempt",
+  "sources": [
+   "data/public/gitlab/nats-jetstream.md"
+  ]
+ },
+ {
+  "id": "blind-047",
+  "query": "prometheus has no sidecar and can't scrape a backend in a STRICT namespace, can I open up only the metrics port?",
+  "answerable": true,
+  "evidence": "configure a `PeerAuthentication` port-level exception",
+  "sources": [
+   "data/internal/istio_mtls_strict_failures.md"
+  ]
+ },
+ {
+  "id": "blind-048",
+  "query": "pods can't pull from our private registry, get a 401. how do I create the pull secret and attach it to the service account",
+  "answerable": false,
+  "evidence": null,
+  "sources": []
+ },
+ {
+  "id": "blind-049",
+  "query": "we have a cloud LB and then an nginx in front of the istio gateway, what number goes in numTrustedProxies",
+  "answerable": true,
+  "evidence": "if you have a cloud based Load Balancer and a reverse proxy in front of your Istio gateway, set `numTrustedProxies` to `2`",
+  "sources": [
+   "data/public/istio/configuration/traffic-management/network-topologies/index.md"
+  ]
+ },
+ {
+  "id": "blind-050",
+  "query": "S3 bill is huge, how do I move objects older than 90 days to glacier automatically",
+  "answerable": false,
+  "evidence": null,
+  "sources": []
+ },
+ {
+  "id": "blind-051",
+  "query": "at what disk usage do we add more zoekt nodes, and how many",
+  "answerable": true,
+  "evidence": "**all nodes above 65% disk utilization**, at which point increase replicas by 20% of total",
+  "sources": [
+   "data/public/gitlab/ZoektNodeStorageHigh.md"
+  ]
+ },
+ {
+  "id": "blind-052",
+  "query": "want one central prometheus for a mesh spanning 3 clusters. does every cluster still need its own instance?",
+  "answerable": true,
+  "evidence": "Ensure that a cluster-local Istio Prometheus instance is installed in each cluster.",
+  "sources": [
+   "data/public/istio/configuration/telemetry/monitoring-multicluster-prometheus/index.md"
+  ]
+ },
+ {
+  "id": "blind-053",
+  "query": "always mix these up - which istio resource controls the TLS a sidecar sends out, PeerAuthentication or DestinationRule?",
+  "answerable": true,
+  "evidence": "`DestinationRule` is used to configure what type of TLS traffic the sidecar will send.",
+  "sources": [
+   "data/public/istio/configuration/traffic-management/tls-configuration/index.md"
+  ]
+ },
+ {
+  "id": "blind-054",
+  "query": "why does the api reject a readinessProbe on my init container?",
+  "answerable": true,
+  "evidence": "init containers cannot define readiness distinct from completion",
+  "sources": [
+   "data/public/kubernetes/init-containers.md",
+   "data/public/kubernetes/pods/init-containers.md"
+  ]
+ },
+ {
+  "id": "blind-055",
+  "query": "how do we cap each client at 100 requests per second using envoy global rate limiting in istio",
+  "answerable": false,
+  "evidence": null,
+  "sources": []
+ },
+ {
+  "id": "blind-056",
+  "query": "cronjob didn't run while the control plane was down, which field sets how late it's still allowed to start?",
+  "answerable": false,
+  "evidence": null,
+  "sources": []
+ },
+ {
+  "id": "blind-057",
+  "query": "monstera leaves turning yellow from the bottom up, am I overwatering",
+  "answerable": false,
+  "evidence": null,
+  "sources": []
+ },
+ {
+  "id": "blind-058",
+  "query": "review app for the about.gitlab.com site, MR didn't touch redirects.yml. where does the worker get its redirects from then?",
+  "answerable": true,
+  "evidence": "we just use the `redirects.yml` that lives inside the worker",
+  "sources": [
+   "data/public/gitlab/about-gitlab-com.md"
+  ]
+ },
+ {
+  "id": "blind-059",
+  "query": "native sidecars exit non-zero whenever a pod shuts down and it trips our monitoring. is that a real problem",
+  "answerable": true,
+  "evidence": "exit codes different from `0` (`0` indicates successful exit), for sidecar containers are normal on Pod termination",
+  "sources": [
+   "data/public/kubernetes/pods/sidecar-containers.md",
+   "data/public/kubernetes/sidecar-containers.md"
+  ]
+ },
+ {
+  "id": "blind-060",
+  "query": "df -h says the build box has loads of room but docker still fails with no space left on device??",
+  "answerable": true,
+  "evidence": "inodes can hit 100% even if disk space is free",
+  "sources": [
+   "data/internal/docker_daemon_out_of_space.md"
+  ]
+ },
+ {
+  "id": "blind-061",
+  "query": "which public key do i use to cosign verify an istio 1.30 image",
+  "answerable": true,
+  "evidence": "Use `https://istio.io/misc/istio-key.pub` for older releases.",
+  "sources": [
+   "data/public/istio/best-practices/image-signing-validation/index.md",
+   "data/public/istio/index.md"
+  ]
+ },
+ {
+  "id": "blind-062",
+  "query": "container restarts so fast I can't see why it died. how do i get the output from the run before",
+  "answerable": true,
+  "evidence": "kubectl logs <pod-name> -n <namespace> --previous",
+  "sources": [
+   "data/internal/kubernetes_crashloopbackoff.md"
+  ]
+ },
+ {
+  "id": "blind-063",
+  "query": "etcd is refusing writes with 'mvcc: database space exceeded', how do I get it healthy again",
+  "answerable": false,
+  "evidence": null,
+  "sources": []
+ },
+ {
+  "id": "blind-064",
+  "query": "want requests hitting a service in the remote cluster to land on my laptop while I debug it. whats the command?",
+  "answerable": true,
+  "evidence": "telepresence intercept $SERVICE_NAME --port $LOCAL_PORT:$REMOTE_PORT",
+  "sources": [
+   "data/public/kubernetes/debug/debug-cluster/local-debugging.md",
+   "data/public/kubernetes/local-debugging.md"
+  ]
+ },
+ {
+  "id": "blind-065",
+  "query": "app image has no tools in it. how do I clone the running pod and add an ubuntu container alongside, seeing its processes",
+  "answerable": true,
+  "evidence": "kubectl debug myapp -it --image=ubuntu --share-processes --copy-to=myapp-debug",
+  "sources": [
+   "data/public/kubernetes/debug-running-pod.md",
+   "data/public/kubernetes/debug/debug-application/debug-running-pod.md"
+  ]
+ },
+ {
+  "id": "blind-066",
+  "query": "cancelled a gitea import but its clone is still hammering gitaly. shouldnt it have stopped?",
+  "answerable": true,
+  "evidence": "does not check the import state after it starts, so a clone or fetch in progress keeps loading Gitaly until it finishes",
+  "sources": [
+   "data/public/gitlab/cancel-running-imports.md"
+  ]
+ },
+ {
+  "id": "blind-067",
+  "query": "mysql replica stopped with a duplicate key error, how do I skip that GTID transaction",
+  "answerable": false,
+  "evidence": null,
+  "sources": []
+ },
+ {
+  "id": "blind-068",
+  "query": "set up keycloak as the login provider for self-hosted gitlab",
+  "answerable": false,
+  "evidence": null,
+  "sources": []
+ },
+ {
+  "id": "blind-069",
+  "query": "docker push to ECR says 'no basic auth credentials', how do I log in again",
+  "answerable": false,
+  "evidence": null,
+  "sources": []
+ },
+ {
+  "id": "blind-070",
+  "query": "can I add an ephemeral container with kubectl edit?",
+  "answerable": true,
+  "evidence": "it's not possible to add an ephemeral container using `kubectl edit`",
+  "sources": [
+   "data/public/kubernetes/ephemeral-containers.md",
+   "data/public/kubernetes/pods/ephemeral-containers.md"
+  ]
+ },
+ {
+  "id": "blind-071",
+  "query": "do we have to install the istio cni plugin if we only run sidecars",
+  "answerable": true,
+  "evidence": "The Istio CNI plugin is optional in sidecar mode",
+  "sources": [
+   "data/public/istio/deployment/architecture/cni/index.md"
+  ]
+ },
+ {
+  "id": "blind-072",
+  "query": "my sourdough starter smells like nail polish remover, is it dead?",
+  "answerable": false,
+  "evidence": null,
+  "sources": []
+ },
+ {
+  "id": "blind-073",
+  "query": "HPA drops pods too quickly after a spike and then has to scale right back up. how do I slow down the scale-in?",
+  "answerable": false,
+  "evidence": null,
+  "sources": []
+ },
+ {
+  "id": "blind-074",
+  "query": "prometheus is failing to write its WAL checkpoints, likely culprits?",
+  "answerable": true,
+  "evidence": "Possible issues could be permissions or out of disk space errors.",
+  "sources": [
+   "data/public/gitlab/prometheus-failed-checkpoints.md"
+  ]
+ },
+ {
+  "id": "blind-075",
+  "query": "kubeadm cluster, the apiserver certificate expires next week. how do I renew it?",
+  "answerable": false,
+  "evidence": null,
+  "sources": []
+ },
+ {
+  "id": "blind-076",
+  "query": "lambda p99 is awful because of cold starts, how do I set provisioned concurrency",
+  "answerable": false,
+  "evidence": null,
+  "sources": []
+ },
+ {
+  "id": "blind-077",
+  "query": "how big does the pgbench database get at scale factor 100000",
+  "answerable": true,
+  "evidence": "`-s 100000` will produce ~1.5TB of data",
+  "sources": [
+   "data/public/gitlab/benchmark-database-instance.md"
+  ]
+ },
+ {
+  "id": "blind-078",
+  "query": "why is chlorophyll green and what does it do in photosynthesis",
+  "answerable": false,
+  "evidence": null,
+  "sources": []
+ },
+ {
+  "id": "blind-079",
+  "query": "how do I turn on encryption at rest for Secrets in etcd",
+  "answerable": false,
+  "evidence": null,
+  "sources": []
+ },
+ {
+  "id": "blind-080",
+  "query": "minimum linux kernel for running istio with nftables",
+  "answerable": true,
+  "evidence": "requires Linux kernel version 5.13 or higher",
+  "sources": [
+   "data/public/istio/deployment/platform-requirements/index.md"
+  ]
+ },
+ {
+  "id": "blind-081",
+  "query": "docker compose starts my api before postgres is accepting connections, how do I make it wait",
+  "answerable": false,
+  "evidence": null,
+  "sources": []
+ },
+ {
+  "id": "blind-082",
+  "query": "something keeps triggering istiod config pushes. what do i look for in its logs to see which object changed",
+  "answerable": true,
+  "evidence": "Istiod will log each change like: `Push debounce stable 1 for config Gateway/default/gateway: ..., full=true`.",
+  "sources": [
+   "data/public/istio/configuration/mesh/configuration-scoping/index.md"
+  ]
+ },
+ {
+  "id": "blind-083",
+  "query": "clean up unused images on a containerd node from the shell",
+  "answerable": true,
+  "evidence": "Force garbage collection via crictl crictl rmi --prune",
+  "sources": [
+   "data/internal/kubernetes_node_disk_pressure.md"
+  ]
+ },
+ {
+  "id": "blind-084",
+  "query": "one container's json log grew to 40GB and the container is still running. can i just rm it or is there a safer way",
+  "answerable": true,
+  "evidence": "Safely truncate (do NOT delete) active open log files truncate -s 0 /var/lib/docker/containers/*/*-json.log",
+  "sources": [
+   "data/internal/docker_daemon_out_of_space.md"
+  ]
+ },
+ {
+  "id": "blind-085",
+  "query": "if someone owns the ztunnel on one node, can they impersonate workloads running on other nodes?",
+  "answerable": true,
+  "evidence": "each ztunnel is only authorized to access certificates for workloads running on its node",
+  "sources": [
+   "data/public/istio/deployment/security-model/index.md"
+  ]
+ },
+ {
+  "id": "blind-086",
+  "query": "new frontend is deployed to the bucket but cloudfront still serves the old files, how do I invalidate it",
+  "answerable": false,
+  "evidence": null,
+  "sources": []
+ },
+ {
+  "id": "blind-087",
+  "query": "pod status says Init:1/2, meaning?",
+  "answerable": true,
+  "evidence": "`Init:1/2` indicates that one of two Init Containers has completed successfully",
+  "sources": [
+   "data/public/kubernetes/debug-init-containers.md",
+   "data/public/kubernetes/debug/debug-application/debug-init-containers.md"
+  ]
+ },
+ {
+  "id": "blind-088",
+  "query": "CI queue queries got slow from dead tuples while an index rebuild is running. how do I kill the rebuild?",
+  "answerable": true,
+  "evidence": "Use the `pg_cancel_backend()` function to cancel the ongoing reindexing operation",
+  "sources": [
+   "data/public/gitlab/CiRunnersServiceQueuingQueriesDurationApdexSLOViolation.md"
+  ]
+ },
+ {
+  "id": "blind-089",
+  "query": "rotating the signing key for the artifacts CDN - how long do I wait before putting the new one in vault",
+  "answerable": true,
+  "evidence": "Wait at least 15 minutes which is the maximum lifetime of signed URLs generated by Artifacts",
+  "sources": [
+   "data/public/gitlab/artifacts-cdn.md"
+  ]
+ },
+ {
+  "id": "blind-090",
+  "query": "container exits with 139, what should I be checking",
+  "answerable": true,
+  "evidence": "Check architecture compatibility (e.g., amd64 vs arm64) and native shared library versions (`glibc` vs `musl`).",
+  "sources": [
+   "data/internal/kubernetes_crashloopbackoff.md"
+  ]
+ },
+ {
+  "id": "blind-091",
+  "query": "minio lost a drive, how do I trigger healing after replacing it",
+  "answerable": false,
+  "evidence": null,
+  "sources": []
+ },
+ {
+  "id": "blind-092",
+  "query": "how do I give one EKS service account its own IAM role so pods stop using the node role",
+  "answerable": false,
+  "evidence": null,
+  "sources": []
+ },
+ {
+  "id": "blind-093",
+  "query": "in the packages router analytics dataset which column tells me if a request was already migrated",
+  "answerable": true,
+  "evidence": "**double2**: Migration status (1 = migrated, 0 = not migrated)",
+  "sources": [
+   "data/public/gitlab/cloudflare-worker-analytics-engine.md"
+  ]
+ },
+ {
+  "id": "blind-094",
+  "query": "can prometheus scrape an app that already terminates its own TLS when the mesh is in strict mtls?",
+  "answerable": true,
+  "evidence": "`STRICT` mode is not supported, as Prometheus would need to send two layers of TLS which it cannot do.",
+  "sources": [
+   "data/public/istio/integrations/prometheus/index.md"
+  ]
+ },
+ {
+  "id": "blind-095",
+  "query": "mesh is rejecting calls because too many requests are queued to one upstream. which settings do I raise?",
+  "answerable": true,
+  "evidence": "Tune `maxConnections` and `maxPendingRequests` in the `DestinationRule.spec.trafficPolicy.connectionPool`.",
+  "sources": [
+   "data/internal/istio_503_service_unavailable.md"
+  ]
+ },
+ {
+  "id": "blind-096",
+  "query": "abusive site on gitlab.io eating all our pages capacity, do I block it in cloudflare or somewhere else",
+  "answerable": true,
+  "evidence": "GitLab Pages is not fronted by Cloudflare, so this HAProxy-based blocking is the right tool",
+  "sources": [
+   "data/public/gitlab/block-pages-domain.md"
+  ]
+ },
+ {
+  "id": "blind-097",
+  "query": "envoy access log shows UO next to the 503, what does that stand for",
+  "answerable": true,
+  "evidence": "`UO` = Upstream Overflow (circuit breaker tripped)",
+  "sources": [
+   "data/internal/istio_503_service_unavailable.md"
+  ]
+ },
+ {
+  "id": "blind-098",
+  "query": "which directory on a gitaly box holds the repos",
+  "answerable": true,
+  "evidence": "All repositories are stored at `/var/opt/gitlab/git-data/repositories`",
+  "sources": [
+   "data/public/gitlab/access-repository-through-teleport.md"
+  ]
+ },
+ {
+  "id": "blind-099",
+  "query": "customer imported a project from a git url and none of their issues came across, is that a bug",
+  "answerable": true,
+  "evidence": "this method imports only the repository; issues and merge requests are not imported",
+  "sources": [
+   "data/public/gitlab/repository-by-url.md"
+  ]
+ },
+ {
+  "id": "blind-100",
+  "query": "pull mirror on a repo with huge LFS objects never completes, the job just vanishes after about a day. why?",
+  "answerable": true,
+  "evidence": "the time to download LFS files exceeds 24 hours, and results in the job eventually being removed as stale",
+  "sources": [
+   "data/public/gitlab/pull-mirroring-timeout-with-large-lfs-files.md"
+  ]
+ },
+ {
+  "id": "blind-101",
+  "query": "does running a container privileged cancel out the other securityContext options I set",
+  "answerable": true,
+  "evidence": "Privileged mode overrides many of the other security settings in the `securityContext`.",
+  "sources": [
+   "data/public/kubernetes/advanced-pod-config.md",
+   "data/public/kubernetes/pods/advanced-pod-config.md"
+  ]
+ },
+ {
+  "id": "blind-102",
+  "query": "GitalyAdaptiveLimiterBackoff just fired, are users being hurt already?",
+  "answerable": true,
+  "evidence": "it is an early warning signal with no user impact yet",
+  "sources": [
+   "data/public/gitlab/GitalyAdaptiveLimiterBackoff.md"
+  ]
+ },
+ {
+  "id": "blind-103",
+  "query": "brief 503s every time we roll out a new subset. do I apply the DestinationRule or the VirtualService first?",
+  "answerable": true,
+  "evidence": "Update `DestinationRules` to add a new subset first, before updating any `VirtualServices` that use it.",
+  "sources": [
+   "data/public/istio/best-practices/traffic-management/index.md"
+  ]
+ },
+ {
+  "id": "blind-104",
+  "query": "what error percentage sets off the duo workflow checkpoint errors alert?",
+  "answerable": true,
+  "evidence": "This metric measures the error rate of checkpoint operations (4xx and 5xx errors), expressed as a percentage (0-100%). - The SLO threshold is 5% error rate",
+  "sources": [
+   "data/public/gitlab/DuoWorkflowSvcServiceCheckpointErrorsErrorSLOViolation.md"
+  ]
+ },
+ {
+  "id": "blind-105",
+  "query": "windows node cant reach a NodePort on itself but other machines can, did we misconfigure something?",
+  "answerable": true,
+  "evidence": "Local NodePort access from the node itself fails. This is a known limitation.",
+  "sources": [
+   "data/public/kubernetes/debug/debug-cluster/windows.md",
+   "data/public/kubernetes/windows.md"
+  ]
+ },
+ {
+  "id": "blind-106",
+  "query": "turned on setHostnameAsFQDN and now a pod with a long name is stuck in ContainerCreating",
+  "answerable": true,
+  "evidence": "If a Pod enables this feature and its FQDN is longer than 64 character, it will fail to start.",
+  "sources": [
+   "data/public/kubernetes/pod-hostname.md",
+   "data/public/kubernetes/pods/pod-hostname.md"
+  ]
+ },
+ {
+  "id": "blind-107",
+  "query": "how do I tune a guitar to drop D without a tuner",
+  "answerable": false,
+  "evidence": null,
+  "sources": []
+ },
+ {
+  "id": "blind-108",
+  "query": "how do I see how much memory each container inside one pod is using right now",
+  "answerable": true,
+  "evidence": "kubectl top pod <pod-name> -n <namespace> --containers",
+  "sources": [
+   "data/internal/kubernetes_oom_killed.md"
+  ]
+ },
+ {
+  "id": "blind-109",
+  "query": "added more hot tier nodes to the logging elasticsearch but ingest is no faster. what's holding it back?",
+  "answerable": true,
+  "evidence": "the number of instances being leveraged to ingest data will still be bottlenecked by the number of shards for indices",
+  "sources": [
+   "data/public/gitlab/scaling.md"
+  ]
+ },
+ {
+  "id": "blind-110",
+  "query": "a pod dumped huge temp files into its emptyDir and filled the node. quickest way to stop it?",
+  "answerable": true,
+  "evidence": "kubectl scale deployment <rogue-deployment> -n <namespace> --replicas=0",
+  "sources": [
+   "data/internal/kubernetes_node_disk_pressure.md"
+  ]
+ },
+ {
+  "id": "blind-111",
+  "query": "loki queries fail with 'too many outstanding requests', which limits do I tune",
+  "answerable": false,
+  "evidence": null,
+  "sources": []
+ },
+ {
+  "id": "blind-112",
+  "query": "how long does nginx ingress wait on a slow backend by default before giving up",
+  "answerable": true,
+  "evidence": "exceed the default 60-second Nginx `proxy-read-timeout`",
+  "sources": [
+   "data/internal/kubernetes_ingress_504_gateway_timeout.md"
+  ]
+ },
+ {
+  "id": "blind-113",
+  "query": "15 year vs 30 year mortgage, which costs less interest overall",
+  "answerable": false,
+  "evidence": null,
+  "sources": []
+ },
+ {
+  "id": "blind-114",
+  "query": "checkout throws a few 504s on every rollout, looks like old pods get killed mid request. how do we stop that",
+  "answerable": true,
+  "evidence": "Add `preStop` hook to delay pod shutdown until Ingress drops the IP from the routing table",
+  "sources": [
+   "data/internal/kubernetes_ingress_504_gateway_timeout.md"
+  ]
+ },
+ {
+  "id": "blind-115",
+  "query": "what should vm.swappiness be on a database server and how do i make it stick after reboot",
+  "answerable": false,
+  "evidence": null,
+  "sources": []
+ },
+ {
+  "id": "blind-116",
+  "query": "dynamodb is throwing ProvisionedThroughputExceededException on one hot partition key, what do we do",
+  "answerable": false,
+  "evidence": null,
+  "sources": []
+ },
+ {
+  "id": "blind-117",
+  "query": "kube-apiserver audit webhook is dropping events, whats the default buffer size",
+  "answerable": true,
+  "evidence": "If the rate of incoming events overflows the buffer, events are dropped. The default value is 10000.",
+  "sources": [
+   "data/public/kubernetes/audit.md",
+   "data/public/kubernetes/debug/debug-cluster/audit.md"
+  ]
+ },
+ {
+  "id": "blind-118",
+  "query": "how to run the docker daemon rootless for a normal user on ubuntu",
+  "answerable": false,
+  "evidence": null,
+  "sources": []
+ },
+ {
+  "id": "blind-119",
+  "query": "can you castle in chess if the rook is under attack but the king isn't",
+  "answerable": false,
+  "evidence": null,
+  "sources": []
+ },
+ {
+  "id": "blind-120",
+  "query": "should the endpoint our load balancer polls also check that the database is up?",
+  "answerable": true,
+  "evidence": "`/healthz` endpoint that does not query downstream databases on every health check ping",
+  "sources": [
+   "data/internal/aws_network_load_balancer_unhealthy_hosts.md"
+  ]
+ }
+]
