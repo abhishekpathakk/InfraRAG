@@ -66,6 +66,7 @@ def load_and_chunk_documents(data_dir: Path) -> list[DocumentChunk]:
         chunks = chunker.chunk_markdown_file(file_path=file_path, source=source, doc_type=doc_type)
         all_chunks.extend(chunks)
 
+    all_chunks = dedupe_chunks(all_chunks)
     console.print(f"[bold green]Parsed {len(all_chunks)} chunks across corpus.[/bold green]")
     return all_chunks
 
@@ -91,15 +92,7 @@ def embed_chunks_with_checkpoint(
                 cached_embeddings = json.load(f)
             console.print(f"[bold green]Resuming from JSON checkpoint: {len(cached_embeddings)} chunks already embedded.[/bold green]")
         except Exception as e:
-            console.print(f"[yellow]Warning: Could not read JSON checkpoint ({e}), trying legacy fallback.[/yellow]")
-    elif checkpoint_file.exists():
-        try:
-            import pickle
-            with open(checkpoint_file, "rb") as f:
-                cached_embeddings = pickle.load(f)
-            console.print(f"[bold green]Resuming from legacy pickle checkpoint: {len(cached_embeddings)} chunks already embedded.[/bold green]")
-        except Exception as e:
-            console.print(f"[yellow]Warning: Could not read legacy checkpoint ({e}), starting fresh.[/yellow]")
+            console.print(f"[yellow]Warning: Could not read JSON checkpoint ({e}), starting fresh.[/yellow]")
 
     # Keyed by text, because an edited runbook keeps its chunk IDs
     keys = [hashlib.sha256(c.content.encode("utf-8")).hexdigest() for c in chunks]

@@ -1963,3 +1963,4 @@ A second run without the pages shows what they change:
 - **UI:** the Streamlit app has a theme, clickable examples, a source filter and sources grouped by file.
 
 **Trade-offs:** a product list needs upkeep, but it blocked no good answer in 346. Five passages find more, but there is more to read.
+- **Keyword filter loosened after the v4 run:** a passage needed up to 3 words from the question to be quoted, and now needs 1. On 346 old answerable questions evidence shown went from 239 to 240, and wrong answers did not rise. The v4 results above were measured before this change.

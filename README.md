@@ -29,7 +29,7 @@ Bedrock can write the answers instead, but that path has not been tested live.
 | Correctly refused unanswerable questions | 23/45 | 43/45 |
 | Right passage in the top 5 | 106/124 | 107/124 |
 | Truthfulness (-1 to +1) | 0.343 | 0.663 |
-| Median latency on a laptop | 10 ms | 233 ms |
+| Median latency on a laptop | 10 ms | 243 ms |
 <!-- results:end -->
 
 **These questions are no longer unseen:** they helped choose the latest settings. On the newest blind set, run

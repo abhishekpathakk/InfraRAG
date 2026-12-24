@@ -206,8 +206,7 @@ class ExtractiveProvider(BaseLLMProvider):
 
     def _passages(self, words: set[str], chunks: list[tuple[DocumentChunk, float]]) -> list[str]:
         """Quotes passages best first. They share one length budget, so the best is trimmed last."""
-        min_overlap = 3 if len(words) >= 6 else (2 if len(words) >= 4 else 1)
-        relevant = [(c, score) for c, score in chunks if len(words & content_words(c.content)) >= min_overlap]
+        relevant = [(c, score) for c, score in chunks if words & content_words(c.content)]
         best_score = max((score for _, score in relevant), default=0.0)
         cutoff = min(best_score, MIN_PASSAGE_SCORE)
 
