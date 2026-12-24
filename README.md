@@ -6,7 +6,7 @@
 [![AWS Bedrock](https://img.shields.io/badge/AWS-Amazon%20Bedrock%20(Optional)-orange.svg)](https://aws.amazon.com/bedrock/)
 [![Terraform](https://img.shields.io/badge/IaC-Terraform-purple.svg)](https://www.terraform.io/)
 
-InfraRAG answers DevOps and SRE questions from 821 runbooks (Kubernetes, Istio, GitLab and internal
+InfraRAG answers DevOps and SRE questions from 1,133 runbooks and pages (Kubernetes, Istio, GitLab and internal
 guides) and cites the passage it used. When the runbooks do not hold the answer, it says so. It runs
 locally at no cost and can be deployed to AWS Lambda.
 
@@ -83,7 +83,7 @@ Other ways to use it:
 ```mermaid
 flowchart LR
     subgraph Index
-        D[821 Markdown files] --> C[Chunker<br/>whole blocks, max 400 tokens]
+        D[1,133 Markdown files] --> C[Chunker<br/>whole blocks, max 400 tokens]
         C --> E[BGE-small vectors + BM25]
     end
     subgraph Query
@@ -107,7 +107,7 @@ different model fails.
 
 | Decision | Why |
 |---|---|
-| Exact in-memory search, no vector database | Searching about 8,000 vectors takes milliseconds. A managed vector store has a monthly cost even when idle. |
+| Exact in-memory search, no vector database | Searching about 12,500 vectors takes milliseconds. A managed vector store has a monthly cost even when idle. |
 | Cross-encoder decides when to refuse | Cosine scores do not separate the cases: nonsense text scored 0.64 and real questions started at 0.70. |
 | Chunks capped at 400 tokens | BGE-small ignores text after 512 tokens. |
 | Quoting instead of generating by default | It is free, and commands reach the reader exactly as written. The cost is longer, less direct answers. |
@@ -156,7 +156,7 @@ The code and the internal runbooks are licensed under [Apache 2.0](LICENSE). The
 Sources are listed in [SOURCES.md](SOURCES.md). The upstream commits were not recorded.
 
 1. **`internal`** ([data/internal/](data/internal/)): 10 sample runbooks written for this project (OOMKilled, CrashLoopBackOff, NodeDiskPressure, 504 Timeout, Istio 503 UF/UC, STRICT mTLS bypass, Docker out-of-space, AWS NLB unhealthy hosts, AWS RDS storage and snapshots, and this RAG pipeline). Licensed under [Apache 2.0](LICENSE).
-2. **`kubernetes`** ([data/public/kubernetes/](data/public/kubernetes/)): 69 Markdown files (37 distinct; the rest are copies in subfolders) from [kubernetes/website](https://github.com/kubernetes/website). Licensed under [CC BY 4.0](licenses/kubernetes-website-CC-BY-4.0.txt).
+2. **`kubernetes`** ([data/public/kubernetes/](data/public/kubernetes/)): 381 pages (the Tasks and Concepts sections, converted to plain Markdown by `scripts/fetch_kubernetes_docs.py`) from [kubernetes/website](https://github.com/kubernetes/website). Licensed under [CC BY 4.0](licenses/kubernetes-website-CC-BY-4.0.txt).
 3. **`istio`** ([data/public/istio/](data/public/istio/)): 71 Markdown docs from [istio/istio.io](https://github.com/istio/istio.io). Licensed under [Apache 2.0](licenses/istio-io-Apache-2.0.txt).
 4. **`gitlab`** ([data/public/gitlab/](data/public/gitlab/)): 671 Markdown production runbooks from [gitlab-com/runbooks](https://gitlab.com/gitlab-com/runbooks). Licensed under the [MIT License](licenses/gitlab-runbooks-MIT.txt).
 

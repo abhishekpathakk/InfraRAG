@@ -1963,3 +1963,7 @@ A second run without the pages shows what they change:
 - **UI:** the Streamlit app has a theme, clickable examples, a source filter and sources grouped by file.
 
 **Trade-offs:** a product list needs upkeep, but it blocked no good answer in 346. Five passages find more, but there is more to read.
+
+### Branch `feat/kubernetes-pages`
+
+- Loads the 381 Kubernetes pages described above. **They failed the ship rule** and wait for a decision. The index has 12,511 passages instead of 8,080.
