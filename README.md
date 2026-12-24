@@ -17,24 +17,24 @@ Bedrock can write the answers instead, but that path has not been tested live.
 
 ### Results
 
-120 blind questions (80 answerable, 40 not), scored end to end at the default settings:
+169 blind questions (124 answerable, 45 not), scored end to end at the default settings:
 
 <!-- results:start -->
 | Metric | Earlier pipeline | Current pipeline |
 |---|---|---|
-| **Answer text shows the evidence** | 19/80 | 43/80 |
-| Answer cites a passage holding the evidence | 41/80 | 46/80 |
-| Answered, but cited only other passages | 29/80 | 20/80 |
-| Refused a question it could have answered | 10/80 | 14/80 |
-| Correctly refused unanswerable questions | 27/40 | 32/40 |
-| Right passage in the top 5 | 60/80 | 64/80 |
-| Truthfulness (-1 to +1) | 0.217 | 0.417 |
-| Median latency on a laptop | 10 ms | 235 ms |
+| **Answer text shows the evidence** | 45/124 | 70/124 |
+| Answer cites a passage holding the evidence | 74/124 | 71/124 |
+| Answered, but cited only other passages | 39/124 | 34/124 |
+| Refused a question it could have answered | 11/124 | 19/124 |
+| Correctly refused unanswerable questions | 23/45 | 41/45 |
+| Right passage in the top 5 | 92/124 | 93/124 |
+| Truthfulness (-1 to +1) | 0.213 | 0.438 |
+| Median latency on a laptop | 10 ms | 230 ms |
 <!-- results:end -->
 
-**Known weaknesses:** it misses most of its own quality targets on this set. Three in ten answers cite
-only the wrong passages, 8 of 40 unanswerable questions still get an answer, and "high" confidence was
-right in 33 of 47 answers, so check the cited passage before acting. The questions were written by an
+**Known weaknesses:** it misses most of its own quality targets on this set. One in three answers cites
+only the wrong passages, 4 of 45 unanswerable questions still get an answer, and "high" confidence was
+right in 52 of 77 answers, so check the cited passage before acting. The questions were written by an
 AI model that saw only the corpus. Method, targets and limits: [docs/RAG_BENCHMARK.md](docs/RAG_BENCHMARK.md).
 
 The deployed AWS endpoint still runs the earlier pipeline.

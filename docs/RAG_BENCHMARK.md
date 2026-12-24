@@ -8,7 +8,7 @@ python evaluation/benchmark.py --split dev            # tune against this
 python evaluation/benchmark.py --split test --check   # the CI gate
 
 # Once only, after the set is frozen with a git tag. Never tune against it.
-python evaluation/benchmark.py --split blind_v2 --output evaluation/benchmark_report.json
+python evaluation/benchmark.py --split blind_v3 --output evaluation/benchmark_report.json
 python scripts/sync_readme_metrics.py                 # rebuilds the tables here and in the README
 ```
 
@@ -53,26 +53,26 @@ The targets are this project's own. The sources above define the metrics, not th
 is held to it too. `scripts/sync_readme_metrics.py` writes this section from the benchmark reports.
 
 <!-- results:start -->
-### `bench_blind_v2.json`
+### `bench_blind_v3.json`
 
 | Area | Metric | Target | Result | 95% interval | Verdict |
 |---|---|---|---|---|---|
-| Answers | **Answer text shows the evidence** | at least 75% | 53.8% (43/80) | 42.9% to 64.3% | **missed** |
-| Answers | Cites a passage holding the evidence ("correct") | at least 75% | 57.5% (46/80) | 46.6% to 67.7% | **missed** |
-| Answers | Precision when answering | at least 90% | 69.7% (46/66) | 57.8% to 79.4% | **missed** |
-| Refusal | Negative rejection | at least 90% | 80.0% (32/40) | 65.2% to 89.5% | **missed** |
-| Overall | Truthfulness | at least 0.70 | 0.417 | - | **missed** |
-| Retrieval | Recall@5 | at least 85% | 80.0% (64/80) | 70.0% to 87.3% | **missed** |
-| Retrieval | nDCG@10 | at least 0.75 | 0.645 | - | **missed** |
-| Speed | p95 latency on a laptop | under 1000 ms | 322 ms | - | met |
+| Answers | **Answer text shows the evidence** | at least 75% | 56.5% (70/124) | 47.7% to 64.9% | **missed** |
+| Answers | Cites a passage holding the evidence ("correct") | at least 75% | 57.3% (71/124) | 48.5% to 65.6% | **missed** |
+| Answers | Precision when answering | at least 90% | 67.6% (71/105) | 58.2% to 75.8% | **missed** |
+| Refusal | Negative rejection | at least 90% | 91.1% (41/45) | 79.3% to 96.5% | met |
+| Overall | Truthfulness | at least 0.70 | 0.438 | - | **missed** |
+| Retrieval | Recall@5 | at least 85% | 75.0% (93/124) | 66.7% to 81.8% | **missed** |
+| Retrieval | nDCG@10 | at least 0.75 | 0.685 | - | **missed** |
+| Speed | p95 latency on a laptop | under 1000 ms | 332 ms | - | met |
 
 | Confidence | Questions | Answered | Answer text shows the evidence | Cites the right passage |
 |---|---|---|---|---|
-| high | 47 | 47 | 30/47 | 33/47 |
-| medium | 27 | 27 | 13/27 | 13/27 |
-| low | 46 | 0 | 0/0 | 0/0 |
+| high | 77 | 77 | 51/77 | 52/77 |
+| medium | 32 | 32 | 19/32 | 19/32 |
+| low | 60 | 0 | 0/0 | 0/0 |
 
-Wrongly refused questions whose evidence was among the related passages: 8/14. Rightly refused questions that still showed related passages: 12/32.
+Wrongly refused questions whose evidence was among the related passages: 11/19. Rightly refused questions that still showed related passages: 21/41.
 
 ### `bench_blind.json`
 
@@ -98,7 +98,8 @@ Active sets:
 |---|---|---|
 | `bench_dev.json` | 25 answerable, 18 unanswerable | Tuning. |
 | `bench_test.json` | 37 answerable, 26 unanswerable | The CI gate. Written by the author of the pipeline changes, before those changes. |
-| `bench_blind_v2.json` | 80 answerable, 40 unanswerable | **Spent.** The headline result. Written from `data/` alone, before its author read the pipeline, tagged, then run once per pipeline version. |
+| `bench_blind_v3.json` | 124 answerable, 45 unanswerable | **Spent.** The headline result. Its author saw only `data/`. Tagged with a decision rule, then run once per pipeline version. |
+| `bench_blind_v2.json` | 80 answerable, 40 unanswerable | **Spent**, now practice data. Its questions lean towards fixes. Results: `evaluation/benchmark_report_blind_v2.json`. |
 
 Historic sets. They stay in the repository, hash-locked where listed in `frozen_dataset_hashes.json`,
 so that old results can be checked. Do not report new gains from them:
@@ -124,6 +125,9 @@ so that old results can be checked. Do not report new gains from them:
 - No language model writes the answers in offline mode, so this does not measure hallucination.
   Doing that needs a live model and claim-level checking.
 
+- Most unanswerable questions in `bench_blind_v3.json` name a product the runbooks barely mention, which
+  makes them easier to refuse than a missing setting would be.
+
 ## Refusal and confidence rules
 
 Both cutoffs apply to the reranker score of the best passage and were chosen on questions already seen.
@@ -132,5 +136,5 @@ Both cutoffs apply to the reranker score of the best passage and were chosen on 
 - A question with a word that no runbook uses must score at least 0.95 to be answered.
 - "High" confidence means at least 0.95 and no such word. Other answers are "medium".
 
-On the dev set "high" was right 21 times in 22. On the second blind set it was right 33 times in 47, so
+On the dev set "high" was right 21 times in 22. On the later blind sets it was right 33 times in 47 and 52 times in 77, so
 the label separates better answers from worse ones but is not a guarantee.

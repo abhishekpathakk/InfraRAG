@@ -1838,3 +1838,11 @@ GitHub Actions CI Run [40473494328](https://github.com/abhishekpathakk/InfraRAG/
 
 - Added `evaluation/bench_blind_v3.json`: 169 questions (124 answerable, 45 not), SHA-256 `a01fd652`. Its author saw only `data/`. 31 of the 200 questions written were removed by script before any run, because they repeated the wording or evidence of an earlier set.
 - **Decision rule, written before the first run.** `SHOW_FIX_SECTION` also quotes the fix section of the best document. It can only add evidence, so it must earn its length: it ships only if at least 4 more answers show the evidence and the median answer grows by no more than 15%.
+
+### Result: the fix section did not ship
+
+- **Practice (185 answerable, already seen):** 5 more correct answers, all from the second blind set, whose author had been asked to favour questions about fixes.
+- **Third blind set (124 answerable):** added to 22 answers, helped 0. 70 of 124 answers show the evidence either way. The code was removed.
+- **Lesson:** the way one question set was written looked like a weakness of the pipeline. *Analogy:* training for one examiner's favourite topic.
+- **Also tested on practice data and not shipped:** 20 candidates, neighbouring sections in the ranking (no gain), blending search rank with the reranker (about one question). The unknown-word rule was kept, because it raised truthfulness on both halves.
+- **Current pipeline on the third set:** 71/124 correct, 41/45 correct refusals, truthfulness 0.438.
