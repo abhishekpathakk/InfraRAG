@@ -1934,3 +1934,32 @@ The candidate replaces 69 Kubernetes files with 381 pages from the official Task
 
 - **Tried and dropped:** product names learned from capital letters, and any rare word missing from the passage. Both also blocked good answers, because "climbing" and "wedged" are rare too.
 - *Analogy:* a librarian who checks that the book is about your car, not only about cars.
+
+### Result: the pages are not shipped
+
+| Rule 3, blind set v4, first run with the pages | Needed | Result |
+| :--- | :--- | :--- |
+| Answerable questions that cite the right passage | 60% | 63.5% (61/96), pass |
+| Unanswerable questions refused | 80% | 73.5% (25/34), **fail** |
+
+A second run without the pages shows what they change:
+
+| Same questions | Without the pages | With the pages |
+| :--- | :--- | :--- |
+| 60 about the new Kubernetes pages, cites the right passage | 7 | 39 |
+| 36 about the other documents, cites the right passage | 22 | 22 |
+| 34 unanswerable, answered wrongly | 7 | 9 |
+
+- **Decision:** the rule was written first, so it stands. The pages are on the branch `feat/kubernetes-pages`.
+- **The rule had a flaw:** it set a fixed refusal rate and did not ask what the current version scores. 7 of the 9 wrong answers happen without the pages too. *Analogy:* failing a new tyre because the engine is weak. The next rule should compare both versions.
+- **What still goes wrong:** seven of the 9 ask for a detail the documents leave out, such as a default value or a limit, and a page on the same topic scores high. The reranker cannot see that the detail is missing.
+
+### Shipped in this phase
+
+- **Third blind set, already seen:** evidence shown 80 to 86 of 124, right passage cited 82 to 88, correct refusals 41 to 43 of 45, truthfulness 0.568 to 0.663. Median latency 233 ms. Cost $0.00.
+- **CI:** now also runs on `feat/**` branches, starts the Lambda image and asks it a question, and fails if fewer than 67% of test answers show the evidence.
+- **Safety:** the web page no longer offers delete or prune commands to copy. The Docker runbook no longer tells people to prune volumes without a warning.
+- **Tests:** added for 9 guards that the reviewer broke without any test failing.
+- **UI:** the Streamlit app has a theme, clickable examples, a source filter and sources grouped by file.
+
+**Trade-offs:** a product list needs upkeep, but it blocked no good answer in 346. Five passages find more, but there is more to read.

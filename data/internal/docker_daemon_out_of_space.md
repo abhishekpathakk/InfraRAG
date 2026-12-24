@@ -34,12 +34,14 @@ Examine reclaimable space across:
 ### 1. Emergency System Prune (Instant Space Reclamation)
 Run deep prune to clean unreferenced images, stopped containers, and build cache:
 ```bash
-# Prune all stopped containers, unused networks, and dangling images
-docker system prune -f --volumes
+# Prune all stopped containers, unused networks, and dangling images. Volumes are kept
+docker system prune -f
 
 # Deep build cache purge (often reclaims 10GB - 50GB in CI hosts)
 docker builder prune -a -f
 ```
+
+**Do not add `--volumes` without checking first.** It deletes the data in unused volumes for good, and a volume whose container is only stopped can count as unused after the prune. List them with `docker volume ls -f dangling=true`.
 
 ### 2. Identify and Purge Runaway Log Files
 Containers without log rotation (`json-file` default) can grow log files indefinitely in `/var/lib/docker/containers/<id>/`:

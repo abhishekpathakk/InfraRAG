@@ -1,7 +1,7 @@
 {
   "split": "blind_v3",
   "dataset_sha256": "a01fd6520579f14f66c883a5ed603701b57a5db280ffe7bc4f9bcc9d29c9589b",
-  "chunks": 8065,
+  "chunks": 8080,
   "threshold": 0.7,
   "generator": "extractive (no LLM)",
   "retrieval": {
@@ -42,19 +42,19 @@
   },
   "end_to_end": {
     "evidence_in_answer": {
-      "pct": 64.5,
-      "n": "80/124",
+      "pct": 69.4,
+      "n": "86/124",
       "ci95": [
-        55.8,
-        72.4
+        60.8,
+        76.8
       ]
     },
     "correct": {
-      "pct": 66.1,
-      "n": "82/124",
+      "pct": 71.0,
+      "n": "88/124",
       "ci95": [
-        57.4,
-        73.9
+        62.4,
+        78.2
       ]
     },
     "false_refusal": {
@@ -66,66 +66,66 @@
       ]
     },
     "precision_when_answering": {
-      "pct": 78.1,
-      "n": "82/105",
+      "pct": 83.8,
+      "n": "88/105",
       "ci95": [
-        69.3,
-        84.9
+        75.6,
+        89.6
       ]
     },
     "negative_rejection": {
-      "pct": 91.1,
-      "n": "41/45",
+      "pct": 95.6,
+      "n": "43/45",
       "ci95": [
-        79.3,
-        96.5
+        85.2,
+        98.8
       ]
     },
-    "truthfulness": 0.568
+    "truthfulness": 0.663
   },
   "by_confidence": {
     "high": {
-      "questions": 77,
-      "answered": 77,
+      "questions": 76,
+      "answered": 76,
       "evidence_in_answer": {
-        "pct": 77.9,
-        "n": "60/77",
+        "pct": 84.2,
+        "n": "64/76",
         "ci95": [
-          67.5,
-          85.7
+          74.4,
+          90.7
         ]
       },
       "cited_right_passage": {
-        "pct": 79.2,
-        "n": "61/77",
+        "pct": 85.5,
+        "n": "65/76",
         "ci95": [
-          68.9,
-          86.8
+          75.9,
+          91.7
         ]
       }
     },
     "medium": {
-      "questions": 32,
-      "answered": 32,
+      "questions": 31,
+      "answered": 31,
       "evidence_in_answer": {
-        "pct": 62.5,
-        "n": "20/32",
+        "pct": 71.0,
+        "n": "22/31",
         "ci95": [
-          45.3,
-          77.1
+          53.4,
+          83.9
         ]
       },
       "cited_right_passage": {
-        "pct": 65.6,
-        "n": "21/32",
+        "pct": 74.2,
+        "n": "23/31",
         "ci95": [
-          48.3,
-          79.6
+          56.8,
+          86.3
         ]
       }
     },
     "low": {
-      "questions": 60,
+      "questions": 62,
       "answered": 0,
       "evidence_in_answer": {
         "pct": null,
@@ -164,17 +164,17 @@
       ]
     },
     "shown_when_rightly_refused": {
-      "pct": 51.2,
-      "n": "21/41",
+      "pct": 53.5,
+      "n": "23/43",
       "ci95": [
-        36.5,
-        65.7
+        38.9,
+        67.5
       ]
     }
   },
   "latency_ms": {
-    "p50": 229.5,
-    "p95": 331.8
+    "p50": 233.3,
+    "p95": 334.7
   },
   "rows": [
     {
@@ -531,8 +531,8 @@
       "answerable": true,
       "rank": 5,
       "refused": false,
-      "grade": -1,
-      "in_answer": false,
+      "grade": 1,
+      "in_answer": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -759,7 +759,7 @@
       "answerable": true,
       "rank": 4,
       "refused": false,
-      "grade": -1,
+      "grade": 1,
       "in_answer": false,
       "confidence": "medium",
       "related": 0,
@@ -1035,8 +1035,8 @@
       "answerable": true,
       "rank": 4,
       "refused": false,
-      "grade": -1,
-      "in_answer": false,
+      "grade": 1,
+      "in_answer": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1119,8 +1119,8 @@
       "answerable": true,
       "rank": 4,
       "refused": false,
-      "grade": -1,
-      "in_answer": false,
+      "grade": 1,
+      "in_answer": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1276,7 +1276,7 @@
       "rank": 2,
       "refused": false,
       "grade": 1,
-      "in_answer": false,
+      "in_answer": true,
       "confidence": "medium",
       "related": 0,
       "in_related": false
@@ -1371,8 +1371,8 @@
       "answerable": true,
       "rank": 4,
       "refused": false,
-      "grade": -1,
-      "in_answer": false,
+      "grade": 1,
+      "in_answer": true,
       "confidence": "medium",
       "related": 0,
       "in_related": false
@@ -1586,11 +1586,11 @@
       "query": "aurora postgres failover took 2 minutes, how do we make it faster",
       "answerable": false,
       "rank": null,
-      "refused": false,
-      "grade": -1,
+      "refused": true,
+      "grade": 1,
       "in_answer": false,
-      "confidence": "medium",
-      "related": 0,
+      "confidence": "low",
+      "related": 3,
       "in_related": false
     },
     {
@@ -2042,11 +2042,11 @@
       "query": "restore a namespace from a velero backup",
       "answerable": false,
       "rank": null,
-      "refused": false,
-      "grade": -1,
+      "refused": true,
+      "grade": 1,
       "in_answer": false,
-      "confidence": "high",
-      "related": 0,
+      "confidence": "low",
+      "related": 3,
       "in_related": false
     },
     {
@@ -2091,8 +2091,8 @@
       "answerable": true,
       "rank": 5,
       "refused": false,
-      "grade": -1,
-      "in_answer": false,
+      "grade": 1,
+      "in_answer": true,
       "confidence": "high",
       "related": 0,
       "in_related": false

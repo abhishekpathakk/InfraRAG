@@ -223,11 +223,11 @@
     "chunk_id": "internal/docker_daemon_out_of_space.md-c3",
     "source_file": "docker_daemon_out_of_space.md",
     "section_title": "1. Emergency System Prune (Instant Space Reclamation)",
-    "content": "[Docker & Containerd Runbook: \"No Space Left on Device\" Incident Triage > 1. Emergency System Prune (Instant Space Reclamation)]\nRun deep prune to clean unreferenced images, stopped containers, and build cache:\n\n```bash\n# Prune all stopped containers, unused networks, and dangling images\ndocker system prune -f --volumes\n\n# Deep build cache purge (often reclaims 10GB - 50GB in CI hosts)\ndocker builder prune -a -f\n```",
+    "content": "[Docker & Containerd Runbook: \"No Space Left on Device\" Incident Triage > 1. Emergency System Prune (Instant Space Reclamation)]\nRun deep prune to clean unreferenced images, stopped containers, and build cache:\n\n```bash\n# Prune all stopped containers, unused networks, and dangling images. Volumes are kept\ndocker system prune -f\n\n# Deep build cache purge (often reclaims 10GB - 50GB in CI hosts)\ndocker builder prune -a -f\n```\n\n**Do not add `--volumes` without checking first.** It deletes the data in unused volumes for good, and a volume whose container is only stopped can count as unused after the prune. List them with `docker volume ls -f dangling=true`.",
     "source": "internal",
     "path": "data/internal/docker_daemon_out_of_space.md",
     "type": "internal",
-    "token_count": 110,
+    "token_count": 172,
     "metadata": {}
   },
   {
@@ -278,7 +278,7 @@
     "chunk_id": "internal/infrarag_rag_pipeline.md-c1",
     "source_file": "infrarag_rag_pipeline.md",
     "section_title": "How the RAG Pipeline Answers a Question",
-    "content": "[RAG Runbook: How the InfraRAG Pipeline Works and How to Fix It > How the RAG Pipeline Answers a Question]\n1. **Chunking:** each Markdown file is split at its headings into passages of up to 400 tokens.\n2. **Embedding:** the BGE-small model turns each passage into a vector, a list of numbers that stands for its meaning.\n3. **Search:** the question is matched by meaning (vectors) and by keywords (BM25). Reciprocal Rank Fusion merges both lists and keeps the best 10 passages.\n4. **Reranking:** the reranker, a cross-encoder model, reads the question with each passage and scores the match from 0 to 1.\n5. **Answer or refuse:** if the best score is at least 0.7, it quotes up to 3 passages with their sources. Otherwise it says \"I don't know\".\n\nThere is no vector database. The index is a set of files in `index_cache/`, searched in memory.",
+    "content": "[RAG Runbook: How the InfraRAG Pipeline Works and How to Fix It > How the RAG Pipeline Answers a Question]\n1. **Chunking:** each Markdown file is split at its headings into passages of up to 400 tokens.\n2. **Embedding:** the BGE-small model turns each passage into a vector, a list of numbers that stands for its meaning.\n3. **Search:** the question is matched by meaning (vectors) and by keywords (BM25). Reciprocal Rank Fusion merges both lists and keeps the best 10 passages.\n4. **Reranking:** the reranker, a cross-encoder model, reads the question with each passage and scores the match from 0 to 1.\n5. **Answer or refuse:** if the best score is at least 0.7, it quotes up to 5 passages with their sources. Otherwise it says \"I don't know\".\n\nThere is no vector database. The index is a set of files in `index_cache/`, searched in memory.",
     "source": "internal",
     "path": "data/internal/infrarag_rag_pipeline.md",
     "type": "internal",
@@ -289,11 +289,11 @@
     "chunk_id": "internal/infrarag_rag_pipeline.md-c2",
     "source_file": "infrarag_rag_pipeline.md",
     "section_title": "Why the RAG Says \"No Answer Found\"",
-    "content": "[RAG Runbook: How the InfraRAG Pipeline Works and How to Fix It > Why the RAG Says \"No Answer Found\"]\nNo passage matched the question well enough. The usual causes are:\n- **Not covered:** no runbook covers the topic. Add one and rebuild the index.\n- **Unknown word:** the question uses a word that is in no runbook, often a product name. The best score must then be at least 0.95.\n- **Too short:** one word, such as `k8s`, says little about what you need. Ask a full question.\n- **Old index:** a runbook was added or changed, but the index was not rebuilt.\n\nLook at the \"Closest runbooks\" list under the refusal, because the right passage is sometimes there.",
+    "content": "[RAG Runbook: How the InfraRAG Pipeline Works and How to Fix It > Why the RAG Says \"No Answer Found\"]\nNo passage matched the question well enough. The usual causes are:\n- **Not covered:** no runbook covers the topic. Add one and rebuild the index.\n- **Unknown word:** the question uses a word that is in no runbook, often a product name. The best score must then be at least 0.95.\n- **Another product:** the question names a product, such as Nomad, that no quoted passage mentions.\n- **Too short:** one word, such as `k8s`, says little about what you need. Ask a full question.\n- **Old index:** a runbook was added or changed, but the index was not rebuilt.\n\nLook at the \"Closest runbooks\" list under the refusal, because the right passage is sometimes there.",
     "source": "internal",
     "path": "data/internal/infrarag_rag_pipeline.md",
     "type": "internal",
-    "token_count": 177,
+    "token_count": 202,
     "metadata": {}
   },
   {

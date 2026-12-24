@@ -15,7 +15,7 @@ By default, InfraRAG quotes the passages it finds and does not write new text. E
 2. **Embedding:** the BGE-small model turns each passage into a vector, a list of numbers that stands for its meaning.
 3. **Search:** the question is matched by meaning (vectors) and by keywords (BM25). Reciprocal Rank Fusion merges both lists and keeps the best 10 passages.
 4. **Reranking:** the reranker, a cross-encoder model, reads the question with each passage and scores the match from 0 to 1.
-5. **Answer or refuse:** if the best score is at least 0.7, it quotes up to 3 passages with their sources. Otherwise it says "I don't know".
+5. **Answer or refuse:** if the best score is at least 0.7, it quotes up to 5 passages with their sources. Otherwise it says "I don't know".
 
 There is no vector database. The index is a set of files in `index_cache/`, searched in memory.
 
@@ -23,6 +23,7 @@ There is no vector database. The index is a set of files in `index_cache/`, sear
 No passage matched the question well enough. The usual causes are:
 - **Not covered:** no runbook covers the topic. Add one and rebuild the index.
 - **Unknown word:** the question uses a word that is in no runbook, often a product name. The best score must then be at least 0.95.
+- **Another product:** the question names a product, such as Nomad, that no quoted passage mentions.
 - **Too short:** one word, such as `k8s`, says little about what you need. Ask a full question.
 - **Old index:** a runbook was added or changed, but the index was not rebuilt.
 

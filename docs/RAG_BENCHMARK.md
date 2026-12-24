@@ -57,22 +57,22 @@ is held to it too. `scripts/sync_readme_metrics.py` writes this section from the
 
 | Area | Metric | Target | Result | 95% interval | Verdict |
 |---|---|---|---|---|---|
-| Answers | **Answer text shows the evidence** | at least 75% | 64.5% (80/124) | 55.8% to 72.4% | **missed** |
-| Answers | Cites a passage holding the evidence ("correct") | at least 75% | 66.1% (82/124) | 57.4% to 73.9% | **missed** |
-| Answers | Precision when answering | at least 90% | 78.1% (82/105) | 69.3% to 84.9% | **missed** |
-| Refusal | Negative rejection | at least 90% | 91.1% (41/45) | 79.3% to 96.5% | met |
-| Overall | Truthfulness | at least 0.70 | 0.568 | - | **missed** |
+| Answers | **Answer text shows the evidence** | at least 75% | 69.4% (86/124) | 60.8% to 76.8% | **missed** |
+| Answers | Cites a passage holding the evidence ("correct") | at least 75% | 71.0% (88/124) | 62.4% to 78.2% | **missed** |
+| Answers | Precision when answering | at least 90% | 83.8% (88/105) | 75.6% to 89.6% | **missed** |
+| Refusal | Negative rejection | at least 90% | 95.6% (43/45) | 85.2% to 98.8% | met |
+| Overall | Truthfulness | at least 0.70 | 0.663 | - | **missed** |
 | Retrieval | Recall@5 | at least 85% | 86.3% (107/124) | 79.1% to 91.3% | met |
 | Retrieval | nDCG@10 | at least 0.75 | 0.783 | - | met |
-| Speed | p95 latency on a laptop | under 1000 ms | 332 ms | - | met |
+| Speed | p95 latency on a laptop | under 1000 ms | 335 ms | - | met |
 
 | Confidence | Questions | Answered | Answer text shows the evidence | Cites the right passage |
 |---|---|---|---|---|
-| high | 77 | 77 | 60/77 | 61/77 |
-| medium | 32 | 32 | 20/32 | 21/32 |
-| low | 60 | 0 | 0/0 | 0/0 |
+| high | 76 | 76 | 64/76 | 65/76 |
+| medium | 31 | 31 | 22/31 | 23/31 |
+| low | 62 | 0 | 0/0 | 0/0 |
 
-Wrongly refused questions whose evidence was among the related passages: 13/19. Rightly refused questions that still showed related passages: 21/41.
+Wrongly refused questions whose evidence was among the related passages: 13/19. Rightly refused questions that still showed related passages: 23/43.
 
 ### `bench_blind.json`
 
@@ -98,7 +98,8 @@ Active sets:
 |---|---|---|
 | `bench_dev.json` | 25 answerable, 18 unanswerable | Tuning. |
 | `bench_test.json` | 37 answerable, 26 unanswerable | The CI gate. Written by the author of the pipeline changes, before those changes. |
-| `bench_blind_v3.json` | 124 answerable, 45 unanswerable | **Spent.** The headline result. Its author saw only `data/`. Tagged with a decision rule, then run once per pipeline version. |
+| `bench_blind_v4.json` | 96 answerable, 34 unanswerable | **Spent.** 60 of its answerable questions are about Kubernetes pages that are not loaded, so only the other 36 and the unanswerable ones are a fair test. Results: `evaluation/benchmark_report_blind_v4.json`. |
+| `bench_blind_v3.json` | 124 answerable, 45 unanswerable | **Spent.** The headline result. Its author saw only `data/`. It later helped choose the number of passages shown, so its latest result is not a blind one. |
 | `bench_blind_v2.json` | 80 answerable, 40 unanswerable | **Spent**, now practice data. Its questions lean towards fixes. Results: `evaluation/benchmark_report_blind_v2.json`. |
 
 Historic sets. They stay in the repository, hash-locked where listed in `frozen_dataset_hashes.json`,
@@ -134,7 +135,8 @@ Both cutoffs apply to the reranker score of the best passage and were chosen on 
 
 - Below 0.7 the pipeline refuses, and lists up to 3 passages scoring at least 0.05 as related reading.
 - A question with a word that no runbook uses must score at least 0.95 to be answered.
+- An answer is refused when the question names a product (`src/products.py`) that no quoted passage names.
 - "High" confidence means at least 0.95, no such word, and more than one meaningful word in the question. Other answers are "medium".
 
-On the dev set "high" was right 21 times in 22. On the later blind sets it was right 33 times in 47 and 61 times in 77, so
+On the dev set "high" was right 21 times in 22. On the later blind sets it was right 33 times in 47 and 61 times in 77 (65 in 76 with the current settings), so
 the label separates better answers from worse ones but is not a guarantee.

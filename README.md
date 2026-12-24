@@ -22,19 +22,23 @@ Bedrock can write the answers instead, but that path has not been tested live.
 <!-- results:start -->
 | Metric | Earlier pipeline | Current pipeline |
 |---|---|---|
-| **Answer text shows the evidence** | 52/124 | 80/124 |
-| Answer cites a passage holding the evidence | 85/124 | 82/124 |
-| Answered, but cited only other passages | 28/124 | 23/124 |
+| **Answer text shows the evidence** | 52/124 | 86/124 |
+| Answer cites a passage holding the evidence | 85/124 | 88/124 |
+| Answered, but cited only other passages | 28/124 | 17/124 |
 | Refused a question it could have answered | 11/124 | 19/124 |
-| Correctly refused unanswerable questions | 23/45 | 41/45 |
+| Correctly refused unanswerable questions | 23/45 | 43/45 |
 | Right passage in the top 5 | 106/124 | 107/124 |
-| Truthfulness (-1 to +1) | 0.343 | 0.568 |
-| Median latency on a laptop | 10 ms | 230 ms |
+| Truthfulness (-1 to +1) | 0.343 | 0.663 |
+| Median latency on a laptop | 10 ms | 233 ms |
 <!-- results:end -->
 
-**Known weaknesses:** it misses its targets for correct answers, precision and truthfulness. About one in
-five answers cites only the wrong passages, 4 of 45 unanswerable questions still get an answer, and "high"
-confidence was right in 61 of 77 answers, so check the cited passage before acting. The questions were
+**These questions are no longer unseen:** they helped choose the latest settings. On the newest blind set, run
+once, results were lower: of the 36 questions its loaded documents cover, 19 answers showed the evidence and 4 cited only
+the wrong passages, and 27 of 34 unanswerable questions were refused.
+
+**Known weaknesses:** it misses its targets for correct answers, precision and truthfulness. "High"
+confidence was right in 65 of 76 answers above, so check the cited passage before acting. It often answers a
+question about a missing detail, such as a default value, from a page on the same topic. The questions were
 written by an AI model that saw only the corpus. Method, targets and limits:
 [docs/RAG_BENCHMARK.md](docs/RAG_BENCHMARK.md).
 
