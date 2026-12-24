@@ -40,8 +40,6 @@ class Settings(BaseSettings):
     # At or above this an answer is "high" confidence. A question using a word the runbooks never
     # use must reach it to be answered at all. Chosen on bench_dev.json.
     HIGH_CONFIDENCE_THRESHOLD: float = 0.95
-    # Also quote the fix section of the best passage's document when no quoted passage is one
-    SHOW_FIX_SECTION: bool = False
     RELATED_THRESHOLD: float = 0.05  # refusals point to passages above this; off-topic ones score near 0
 
     BASE_DIR: Path = ROOT_DIR

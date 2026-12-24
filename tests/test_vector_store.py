@@ -296,17 +296,3 @@ def test_vector_store_safe_npy_serialization():
         assert new_store.bm25.num_docs == 1
 
 
-
-
-def test_fix_section_follows_the_quoted_symptom_and_is_not_repeated():
-    def chunk(path: str, n: int, section: str) -> DocumentChunk:
-        return DocumentChunk(chunk_id=f"{path}-c{n}", source_file=path, path=path, section_title=section, content=section)
-
-    lock = [chunk("lock.md", n, s) for n, s in enumerate(["Resolution of old bug", "Symptoms", "Prefix rules", "Fix"])]
-    plain = chunk("plain.md", 0, "Overview")
-    store = InMemoryVectorStore(dimension=2)
-    store.add_documents([*lock, plain], [[1.0, 0.0]] * 5)
-
-    assert store.fix_section([lock[1]]) == lock[3]  # the next one, and "Prefix" is not a fix heading
-    assert store.fix_section([lock[1], lock[3]]) is None
-    assert store.fix_section([plain]) is None

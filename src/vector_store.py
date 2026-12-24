@@ -73,14 +73,6 @@ def one_slip_away(word: str) -> set[str]:
     return missing | wrong | swapped | doubled
 
 
-# Section headings that announce a remedy rather than a symptom or a cause
-FIX_HEADING = re.compile(
-    r"\b(fix(es|ing)?|resol(ve|ution|utions|ving)|solutions?|mitigat\w+|remed\w+|recover\w*|workarounds?"
-    r"|how to|what to do|steps?|procedure|actions?|repair\w*|restor\w+)\b",
-    re.IGNORECASE,
-)
-
-
 class BM25Index:
     """Lightweight in-memory Okapi BM25 keyword index for DevOps exact-token matching."""
 
@@ -224,10 +216,6 @@ class BaseVectorStore(ABC):
         """Repairs typing slips against the indexed vocabulary, when the store keeps one."""
         return text
 
-    def fix_section(self, quoted: list[DocumentChunk]) -> DocumentChunk | None:
-        """The fix section to show with these passages, best first. None when the store cannot tell."""
-        return None
-
     @abstractmethod
     def save_local(self, directory: str | Path, embedding_model_id: str = "mock") -> None:
         """Persist index and metadata to local disk."""
@@ -315,21 +303,6 @@ class InMemoryVectorStore(BaseVectorStore):
 
     def fix_spelling(self, text: str) -> str:
         return self.bm25.fix_spelling(text)
-
-    def fix_section(self, quoted: list[DocumentChunk]) -> DocumentChunk | None:
-        """The next fix section in the best passage's document, unless one is already quoted.
-
-        Runbooks put symptoms and remedies under separate headings, and a question that describes a
-        symptom matches the symptom section.
-        """
-        best = quoted[0]
-        document = [c for c in self.chunks if c.path == best.path]
-        quoted_ids = {c.chunk_id for c in quoted if c.path == best.path}
-        fixes = [n for n, c in enumerate(document) if FIX_HEADING.search(c.section_title)]
-        if not fixes or any(document[n].chunk_id in quoted_ids for n in fixes):
-            return None
-        position = next(n for n, c in enumerate(document) if c.chunk_id == best.chunk_id)
-        return document[next((n for n in fixes if n > position), fixes[0])]
 
     def _dense_scores(self, query_embedding: list[float]) -> Any:
         """Cosine similarity of the query to every chunk (vectors are unit length).
