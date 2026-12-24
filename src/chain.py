@@ -15,7 +15,7 @@ from typing import Literal
 from src.chunker import MarkdownChunker, dedupe_chunks
 from src.config import settings
 from src.embeddings import BaseEmbeddingProvider, MockEmbeddingProvider, get_embedding_provider
-from src.generator import REFUSAL, BaseLLMProvider, get_llm_provider
+from src.generator import REFUSAL, BaseLLMProvider, get_llm_provider, is_topic
 from src.models import Citation, DocumentChunk, RAGResponse
 from src.reranker import BaseReranker, get_reranker
 from src.retriever import Retriever
@@ -183,7 +183,13 @@ class RAGChain:
         # refusal. This also drops any advice a model appends after "I don't know".
         if REFUSAL.rstrip(".") in answer_text or not citations:
             answer_text, citations, confidence = REFUSAL, [], "low"
-        elif self.reranker and best_score >= settings.HIGH_CONFIDENCE_THRESHOLD and not unknown_words:
+        # The reranker gives any passage about a bare topic nearly full marks, so that is not confidence
+        elif (
+            self.reranker
+            and best_score >= settings.HIGH_CONFIDENCE_THRESHOLD
+            and not unknown_words
+            and not is_topic(query)
+        ):
             confidence = "high"
         else:
             confidence = "medium"

@@ -134,7 +134,7 @@ Both cutoffs apply to the reranker score of the best passage and were chosen on 
 
 - Below 0.7 the pipeline refuses, and lists up to 3 passages scoring at least 0.05 as related reading.
 - A question with a word that no runbook uses must score at least 0.95 to be answered.
-- "High" confidence means at least 0.95 and no such word. Other answers are "medium".
+- "High" confidence means at least 0.95, no such word, and more than one meaningful word in the question. Other answers are "medium".
 
 On the dev set "high" was right 21 times in 22. On the later blind sets it was right 33 times in 47 and 61 times in 77, so
 the label separates better answers from worse ones but is not a guarantee.

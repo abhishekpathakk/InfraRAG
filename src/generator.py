@@ -176,6 +176,11 @@ def quotable_units(text: str) -> list[str]:
     return units
 
 
+def is_topic(query: str) -> bool:
+    """True when a query is one bare word, such as `k8s`, which does not say what the reader wants to know."""
+    return len(content_words(query)) < 2
+
+
 class ExtractiveProvider(BaseLLMProvider):
     """Offline mode: quotes the best passages verbatim. No language model is involved.
 

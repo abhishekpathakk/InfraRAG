@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT_DIR))
 import streamlit as st  # noqa: E402
 from src.chain import RAGChain, create_chain  # noqa: E402
 from src.config import settings  # noqa: E402
+from src.generator import is_topic  # noqa: E402
 from src.models import Citation  # noqa: E402
 
 # Page configuration
@@ -163,6 +164,12 @@ def main():
             st.warning("**Confidence:** MEDIUM. Check the cited passages before acting.")
         else:
             st.error("**Confidence:** LOW. No answer found in the runbooks.")
+
+        if is_topic(user_query):
+            st.info(
+                "That is a topic rather than a question, so these passages only mention it. Ask what you want "
+                "to know, for example: *how do I see why a pod keeps restarting?*"
+            )
 
         st.markdown(response.answer)
 

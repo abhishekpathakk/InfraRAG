@@ -56,3 +56,20 @@ def test_citation_path_sanitization_prevents_host_leak():
     )
     assert c.path == "data/internal/kubernetes_oom_killed.md"
     assert "/Users/" not in c.path
+
+
+def test_one_word_topic_is_never_high_confidence():
+    from src.reranker import BaseReranker
+
+    class Certain(BaseReranker):
+        def score(self, query, passages):
+            return [1.0] * len(passages)
+
+    provider, store = MockEmbeddingProvider(), InMemoryVectorStore()
+    chunk = DocumentChunk(chunk_id="a-c0", source_file="a.md", content="Drain the k8s node before an upgrade.")
+    store.add_documents([chunk], provider.embed_batch([chunk.content]))
+    chain = RAGChain(provider, store, MockLLMProvider(), reranker=Certain())
+
+    assert chain.answer_question("k8s").confidence == "medium"
+    assert chain.answer_question("what is k8s?").confidence == "medium"
+    assert chain.answer_question("drain k8s node").confidence == "high"
