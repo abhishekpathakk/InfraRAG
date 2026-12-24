@@ -77,3 +77,16 @@ variable "lambda_image_digest" {
   default     = ""
 }
 
+variable "enable_ops_agent" {
+  description = "Opt-in toggle for AWS Ops Agent CloudWatch alarms and SNS webhook hooks (default false = $0.00)"
+  type        = bool
+  default     = false
+}
+
+variable "ops_agent_webhook_url" {
+  description = "Optional HTTPS webhook URL for AWS Ops Agent Space notifications"
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+

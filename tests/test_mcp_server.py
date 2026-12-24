@@ -1,0 +1,143 @@
+"""Unit tests for the InfraRAG MCP server (`src/mcp_server.py`)."""
+
+import io
+import json
+from unittest.mock import patch
+
+import pytest
+
+from src.chain import RAGChain
+from src.embeddings import MockEmbeddingProvider
+from src.generator import MockLLMProvider
+from src.mcp_server import handle_jsonrpc_message, search_runbooks
+from src.models import DocumentChunk
+from src.vector_store import FAISSVectorStore
+
+
+def _build_test_chain() -> RAGChain:
+    emb = MockEmbeddingProvider(dimension=1024)
+    store = FAISSVectorStore(dimension=1024)
+    llm = MockLLMProvider()
+    chain = RAGChain(
+        embedding_provider=emb,
+        vector_store=store,
+        llm_provider=llm,
+        min_relevance_threshold=0.25,
+    )
+    chunks = [
+        DocumentChunk(
+            chunk_id="k8s-c1",
+            source_file="kubernetes_crashloopbackoff.md",
+            section_title="Exit Code 137 (OOMKilled)",
+            content="Exit Code 137 means the container exceeded memory limits and was OOMKilled.",
+            source="kubernetes",
+            path="/Users/dev/RAG/data/internal/kubernetes_crashloopbackoff.md",
+            type="internal",
+        ),
+        DocumentChunk(
+            chunk_id="pub-c1",
+            source_file="nginx_504.md",
+            section_title="Gateway Timeout",
+            content="HTTP 504 Gateway Timeout occurs when upstream pods fail to respond in time.",
+            source="nginx",
+            path="data/public/nginx_504.md",
+            type="public",
+        ),
+    ]
+    vectors = emb.embed_batch([c.content for c in chunks])
+    store.add_documents(chunks, vectors)
+    return chain
+
+
+def test_mcp_initialize_and_tools_list():
+    init_resp = handle_jsonrpc_message({"jsonrpc": "2.0", "id": 1, "method": "initialize"})
+    assert init_resp is not None
+    assert init_resp["result"]["serverInfo"]["name"] == "infrarag-mcp"
+
+    list_resp = handle_jsonrpc_message({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
+    assert list_resp is not None
+    tools = list_resp["result"]["tools"]
+    assert len(tools) == 1
+    assert tools[0]["name"] == "search_runbooks"
+
+
+def test_search_runbooks_grounded_and_sanitized_paths(monkeypatch):
+    monkeypatch.delenv("INFRARAG_API_URL", raising=False)
+    chain = _build_test_chain()
+    result = search_runbooks(
+        question="How do I troubleshoot CrashLoopBackOff with Exit Code 137?",
+        type_filter="internal",
+        chain=chain,
+    )
+    assert result["citations"]
+    assert all(c["type"] == "internal" for c in result["citations"])
+    assert all(c["path"].startswith("data/") for c in result["citations"])
+    assert result["metrics"]["estimated_cost_usd"] == 0.0
+
+
+def test_search_runbooks_out_of_domain_refusal(monkeypatch):
+    monkeypatch.delenv("INFRARAG_API_URL", raising=False)
+    chain = _build_test_chain()
+    result = search_runbooks(question="How do I bake a chocolate cake?", chain=chain)
+    assert result["answer"] == "I don't know based on the provided runbooks."
+    assert result["citations"] == []
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"question": ""},
+        {"question": "   "},
+        {"question": "x" * 1001},
+        {"question": "CrashLoopBackOff", "type_filter": "secret"},
+    ],
+)
+def test_search_runbooks_invalid_inputs(kwargs):
+    chain = _build_test_chain()
+    with pytest.raises(ValueError):
+        search_runbooks(chain=chain, **kwargs)
+
+
+def test_mcp_tools_call_error_returns_is_error_true():
+    chain = _build_test_chain()
+    resp = handle_jsonrpc_message(
+        {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "method": "tools/call",
+            "params": {"name": "search_runbooks", "arguments": {"question": ""}},
+        },
+        chain=chain,
+    )
+    assert resp is not None
+    assert resp["result"]["isError"] is True
+
+
+def test_search_runbooks_remote_forwarding(monkeypatch):
+    monkeypatch.setenv("INFRARAG_API_URL", "https://example.execute-api.ap-south-1.amazonaws.com")
+    monkeypatch.setenv("INFRARAG_API_KEY", "test-key")
+    fake_payload = {
+        "query": "Exit Code 137",
+        "answer": "OOMKilled",
+        "confidence": "high",
+        "citations": [{"path": "data/internal/kubernetes_crashloopbackoff.md"}],
+        "metrics": {"estimated_cost_usd": 0.0},
+    }
+
+    class _FakeResp(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+    with patch(
+        "urllib.request.urlopen",
+        return_value=_FakeResp(json.dumps(fake_payload).encode("utf-8")),
+    ) as mock_open:
+        result = search_runbooks(question="Exit Code 137", type_filter="internal")
+
+    assert result["answer"] == "OOMKilled"
+    req = mock_open.call_args.args[0]
+    assert req.full_url.endswith("/ask")
+    assert req.headers.get("X-api-key") == "test-key"

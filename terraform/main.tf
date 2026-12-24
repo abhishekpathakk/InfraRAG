@@ -350,3 +350,79 @@ resource "aws_lambda_permission" "apigw_health" {
   principal     = "apigateway.amazonaws.com"
   source_arn    = "${aws_apigatewayv2_api.http_api.execution_arn}/*/*/health"
 }
+
+# ---------------------------------------------------------------------------
+# Opt-in AWS Ops Agent (formerly AWS DevOps Agent) CloudWatch Alarm Hooks
+# Disabled by default (enable_ops_agent = false) to enforce $0.00 baseline.
+# ---------------------------------------------------------------------------
+resource "aws_sns_topic" "ops_agent_alerts" {
+  count = var.enable_ops_agent ? 1 : 0
+  name  = "${var.project_name}-ops-agent-alerts-${var.environment}"
+}
+
+resource "aws_sns_topic_subscription" "ops_agent_webhook" {
+  count     = var.enable_ops_agent && var.ops_agent_webhook_url != "" ? 1 : 0
+  topic_arn = aws_sns_topic.ops_agent_alerts[0].arn
+  protocol  = "https"
+  endpoint  = var.ops_agent_webhook_url
+}
+
+resource "aws_cloudwatch_metric_alarm" "ask_lambda_errors" {
+  count               = var.enable_ops_agent ? 1 : 0
+  alarm_name          = "${var.project_name}-ask-errors-${var.environment}"
+  alarm_description   = "Triggers AWS Ops Agent investigation on sustained infrarag-ask Lambda errors."
+  comparison_operator = "GreaterThanThreshold"
+  evaluation_periods  = 2
+  metric_name         = "Errors"
+  namespace           = "AWS/Lambda"
+  period              = 300
+  statistic           = "Sum"
+  threshold           = 1
+  treat_missing_data  = "notBreaching"
+
+  dimensions = {
+    FunctionName = aws_lambda_function.ask.function_name
+  }
+
+  alarm_actions = [aws_sns_topic.ops_agent_alerts[0].arn]
+}
+
+resource "aws_cloudwatch_metric_alarm" "ask_lambda_duration" {
+  count               = var.enable_ops_agent ? 1 : 0
+  alarm_name          = "${var.project_name}-ask-duration-${var.environment}"
+  alarm_description   = "Triggers AWS Ops Agent investigation when infrarag-ask p95/avg duration exceeds 5s."
+  comparison_operator = "GreaterThanThreshold"
+  evaluation_periods  = 2
+  metric_name         = "Duration"
+  namespace           = "AWS/Lambda"
+  period              = 300
+  statistic           = "Average"
+  threshold           = 5000
+  treat_missing_data  = "notBreaching"
+
+  dimensions = {
+    FunctionName = aws_lambda_function.ask.function_name
+  }
+
+  alarm_actions = [aws_sns_topic.ops_agent_alerts[0].arn]
+}
+
+resource "aws_cloudwatch_metric_alarm" "apigw_5xx_errors" {
+  count               = var.enable_ops_agent ? 1 : 0
+  alarm_name          = "${var.project_name}-apigw-5xx-${var.environment}"
+  alarm_description   = "Triggers AWS Ops Agent investigation on API Gateway 5xx responses."
+  comparison_operator = "GreaterThanThreshold"
+  evaluation_periods  = 2
+  metric_name         = "5xx"
+  namespace           = "AWS/ApiGateway"
+  period              = 300
+  statistic           = "Sum"
+  threshold           = 1
+  treat_missing_data  = "notBreaching"
+
+  dimensions = {
+    ApiId = aws_apigatewayv2_api.http_api.id
+  }
+
+  alarm_actions = [aws_sns_topic.ops_agent_alerts[0].arn]
+}
