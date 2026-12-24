@@ -1833,3 +1833,8 @@ GitHub Actions CI Run [40473494328](https://github.com/abhishekpathakk/InfraRAG/
 - **The refusal rules were kept as measured.** Changing them after seeing this set would make its numbers describe a pipeline that does not exist.
 - **Reranking one passage at a time** halves CPU work with identical scores. Lambda uses one thread.
 - **The 43-question dev set is too small** to choose rules on. The next step is a larger one, then retrieval, because the right passage is missing from the top 5 for 16 of 80 questions.
+
+### Dataset changelog: `v7.0.0-eval-frozen` (24 December 2026)
+
+- Added `evaluation/bench_blind_v3.json`: 169 questions (124 answerable, 45 not), SHA-256 `a01fd652`. Its author saw only `data/`. 31 of the 200 questions written were removed by script before any run, because they repeated the wording or evidence of an earlier set.
+- **Decision rule, written before the first run.** `SHOW_FIX_SECTION` also quotes the fix section of the best document. It can only add evidence, so it must earn its length: it ships only if at least 4 more answers show the evidence and the median answer grows by no more than 15%.
