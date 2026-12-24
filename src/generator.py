@@ -138,8 +138,8 @@ STOPWORDS = frozenset(
 # Quoted text shared by all passages. Each still gets one whole unit, so commands are never cut
 ANSWER_CHAR_BUDGET = 1500
 OMITTED = "[...]"
-# A passage this far below the best one is background noise, not a second opinion
-MIN_RELATIVE_SCORE = 0.7
+# The reranker's even odds: below this a passage is more likely irrelevant. The best one is always kept.
+MIN_PASSAGE_SCORE = 0.5
 # Istio pages fence their code with shortcodes instead of backticks
 SHORTCODE_FENCE = re.compile(r"\{\{<\s*(/?)\s*(?:text|highlight)\b")
 
@@ -196,7 +196,7 @@ class ExtractiveProvider(BaseLLMProvider):
         min_overlap = 3 if len(words) >= 6 else (2 if len(words) >= 4 else 1)
         relevant = [(c, score) for c, score in chunks if len(words & content_words(c.content)) >= min_overlap]
         best_score = max((score for _, score in relevant), default=0.0)
-        cutoff = min(best_score, MIN_RELATIVE_SCORE * best_score)
+        cutoff = min(best_score, MIN_PASSAGE_SCORE)
 
         passages: list[str] = []
         shown: set[str] = set()

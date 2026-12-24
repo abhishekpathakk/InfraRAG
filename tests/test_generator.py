@@ -51,7 +51,7 @@ def test_best_passage_comes_first_and_gets_the_length_budget():
     assert len(answer) < sum(len(chunk.content) for chunk, _ in chunks)
 
 
-def test_weak_passages_are_dropped_relative_to_the_best():
+def test_passages_below_even_odds_are_dropped():
     strong, close, weak = (make(f"a/{n}.md-c0", f"[{n} > S]\nThe queue is full on {n}.") for n in ("one", "two", "three"))
     _, cited = ask("queue full", (strong, 0.98), (close, 0.8), (weak, 0.2))
     assert cited == ["a/one.md-c0", "a/two.md-c0"]
