@@ -1191,11 +1191,14 @@
     }
 
     function extractRemediationCommand(text) {
-      // Read whole code spans, so prose between two of them is never offered as a command
-      const tools = /\b(kubectl|istioctl|docker|aws|crictl|curl|grep|top|find|truncate)\b/i;
+      // Read whole code spans, so prose between two of them is never offered as a command.
+      // A command starts a line. Error text and prose can mention a tool anywhere else.
+      const tools = /^\s*(?:\$ |sudo )*(kubectl|istioctl|docker|aws|crictl|curl|grep|top|find|truncate)\s+\S/m;
+      // Data loss is never one click away: the reader has to find these in the passage itself
+      const destructive = /\b(delete|prune|rm|rmi|drop|destroy|truncate|terminate|drain|purge|restore|reboot|reset)\b|-delete\b|--force\b/i;
       const spans = [...text.matchAll(/```[^\n]*\n([\s\S]*?)```|`([^`\n]+)`/g)].map(m => m[1] || m[2] || "");
-      const command = spans.find(span => tools.test(span));
-      remediationCmdBody.innerText = command ? command.trim() : "# No CLI command identified in runbook guidance.";
+      const command = spans.find(span => tools.test(span) && !destructive.test(span));
+      remediationCmdBody.innerText = command ? command.trim() : "# No safe command to copy. Read the passage above.";
     }
 
     function copyRemediation() {

@@ -129,7 +129,18 @@ def test_web_page_shows_possible_match_without_related():
 
 def test_web_page_never_offers_prose_as_a_command():
     body = {**_api_body("high"), "answer": "Set `memory` at the top of `limits`."}
-    assert _run_page(body)["elements"]["remediation-cmd-body"]["innerText"].startswith("# No CLI command")
+    assert _run_page(body)["elements"]["remediation-cmd-body"]["innerText"].startswith("# No safe command")
+
+
+@pytest.mark.parametrize("snippet", [
+    "kubectl delete pvc data-0",
+    "kubectl delete statefulset db --cascade=orphan",
+    "docker system prune -f --volumes",
+    "failed to register layer: docker write /usr/lib: no space left on device",
+])
+def test_web_page_never_offers_data_loss_or_error_text_as_a_command(snippet):
+    body = {**_api_body("high"), "answer": f"```bash\n{snippet}\n```\nThen run `kubectl get pvc`."}
+    assert _run_page(body)["elements"]["remediation-cmd-body"]["innerText"] == "kubectl get pvc"
 
 
 def test_web_page_sends_the_typed_key_only_as_a_header():
@@ -143,3 +154,38 @@ def test_web_page_sends_the_typed_key_only_as_a_header():
 def test_web_page_explains_a_rejected_key():
     page = _run_page({"error": "Unauthorized"}, status=401)["elements"]
     assert "enter a valid API key" in page["rca-output-text"]["innerHTML"]
+
+
+def _run_app(answer_question) -> "AppTest":  # noqa: F821
+    testing = pytest.importorskip("streamlit.testing.v1", reason="streamlit is an optional extra")
+    import streamlit
+
+    streamlit.cache_resource.clear()
+    chain = SimpleNamespace(vector_store=SimpleNamespace(chunks=[1]), answer_question=answer_question, load_index=lambda _: None)
+    with patch("src.chain.create_chain", return_value=chain):
+        return testing.AppTest.from_file(str(Path("ui/app.py").resolve()), default_timeout=30).run()
+
+
+def test_streamlit_example_and_source_filter_reach_the_search():
+    asked = []
+
+    def answer(query, type_filter=None):
+        asked.append((query, type_filter))
+        return _response("high")
+
+    app = _run_app(answer)
+    assert asked == []  # nothing runs until something is asked
+    app.pills(key="example").set_value("How do I increase storage in RDS?").run()
+    app.segmented_control[0].set_value("Our runbooks").run()
+    assert not app.exception
+    assert asked == [("How do I increase storage in RDS?", None), ("How do I increase storage in RDS?", "internal")]
+
+
+def test_streamlit_turns_istio_site_markup_into_code_blocks():
+    response = _response("high")
+    response.answer = "Run:\n\n{{< text bash >}}\n$ istioctl proxy-status\n{{< /text >}}\n\n[gitaly.md#gitaly.md-c0]"
+    app = _run_app(lambda *args, **kwargs: response)
+    app.text_input[0].set_value("q").run()
+    shown = next(m.value for m in app.markdown if "proxy-status" in m.value)
+    assert "```bash\n$ istioctl proxy-status\n```" in shown
+    assert "{{<" not in shown and "Source: gitaly" in shown

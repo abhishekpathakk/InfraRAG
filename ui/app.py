@@ -1,8 +1,4 @@
-"""
-InfraRAG Streamlit Web UI.
-
-A modern, low-overhead SRE & DevOps runbook assistant interface.
-"""
+"""InfraRAG web app: ask a question and read the matching runbook passages."""
 
 import re
 import sys
@@ -16,54 +12,24 @@ import streamlit as st  # noqa: E402
 from src.chain import RAGChain, create_chain  # noqa: E402
 from src.config import settings  # noqa: E402
 from src.generator import is_topic  # noqa: E402
-from src.models import Citation  # noqa: E402
+from src.models import Citation, RAGResponse  # noqa: E402
 
-# Page configuration
-st.set_page_config(
-    page_title="InfraRAG | DevOps & SRE Copilot",
-    page_icon="⚡",
-    layout="wide",
-    initial_sidebar_state="expanded",
-)
+st.set_page_config(page_title="InfraRAG", page_icon=":material/menu_book:", layout="centered")
 
-# Custom CSS for rich aesthetics
-st.markdown(
-    """
-    <style>
-    .main-header {
-        font-size: 2.2rem;
-        font-weight: 700;
-        background: linear-gradient(90deg, #FF9900 0%, #326CE5 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        margin-bottom: 0.2rem;
-    }
-    .sub-header {
-        color: #8892b0;
-        font-size: 1.05rem;
-        margin-bottom: 1.5rem;
-    }
-    .metric-card {
-        background-color: #1e222d;
-        border-radius: 8px;
-        padding: 12px;
-        border: 1px solid #2e3440;
-    }
-    .citation-badge {
-        display: inline-block;
-        padding: 4px 8px;
-        border-radius: 4px;
-        background-color: #2e3440;
-        color: #00d2ff;
-        font-family: monospace;
-        font-size: 0.85rem;
-        margin-right: 6px;
-        margin-bottom: 6px;
-    }
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
+EXAMPLES = [
+    "What causes container exit code 137?",
+    "How do I increase storage in RDS?",
+    "Docker host has no space left on device",
+    "What does the UF flag mean in an Istio 503?",
+]
+SCOPES = {"All sources": None, "Our runbooks": "internal", "Public docs": "public"}
+MATCHES = {
+    "high": (st.success, "Strong match", "Check that the passage answers your question before acting."),
+    "medium": (st.warning, "Possible match", "It may be about a different problem. Read the passage first."),
+    "low": (st.error, "No answer found", "Nothing in the runbooks matches this question well enough."),
+}
+CODE_TAG = re.compile(r"\{\{<\s*(?:text\s+(\w+)[^>]*|(/text))\s*>\}\}")
+SITE_TAG = re.compile(r"\{\{[<%].*?[%>]\}\}", re.DOTALL)
 
 
 def plain(text: str) -> str:
@@ -71,12 +37,26 @@ def plain(text: str) -> str:
     return re.sub(r"([\\`*_{}\[\]()<>#+!|~$:-])", r"\\\1", text.replace("\n", " "))
 
 
+def readable(answer: str, citations: list[Citation]) -> str:
+    """Replace chunk references with file names, and website markup from the Istio pages with Markdown."""
+    for c in citations:
+        answer = answer.replace(f"[{c.source_file}#{c.chunk_id}]", f"\n:gray[Source: {plain(c.path or c.source_file)}]\n")
+    answer = CODE_TAG.sub(lambda tag: "```" if tag.group(2) else f"```{tag.group(1)}", answer)
+    return SITE_TAG.sub("", answer)
+
+
 def show_passages(passages: list[Citation]) -> None:
+    """Lists the matching sections under the file they come from."""
+    files: dict[str, list[Citation]] = {}
     for p in passages:
-        st.markdown(
-            f"- 📄 **{plain(p.source_file)}** | Section: {plain(p.section_title)} | "
-            f"Chunk: {plain(p.chunk_id)} | Score: **{p.relevance_score:.4f}**"
+        files.setdefault(p.path or p.source_file, []).append(p)
+    for path, sections in files.items():
+        best = {s.section_title: s.relevance_score for s in sorted(sections, key=lambda s: s.relevance_score)}
+        rows = "\n".join(
+            f"- {plain(title)} :gray[(match {score:.2f})]" for title, score in reversed(best.items())
         )
+        with st.container(border=True):
+            st.markdown(f"**{plain(path)}**\n{rows}")
 
 
 def get_index_path() -> Path:
@@ -100,105 +80,77 @@ def get_rag_chain() -> RAGChain:
     return chain
 
 
-def main():
-    st.markdown('<div class="main-header">⚡ InfraRAG: DevOps & SRE Assistant</div>', unsafe_allow_html=True)
-    st.markdown(
-        '<div class="sub-header">Zero-cost, grounded Q&A over Kubernetes, Istio, and DevOps incident runbooks with strict source citations.</div>',
-        unsafe_allow_html=True,
-    )
+def rebuild_index() -> None:
+    index_dir = get_index_path()
+    fresh = create_chain()  # ingesting into the loaded chain would append duplicates
+    fresh.ingest_directory(settings.DATA_DIR)
+    fresh.save_index(index_dir)
+    get_rag_chain.clear()
 
-    chain = get_rag_chain()
 
-    # Sidebar controls & metrics
+def show_sidebar(chain: RAGChain) -> None:
     with st.sidebar:
-        st.header("⚙️ System Status")
-        mode = "Local, quotes the runbooks" if settings.USE_MOCK_BEDROCK else f"Amazon Bedrock ({settings.AWS_REGION})"
-        st.info(f"**Execution Mode:**\n{mode}")
-        st.write(f"**Indexed Chunks:** {len(chain.vector_store.chunks)}")
-        st.write("**Target Spend:** $0.00 / Free Tier")
-
-        st.divider()
-
-        if st.button("🔄 Re-index Runbooks", use_container_width=True):
-            with st.spinner("Re-chunking and rebuilding the index..."):
-                index_dir = get_index_path()
-                fresh = create_chain()  # ingesting into the loaded chain would append duplicates
-                count = fresh.ingest_directory(settings.DATA_DIR)
-                fresh.save_index(index_dir)
-                get_rag_chain.clear()
-                st.success(f"Indexed {count} chunks!")
+        st.subheader("About")
+        mode = "It quotes them word for word." if settings.USE_MOCK_BEDROCK else "Amazon Bedrock writes the answers."
+        st.markdown(f"InfraRAG answers from **{len(chain.vector_store.chunks):,} passages** of runbooks and docs. {mode}")
+        with st.expander("Maintenance"):
+            st.caption("Rebuild after adding or changing a runbook. It takes about 15 minutes or more.")
+            if st.button("Rebuild index", width="stretch"):
+                with st.spinner("Rebuilding the index..."):
+                    rebuild_index()
                 st.rerun()
 
-        st.divider()
-        st.markdown(
-            "### 💡 Sample Prompts\n"
-            "- *What causes Exit Code 137?*\n"
-            "- *How do I triage CrashLoopBackOff?*\n"
-            "- *What do Envoy UF flags mean in Istio 503s?*\n"
-            "- *How to configure STRICT mTLS bypass for metrics?*\n"
-            "- *How to bake a cake?* (Refusal test)"
+
+def show_response(query: str, response: RAGResponse) -> None:
+    box, title, advice = MATCHES[response.confidence]
+    box(f"**{title}.** {advice}")
+    if is_topic(query):
+        st.info(
+            "That is a topic, not a question, so these passages may only mention it. Ask what you want "
+            "to know, for example: *how do I see why a pod keeps restarting?*"
         )
 
-    # Main Query Interface
-    col1, col2 = st.columns([4, 1])
-    with col1:
-        user_query = st.text_input(
-            "Incident / Runbook Query",
-            placeholder="e.g., What causes container Exit Code 137 in Kubernetes?",
-            label_visibility="collapsed",
+    if response.citations:
+        st.markdown(readable(response.answer, response.citations))
+        st.subheader("Sources")
+        show_passages(response.citations)
+    elif response.related:
+        st.subheader("Closest runbooks (may not answer your question)")
+        show_passages(response.related)
+    else:
+        st.markdown("Try the exact error text or the name of the tool.")
+
+    with st.expander("Technical details"):
+        st.caption(
+            f"Took {response.latency_ms:.0f} ms, of which search took {response.retrieval_latency_ms:.0f} ms. "
+            f"Estimated cost: ${response.estimated_cost_usd:.4f}."
         )
-    with col2:
-        search_clicked = st.button("Ask Assistant", type="primary", use_container_width=True)
+        for chunk in response.retrieved_chunks:
+            st.markdown(f"**{plain(chunk.source_file)}:** {plain(chunk.section_title)}")
+            st.code(chunk.content, language="markdown", wrap_lines=True)
 
-    if (search_clicked or user_query) and user_query.strip():
-        with st.spinner("Retrieving relevant runbook chunks and generating grounded response..."):
-            response = chain.answer_question(user_query.strip())
 
-        # Response container
-        st.subheader("📋 Response")
+def use_example() -> None:
+    st.session_state.question = st.session_state.example or st.session_state.question
+    st.session_state.example = None
 
-        # Confidence tag
-        if response.confidence == "high":
-            st.success("**Strong match.** Check that the passage answers your question before acting.")
-        elif response.confidence == "medium":
-            st.warning("**Possible match.** It may be about a different problem. Read the passage first.")
-        else:
-            st.error("**No answer found** in the runbooks.")
 
-        if is_topic(user_query):
-            st.info(
-                "That is a topic rather than a question, so these passages only mention it. Ask what you want "
-                "to know, for example: *how do I see why a pod keeps restarting?*"
-            )
+def main() -> None:
+    st.title("InfraRAG")
+    st.markdown("Search the runbooks for an error, a symptom or a how-to.")
 
-        st.markdown(response.answer)
+    st.session_state.setdefault("question", "")
+    query = st.text_input("Your question", key="question", placeholder="Paste an error or describe the problem").strip()
+    scope = st.segmented_control("Search in", list(SCOPES), default="All sources", required=True)
+    if not query:
+        st.pills("Or try one of these", EXAMPLES, key="example", on_change=use_example)
 
-        # Source Citations
-        if response.citations:
-            st.subheader("📎 Source Citations")
-            show_passages(response.citations)
-        related = getattr(response, "related", None) or []
-        if related:
-            st.subheader("Closest runbooks (may not answer your question)")
-            show_passages(related)
-
-        # Latency & Cost Metrics
-        st.divider()
-        m1, m2, m3, m4 = st.columns(4)
-        with m1:
-            st.metric("Total Latency", f"{response.latency_ms:.1f} ms")
-        with m2:
-            st.metric("Retrieval Latency", f"{response.retrieval_latency_ms:.1f} ms")
-        with m3:
-            st.metric("Generation Latency", f"{response.generation_latency_ms:.1f} ms")
-        with m4:
-            st.metric("Estimated Cost", f"${response.estimated_cost_usd:.6f}")
-
-        # Retrieved Chunks inspection
-        with st.expander("🔍 View Raw Retrieved Context Chunks"):
-            for i, chunk in enumerate(response.retrieved_chunks, 1):
-                st.markdown(f"**Chunk {i} ({chunk.source_file} - {chunk.section_title})**")
-                st.code(chunk.content, language="markdown")
+    chain = get_rag_chain()
+    show_sidebar(chain)
+    if query:
+        with st.spinner("Searching the runbooks..."):
+            response = chain.answer_question(query, type_filter=SCOPES[scope or "All sources"])
+        show_response(query, response)
 
 
 if __name__ == "__main__":
