@@ -44,12 +44,13 @@ def handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
 
         # Persist index to local /tmp or S3
         target_dir = "/tmp/faiss_index"  # nosec B108
-        chain.vector_store.save_local(target_dir)
+        chain.save_index(target_dir)
 
         if not settings.USE_MOCK_BEDROCK and bucket_name:
             import boto3
             s3 = boto3.client("s3", region_name=settings.AWS_REGION)
-            chain.vector_store.save_to_s3(s3_client=s3, bucket=bucket_name, prefix="faiss_index")
+            chain.vector_store.save_to_s3(s3_client=s3, bucket=bucket_name, prefix="faiss_index",
+                embedding_model_id=chain.embedding_provider.model_id)
 
         elapsed_ms = (time.perf_counter() - start_time) * 1000.0
         return {

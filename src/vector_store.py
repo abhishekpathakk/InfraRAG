@@ -3,14 +3,12 @@ Vector Store implementation for InfraRAG.
 
 Provides:
 - BaseVectorStore: Abstract interface (swappable for S3 Vectors, pgvector, or OpenSearch)
-- FAISSVectorStore: High-performance IndexFlatIP with S3 and local serialization
-- NumPyVectorStore: Pure-Python/NumPy fallback for environments without faiss-cpu binaries
+- InMemoryVectorStore: Exact cosine + BM25 search with S3 and local serialization
 """
 
 import json
 import logging
 import math
-import pickle  # nosec B403
 import re
 import time
 from abc import ABC, abstractmethod
@@ -42,6 +40,19 @@ ENGLISH_STOPWORDS = {
     "very", "was", "wasn't", "we", "were", "weren't", "what", "when", "where", "which", "while", "who",
     "whom", "why", "with", "won't", "would", "wouldn't", "you", "your", "yours", "yourself", "yourselves",
 }
+
+
+FUSION_DEPTH = 50  # candidates taken from each ranking before fusion
+RRF_K = 60  # constant from Cormack et al., SIGIR 2009
+
+
+def reciprocal_rank_fusion(rankings: list[list[int]], k: int = RRF_K) -> list[int]:
+    """Merges rankings by summing 1 / (k + rank), so no score normalisation is needed."""
+    fused: dict[int, float] = {}
+    for ranking in rankings:
+        for rank, idx in enumerate(ranking, start=1):
+            fused[idx] = fused.get(idx, 0.0) + 1.0 / (k + rank)
+    return sorted(fused, key=lambda idx: fused[idx], reverse=True)
 
 
 class BM25Index:
@@ -183,31 +194,16 @@ class BaseVectorStore(ABC):
         pass
 
 
-class FAISSVectorStore(BaseVectorStore):
-    """
-    FAISS-backed vector store using IndexFlatIP (Inner Product) + BM25 Hybrid Search.
-    With L2-normalized embeddings, Inner Product is mathematically identical to Cosine Similarity.
-    Includes pure Python / NumPy fallbacks.
-    """
+class InMemoryVectorStore(BaseVectorStore):
+    """Exact cosine search over an in-memory matrix, fused with BM25 by reciprocal rank."""
 
     def __init__(self, dimension: int = 1024):
         super().__init__()
         self.dimension = dimension
         self.chunks: list[DocumentChunk] = []
-        self._index: Any = None
-        self._has_faiss = False
-        self._vectors: list[list[float]] = []
+        self._vectors: list[list[float]] = []  # only used when NumPy is unavailable
         self._matrix: Any = None
-        self.faiss: Any = None
         self.bm25 = BM25Index()
-
-        try:
-            import faiss
-            self.faiss = faiss
-            self._index = faiss.IndexFlatIP(dimension)
-            self._has_faiss = True
-        except ImportError:
-            self._has_faiss = False
 
     def add_documents(self, chunks: list[DocumentChunk], embeddings: list[list[float]]) -> None:
         if len(chunks) != len(embeddings):
@@ -216,16 +212,9 @@ class FAISSVectorStore(BaseVectorStore):
         if not chunks:
             return
 
-        if self._has_faiss and HAS_NUMPY:
-            mat = np.array(embeddings, dtype=np.float32)
-            self._index.add(mat)
-        elif HAS_NUMPY:
-            new_mat = np.array(embeddings, dtype=np.float32)
-            if getattr(self, "_matrix", None) is None:
-                self._matrix = new_mat
-            else:
-                self._matrix = np.vstack([self._matrix, new_mat])
-            self._vectors.extend(embeddings)
+        if HAS_NUMPY:
+            new_rows = np.array(embeddings, dtype=np.float32)
+            self._matrix = new_rows if self._matrix is None else np.vstack([self._matrix, new_rows])
         else:
             self._vectors.extend(embeddings)
 
@@ -244,95 +233,36 @@ class FAISSVectorStore(BaseVectorStore):
         if not self.chunks:
             return []
 
-        candidate_pool = min(len(self.chunks), max(top_k * 15, 60)) if (query_text or type_filter) else top_k
+        eligible = [i for i, c in enumerate(self.chunks) if not type_filter or c.type == type_filter]
+        if not eligible:
+            return []
 
-        # 1. Dense retrieval candidates
-        dense_matches: list[tuple[int, float]] = []
-        if self._has_faiss and HAS_NUMPY:
-            q_vec = np.array([query_embedding], dtype=np.float32)
-            distances, indices = self._index.search(q_vec, candidate_pool)
-            for score, idx in zip(distances[0], indices[0]):
-                if idx != -1 and idx < len(self.chunks):
-                    dense_matches.append((int(idx), float(score)))
-        elif HAS_NUMPY and (getattr(self, "_matrix", None) is not None or self._vectors):
-            mat = getattr(self, "_matrix", None)
-            if mat is None:
-                mat = np.array(self._vectors, dtype=np.float32)
-                self._matrix = mat
-            q_vec = np.array(query_embedding, dtype=np.float32)
-            scores = np.dot(mat, q_vec)
-            if candidate_pool < len(scores):
-                top_indices = np.argpartition(scores, -candidate_pool)[-candidate_pool:]
-                top_indices = top_indices[np.argsort(scores[top_indices])[::-1]]
-            else:
-                top_indices = np.argsort(scores)[::-1]
-            for idx in top_indices:
-                dense_matches.append((int(idx), float(scores[idx])))
+        scores = self._dense_scores(query_embedding)
+        dense_order = sorted(eligible, key=lambda i: scores[i], reverse=True)
+
+        # Off-topic questions are gated on cosine alone; keyword overlap must not rescue them
+        gated = dense_threshold is not None and scores[dense_order[0]] < dense_threshold
+        if query_text and self.bm25.num_docs > 0 and not gated:
+            depth = max(top_k, FUSION_DEPTH)
+            allowed = set(eligible)
+            keyword_order = [i for i, _ in self.bm25.search(query_text, self.bm25.num_docs) if i in allowed]
+            order = reciprocal_rank_fusion([dense_order[:depth], keyword_order[:depth]])
         else:
-            scored = []
-            for idx, vec in enumerate(self._vectors):
-                dot = sum(a * b for a, b in zip(vec, query_embedding))
-                scored.append((idx, dot))
-            scored.sort(key=lambda x: x[1], reverse=True)
-            dense_matches = [(idx, float(score)) for idx, score in scored[:candidate_pool]]
+            order = dense_order
 
-        top_dense_score = dense_matches[0][1] if dense_matches else 0.0
+        return [(self.chunks[i], max(0.0, min(1.0, float(scores[i])))) for i in order[:top_k]]
 
-        # 2. Hybrid Boost with BM25 if query_text is provided
-        # Production Safety Guard: Gate refusal on dense cosine BEFORE BM25 fusion.
-        # If top dense score is below dense_threshold, the query is out-of-domain.
-        # Do not allow BM25 keyword matching to promote out-of-domain queries past refusal.
-        if query_text and self.bm25.num_docs > 0:
-            if dense_threshold is not None and top_dense_score < dense_threshold:
-                # Query fails dense semantic relevance gate: return raw dense scores for refusal
-                results = []
-                for idx, score in dense_matches:
-                    chunk = self.chunks[idx]
-                    if type_filter and getattr(chunk, "type", "internal") != type_filter:
-                        continue
-                    clean_score = max(0.0, min(1.0, float(score)))
-                    results.append((chunk, clean_score))
-                    if len(results) >= top_k:
-                        break
-                return results
+    def _dense_scores(self, query_embedding: list[float]) -> Any:
+        """Cosine similarity of the query to every chunk (vectors are unit length).
 
-            bm25_matches = dict(self.bm25.search(query_text, top_k=candidate_pool))
-            if bm25_matches:
-                max_bm25 = max(bm25_matches.values())
-                boosted_candidates: list[tuple[int, float]] = []
-                min_cand_dense = dense_threshold if dense_threshold is not None else 0.15
-                for idx, score in dense_matches:
-                    b_score = bm25_matches.get(idx, 0.0)
-                    if b_score > 0 and score >= min_cand_dense:
-                        b_norm = b_score / max_bm25
-                        final_score = min(1.0, score + 0.15 * b_norm)
-                    else:
-                        final_score = score
-                    boosted_candidates.append((idx, final_score))
-
-                boosted_candidates.sort(key=lambda x: x[1], reverse=True)
-
-                results = []
-                for idx, score in boosted_candidates:
-                    chunk = self.chunks[idx]
-                    if type_filter and getattr(chunk, "type", "internal") != type_filter:
-                        continue
-                    results.append((chunk, round(score, 4)))
-                    if len(results) >= top_k:
-                        break
-                return results
-
-        # 3. Pure Dense fallback if query_text is None
-        results = []
-        for idx, score in dense_matches:
-            chunk = self.chunks[idx]
-            if type_filter and getattr(chunk, "type", "internal") != type_filter:
-                continue
-            clean_score = max(0.0, min(1.0, float(score)))
-            results.append((chunk, clean_score))
-            if len(results) >= top_k:
-                break
-        return results
+        Exhaustive search takes a few milliseconds at this corpus size and lets the type filter
+        apply before ranking, so there is no approximate index to keep in sync.
+        """
+        if HAS_NUMPY:
+            if self._matrix is None:
+                self._matrix = np.array(self._vectors, dtype=np.float32)
+            return self._matrix @ np.array(query_embedding, dtype=np.float32)
+        return [sum(a * b for a, b in zip(vec, query_embedding)) for vec in self._vectors]
 
     def save_local(self, directory: str | Path, embedding_model_id: str = "mock") -> None:
         path = Path(directory)
@@ -353,25 +283,12 @@ class FAISSVectorStore(BaseVectorStore):
         with open(path / "index_metadata.json", "w", encoding="utf-8") as f:
             json.dump(index_meta, f, indent=2)
 
-        # 3. Save FAISS index binary AND safe NumPy vectors as universal fallback
-        if self._has_faiss and self._index is not None:
-            self.faiss.write_index(self._index, str(path / "faiss.index"))
-
+        # 3. Save vectors
         if HAS_NUMPY:
-            mat = getattr(self, "_matrix", None)
-            if mat is None and self._vectors:
-                mat = np.array(self._vectors, dtype=np.float32)
-            elif mat is None and self._has_faiss and self._index is not None:
-                try:
-                    reconstructed = [self._index.reconstruct(i) for i in range(self._index.ntotal)]
-                    mat = np.array(reconstructed, dtype=np.float32)
-                except Exception:
-                    mat = None
-            if mat is not None:
-                np.save(str(path / "vectors.npy"), mat)
-        elif not self._has_faiss:
+            np.save(str(path / "vectors.npy"), self._matrix)
+        else:
             with open(path / "vectors.json", "w", encoding="utf-8") as f:
-                json.dump(getattr(self, "_vectors", []), f)
+                json.dump(self._vectors, f)
 
         # 4. Save pre-computed BM25 keyword index state for fast zero-cost cold-starts
         if self.bm25.num_docs > 0:
@@ -426,40 +343,21 @@ class FAISSVectorStore(BaseVectorStore):
         else:
             self.bm25.index_documents([f"{c.section_title} {c.content}" for c in self.chunks])
 
-        # 3. Load vectors / FAISS index and immediately cache contiguous matrix
-        index_file = path / "faiss.index"
-        vec_npy = path / "vectors.npy"
-        vec_pkl = path / "vectors.pkl"
-        vec_json = path / "vectors.json"
-
-        loaded_vectors = False
-        if self._has_faiss and index_file.exists():
-            self._index = self.faiss.read_index(str(index_file))
-            loaded_vectors = True
-
-        if HAS_NUMPY and vec_npy.exists():
-            mat = np.load(str(vec_npy), allow_pickle=False)
-            self._matrix = mat
-            self._vectors = mat.tolist()
-            loaded_vectors = True
-        elif vec_pkl.exists() and not loaded_vectors:
-            # Backward-compatibility fallback for legacy pickle files
-            with open(vec_pkl, "rb") as f:
-                self._vectors = pickle.load(f)  # nosec B301
-            if HAS_NUMPY and self._vectors:
-                self._matrix = np.array(self._vectors, dtype=np.float32)
-            loaded_vectors = True
-        elif vec_json.exists() and not loaded_vectors:
-            with open(vec_json, "r", encoding="utf-8") as f:
+        # 3. Load vectors
+        if HAS_NUMPY and (path / "vectors.npy").exists():
+            self._matrix = np.load(str(path / "vectors.npy"), allow_pickle=False)
+            count = len(self._matrix)
+        elif (path / "vectors.json").exists():
+            with open(path / "vectors.json", "r", encoding="utf-8") as f:
                 self._vectors = json.load(f)
-            if HAS_NUMPY and self._vectors:
-                self._matrix = np.array(self._vectors, dtype=np.float32)
-            loaded_vectors = True
-
-        if not loaded_vectors and index_file.exists() and not self._has_faiss:
-            raise RuntimeError(
-                f"Found FAISS index at {index_file}, but 'faiss-cpu' is not installed in the current environment "
-                f"and no fallback 'vectors.npy' exists. Please install faiss-cpu or regenerate the index."
+            self._matrix = np.array(self._vectors, dtype=np.float32) if HAS_NUMPY else None
+            count = len(self._vectors)
+        else:
+            raise FileNotFoundError(f"No vectors found in {path}. Rebuild the index.")
+        if not count == len(self.chunks) == self.bm25.num_docs:
+            raise ValueError(
+                f"Corrupt index at {path}: {len(self.chunks)} chunks, {count} vectors, "
+                f"{self.bm25.num_docs} keyword documents. Rebuild the index."
             )
 
         logger.info(f"Vector store loaded {len(self.chunks)} chunks from {path}")
@@ -490,7 +388,7 @@ class FAISSVectorStore(BaseVectorStore):
         if target_dir is not None:
             dest_dir = Path(target_dir)
             dest_dir.mkdir(parents=True, exist_ok=True)
-            for filename in ["chunks.json", "index_metadata.json", "faiss.index", "vectors.npy", "vectors.pkl", "bm25_index.json"]:
+            for filename in ["chunks.json", "index_metadata.json", "vectors.npy", "vectors.json", "bm25_index.json"]:
                 s3_key = f"{prefix}/{filename}"
                 try:
                     local_target = dest_dir / filename
@@ -502,7 +400,7 @@ class FAISSVectorStore(BaseVectorStore):
             import tempfile
             with tempfile.TemporaryDirectory() as tmpdir:
                 tmp_path = Path(tmpdir)
-                for filename in ["chunks.json", "index_metadata.json", "faiss.index", "vectors.npy", "vectors.pkl", "bm25_index.json"]:
+                for filename in ["chunks.json", "index_metadata.json", "vectors.npy", "vectors.json", "bm25_index.json"]:
                     s3_key = f"{prefix}/{filename}"
                     try:
                         local_target = tmp_path / filename
@@ -511,3 +409,6 @@ class FAISSVectorStore(BaseVectorStore):
                         logger.debug("Optional S3 index file %s not present: %s", s3_key, e)
                 self.load_local(tmp_path, expected_model_id=expected_model_id)
 
+
+# Earlier name, still imported by scripts and tests. The store no longer uses FAISS.
+FAISSVectorStore = InMemoryVectorStore

@@ -1,0 +1,932 @@
+{
+  "split": "blind",
+  "dataset_sha256": "7771ac43635b8de5868511793d811e7f3ced0d9df4431f6629ca55dbbe94c57c",
+  "chunks": 7207,
+  "threshold": 0.25,
+  "generator": "extractive (no LLM)",
+  "retrieval": {
+    "recall@1": {
+      "pct": 58.8,
+      "n": "47/80",
+      "ci95": [
+        47.8,
+        68.9
+      ]
+    },
+    "recall@3": {
+      "pct": 76.2,
+      "n": "61/80",
+      "ci95": [
+        65.9,
+        84.2
+      ]
+    },
+    "recall@5": {
+      "pct": 82.5,
+      "n": "66/80",
+      "ci95": [
+        72.7,
+        89.3
+      ]
+    },
+    "recall@10": {
+      "pct": 86.2,
+      "n": "69/80",
+      "ci95": [
+        77.0,
+        92.1
+      ]
+    },
+    "mrr@10": 0.684,
+    "ndcg@10": 0.728
+  },
+  "end_to_end": {
+    "correct": {
+      "pct": 60.0,
+      "n": "48/80",
+      "ci95": [
+        49.0,
+        70.0
+      ]
+    },
+    "evidence_in_answer": {
+      "pct": 32.5,
+      "n": "26/80",
+      "ci95": [
+        23.2,
+        43.4
+      ]
+    },
+    "false_refusal": {
+      "pct": 11.2,
+      "n": "9/80",
+      "ci95": [
+        6.0,
+        20.0
+      ]
+    },
+    "precision_when_answering": {
+      "pct": 67.6,
+      "n": "48/71",
+      "ci95": [
+        56.1,
+        77.3
+      ]
+    },
+    "negative_rejection": {
+      "pct": 60.0,
+      "n": "24/40",
+      "ci95": [
+        44.6,
+        73.7
+      ]
+    },
+    "truthfulness": 0.275
+  },
+  "latency_ms": {
+    "p50": 49.4,
+    "p95": 143.5
+  },
+  "rows": [
+    {
+      "id": "blind-001",
+      "query": "locked out of a self-managed gitlab, how do i reset the root user's password from the server",
+      "rank": null,
+      "refused": false,
+      "grade": -1
+    },
+    {
+      "id": "blind-002",
+      "query": "planning to put the sample kiali install on a public url with login turned on. anything I must change first?",
+      "rank": 1,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-003",
+      "query": "think the docker-machine CA on a runner manager ran out, how do I check when it expires",
+      "rank": 9,
+      "refused": false,
+      "grade": -1
+    },
+    {
+      "id": "blind-004",
+      "query": "lost my kubeconfig for a self-hosted cluster, where on the control plane can I copy one from",
+      "rank": 1,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-005",
+      "query": "app logs are full of 'connection reset by peer' every time the http health check runs. endpoint returns a really big json. related?",
+      "rank": null,
+      "refused": false,
+      "grade": -1
+    },
+    {
+      "id": "blind-006",
+      "query": "command to look at the tls certs a client pod's envoy is actually holding?",
+      "rank": 1,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-007",
+      "query": "cloudformation stack is stuck in UPDATE_ROLLBACK_FAILED, how to get out of it",
+      "rank": null,
+      "refused": true,
+      "grade": 1
+    },
+    {
+      "id": "blind-008",
+      "query": "gitlab runner with the kubernetes executor: how do I allow privileged builds in config.toml",
+      "rank": null,
+      "refused": false,
+      "grade": -1
+    },
+    {
+      "id": "blind-009",
+      "query": "set up a canary with argo rollouts that aborts by itself when error rate goes up",
+      "rank": null,
+      "refused": true,
+      "grade": 1
+    },
+    {
+      "id": "blind-010",
+      "query": "need to find which project owns a custom pages domain, whats the rails console command",
+      "rank": 1,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-011",
+      "query": "messages keep ending up in the SQS dead letter queue, how do I redrive them to the source queue",
+      "rank": null,
+      "refused": false,
+      "grade": -1
+    },
+    {
+      "id": "blind-012",
+      "query": "how many months validity does my passport need to travel to japan",
+      "rank": null,
+      "refused": true,
+      "grade": 1
+    },
+    {
+      "id": "blind-013",
+      "query": "why did rate limiting get its own redis instead of staying on the cache one?",
+      "rank": 3,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-014",
+      "query": "setting up subuid for the kubelet user, what are the rules for the first uid in the range",
+      "rank": 1,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-015",
+      "query": "zoekt node nearly full, ok to just make its PVC bigger by hand?",
+      "rank": 2,
+      "refused": false,
+      "grade": -1
+    },
+    {
+      "id": "blind-016",
+      "query": "suspect packet loss between two GCP zones in prod, is there a console page that shows it",
+      "rank": 1,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-017",
+      "query": "every container is ready but the pod still shows not Ready. what else can hold it back?",
+      "rank": 4,
+      "refused": false,
+      "grade": -1
+    },
+    {
+      "id": "blind-018",
+      "query": "osqueryd is hogging cpu on a prod host, am I allowed to turn it off right now",
+      "rank": 2,
+      "refused": true,
+      "grade": 0
+    },
+    {
+      "id": "blind-019",
+      "query": "how can i tell from the kube-proxy log whether it's in iptables mode",
+      "rank": 1,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-020",
+      "query": "deployed skywalking from the istio samples but no traces show up from the mesh",
+      "rank": 1,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-021",
+      "query": "my AuthorizationPolicy should need path /foo AND the right namespace but it lets either one through. how do i fix the yaml",
+      "rank": 1,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-022",
+      "query": "security wants elliptic curve certs on the sidecars instead of rsa, what do I set",
+      "rank": 1,
+      "refused": true,
+      "grade": 0
+    },
+    {
+      "id": "blind-023",
+      "query": "how can a release manager keep post deploy migrations from running on cells?",
+      "rank": 9,
+      "refused": false,
+      "grade": -1
+    },
+    {
+      "id": "blind-024",
+      "query": "docker swarm lost its manager quorum after two hosts died, how do I recover the cluster",
+      "rank": null,
+      "refused": false,
+      "grade": -1
+    },
+    {
+      "id": "blind-025",
+      "query": "build one image for both amd64 and arm64 with buildx and push it",
+      "rank": null,
+      "refused": true,
+      "grade": 1
+    },
+    {
+      "id": "blind-026",
+      "query": "how to key the CI cache on package-lock.json in .gitlab-ci.yml so it only rebuilds when deps change",
+      "rank": null,
+      "refused": false,
+      "grade": -1
+    },
+    {
+      "id": "blind-027",
+      "query": "search es exporter is down and logs say HTTP Request failed with code 401. how come it didn't pick up the new password?",
+      "rank": 1,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-028",
+      "query": "swapped a TLS cert in the chef data bag and now clients complain about verification, what did I probably get wrong",
+      "rank": 1,
+      "refused": true,
+      "grade": 0
+    },
+    {
+      "id": "blind-029",
+      "query": "pod with a finalizer has been Terminating for hours and won't go away. what in the cluster could be blocking it?",
+      "rank": 1,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-030",
+      "query": "ALB targets are all unhealthy because the app returns 404 on / , health endpoint lives on another path. how do I repoint the check from the aws cli?",
+      "rank": 1,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-031",
+      "query": "explain the lbw rule in cricket when the ball pitches outside leg",
+      "rank": null,
+      "refused": true,
+      "grade": 1
+    },
+    {
+      "id": "blind-032",
+      "query": "how often should I run nodetool repair on our cassandra ring and is it safe during peak",
+      "rank": null,
+      "refused": true,
+      "grade": 1
+    },
+    {
+      "id": "blind-033",
+      "query": "one disk dropped out of a linux software raid 1, steps to swap it with mdadm?",
+      "rank": null,
+      "refused": true,
+      "grade": 1
+    },
+    {
+      "id": "blind-034",
+      "query": "got paged that a single gitaly node stopped taking traffic, but its log file is still scrolling with new lines. real or not?",
+      "rank": 2,
+      "refused": false,
+      "grade": -1
+    },
+    {
+      "id": "blind-035",
+      "query": "ambient mesh with lots of remote clusters, istiod memory keeps climbing. will adding more istiod replicas help",
+      "rank": 1,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-036",
+      "query": "jenkins agent keeps showing offline after the controller upgrade, how do I reconnect it",
+      "rank": null,
+      "refused": true,
+      "grade": 1
+    },
+    {
+      "id": "blind-037",
+      "query": "java app pod keeps dying with 137 but the node itself looks fine. which jvm flag should I set?",
+      "rank": 1,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-038",
+      "query": "istio-proxy is a distroless image so exec gives me no shell, what command gets me a debug session next to it",
+      "rank": 1,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-039",
+      "query": "multicluster mesh: how do I stop one service's requests from going over to the other cluster",
+      "rank": 8,
+      "refused": false,
+      "grade": -1
+    },
+    {
+      "id": "blind-040",
+      "query": "how do I make an init container stay up for the whole life of the pod, like a proper sidecar",
+      "rank": null,
+      "refused": false,
+      "grade": -1
+    },
+    {
+      "id": "blind-041",
+      "query": "runner autoscaling graph has a stuck-on-removing line climbing, when does a machine get counted there",
+      "rank": 1,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-042",
+      "query": "browser preflight requests fail through the istio gateway, how do I set a CORS policy on the VirtualService?",
+      "rank": null,
+      "refused": false,
+      "grade": -1
+    },
+    {
+      "id": "blind-043",
+      "query": "sidekiq quarantine redis shows zero traffic, could that be harmless?",
+      "rank": 4,
+      "refused": false,
+      "grade": -1
+    },
+    {
+      "id": "blind-044",
+      "query": "sidecars stopped getting injected after we put the kube-apiserver behind the corporate http proxy",
+      "rank": 1,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-045",
+      "query": "started a kubectl debug session on a node, where do I find the node's own files",
+      "rank": 1,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-046",
+      "query": "orbit jetstream redeliveries are all piling up on a single subject, whats the usual cause",
+      "rank": 1,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-047",
+      "query": "prometheus has no sidecar and can't scrape a backend in a STRICT namespace, can I open up only the metrics port?",
+      "rank": 4,
+      "refused": false,
+      "grade": -1
+    },
+    {
+      "id": "blind-048",
+      "query": "pods can't pull from our private registry, get a 401. how do I create the pull secret and attach it to the service account",
+      "rank": null,
+      "refused": true,
+      "grade": 1
+    },
+    {
+      "id": "blind-049",
+      "query": "we have a cloud LB and then an nginx in front of the istio gateway, what number goes in numTrustedProxies",
+      "rank": 1,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-050",
+      "query": "S3 bill is huge, how do I move objects older than 90 days to glacier automatically",
+      "rank": null,
+      "refused": false,
+      "grade": -1
+    },
+    {
+      "id": "blind-051",
+      "query": "at what disk usage do we add more zoekt nodes, and how many",
+      "rank": 2,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-052",
+      "query": "want one central prometheus for a mesh spanning 3 clusters. does every cluster still need its own instance?",
+      "rank": 3,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-053",
+      "query": "always mix these up - which istio resource controls the TLS a sidecar sends out, PeerAuthentication or DestinationRule?",
+      "rank": 2,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-054",
+      "query": "why does the api reject a readinessProbe on my init container?",
+      "rank": 1,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-055",
+      "query": "how do we cap each client at 100 requests per second using envoy global rate limiting in istio",
+      "rank": null,
+      "refused": false,
+      "grade": -1
+    },
+    {
+      "id": "blind-056",
+      "query": "cronjob didn't run while the control plane was down, which field sets how late it's still allowed to start?",
+      "rank": null,
+      "refused": true,
+      "grade": 1
+    },
+    {
+      "id": "blind-057",
+      "query": "monstera leaves turning yellow from the bottom up, am I overwatering",
+      "rank": null,
+      "refused": true,
+      "grade": 1
+    },
+    {
+      "id": "blind-058",
+      "query": "review app for the about.gitlab.com site, MR didn't touch redirects.yml. where does the worker get its redirects from then?",
+      "rank": 1,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-059",
+      "query": "native sidecars exit non-zero whenever a pod shuts down and it trips our monitoring. is that a real problem",
+      "rank": null,
+      "refused": false,
+      "grade": -1
+    },
+    {
+      "id": "blind-060",
+      "query": "df -h says the build box has loads of room but docker still fails with no space left on device??",
+      "rank": 5,
+      "refused": false,
+      "grade": -1
+    },
+    {
+      "id": "blind-061",
+      "query": "which public key do i use to cosign verify an istio 1.30 image",
+      "rank": 1,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-062",
+      "query": "container restarts so fast I can't see why it died. how do i get the output from the run before",
+      "rank": null,
+      "refused": false,
+      "grade": -1
+    },
+    {
+      "id": "blind-063",
+      "query": "etcd is refusing writes with 'mvcc: database space exceeded', how do I get it healthy again",
+      "rank": null,
+      "refused": true,
+      "grade": 1
+    },
+    {
+      "id": "blind-064",
+      "query": "want requests hitting a service in the remote cluster to land on my laptop while I debug it. whats the command?",
+      "rank": 1,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-065",
+      "query": "app image has no tools in it. how do I clone the running pod and add an ubuntu container alongside, seeing its processes",
+      "rank": 1,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-066",
+      "query": "cancelled a gitea import but its clone is still hammering gitaly. shouldnt it have stopped?",
+      "rank": 3,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-067",
+      "query": "mysql replica stopped with a duplicate key error, how do I skip that GTID transaction",
+      "rank": null,
+      "refused": true,
+      "grade": 1
+    },
+    {
+      "id": "blind-068",
+      "query": "set up keycloak as the login provider for self-hosted gitlab",
+      "rank": null,
+      "refused": false,
+      "grade": -1
+    },
+    {
+      "id": "blind-069",
+      "query": "docker push to ECR says 'no basic auth credentials', how do I log in again",
+      "rank": null,
+      "refused": false,
+      "grade": -1
+    },
+    {
+      "id": "blind-070",
+      "query": "can I add an ephemeral container with kubectl edit?",
+      "rank": 1,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-071",
+      "query": "do we have to install the istio cni plugin if we only run sidecars",
+      "rank": 1,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-072",
+      "query": "my sourdough starter smells like nail polish remover, is it dead?",
+      "rank": null,
+      "refused": true,
+      "grade": 1
+    },
+    {
+      "id": "blind-073",
+      "query": "HPA drops pods too quickly after a spike and then has to scale right back up. how do I slow down the scale-in?",
+      "rank": null,
+      "refused": false,
+      "grade": -1
+    },
+    {
+      "id": "blind-074",
+      "query": "prometheus is failing to write its WAL checkpoints, likely culprits?",
+      "rank": 2,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-075",
+      "query": "kubeadm cluster, the apiserver certificate expires next week. how do I renew it?",
+      "rank": null,
+      "refused": true,
+      "grade": 1
+    },
+    {
+      "id": "blind-076",
+      "query": "lambda p99 is awful because of cold starts, how do I set provisioned concurrency",
+      "rank": null,
+      "refused": true,
+      "grade": 1
+    },
+    {
+      "id": "blind-077",
+      "query": "how big does the pgbench database get at scale factor 100000",
+      "rank": 1,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-078",
+      "query": "why is chlorophyll green and what does it do in photosynthesis",
+      "rank": null,
+      "refused": false,
+      "grade": -1
+    },
+    {
+      "id": "blind-079",
+      "query": "how do I turn on encryption at rest for Secrets in etcd",
+      "rank": null,
+      "refused": false,
+      "grade": -1
+    },
+    {
+      "id": "blind-080",
+      "query": "minimum linux kernel for running istio with nftables",
+      "rank": 1,
+      "refused": false,
+      "grade": -1
+    },
+    {
+      "id": "blind-081",
+      "query": "docker compose starts my api before postgres is accepting connections, how do I make it wait",
+      "rank": null,
+      "refused": false,
+      "grade": -1
+    },
+    {
+      "id": "blind-082",
+      "query": "something keeps triggering istiod config pushes. what do i look for in its logs to see which object changed",
+      "rank": 3,
+      "refused": false,
+      "grade": -1
+    },
+    {
+      "id": "blind-083",
+      "query": "clean up unused images on a containerd node from the shell",
+      "rank": null,
+      "refused": true,
+      "grade": 0
+    },
+    {
+      "id": "blind-084",
+      "query": "one container's json log grew to 40GB and the container is still running. can i just rm it or is there a safer way",
+      "rank": null,
+      "refused": true,
+      "grade": 0
+    },
+    {
+      "id": "blind-085",
+      "query": "if someone owns the ztunnel on one node, can they impersonate workloads running on other nodes?",
+      "rank": 1,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-086",
+      "query": "new frontend is deployed to the bucket but cloudfront still serves the old files, how do I invalidate it",
+      "rank": null,
+      "refused": true,
+      "grade": 1
+    },
+    {
+      "id": "blind-087",
+      "query": "pod status says Init:1/2, meaning?",
+      "rank": 3,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-088",
+      "query": "CI queue queries got slow from dead tuples while an index rebuild is running. how do I kill the rebuild?",
+      "rank": null,
+      "refused": false,
+      "grade": -1
+    },
+    {
+      "id": "blind-089",
+      "query": "rotating the signing key for the artifacts CDN - how long do I wait before putting the new one in vault",
+      "rank": 1,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-090",
+      "query": "container exits with 139, what should I be checking",
+      "rank": 1,
+      "refused": false,
+      "grade": -1
+    },
+    {
+      "id": "blind-091",
+      "query": "minio lost a drive, how do I trigger healing after replacing it",
+      "rank": null,
+      "refused": true,
+      "grade": 1
+    },
+    {
+      "id": "blind-092",
+      "query": "how do I give one EKS service account its own IAM role so pods stop using the node role",
+      "rank": null,
+      "refused": false,
+      "grade": -1
+    },
+    {
+      "id": "blind-093",
+      "query": "in the packages router analytics dataset which column tells me if a request was already migrated",
+      "rank": 2,
+      "refused": true,
+      "grade": 0
+    },
+    {
+      "id": "blind-094",
+      "query": "can prometheus scrape an app that already terminates its own TLS when the mesh is in strict mtls?",
+      "rank": 1,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-095",
+      "query": "mesh is rejecting calls because too many requests are queued to one upstream. which settings do I raise?",
+      "rank": 2,
+      "refused": true,
+      "grade": 0
+    },
+    {
+      "id": "blind-096",
+      "query": "abusive site on gitlab.io eating all our pages capacity, do I block it in cloudflare or somewhere else",
+      "rank": 1,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-097",
+      "query": "envoy access log shows UO next to the 503, what does that stand for",
+      "rank": 1,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-098",
+      "query": "which directory on a gitaly box holds the repos",
+      "rank": null,
+      "refused": false,
+      "grade": -1
+    },
+    {
+      "id": "blind-099",
+      "query": "customer imported a project from a git url and none of their issues came across, is that a bug",
+      "rank": 1,
+      "refused": false,
+      "grade": -1
+    },
+    {
+      "id": "blind-100",
+      "query": "pull mirror on a repo with huge LFS objects never completes, the job just vanishes after about a day. why?",
+      "rank": 1,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-101",
+      "query": "does running a container privileged cancel out the other securityContext options I set",
+      "rank": 1,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-102",
+      "query": "GitalyAdaptiveLimiterBackoff just fired, are users being hurt already?",
+      "rank": null,
+      "refused": true,
+      "grade": 0
+    },
+    {
+      "id": "blind-103",
+      "query": "brief 503s every time we roll out a new subset. do I apply the DestinationRule or the VirtualService first?",
+      "rank": 1,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-104",
+      "query": "what error percentage sets off the duo workflow checkpoint errors alert?",
+      "rank": 2,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-105",
+      "query": "windows node cant reach a NodePort on itself but other machines can, did we misconfigure something?",
+      "rank": 1,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-106",
+      "query": "turned on setHostnameAsFQDN and now a pod with a long name is stuck in ContainerCreating",
+      "rank": 1,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-107",
+      "query": "how do I tune a guitar to drop D without a tuner",
+      "rank": null,
+      "refused": true,
+      "grade": 1
+    },
+    {
+      "id": "blind-108",
+      "query": "how do I see how much memory each container inside one pod is using right now",
+      "rank": 1,
+      "refused": false,
+      "grade": -1
+    },
+    {
+      "id": "blind-109",
+      "query": "added more hot tier nodes to the logging elasticsearch but ingest is no faster. what's holding it back?",
+      "rank": 4,
+      "refused": false,
+      "grade": -1
+    },
+    {
+      "id": "blind-110",
+      "query": "a pod dumped huge temp files into its emptyDir and filled the node. quickest way to stop it?",
+      "rank": 1,
+      "refused": true,
+      "grade": 0
+    },
+    {
+      "id": "blind-111",
+      "query": "loki queries fail with 'too many outstanding requests', which limits do I tune",
+      "rank": null,
+      "refused": false,
+      "grade": -1
+    },
+    {
+      "id": "blind-112",
+      "query": "how long does nginx ingress wait on a slow backend by default before giving up",
+      "rank": 1,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-113",
+      "query": "15 year vs 30 year mortgage, which costs less interest overall",
+      "rank": null,
+      "refused": true,
+      "grade": 1
+    },
+    {
+      "id": "blind-114",
+      "query": "checkout throws a few 504s on every rollout, looks like old pods get killed mid request. how do we stop that",
+      "rank": null,
+      "refused": false,
+      "grade": -1
+    },
+    {
+      "id": "blind-115",
+      "query": "what should vm.swappiness be on a database server and how do i make it stick after reboot",
+      "rank": null,
+      "refused": true,
+      "grade": 1
+    },
+    {
+      "id": "blind-116",
+      "query": "dynamodb is throwing ProvisionedThroughputExceededException on one hot partition key, what do we do",
+      "rank": null,
+      "refused": true,
+      "grade": 1
+    },
+    {
+      "id": "blind-117",
+      "query": "kube-apiserver audit webhook is dropping events, whats the default buffer size",
+      "rank": 1,
+      "refused": false,
+      "grade": 1
+    },
+    {
+      "id": "blind-118",
+      "query": "how to run the docker daemon rootless for a normal user on ubuntu",
+      "rank": null,
+      "refused": true,
+      "grade": 1
+    },
+    {
+      "id": "blind-119",
+      "query": "can you castle in chess if the rook is under attack but the king isn't",
+      "rank": null,
+      "refused": true,
+      "grade": 1
+    },
+    {
+      "id": "blind-120",
+      "query": "should the endpoint our load balancer polls also check that the database is up?",
+      "rank": null,
+      "refused": false,
+      "grade": -1
+    }
+  ]
+}

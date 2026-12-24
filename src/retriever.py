@@ -8,6 +8,7 @@ import logging
 import time
 from src.embeddings import BaseEmbeddingProvider
 from src.models import DocumentChunk
+from src.reranker import BaseReranker
 from src.vector_store import BaseVectorStore
 
 logger = logging.getLogger(__name__)
@@ -25,11 +26,15 @@ class Retriever:
         embedding_provider: BaseEmbeddingProvider,
         top_k: int = 3,
         min_relevance_threshold: float = 0.20,
+        reranker: BaseReranker | None = None,
+        rerank_candidates: int = 20,
     ):
         self.vector_store = vector_store
         self.embedding_provider = embedding_provider
         self.top_k = top_k
         self.min_relevance_threshold = min_relevance_threshold
+        self.reranker = reranker
+        self.rerank_candidates = rerank_candidates
 
     def retrieve(
         self,
@@ -50,15 +55,21 @@ class Retriever:
         # 1. Embed query
         query_vector = self.embedding_provider.embed_text(query)
 
-        # 2. Similarity search in vector store with type filter and query text for hybrid ranking
-        # Gate BM25 hybrid fusion on dense cosine relevance threshold
+        # 2. Fused dense + keyword candidates. The reranker, when present, owns the relevance
+        # decision, so candidates are only gated on cosine when there is no reranker.
         matches = self.vector_store.similarity_search(
             query_embedding=query_vector,
-            top_k=k,
+            top_k=max(k, self.rerank_candidates) if self.reranker else k,
             type_filter=type_filter,
             query_text=query if hybrid else None,
-            dense_threshold=self.min_relevance_threshold if hybrid else None,
+            dense_threshold=self.min_relevance_threshold if hybrid and not self.reranker else None,
         )
+
+        # 3. Rescore each candidate together with the query
+        if self.reranker and matches:
+            scores = self.reranker.score(query, [chunk.content for chunk, _ in matches])
+            rescored = zip((chunk for chunk, _ in matches), scores, strict=True)
+            matches = sorted(rescored, key=lambda pair: pair[1], reverse=True)[:k]
 
         latency_ms = (time.perf_counter() - start_time) * 1000.0
         logger.info(f"Retrieved {len(matches)} chunks in {latency_ms:.2f}ms for query: '{query}' (filter: {type_filter})")

@@ -11,11 +11,12 @@ import logging
 import time
 from pathlib import Path
 
-from src.chunker import MarkdownChunker
+from src.chunker import MarkdownChunker, dedupe_chunks
 from src.config import settings
-from src.embeddings import BaseEmbeddingProvider, get_embedding_provider
-from src.generator import BaseLLMProvider, get_llm_provider
+from src.embeddings import BaseEmbeddingProvider, MockEmbeddingProvider, get_embedding_provider
+from src.generator import REFUSAL, BaseLLMProvider, get_llm_provider
 from src.models import DocumentChunk, RAGResponse
+from src.reranker import BaseReranker, get_reranker
 from src.retriever import Retriever
 from src.vector_store import BaseVectorStore, FAISSVectorStore
 
@@ -34,20 +35,34 @@ class RAGChain:
         chunk_overlap: int = settings.CHUNK_OVERLAP,
         top_k: int = settings.TOP_K,
         min_relevance_threshold: float | None = None,
+        reranker: BaseReranker | None = None,
     ):
         self.embedding_provider = embedding_provider or get_embedding_provider()
         self.vector_store = vector_store or FAISSVectorStore(dimension=self.embedding_provider.dimension)
         self.llm_provider = llm_provider or get_llm_provider()
-        self.chunker = MarkdownChunker(chunk_size=chunk_size, chunk_overlap=chunk_overlap)
-        self.min_relevance_threshold = (
-            min_relevance_threshold if min_relevance_threshold is not None else settings.MIN_RELEVANCE_THRESHOLD
+        self.chunker = MarkdownChunker(
+            chunk_size=chunk_size,
+            chunk_overlap=chunk_overlap,
+            token_counter=self.embedding_provider.count_tokens,
         )
+        if min_relevance_threshold is None:
+            min_relevance_threshold = settings.RERANK_THRESHOLD if reranker else settings.MIN_RELEVANCE_THRESHOLD
+        self.min_relevance_threshold = min_relevance_threshold
         self.retriever = Retriever(
             vector_store=self.vector_store,
             embedding_provider=self.embedding_provider,
             top_k=top_k,
             min_relevance_threshold=self.min_relevance_threshold,
+            reranker=reranker,
+            rerank_candidates=settings.RERANK_CANDIDATES,
         )
+
+    def load_index(self, directory: Path | str) -> None:
+        """Loads a saved index, rejecting one built with a different embedding model."""
+        self.vector_store.load_local(directory, expected_model_id=self.embedding_provider.model_id)
+
+    def save_index(self, directory: Path | str) -> None:
+        self.vector_store.save_local(directory, embedding_model_id=self.embedding_provider.model_id)
 
     def ingest_directory(
         self,
@@ -68,7 +83,7 @@ class RAGChain:
             return 0
 
         pattern = "**/*.md" if recursive else "*.md"
-        md_files = [f for f in dir_path.glob(pattern) if f.is_file() and not f.name.startswith(".")]
+        md_files = sorted(f for f in dir_path.glob(pattern) if f.is_file() and not f.name.startswith("."))
         if not md_files:
             logger.warning(f"No .md files found in {dir_path}")
             return 0
@@ -81,6 +96,7 @@ class RAGChain:
                 doc_type=doc_type,
             )
             all_chunks.extend(chunks)
+        all_chunks = dedupe_chunks(all_chunks)
 
         logger.info(f"Generated {len(all_chunks)} chunks from {len(md_files)} documents in {dir_path}.")
 
@@ -115,11 +131,11 @@ class RAGChain:
 
         # 2. Check relevance threshold: short-circuit before LLM generation if below threshold
         min_threshold = self.min_relevance_threshold
-        if not matched_chunks or matched_chunks[0][1] < min_threshold:
+        if not matched_chunks or max(score for _, score in matched_chunks) < min_threshold:
             total_latency_ms = (time.perf_counter() - total_start) * 1000.0
             return RAGResponse(
                 query=query,
-                answer="I don't know based on the provided runbooks.",
+                answer=REFUSAL,
                 citations=[],
                 confidence="low",
                 retrieved_chunks=[c for c, _ in matched_chunks],
@@ -136,13 +152,10 @@ class RAGChain:
             query=query, chunks=matched_chunks
         )
 
-        # Enforce citation grounding across ALL providers (Mock and Bedrock):
-        # If the generated response is not a refusal but has zero valid citations, fall back to refusal.
-        if not citations and "I don't know based on the provided runbooks" not in answer_text:
-            logger.warning(f"Response had 0 valid citations; forcing ungrounded fallback for query: '{query}'")
-            answer_text = "I don't know based on the provided runbooks."
-            citations = []
-            confidence = "low"
+        # An answer that refuses, or cites nothing that was retrieved, is returned as a plain
+        # refusal. This also drops any advice a model appends after "I don't know".
+        if REFUSAL.rstrip(".") in answer_text or not citations:
+            answer_text, citations, confidence = REFUSAL, [], "low"
         else:
             confidence = "high"
 
@@ -181,3 +194,12 @@ class RAGChain:
             estimated_cost_usd=round(estimated_cost, 6),
         )
 
+
+def create_chain() -> RAGChain:
+    """Builds the chain every entry point ships: configured providers plus the reranker.
+
+    Mock embeddings are for offline unit tests, so they run without the reranker model.
+    """
+    provider = get_embedding_provider()
+    reranker = None if isinstance(provider, MockEmbeddingProvider) else get_reranker()
+    return RAGChain(embedding_provider=provider, reranker=reranker)

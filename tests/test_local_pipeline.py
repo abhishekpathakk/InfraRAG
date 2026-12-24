@@ -107,3 +107,18 @@ def test_local_neural_pipeline_end_to_end_smoke():
     assert "I don't know based on the provided runbooks." in near_domain_response.answer
     assert len(near_domain_response.citations) == 0
 
+
+def test_shipped_chain_and_index_answer_and_refuse():
+    """The committed index, reranker and default settings, exactly as the CLI and API use them."""
+    from src.chain import create_chain
+    from src.config import settings
+
+    chain = create_chain()
+    chain.load_index(settings.CACHE_DIR / "local_bge_small")
+
+    answered = chain.answer_question("What causes container Exit Code 137 in Kubernetes and how do I fix it?")
+    assert answered.citations and "memory" in answered.answer
+
+    for question in ("How do I delete my Facebook account?", "asdf qwerty zxcv", "best pizza recipe"):
+        refused = chain.answer_question(question)
+        assert (refused.citations, refused.confidence) == ([], "low"), question

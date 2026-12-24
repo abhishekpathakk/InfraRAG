@@ -17,7 +17,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-from src.chain import RAGChain
+from src.chain import RAGChain, create_chain
 from src.config import settings
 
 MAX_QUESTION_LENGTH = 1000
@@ -33,21 +33,13 @@ def _get_local_chain() -> RAGChain:
     if _CACHED_CHAIN is not None and _CACHED_CHAIN.vector_store.chunks:
         return _CACHED_CHAIN
 
-    chain = RAGChain()
-    candidate_dirs: list[Path] = []
-    if os.environ.get("INDEX_CACHE_PATH"):
-        candidate_dirs.append(Path(os.environ["INDEX_CACHE_PATH"]))
-    if hasattr(settings, "CACHE_DIR") and settings.CACHE_DIR:
-        candidate_dirs.append(Path(settings.CACHE_DIR) / "local_bge_small")
-        candidate_dirs.append(Path(settings.CACHE_DIR))
-
-    expected_model = (
-        os.environ.get("EXPECTED_EMBEDDING_MODEL_ID")
-        or "fastembed:BAAI/bge-small-en-v1.5@5c38ec7c405ec4b44b94cc5a9bb96e735b38267a"
-    )
-    for c_dir in candidate_dirs:
-        if (c_dir / "chunks.json").exists():
-            chain.vector_store.load_local(c_dir, expected_model_id=expected_model)
+    chain = create_chain()
+    override = os.environ.get("INDEX_CACHE_PATH")
+    candidates = [Path(override)] if override else []
+    candidates += [Path(settings.CACHE_DIR) / "local_bge_small", Path(settings.CACHE_DIR)]
+    for directory in candidates:
+        if (directory / "chunks.json").exists():
+            chain.load_index(directory)
             break
 
     _CACHED_CHAIN = chain
@@ -108,6 +100,8 @@ def _forward_remote(
     except urllib.error.HTTPError as exc:
         body = exc.read().decode("utf-8", errors="replace")
         raise RuntimeError(f"Remote InfraRAG API error ({exc.code}): {body}") from exc
+    except (OSError, ValueError) as exc:  # unreachable host, timeout or a non-JSON reply
+        raise RuntimeError(f"Remote InfraRAG API unavailable: {exc}") from exc
 
 
 def search_runbooks(
@@ -173,10 +167,12 @@ TOOL_DEFINITION: dict[str, Any] = {
 
 
 def handle_jsonrpc_message(
-    message: dict[str, Any],
+    message: Any,
     chain: RAGChain | None = None,
 ) -> dict[str, Any] | None:
     """Process a single MCP JSON-RPC 2.0 request and return the response object (or None for notifications)."""
+    if not isinstance(message, dict):
+        return {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "Invalid Request"}}
     method = message.get("method")
     msg_id = message.get("id")
     params = message.get("params") or {}
@@ -195,6 +191,12 @@ def handle_jsonrpc_message(
             },
         }
 
+    if method == "ping":
+        return {"jsonrpc": "2.0", "id": msg_id, "result": {}}
+
+    if not isinstance(params, dict):
+        return {"jsonrpc": "2.0", "id": msg_id, "error": {"code": -32602, "message": "Invalid params"}}
+
     if method == "tools/list":
         return {
             "jsonrpc": "2.0",
@@ -205,6 +207,8 @@ def handle_jsonrpc_message(
     if method == "tools/call":
         tool_name = params.get("name")
         arguments = params.get("arguments") or {}
+        if not isinstance(arguments, dict):
+            return {"jsonrpc": "2.0", "id": msg_id, "error": {"code": -32602, "message": "Invalid arguments"}}
         if tool_name != "search_runbooks":
             return {
                 "jsonrpc": "2.0",

@@ -5,6 +5,7 @@ from pathlib import Path
 import tempfile
 from unittest.mock import patch
 
+from src.config import settings
 from src.lambda_handlers import ask
 from src.models import DocumentChunk
 from src.embeddings import MockEmbeddingProvider
@@ -143,8 +144,10 @@ def test_ask_handler_health_check():
         assert body["provider"] == "LocalFastEmbedProvider"
         assert body["model_sha256"] == "51f1bd0addd6e859e42c2c8021a5e5461385bb676a649f4b269aa445449f2431"
         assert body["dimension"] == 384
-        assert body["threshold"] == 0.25
-        assert body["chunks_count"] == 7207
+        assert body["threshold"] == settings.RERANK_THRESHOLD
+        assert body["chunks_count"] == json.loads(
+            Path("index_cache/local_bge_small/index_metadata.json").read_text()
+        )["total_chunks"]
 
         # 2. RouteKey GET /health
         res2 = ask.handler({"routeKey": "GET /health"}, None)
@@ -153,3 +156,14 @@ def test_ask_handler_health_check():
         assert body2["status"] == "healthy"
 
 
+
+
+def test_ask_handler_reports_malformed_input_as_client_error():
+    for event in ({"body": "{not json"}, {"body": "[1, 2]"}, {"body": "null"}, {"body": "%%%", "isBase64Encoded": True}):
+        assert ask.handler(event, None)["statusCode"] == 400, event
+
+
+def test_ask_handler_rejects_non_ascii_api_key():
+    with patch.dict("os.environ", {"INFRARAG_API_KEY": "secret-123"}):
+        res = ask.handler({"headers": {"x-api-key": "ключ"}, "body": "{}"}, None)
+        assert res["statusCode"] == 401

@@ -12,7 +12,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR))
 
 import streamlit as st  # noqa: E402
-from src.chain import RAGChain  # noqa: E402
+from src.chain import RAGChain, create_chain  # noqa: E402
 from src.config import settings  # noqa: E402
 
 # Page configuration
@@ -73,14 +73,14 @@ def get_index_path() -> Path:
 
 @st.cache_resource
 def get_rag_chain() -> RAGChain:
-    chain = RAGChain()
+    chain = create_chain()
     index_dir = get_index_path()
     cache_file = index_dir / "chunks.json"
     if cache_file.exists():
-        chain.vector_store.load_local(index_dir)
+        chain.load_index(index_dir)
     else:
         chain.ingest_directory(settings.DATA_DIR)
-        chain.vector_store.save_local(index_dir)
+        chain.save_index(index_dir)
     return chain
 
 
@@ -96,19 +96,20 @@ def main():
     # Sidebar controls & metrics
     with st.sidebar:
         st.header("⚙️ System Status")
-        mode = "Offline Mock Mode" if settings.USE_MOCK_BEDROCK else "AWS Bedrock (ap-south-1)"
+        mode = "Local, quotes the runbooks" if settings.USE_MOCK_BEDROCK else f"Amazon Bedrock ({settings.AWS_REGION})"
         st.info(f"**Execution Mode:**\n{mode}")
         st.write(f"**Indexed Chunks:** {len(chain.vector_store.chunks)}")
-        st.write("**Source Runbooks:** 4 Markdown files")
         st.write("**Target Spend:** $0.00 / Free Tier")
 
         st.divider()
 
         if st.button("🔄 Re-index Runbooks", use_container_width=True):
-            with st.spinner("Re-chunking and rebuilding FAISS index..."):
+            with st.spinner("Re-chunking and rebuilding the index..."):
                 index_dir = get_index_path()
-                count = chain.ingest_directory(settings.DATA_DIR)
-                chain.vector_store.save_local(index_dir)
+                fresh = create_chain()  # ingesting into the loaded chain would append duplicates
+                count = fresh.ingest_directory(settings.DATA_DIR)
+                fresh.save_index(index_dir)
+                get_rag_chain.clear()
                 st.success(f"Indexed {count} chunks!")
                 st.rerun()
 

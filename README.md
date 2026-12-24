@@ -6,24 +6,35 @@
 [![AWS Bedrock](https://img.shields.io/badge/AWS-Amazon%20Bedrock%20(Optional)-orange.svg)](https://aws.amazon.com/bedrock/)
 [![Terraform](https://img.shields.io/badge/IaC-Terraform-purple.svg)](https://www.terraform.io/)
 
-> [!IMPORTANT]
-> **System Architecture & Operational Status**:
-> - **Primary Default Pipeline**: Sovereign Local Inference via FastEmbed ONNX (`BAAI/bge-small-en-v1.5`, 384-dimensional dense vectors) paired with BM25 Reciprocal Rank Fusion hybrid retrieval. Configured as default in `src/config.py` (`EMBEDDING_PROVIDER="local"`).
-> - **Cryptographic Verification State**: Evaluation datasets (SHA-256 in `evaluation/frozen_dataset_hashes.json`) and Python dependencies (`uv.lock`) are cryptographically locked. FastEmbed resolves upstream model repository HEAD during download; local neural model weights are verified by SHA-256 after download (`51f1bd0addd6e859e42c2c8021a5e5461385bb676a649f4b269aa445449f2431` on `model_optimized.onnx`) with fail-closed integrity enforcement; external cloud models (Amazon Bedrock Titan and Nova Micro) are unpinned and not verified live in CI.
-> - **Dense-Gated Hybrid Refusal**: Hybrid retrieval gates BM25 fusion on top dense cosine similarity, preventing keyword-matching false positives on near-domain negative queries.
-> - **Refusal Recall Cost (42% In-Domain Refused at 0.80)**: To achieve 15/15 on the v4 negatives (95% lower bound about 80%), the empirical refusal threshold is locked at `0.80`. **Recall Cost**: At `0.80`, approximately **42.0% (21/50)** of valid in-domain incident questions with symptom phrasing are refused because dense cosine similarity overlaps between `0.73` and `0.79`.
-> - **Evaluation Dataset Freezes**: All benchmark datasets are cryptographically locked via SHA-256 digests in `evaluation/frozen_dataset_hashes.json` and verified in CI. *Note on Release Tags*: Tags `v1.0.0-eval-frozen`, `v2.0.0-eval-frozen`, `v3.0.0-eval-frozen`, and `v4.0.0-eval-frozen` were tagged retroactively alongside their respective evaluation commits. Going forward, dataset commits are tagged *prior* to running evaluation.
-> - **Serverless AWS Deployment**: The deployed AWS Lambda function and HTTP API Gateway operate in zero-cost offline mock verification mode (`USE_MOCK_BEDROCK=true`, `EMBEDDING_PROVIDER="mock"`) pinned via Terraform.
-> - **Amazon Bedrock Quota Status**: Support quota increase case is **not filed** (Basic Support tier restricts API-driven quota requests for `L-26C560CE`). Deployment operates locally with zero cloud API dependencies.
+InfraRAG answers DevOps and SRE questions from 819 runbooks (Kubernetes, Istio, GitLab and internal
+guides) and cites the passage it used. When the runbooks do not hold the answer, it says so. It runs
+locally at no cost and can be deployed to AWS Lambda.
 
-> [!TIP]
-> **Operator Runbook: Tuning Refusal Threshold for Production (Precision vs. Recall)**:
-> In production SRE operations, the threshold can be configured via environment variable `MIN_RELEVANCE_THRESHOLD`:
-> - **Strict Refusal Mode (`MIN_RELEVANCE_THRESHOLD=0.80`, Default)**: Delivers 15/15 on the v4 negatives (95% lower bound about 80%), at the expense of refusing ~42% of legitimate in-domain symptom questions.
-> - **High-Recall Incident Response Mode (`MIN_RELEVANCE_THRESHOLD=0.74–0.75`)**: Recovers 96%–98% in-domain recall (measured post-hoc on v4: 48–49/50 incident questions admitted), but allows ~40%–47% of near-domain negative distractors past the dense gate. In this mode, the system relies on downstream citation verification (`assert len(citations) > 0`) to catch and refuse ungrounded responses.
-> - **Production Recommendation**: For teams requiring both high recall and strict negative rejection, evaluate a cross-encoder reranker (e.g. `bge-reranker-base`) on the top-20 candidates rather than relying solely on a static bi-encoder cutoff.
+**How it works:** heading-aware chunks that keep code intact → BGE-small embeddings and BM25, merged
+with Reciprocal Rank Fusion → a MiniLM cross-encoder that reorders the results and decides whether to
+answer. By default the answer quotes the runbooks verbatim and no language model is involved. Amazon
+Bedrock can write the answers instead, but that path has not been tested live.
 
-> **InfraRAG** is a sovereign, serverless Retrieval-Augmented Generation (RAG) assistant purpose-built for DevOps and SRE teams. It indexes **819 runbook and documentation files (7,207 searchable chunks)** across Kubernetes, Istio, GitLab incident runbooks, and authored internal operational guides. By pairing an in-RAM vector store with **FastEmbed neural embeddings**, **BM25 hybrid ranking**, and an optional serverless **AWS Lambda / API Gateway** layer, InfraRAG delivers grounded incident resolution steps with strict source citations.
+### Results
+
+120 blind questions (80 answerable, 40 not), scored end to end at the default settings:
+
+<!-- results:start -->
+| Metric | Earlier pipeline | Current pipeline |
+|---|---|---|
+| Right passage in the top 5 | 66/80 | 73/80 |
+| Answered, citing the right passage | 48/80 | 51/80 |
+| Answered wrongly | 23/80 | 10/80 |
+| Correctly refused unanswerable questions | 24/40 | 36/40 |
+| Truthfulness (-1 to +1) | 0.275 | 0.608 |
+| Median latency on a laptop | 49 ms | 526 ms |
+<!-- results:end -->
+
+**Known weaknesses:** it refuses 19 of 80 questions it could answer, and 4 of 40 unanswerable questions still get an answer. The questions were written by an AI
+model that saw only the corpus. Method, targets and limits: [docs/RAG_BENCHMARK.md](docs/RAG_BENCHMARK.md).
+
+The deployed AWS endpoint still runs the earlier pipeline.
+
 
 ---
 
@@ -126,6 +137,9 @@ flowchart TD
 
 ## 📊 Comprehensive Benchmark & Validation Results
 
+> The tables below come from the earlier pipeline and its older test suites. They are kept for history.
+> Current results are at the top of this page.
+
 We evaluated InfraRAG across three distinct evaluation suites:
 1. **Primary Golden Benchmark** ([evaluation/golden_dataset.json](evaluation/golden_dataset.json)): 25 questions (20 in-domain incident troubleshooting + 5 out-of-domain negative queries).
 2. **Tagged Held-Out Baseline** ([evaluation/held_out_dataset.json](evaluation/held_out_dataset.json)): 25 unseen operational queries frozen at git tag `v1.0.0-eval-frozen`. Restored to tagged state; scores reflect untuned baseline performance.
@@ -151,7 +165,7 @@ All queries evaluate with parameters `top_k = 5` and `min_relevance_threshold = 
 | **Mean Reciprocal Rank (MRR)** | **0.833** | >= 0.850 | **BASELINE** | High ranking density near rank 1 |
 | **In-Domain Keyword Recall** | **50.0%** | >= 60.0% (Prod Target) | **BASELINE (Mock)** | Extractive mock baseline (in-domain denominator) |
 | **Out-of-Domain Refusal Accuracy** | **5/5 (100.0%)** | >= 80.0% (point estimate) | **PASS (Point Estimate)** | 5/5 sample refusals observed (Wilson 95% CI: [56.6%–100.0%]). N=5 sample is underpowered to establish an 80% Wilson lower bound (requires N >= 15). |
-| **Average Total Query Latency** | **6.18 ms** | < 2500 ms | **PASS** | In-RAM vector search (6.07ms) |
+| **Average Total Query Latency** | **6.11 ms** | < 2500 ms | **PASS** | In-RAM vector search (6.00ms) |
 
 ### 2. Tagged Held-Out Baseline (v1.0.0-eval-frozen, Keyword-Bucket Dependent)
 
@@ -162,7 +176,7 @@ All queries evaluate with parameters `top_k = 5` and `min_relevance_threshold = 
 | **Mean Reciprocal Rank (MRR)** | **0.742** | >= 0.850 | **BASELINE** | Tagged-state MRR without post-freeze adjustments |
 | **In-Domain Keyword Recall** | **50.0%** | >= 60.0% (Prod Target) | **BASELINE (Mock)** | Multi-sentence extraction with verified citations |
 | **Out-of-Domain Refusal Accuracy** | **5/5 (100.0%)** | >= 80.0% (point estimate) | **PASS (Point Estimate)** | 5/5 sample refusals observed (Wilson 95% CI: [56.6%–100.0%]). N=5 sample is underpowered to establish an 80% Wilson lower bound (requires N >= 15). |
-| **Average Total Query Latency** | **6.07 ms** | < 2500 ms | **PASS** | In-RAM retrieval: 5.96ms |
+| **Average Total Query Latency** | **6.74 ms** | < 2500 ms | **PASS** | In-RAM retrieval: 6.62ms |
 
 ### 3. Blind Held-Out Validation (v2.0, Keyword-Bucket Dependent)
 
@@ -173,7 +187,7 @@ All queries evaluate with parameters `top_k = 5` and `min_relevance_threshold = 
 | **Mean Reciprocal Rank (MRR)** | **0.500** | >= 0.850 | **BASELINE** | Blind first-run MRR reported as-is |
 | **In-Domain Keyword Recall** | **55.0%** | >= 60.0% (Prod Target) | **BASELINE (Mock)** | Extractive mock keyword presence |
 | **Out-of-Domain Refusal Accuracy** | **5/5 (100.0%)** | >= 80.0% (point estimate) | **PASS (Point Estimate)** | 5/5 sample refusals observed (Wilson 95% CI: [56.6%–100.0%]). N=5 sample is underpowered to establish an 80% Wilson lower bound (requires N >= 15). |
-| **Average Total Query Latency** | **6.71 ms** | < 2500 ms | **PASS** | In-RAM retrieval: 6.62ms |
+| **Average Total Query Latency** | **7.59 ms** | < 2500 ms | **PASS** | In-RAM retrieval: 7.49ms |
 
 ### 4. Blind Held-Out Validation (v3.0 Unseen, Keyword-Bucket Dependent)
 
@@ -184,7 +198,7 @@ All queries evaluate with parameters `top_k = 5` and `min_relevance_threshold = 
 | **Mean Reciprocal Rank (MRR)** | **0.400** | >= 0.850 | **BASELINE** | Uncalibrated blind first-run MRR |
 | **In-Domain Keyword Recall** | **55.0%** | >= 60.0% (Prod Target) | **BASELINE (Mock)** | Extractive mock keyword coverage |
 | **Out-of-Domain Refusal Accuracy** | **5/5 (100.0%)** | >= 80.0% (point estimate) | **PASS (Point Estimate)** | 5/5 sample refusals observed (Wilson 95% CI: [56.6%–100.0%]). N=5 sample is underpowered to establish an 80% Wilson lower bound (requires N >= 15). |
-| **Average Total Query Latency** | **7.53 ms** | < 2500 ms | **PASS** | In-RAM retrieval: 7.42ms |
+| **Average Total Query Latency** | **7.63 ms** | < 2500 ms | **PASS** | In-RAM retrieval: 7.52ms |
 
 ### 🔬 Keyword-Bucket vs. Hash-Only Ablation Study
 
@@ -325,7 +339,7 @@ InfraRAG is architected under a **strict Free-Tier First policy** (Directive #1 
    - **Support Case Filing Status**: An AWS Support ticket for Titan v2 quota increase is **not filed**. The account operates on AWS Basic Support, where quota code `L-26C560CE` is not adjustable programmatically and manual console submissions have not been opened. InfraRAG is explicitly designed, evaluated, and defaulted to run offline on the sovereign local neural embedding engine (`BAAI/bge-small-en-v1.5`), requiring zero Bedrock credentials or external quota approvals.
 
 2. **Extractive Mock Generator vs Neural LLM**:
-   - In local and CI mock mode, `MockLLMGenerator` performs extractive keyword and sentence matching rather than abstractive generative synthesis.
+   - In local and CI mock mode, `ExtractiveProvider` performs extractive keyword and sentence matching rather than abstractive generative synthesis.
    - It reliably tests citation contracts, refusal logic, and API schemas, but does not rephrase or summarize complex multi-document nuances like a live LLM (Amazon Nova Micro or Claude 3.5 Sonnet).
 
 3. **Synthetic Mock Vectors vs Neural Semantic Space**:
@@ -374,7 +388,7 @@ pip install -r requirements-dev.txt
 
 ### 3. Run Automated Tests & Static Checks
 ```bash
-# Run unit tests (executes in <0.2s with zero AWS cost):
+# Run the tests. The first run downloads two small models (about 160 MB):
 USE_MOCK_BEDROCK=true pytest tests/ -v
 
 # Run fast Rust-based linter and formatter:
@@ -383,7 +397,7 @@ ruff check .
 
 ### 4. Index Runbooks & Query via CLI
 ```bash
-# 1. Ingest all 819 internal and public runbooks:
+# 1. Optional: rebuild the index after changing data/ (about 15 minutes; one is included):
 python cli.py ingest
 
 # 2. Ask a question with optional type filter:
@@ -405,8 +419,9 @@ python3 -m http.server 8080 --directory ui
 ```bash
 cd terraform
 terraform init
-terraform plan
-terraform apply
+# The image digest is printed in the CI job summary. Review the plan before applying.
+terraform plan -var="lambda_image_digest=sha256:<digest>" -out=tfplan
+terraform apply tfplan
 ```
 
 ---
@@ -417,7 +432,7 @@ terraform apply
 | :--- | :--- | :--- | :--- |
 | **Vector Storage** | **FAISS on Amazon S3** | OpenSearch Serverless / Pinecone | OpenSearch Serverless costs ~$70–$140/mo minimum idle cost. For internal SRE runbooks (<50,000 chunks), FAISS serialized to S3 loaded into RAM delivers sub-5ms local FAISS search (or ~1ms with NumPy / ~160ms pure-Python fallback in minimal Lambda packages) at **$0.00 idle cost**. |
 | **Similarity Metric** | **Inner Product (`IndexFlatIP`)** | L2 Euclidean (`IndexFlatL2`) | Titan Text v2 normalizes vectors (`\|\|v\|\| = 1.0`). With unit vectors, Inner Product is mathematically identical to Cosine Similarity, but executes significantly faster via SIMD dot products. |
-| **Chunking Strategy** | **Sliding Window (500/100) + Header Awareness** | Fixed character splitting | Fixed character splitting cuts YAML manifests and bash pipelines arbitrarily. Our chunker keeps shell commands intact and preserves section headings (`[Exit Code 137]`) to prevent context dilution. |
+| **Chunking Strategy** | **Whole blocks under a heading, at most 400 tokens** | Fixed-size word windows | Word windows break YAML and shell commands. Whole blocks keep them usable. |
 | **Compute Engine** | **AWS Lambda (Python 3.12)** | Persistent ECS / EKS Pods | DevOps runbook queries are sporadic (bursty during outages, zero during normal operations). Serverless Lambda scales to 0 and fits comfortably inside the AWS Free Tier. |
 | **Model Selection** | **Titan v2 + Nova Micro** | OpenAI GPT-4 / Claude 3 Opus | Nova Micro is 1/20th the cost of flagship models and responds in ~250–450ms, making it ideal for incident response triage while keeping monthly spend under $0.50. |
 
@@ -433,12 +448,12 @@ terraform apply
 
 ### 3. How do you prevent hallucinations and ensure incident remediation commands are accurate?
 > **Answer:** We apply a strict multi-layer defense:
-> 1. **Deterministic Pre-Generation Short-Circuit**: If the top retrieval cosine similarity score is below our configurable threshold (`MIN_RELEVANCE_THRESHOLD = 0.25`), the pipeline returns *"I don't know based on the provided runbooks"* immediately without calling the LLM.
+> 1. **Refusal before generation**: a cross-encoder scores each passage against the question. If the best score is below `RERANK_THRESHOLD` (0.7), the pipeline returns *"I don't know based on the provided runbooks"* without calling a model.
 > 2. **Prompt Grounding**: System instructions explicitly mandate that the LLM must only use facts directly present in the context snippets.
 > 3. **Attribution Verification**: Citations are parsed strictly from the generated response; if the model refuses or provides zero valid chunk tags, citations return empty.
 
 ### 4. What is the difference between Chunk Size and Chunk Overlap?
-> **Answer:** Chunk size (500 tokens) determines the maximum window of text passed to the embedding model. Overlap (100 tokens) provides a sliding buffer between consecutive chunks. In DevOps runbooks, overlap ensures that a multi-line YAML manifest or a multi-step bash pipeline is not abruptly severed across a boundary line, preserving the full syntactic context.
+> **Answer:** BGE-small ignores text beyond 512 tokens, so chunks are capped at 400 tokens, measured with its own tokenizer. Chunks are built from whole paragraphs, lists and code blocks. A short trailing block (up to 60 tokens) is repeated in the next chunk to keep context.
 
 ### 5. Why use Amazon Titan Text Embeddings v2 with 1024 dimensions?
 > **Answer:** Titan v2 allows configurable dimensions (256, 512, 1024) and natively outputs L2-normalized embeddings. At 1024 dimensions, it captures complex technical nuances between similar DevOps concepts (e.g. `OOMKilled` vs `NodeDiskPressure` vs `CrashLoopBackOff`). Because vectors are unit-normalized, we use FAISS `IndexFlatIP` (Inner Product), which calculates cosine similarity with pure SIMD dot products, saving CPU cycles.
@@ -457,7 +472,7 @@ terraform apply
 > 2. **Mean Reciprocal Rank (MRR)**: Measures ranking density (1.0 for rank 1, 0.2 for rank 5): Golden: **0.833**, Tagged Held-Out v1: **0.742** (Neural Dense v4: **0.750** / Hybrid v4: **0.733**).
 > 3. **In-Domain Keyword Recall (Extractive Mock Baseline)**: Measures whether extracted sentences contain required diagnostic terms with valid chunk citations over in-domain queries: Golden: **50.0%**; Tagged Held-Out v1: **50.0%**.
 > 4. **Out-of-Domain Refusal Accuracy**: Ensures queries outside the DevOps runbook corpus trigger explicit 'I don't know' refusals: Golden / Held-Out mock sample: **5/5 (100.0%)** (Wilson 95% CI: [56.6%–100.0%], underpowered N=5); Neural v4 near-domain negatives: **15/15 on v4 negatives (Wilson 95% CI: [79.6%–100.0%])**.
-> 5. **In-RAM Query Latency**: Vector search against 7,207 pre-indexed chunks completes in **6.07ms** (mock baseline) / **5.14ms** (neural dense BGE-small) / **7.96ms** (neural hybrid BM25).
+> 5. **In-RAM Query Latency**: Vector search against 7,207 pre-indexed chunks completes in **6.00ms** (mock baseline) / **5.14ms** (neural dense BGE-small) / **7.96ms** (neural hybrid BM25).
 
 ### 9. How does Terraform enforce security in this deployment?
 > **Answer:** Our Terraform code enforces:
@@ -471,7 +486,7 @@ terraform apply
 ### 10. How would you scale this architecture to support 100,000+ engineers or enterprise-wide docs?
 > **Answer:** At enterprise scale:
 > 1. Swap FAISS on S3 for **Amazon OpenSearch Serverless** or **Amazon Aurora PostgreSQL with pgvector** (Read Replicas).
-> 2. Implement **Hybrid Search (BM25 Keyword + Dense Vector)** using Reciprocal Rank Fusion (RRF) to catch exact error codes (like `error code 0x80004005`) that vector embeddings might smooth over.
+> 2. Replace exact search with an approximate index (HNSW) once exact search is too slow.
 > 3. Add a **Cross-Encoder Reranker** (such as Cohere Rerank or BGE Reranker) to re-score the top 20 chunks before passing the top 5 to the LLM.
 
 ---

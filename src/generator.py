@@ -13,6 +13,7 @@ import time
 from abc import ABC, abstractmethod
 from typing import Any
 
+from src.chunker import split_blocks
 from src.config import settings
 from src.models import Citation, DocumentChunk
 
@@ -20,6 +21,8 @@ import re
 import uuid
 
 logger = logging.getLogger(__name__)
+
+REFUSAL = "I don't know based on the provided runbooks."
 
 SYSTEM_PROMPT = """You are InfraRAG, an autonomous DevOps and SRE incident response assistant.
 Your job is to answer questions about infrastructure runbooks, Kubernetes, Istio, Docker, and cloud incidents.
@@ -128,78 +131,62 @@ class BaseLLMProvider(ABC):
         pass
 
 
-class MockLLMProvider(BaseLLMProvider):
-    """
-    Offline extractive mock LLM generator.
-    Extracts relevant facts directly from retrieved context chunks using query term overlap
-    with verifiable source citations. Does NOT use hardcoded question/answer rules.
+STOPWORDS = frozenset(
+    "a an and are as at be been by can do does during for from had has have how i in is it its me my of on "
+    "or our should that the their them these they this those to was we were what when which who why with you your".split()
+)
+MAX_EXCERPT_CHARS = 900
+
+
+def content_words(text: str) -> set[str]:
+    return set(re.findall(r"\w+", text.lower())) - STOPWORDS
+
+
+class ExtractiveProvider(BaseLLMProvider):
+    """Offline mode: quotes the best passages verbatim. No language model is involved.
+
+    Quoting keeps commands and YAML exactly as written in the runbook.
     """
 
     def generate(
         self, query: str, chunks: list[tuple[DocumentChunk, float]]
     ) -> tuple[str, list[Citation], int, int, float]:
         start = time.perf_counter()
+        words = content_words(query)
+        min_overlap = 3 if len(words) >= 6 else (2 if len(words) >= 4 else 1)
 
-        # If no chunks or below threshold, refuse
-        if not chunks or (chunks and chunks[0][1] < settings.MIN_RELEVANCE_THRESHOLD):
-            latency = (time.perf_counter() - start) * 1000.0
-            return "I don't know based on the provided runbooks.", [], 50, 10, latency
-
-        top_chunk, top_score = chunks[0]
-        stopwords = {
-            "what", "is", "the", "in", "to", "how", "a", "an", "and", "or", "of", "for",
-            "do", "does", "during", "which", "who", "why", "when", "can", "should", "be",
-            "i", "are", "me", "my", "we", "our", "you", "your", "it", "its", "they", "them",
-            "their", "this", "that", "these", "those", "with", "from", "at", "by", "on", "as",
-            "was", "were", "had", "has", "have", "been",
-        }
-        q_words = set(re.findall(r"\w+", query.lower())) - stopwords
-
-        min_overlap = 3 if len(q_words) >= 6 else (2 if len(q_words) >= 4 else 1)
-
-        # Rank candidate sentences/code lines across retrieved chunks
-        # Split on newlines or sentence boundaries (avoiding decimals like 75.0 or hostnames like istio.io)
-        candidate_snippets = []
-        for c, score in chunks:
-            pieces = re.split(r"\n+|(?<=[a-zA-Z0-9])\.\s+", c.content)
-            for p in pieces:
-                clean = p.strip().lstrip("#-*> `").rstrip("`").strip()
-                if not clean:
-                    continue
-                # Keep short shell commands (e.g., docker ps, kubectl top) while dropping noise
-                if len(clean) < 8 and not any(kw in clean.lower() for kw in ["ps", "top", "run", "log", "cat", "get"]):
-                    continue
-                words = set(re.findall(r"\w+", clean.lower()))
-                overlap = len(q_words & words)
-                if overlap >= min_overlap:
-                    candidate_snippets.append((overlap, clean, c))
-
-
-        candidate_snippets.sort(key=lambda x: x[0], reverse=True)
-
-        if candidate_snippets:
-            top_lines: list[str] = []
-            seen = set()
-            for ov, s, c in candidate_snippets:
-                if s not in seen and len(top_lines) < 3:
-                    seen.add(s)
-                    top_lines.append(f"{s} [{c.source_file}#{c.chunk_id}]")
-            answer = " ".join(top_lines)
-        else:
-            # If retrieved chunks have no query overlap, the information is absent -> refusal fallback
-            return "I don't know based on the provided runbooks.", [], 50, 10, (time.perf_counter() - start) * 1000.0
-
+        excerpts = [
+            f"{self._excerpt(chunk.content, words)}\n[{chunk.source_file}#{chunk.chunk_id}]"
+            for chunk, _ in chunks
+            if len(words & content_words(chunk.content)) >= min_overlap
+        ]
+        answer = "\n\n".join(excerpts) or REFUSAL
         latency = (time.perf_counter() - start) * 1000.0
-        input_tokens = sum(c.token_count for c, _ in chunks) + 80
-        output_tokens = len(answer.split())
-        citations = parse_citations_from_answer(answer, chunks)
+        # No model runs, so no tokens are consumed
+        return answer, parse_citations_from_answer(answer, chunks), 0, 0, latency
 
-        # Non-refusal answers without valid citations are treated as ungrounded
-        if not citations and "I don't know based on the provided runbooks" not in answer:
-            answer = "I don't know based on the provided runbooks."
+    @staticmethod
+    def _excerpt(content: str, words: set[str]) -> str:
+        """Returns whole consecutive blocks around the best match, up to MAX_EXCERPT_CHARS."""
+        body = content.split("\n", 1)[1] if content.startswith("[") and "\n" in content else content
+        blocks = split_blocks(body)
+        if not blocks:
+            return body
+        best = max(range(len(blocks)), key=lambda i: len(words & content_words(blocks[i])))
+        first, last = best, best
+        size = len(blocks[best])
+        # Grow forwards first: the fix usually follows the sentence that names the problem
+        while last + 1 < len(blocks) and size + len(blocks[last + 1]) <= MAX_EXCERPT_CHARS:
+            last += 1
+            size += len(blocks[last])
+        while first > 0 and size + len(blocks[first - 1]) <= MAX_EXCERPT_CHARS:
+            first -= 1
+            size += len(blocks[first])
+        return "\n\n".join(blocks[first : last + 1])
 
-        return answer, citations, input_tokens, output_tokens, latency
 
+# Earlier name, still imported by scripts and tests
+MockLLMProvider = ExtractiveProvider
 
 
 class BedrockLLMProvider(BaseLLMProvider):
@@ -269,7 +256,7 @@ class BedrockLLMProvider(BaseLLMProvider):
 def get_llm_provider() -> BaseLLMProvider:
     """Factory returns Mock or Bedrock LLM provider based on config."""
     if settings.USE_MOCK_BEDROCK:
-        return MockLLMProvider()
+        return ExtractiveProvider()
     return BedrockLLMProvider(
         region_name=settings.AWS_REGION,
         model_id=settings.BEDROCK_LLM_MODEL_ID,

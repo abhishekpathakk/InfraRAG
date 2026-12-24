@@ -341,6 +341,27 @@ def generate_qa_section(report: dict, local_report: dict | None) -> str:
     return "\n".join(qa_lines)
 
 
+def generate_current_results(current: dict, earlier: dict) -> str:
+    """Builds the headline table from the two blind-split benchmark reports."""
+
+    def wrong(report: dict) -> str:
+        graded = [r for r in report["rows"] if r["id"] in answerable]
+        return f"{sum(r['grade'] == -1 for r in graded)}/{len(graded)}"
+
+    dataset = json.loads((ROOT_DIR / "evaluation" / "bench_blind.json").read_text(encoding="utf-8"))
+    answerable = {item["id"] for item in dataset if item["answerable"]}
+    rows = [
+        ("Right passage in the top 5", lambda r: r["retrieval"]["recall@5"]["n"]),
+        ("Answered, citing the right passage", lambda r: r["end_to_end"]["correct"]["n"]),
+        ("Answered wrongly", wrong),
+        ("Correctly refused unanswerable questions", lambda r: r["end_to_end"]["negative_rejection"]["n"]),
+        ("Truthfulness (-1 to +1)", lambda r: f"{r['end_to_end']['truthfulness']:.3f}"),
+        ("Median latency on a laptop", lambda r: f"{r['latency_ms']['p50']:.0f} ms"),
+    ]
+    lines = ["| Metric | Earlier pipeline | Current pipeline |", "|---|---|---|"]
+    return "\n".join(lines + [f"| {name} | {get(earlier)} | {get(current)} |" for name, get in rows])
+
+
 def sync_readme() -> None:
     if not REPORT_PATH.exists():
         print(f"Error: {REPORT_PATH} not found. Run evaluation/evaluate.py first.", file=sys.stderr)
@@ -377,6 +398,20 @@ def sync_readme() -> None:
         updated_content = qa_pattern.sub(f"{new_qa}\n\n", updated_content)
     else:
         print("Warning: Question 8 pattern not matched in README.md", file=sys.stderr)
+
+    evaluation = ROOT_DIR / "evaluation"
+    results = generate_current_results(
+        json.loads((evaluation / "benchmark_report.json").read_text(encoding="utf-8")),
+        json.loads((evaluation / "benchmark_baseline_report.json").read_text(encoding="utf-8")),
+    )
+    updated_content, count = re.subn(
+        r"(<!-- results:start -->\n).*?(\n<!-- results:end -->)",
+        lambda m: m.group(1) + results + m.group(2),
+        updated_content,
+        flags=re.DOTALL,
+    )
+    if count != 1:
+        sys.exit("README.md results markers not found")
 
     with open(README_PATH, "w", encoding="utf-8") as f:
         f.write(updated_content)

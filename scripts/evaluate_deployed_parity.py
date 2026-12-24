@@ -246,7 +246,7 @@ def main() -> int:
     store = FAISSVectorStore(dimension=provider.dimension)
     store.load_local(
         INDEX_PATH,
-        expected_model_id="fastembed:BAAI/bge-small-en-v1.5@5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+        expected_model_id=provider.model_id,
     )
     local_chain = RAGChain(
         embedding_provider=provider,

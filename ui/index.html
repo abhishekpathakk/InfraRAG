@@ -420,6 +420,7 @@
       color: var(--text-primary);
       font-size: 13.5px;
       line-height: 1.75;
+      white-space: pre-wrap;
     }
 
     .rca-text strong {
@@ -707,16 +708,12 @@
         <span class="brand-badge">SRE Console</span>
       </div>
       <div class="cluster-context">
-        <span>TARGET:</span>
-        <span class="cluster-pill">prod-ap-south-1</span>
-        <span>ENGINE:</span>
-        <span class="cluster-pill">Bedrock Titan v2 + FAISS</span>
+        <span>819 runbooks: Kubernetes, Istio, GitLab and internal</span>
       </div>
     </div>
     <div class="header-right">
       <div class="telemetry-pill">
-        <div class="pulse-dot"></div>
-        <span>AWS API GATEWAY 200 OK</span>
+        <span id="api-status">API not contacted yet</span>
       </div>
     </div>
   </header>
@@ -807,7 +804,7 @@
         </div>
         <p style="font-size: 12.5px; max-width: 540px; margin: 0 auto; color: var(--text-secondary);">
           Enter an incident symptom or runbook query above, or click one of the quick scenario pills.
-          Responses are strictly grounded with citation hashes across 8 production DevOps runbooks.
+          Answers quote the runbooks and cite their source.
         </p>
       </section>
 
@@ -838,7 +835,7 @@
             <!-- Auto-Extracted Actionable CLI Remediation -->
             <div class="remediation-box" id="remediation-box">
               <div class="snippet-top">
-                <span>ACTIONABLE DIAGNOSTIC / REMEDIATION COMMAND</span>
+                <span>COMMAND QUOTED FROM THE RUNBOOK</span>
                 <button class="copy-btn" onclick="copyRemediation()">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -895,11 +892,11 @@
             <div class="sre-metric-val" id="telemetry-total-lat">-- ms</div>
           </div>
           <div class="sre-metric-tile">
-            <div class="sre-metric-label">FAISS Retrieval</div>
+            <div class="sre-metric-label">Retrieval</div>
             <div class="sre-metric-val" id="telemetry-ret-lat">-- ms</div>
           </div>
           <div class="sre-metric-tile">
-            <div class="sre-metric-label">LLM Synthesis</div>
+            <div class="sre-metric-label">Generation</div>
             <div class="sre-metric-val" id="telemetry-gen-lat">-- ms</div>
           </div>
           <div class="sre-metric-tile">
@@ -974,10 +971,10 @@
       <!-- Raw CloudWatch JSON Audit Stream -->
       <section class="sidebar-section" style="flex: 1; border-bottom: none;">
         <div class="sidebar-heading">
-          <span>API CloudWatch Event JSON</span>
+          <span>API response JSON</span>
           <button class="copy-btn" onclick="copyRawJson()">Copy</button>
         </div>
-        <pre id="raw-audit-json">// Ready. Submit an incident query to stream live AWS telemetry.</pre>
+        <pre id="raw-audit-json">// The raw API response appears here.</pre>
       </section>
 
     </aside>
@@ -1016,7 +1013,7 @@
     }
 
     queryInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
+      if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) {
         executeTriage();
       }
     });
@@ -1051,6 +1048,7 @@
         }
 
         const data = await res.json();
+        document.getElementById("api-status").innerText = `API responded: HTTP ${res.status}`;
         renderTriageConsole(data);
 
       } catch (err) {
@@ -1072,8 +1070,9 @@
       // Answer formatting
       let formatted = escapeHtml(data.answer || "No guidance available.");
       formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+      formatted = formatted.replace(/```[^\n]*\n([\s\S]*?)```/g, '<pre>$1</pre>');
       formatted = formatted.replace(/`([^`]+)`/g, '<code>$1</code>');
-      formatted = formatted.replace(/\[(.*?)\]/g, '<code style="color: var(--k8s-blue);">[$1]</code>');
+      formatted = formatted.replace(/\[([^\]\s]+#[^\]\s]+)\]/g, '<code style="color: var(--k8s-blue);">[$1]</code>');
       rcaOutputText.innerHTML = formatted;
 
       // Extract remediation command or kubectl/istioctl/docker snippet
@@ -1129,20 +1128,6 @@
 
       if (match && match[1]) {
         remediationCmdBody.innerText = match[1];
-      } else if (text.includes("Exit Code 137") || text.includes("OOMKilled")) {
-        remediationCmdBody.innerText = "kubectl describe node | grep -A 5 -i 'MemoryPressure' && kubectl top pod -A --sort-by=memory";
-      } else if (text.includes("DiskPressure") || text.includes("ephemeral-storage")) {
-        remediationCmdBody.innerText = "kubectl describe node <node-name> | grep -A 8 -i 'Conditions' && crictl rmi --prune";
-      } else if (text.includes("504") || text.includes("Gateway Timeout")) {
-        remediationCmdBody.innerText = "kubectl logs -n ingress-nginx -l app.kubernetes.io/name=ingress-nginx --tail=100 | grep ' 504 '";
-      } else if (text.includes("503")) {
-        remediationCmdBody.innerText = "istioctl proxy-status && istioctl proxy-config cluster <pod-name> -o json";
-      } else if (text.includes("mTLS")) {
-        remediationCmdBody.innerText = "kubectl get peerauthentication,destinationrule -A";
-      } else if (text.includes("space left") || text.includes("docker")) {
-        remediationCmdBody.innerText = "docker system df -v && docker system prune -f --volumes";
-      } else if (text.includes("Load Balancer") || text.includes("Target")) {
-        remediationCmdBody.innerText = "aws elbv2 describe-target-health --target-group-arn <target-group-arn> --output table";
       } else {
         remediationCmdBody.innerText = "# No CLI command identified in runbook guidance.";
       }
@@ -1162,6 +1147,7 @@
     }
 
     function renderTriageError(errMsg) {
+      document.getElementById("api-status").innerText = "API request failed";
       emptyState.style.display = "none";
       resultsView.style.display = "flex";
       rcaOutputText.innerHTML = `<span style="color: var(--accent-red); font-family: var(--font-console);">[ERROR] AWS API Gateway Request Failed: ${escapeHtml(errMsg)}</span>`;

@@ -141,3 +141,19 @@ def test_search_runbooks_remote_forwarding(monkeypatch):
     req = mock_open.call_args.args[0]
     assert req.full_url.endswith("/ask")
     assert req.headers.get("X-api-key") == "test-key"
+
+
+def test_mcp_ping_and_malformed_messages_do_not_crash():
+    assert handle_jsonrpc_message({"jsonrpc": "2.0", "id": 1, "method": "ping"})["result"] == {}
+    assert handle_jsonrpc_message([1, 2])["error"]["code"] == -32600
+    bad_args = {"id": 2, "method": "tools/call", "params": {"name": "search_runbooks", "arguments": [1]}}
+    assert handle_jsonrpc_message(bad_args)["error"]["code"] == -32602
+
+
+def test_mcp_unreachable_remote_is_reported_as_a_tool_error(monkeypatch):
+    import urllib.error
+
+    monkeypatch.setenv("INFRARAG_API_URL", "https://example.invalid")
+    request = {"id": 3, "method": "tools/call", "params": {"name": "search_runbooks", "arguments": {"question": "q"}}}
+    with patch("urllib.request.urlopen", side_effect=urllib.error.URLError("down")):
+        assert handle_jsonrpc_message(request)["result"]["isError"] is True

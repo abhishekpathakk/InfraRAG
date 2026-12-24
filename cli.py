@@ -11,10 +11,11 @@ Usage:
 import sys
 from pathlib import Path
 from rich.console import Console
+from rich.markup import escape
 from rich.panel import Panel
 from rich.table import Table
 
-from src.chain import RAGChain
+from src.chain import RAGChain, create_chain
 from src.config import settings
 
 console = Console()
@@ -29,11 +30,11 @@ def get_index_dir() -> Path:
 
 
 def get_chain() -> RAGChain:
-    chain = RAGChain()
+    chain = create_chain()
     index_dir = get_index_dir()
     cache_file = index_dir / "chunks.json"
     if cache_file.exists():
-        chain.vector_store.load_local(index_dir)
+        chain.load_index(index_dir)
     return chain
 
 
@@ -46,7 +47,7 @@ def do_ingest():
 
     index_dir = get_index_dir()
     # Persist locally to cache directory
-    chain.vector_store.save_local(index_dir)
+    chain.save_index(index_dir)
 
     console.print(f"[bold green]✔ Successfully indexed and saved {total_chunks} chunks to {index_dir}[/bold green]\n")
 
@@ -65,7 +66,7 @@ def do_ask(question: str, type_filter: str | None = None):
     # Render Answer Panel
     console.print(
         Panel(
-            response.answer,
+            escape(response.answer),  # citations look like [file#chunk], which Rich treats as markup
             title=f"[bold green]Answer (Confidence: {response.confidence.upper()})[/bold green]",
             border_style="green" if response.confidence == "high" else "yellow",
         )
@@ -84,8 +85,8 @@ def do_ask(question: str, type_filter: str | None = None):
             cit_table.add_row(
                 cit.source,
                 cit.type,
-                f"{cit.source_file}\n{cit.section_title}",
-                cit.chunk_id,
+                escape(f"{cit.source_file}\n{cit.section_title}"),
+                escape(cit.chunk_id),
                 f"{cit.relevance_score:.4f}",
             )
         console.print(cit_table)

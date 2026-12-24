@@ -1757,3 +1757,38 @@ GitHub Actions CI Run [40473494328](https://github.com/abhishekpathakk/InfraRAG/
 - **Test Suite**: 38/38 tests passing (`uv run pytest tests/`).
 - **Live Query Latency**: 67.05 ms round-trip on API Gateway.
 - **Citation Path Format**: Canonical corpus-relative (`data/internal/kubernetes_crashloopbackoff.md`).
+
+
+---
+
+## Phase 26: Benchmark-Driven Rebuild of Chunking, Retrieval and Refusal
+
+### 1. What was done
+- Wrote a benchmark from published criteria (BEIR, CRAG, RGB, Ragas, ML Test Score, OWASP): `docs/RAG_BENCHMARK.md` and `evaluation/benchmark.py`.
+- Rebuilt the chunker so code and YAML stay intact and no chunk exceeds the embedding model's limit.
+- Replaced the BM25 score boost with real Reciprocal Rank Fusion, and added a local cross-encoder reranker that also decides when to refuse.
+- Gave the CLI, API, MCP server and benchmark one shared way to build the pipeline.
+- Hardened the API, MCP server, UI, CI and Terraform. Nothing was deployed.
+
+### 2. Concepts in plain language
+- **Cross-encoder reranking:** reads the question and passage together instead of comparing two summaries. *Analogy:* interviewing the shortlisted candidates instead of only comparing CVs.
+- **Evidence-based scoring:** a result counts only if it contains the sentence that answers the question. *Analogy:* the right page of the book, not just the right book.
+
+### 3. Issues and fixes
+| Issue | Cause | Fix |
+| :--- | :--- | :--- |
+| README install refused every question | `faiss-cpu` was installed but its index was never filled | Removed FAISS. Exact NumPy search is fast enough here. |
+| Off-topic questions answered with high confidence | Cosine threshold was 0.25, while nonsense scores about 0.64 | The reranker score decides. Refusals are always low confidence. |
+| Commands and YAML flattened | Chunker re-joined words with spaces | Chunks are built from whole lines and blocks |
+| 16% of corpus tokens never embedded | Chunk size counted words, and BGE stops at 512 tokens | Sizes use the model's tokenizer |
+| Mock evaluation gate fails on v2 and v3 | It scores keyword-bucket mock vectors, which lost ground under equal-weight fusion | **Open.** Tolerances were not changed. |
+
+### 4. Measured results (blind set, 120 questions, run once)
+- Truthfulness 0.275 → 0.608. Wrong answers 23 → 10 of 80. Correct refusals 24 → 36 of 40.
+- Correct answers 48 → 51 of 80, which is within noise. Median laptop latency 49 → 526 ms. Cost $0.00.
+- Missed targets: correct answers (64% against 75%), precision (84% against 90%), truthfulness (0.61 against 0.70).
+
+### 5. Decisions and trade-offs
+- **Slower but more trustworthy:** the reranker adds about half a second on a laptop, and much more on a 1024 MB Lambda.
+- **Threshold 0.7** was chosen on 143 already-seen questions. The blind set was not used for tuning.
+- **The new datasets are hash-locked but not yet tagged**, because nothing was committed. Tag them with the commit that adds them.
