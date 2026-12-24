@@ -16,7 +16,8 @@ ENV FASTEMBED_CACHE_PATH=${LAMBDA_TASK_ROOT}/.cache/fastembed \
     INDEX_CACHE_PATH=${LAMBDA_TASK_ROOT}/index_cache/local_bge_small \
     EMBEDDING_PROVIDER=local \
     EMBEDDING_DIMENSION=384 \
-    USE_MOCK_BEDROCK=true
+    USE_MOCK_BEDROCK=true \
+    RERANKER_THREADS=1
 
 # 4. Pre-download and strictly verify canonical FastEmbed ONNX weights during build time
 # Covers the embedding model and the reranker. The expected hashes are in the script.
