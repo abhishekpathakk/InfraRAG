@@ -56,3 +56,26 @@ def test_citation_path_sanitization_prevents_host_leak():
     )
     assert c.path == "data/internal/kubernetes_oom_killed.md"
     assert "/Users/" not in c.path
+
+
+def test_fix_section_is_quoted_and_cited_only_when_switched_on(monkeypatch):
+    from src.config import settings
+    from src.reranker import BaseReranker
+
+    class SymptomFirst(BaseReranker):
+        def score(self, query, passages):
+            return [0.99 if "queue is full" in p else 0.01 for p in passages]
+
+    def section(n: int, title: str, text: str) -> DocumentChunk:
+        return DocumentChunk(chunk_id=f"q.md-c{n}", source_file="q.md", path="data/q.md", section_title=title, content=text)
+
+    provider, store = MockEmbeddingProvider(), InMemoryVectorStore()
+    chunks = [section(0, "Symptoms", "The queue is full."), section(1, "Fix", "Run `drain --all`.")]
+    store.add_documents(chunks, provider.embed_batch([c.content for c in chunks]))
+    chain = RAGChain(provider, store, MockLLMProvider(), top_k=1, reranker=SymptomFirst())
+
+    assert "drain" not in chain.answer_question("queue full").answer
+    monkeypatch.setattr(settings, "SHOW_FIX_SECTION", True)
+    response = chain.answer_question("queue full")
+    assert "`drain --all`" in response.answer
+    assert [c.chunk_id for c in response.citations] == ["q.md-c0", "q.md-c1"]

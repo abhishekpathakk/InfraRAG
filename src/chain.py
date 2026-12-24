@@ -15,7 +15,7 @@ from typing import Literal
 from src.chunker import MarkdownChunker, dedupe_chunks
 from src.config import settings
 from src.embeddings import BaseEmbeddingProvider, MockEmbeddingProvider, get_embedding_provider
-from src.generator import REFUSAL, BaseLLMProvider, get_llm_provider
+from src.generator import REFUSAL, BaseLLMProvider, ExtractiveProvider, get_llm_provider, parse_citations_from_answer
 from src.models import Citation, DocumentChunk, RAGResponse
 from src.reranker import BaseReranker, get_reranker
 from src.retriever import Retriever
@@ -173,10 +173,23 @@ class RAGChain:
                 estimated_cost_usd=0.0,
             )
 
+        # A language model gets the fix section as context. Quoted answers show it after the passages.
+        fix = None
+        if settings.SHOW_FIX_SECTION and self.reranker:
+            fix = self.vector_store.fix_section([chunk for chunk, _ in matched_chunks])
+        if fix and self.reranker:
+            with_fix = [*matched_chunks, (fix, self.reranker.score(search_query, [fix.content])[0])]
+            if not isinstance(self.llm_provider, ExtractiveProvider):
+                matched_chunks = with_fix
+
         # 3. Generate grounded answer via LLM
         answer_text, citations, in_tokens, out_tokens, gen_latency_ms = self.llm_provider.generate(
             query=search_query, chunks=matched_chunks
         )
+        if fix and isinstance(self.llm_provider, ExtractiveProvider) and citations:
+            matched_chunks = with_fix
+            answer_text += f"\n\n{self.llm_provider.quote(fix)}"
+            citations = parse_citations_from_answer(answer_text, matched_chunks)
 
         confidence: Literal["high", "medium", "low"]
         # An answer that refuses, or cites nothing that was retrieved, is returned as a plain

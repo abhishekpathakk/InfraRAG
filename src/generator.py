@@ -137,6 +137,7 @@ STOPWORDS = frozenset(
 )
 # Quoted text shared by all passages. Each still gets one whole unit, so commands are never cut
 ANSWER_CHAR_BUDGET = 1500
+FIX_CHAR_BUDGET = 800  # for a fix section shown after the matched passages
 OMITTED = "[...]"
 # The reranker's even odds: below this a passage is more likely irrelevant. The best one is always kept.
 MIN_PASSAGE_SCORE = 0.5
@@ -212,6 +213,12 @@ class ExtractiveProvider(BaseLLMProvider):
             citation = f"[{chunk.source_file}#{chunk.chunk_id}]"
             passages.append(f"**{heading or chunk.section_title}**\n\n{excerpt}\n{citation}")
         return passages
+
+    def quote(self, chunk: DocumentChunk) -> str:
+        """Quotes one passage on its own budget, without matching it to a question."""
+        heading, body = split_breadcrumb(chunk.content)
+        excerpt = self._excerpt(body, content_words(body), FIX_CHAR_BUDGET)
+        return f"**{heading or chunk.section_title}**\n\n{excerpt}\n[{chunk.source_file}#{chunk.chunk_id}]"
 
     @staticmethod
     def _excerpt(body: str, words: set[str], budget: int) -> str:
