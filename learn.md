@@ -1799,3 +1799,7 @@ GitHub Actions CI Run [40473494328](https://github.com/abhishekpathakk/InfraRAG/
 - **README:** cut to install, usage, architecture, decisions, deployment and licences. The historic benchmark tables remain in git history.
 - **API description:** `docs/openapi.yaml` no longer lists `POST /ingest`, which API Gateway never exposed, and now lists `GET /health`.
 - **Checks after the cleanup:** 64 tests passed (5 fewer, because the old gate's tests went with it), and ruff and mypy were clean.
+
+### Dataset changelog
+
+- **`v6.0.0-eval-frozen` (24 December 2026):** added `evaluation/bench_blind_v2.json`, 120 questions (80 answerable, 40 unanswerable, of which 34 are near-domain and 6 off-topic). It was written from `data/` before its author read the pipeline, and frozen before its first run. SHA-256 starts `66440ac7`. It replaces `bench_blind.json` as the headline set, because that set has been run and published. No existing dataset, label or hash changed.
