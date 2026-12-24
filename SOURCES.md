@@ -14,7 +14,7 @@ Where the runbooks in `data/` come from, and their licences.
 
 | Source Identifier | Type | Origin Repository | Extracted Path | Ingested Topics | License |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`internal`** | `internal` | Local Repository | `data/internal/` | Kubernetes OOMKilled, CrashLoopBackOff, NodeDiskPressure, Ingress 504, Istio 503, STRICT mTLS, Docker Space, AWS NLB, AWS RDS | Apache 2.0 |
+| **`internal`** | `internal` | Local Repository | `data/internal/` | Kubernetes OOMKilled, CrashLoopBackOff, NodeDiskPressure, Ingress 504, Istio 503, STRICT mTLS, Docker Space, AWS NLB, AWS RDS, InfraRAG itself | Apache 2.0 |
 | **`kubernetes`** | `public` | [kubernetes/website](https://github.com/kubernetes/website) | `data/public/kubernetes/` | Pod Lifecycle, Container Debugging, Cluster Troubleshooting, Ephemeral Containers | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | **`istio`** | `public` | [istio/istio.io](https://github.com/istio/istio.io) | `data/public/istio/` | Envoy Proxy Diagnostics, Service Mesh Connectivity, Ingress/Egress Troubleshooting, Traffic Management | [Apache 2.0](https://github.com/istio/istio.io/blob/master/LICENSE) |
 | **`gitlab`** | `public` | [gitlab-com/runbooks](https://gitlab.com/gitlab-com/runbooks) | `data/public/gitlab/` | Production SRE Incident Runbooks, Patroni/Postgres Failover, Gitaly Storage, Sidekiq Queue Saturation | [MIT License](https://gitlab.com/gitlab-com/runbooks/-/blob/master/LICENSE) |
@@ -36,6 +36,7 @@ Where the runbooks in `data/` come from, and their licences.
   - `docker_daemon_out_of_space.md` (Docker overlay2 block/inode exhaustion, daemon.json rotation)
   - `aws_network_load_balancer_unhealthy_hosts.md` (Target.FailedHealthChecks, Security Group mismatches)
   - `aws_rds_storage_and_snapshots.md` (increasing storage, autoscaling, snapshots, restores)
+  - `infrarag_rag_pipeline.md` (what RAG is, how this pipeline works, refusals, rebuilding the index)
 
 ---
 

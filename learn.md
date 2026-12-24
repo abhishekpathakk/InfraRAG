@@ -1895,3 +1895,9 @@ GitHub Actions CI Run [40473494328](https://github.com/abhishekpathakk/InfraRAG/
 
 - **Issue:** the UI said "HIGH confidence", but on the third blind set 16 of 77 such answers were wrong. The score measures how well a passage matches the topic, not whether it answers the question.
 - **Fix:** both UIs and the command line now say "Strong match", "Possible match" or "No answer found", and ask the reader to check the passage. The API still returns `high`, `medium` and `low`, and scoring is unchanged.
+
+### A runbook about this RAG pipeline
+
+- **Issue:** typing "RAG" gave "No answer found". That was correct: no runbook covered it.
+- **Added:** `data/internal/infrarag_rag_pipeline.md`. It covers what RAG is, how this pipeline answers, why it refuses, wrong answers, adding a runbook and checking quality.
+- **Effect:** none of the 515 benchmark questions got a different answer. The index grew from 8,074 to 8,080 chunks.

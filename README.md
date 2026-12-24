@@ -6,7 +6,7 @@
 [![AWS Bedrock](https://img.shields.io/badge/AWS-Amazon%20Bedrock%20(Optional)-orange.svg)](https://aws.amazon.com/bedrock/)
 [![Terraform](https://img.shields.io/badge/IaC-Terraform-purple.svg)](https://www.terraform.io/)
 
-InfraRAG answers DevOps and SRE questions from 820 runbooks (Kubernetes, Istio, GitLab and internal
+InfraRAG answers DevOps and SRE questions from 821 runbooks (Kubernetes, Istio, GitLab and internal
 guides) and cites the passage it used. When the runbooks do not hold the answer, it says so. It runs
 locally at no cost and can be deployed to AWS Lambda.
 
@@ -78,7 +78,7 @@ Other ways to use it:
 ```mermaid
 flowchart LR
     subgraph Index
-        D[820 Markdown files] --> C[Chunker<br/>whole blocks, max 400 tokens]
+        D[821 Markdown files] --> C[Chunker<br/>whole blocks, max 400 tokens]
         C --> E[BGE-small vectors + BM25]
     end
     subgraph Query
@@ -150,7 +150,7 @@ The code and the internal runbooks are licensed under [Apache 2.0](LICENSE). The
 
 Sources are listed in [SOURCES.md](SOURCES.md). The upstream commits were not recorded.
 
-1. **`internal`** ([data/internal/](data/internal/)): 9 sample runbooks written for this project (OOMKilled, CrashLoopBackOff, NodeDiskPressure, 504 Timeout, Istio 503 UF/UC, STRICT mTLS bypass, Docker out-of-space, AWS NLB unhealthy hosts, AWS RDS storage and snapshots). Licensed under [Apache 2.0](LICENSE).
+1. **`internal`** ([data/internal/](data/internal/)): 10 sample runbooks written for this project (OOMKilled, CrashLoopBackOff, NodeDiskPressure, 504 Timeout, Istio 503 UF/UC, STRICT mTLS bypass, Docker out-of-space, AWS NLB unhealthy hosts, AWS RDS storage and snapshots, and this RAG pipeline). Licensed under [Apache 2.0](LICENSE).
 2. **`kubernetes`** ([data/public/kubernetes/](data/public/kubernetes/)): 69 Markdown files (37 distinct; the rest are copies in subfolders) from [kubernetes/website](https://github.com/kubernetes/website). Licensed under [CC BY 4.0](licenses/kubernetes-website-CC-BY-4.0.txt).
 3. **`istio`** ([data/public/istio/](data/public/istio/)): 71 Markdown docs from [istio/istio.io](https://github.com/istio/istio.io). Licensed under [Apache 2.0](licenses/istio-io-Apache-2.0.txt).
 4. **`gitlab`** ([data/public/gitlab/](data/public/gitlab/)): 671 Markdown production runbooks from [gitlab-com/runbooks](https://gitlab.com/gitlab-com/runbooks). Licensed under the [MIT License](licenses/gitlab-runbooks-MIT.txt).
