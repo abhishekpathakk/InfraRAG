@@ -8,5 +8,6 @@
   "evaluation/bench_test.json": "424373fb5261e2bcb5d7eb5ae30ba10389429fcd9848b221675c075ca7df9c04",
   "evaluation/bench_blind.json": "7771ac43635b8de5868511793d811e7f3ced0d9df4431f6629ca55dbbe94c57c",
   "evaluation/bench_blind_v2.json": "66440ac76481fbf217ec59dee8150a9bf5a0cf100c10df2d3cc61d2c43ce2db1",
-  "evaluation/bench_blind_v3.json": "a01fd6520579f14f66c883a5ed603701b57a5db280ffe7bc4f9bcc9d29c9589b"
+  "evaluation/bench_blind_v3.json": "a01fd6520579f14f66c883a5ed603701b57a5db280ffe7bc4f9bcc9d29c9589b",
+  "evaluation/bench_blind_v4.json": "b72732349c4477789c48cd0a10a3f1c43da40f0e79e21310e6a29c2ee089cab2"
 }

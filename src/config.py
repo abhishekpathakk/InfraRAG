@@ -27,7 +27,7 @@ class Settings(BaseSettings):
     # Chunk sizes are in embedding-model tokens; BGE-small truncates at 512
     CHUNK_SIZE: int = 400
     CHUNK_OVERLAP: int = 60
-    TOP_K: int = 3
+    TOP_K: int = 5
 
     # Refusal. With the reranker on, RERANK_THRESHOLD decides. Otherwise the cosine threshold does.
     MIN_RELEVANCE_THRESHOLD: float = 0.25

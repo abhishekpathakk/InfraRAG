@@ -10,6 +10,7 @@ import pytest
 from src.chunker import MarkdownChunker
 from src.lambda_handlers import ask
 from src.models import DocumentChunk
+from src.products import missing_products
 from src.reranker import CrossEncoderReranker
 from src.vector_store import BM25Index, InMemoryVectorStore
 
@@ -106,3 +107,14 @@ def test_split_text_repeats_the_last_paragraph_in_the_next_chunk():
     chunks = MarkdownChunker().chunk_text(f"# Title\n\n{paragraphs}\n", source_file="x.md")
     assert len(chunks) > 1
     assert chunks[0].content.strip().split("\n\n")[-1] in chunks[1].content
+
+
+@pytest.mark.parametrize(("question", "passage", "missing"), [
+    ("how do I drain a docker swarm node", "kubectl drain <node>", {"swarm"}),
+    ("increase Cloud SQL storage", "aws rds modify-db-instance", {"cloud sql"}),
+    ("postgresql is out of disk", "Postgres disk is full", set()),
+    ("vault is sealed", "docs/vault.md Unseal the pods", set()),
+    ("a pod keeps restarting", "kubectl describe pod", set()),
+])
+def test_missing_products(question, passage, missing):
+    assert missing_products(question, [passage]) == missing

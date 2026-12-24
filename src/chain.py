@@ -17,6 +17,7 @@ from src.config import settings
 from src.embeddings import BaseEmbeddingProvider, MockEmbeddingProvider, get_embedding_provider
 from src.generator import REFUSAL, BaseLLMProvider, get_llm_provider, is_topic, spell_out
 from src.models import Citation, DocumentChunk, RAGResponse
+from src.products import missing_products
 from src.reranker import BaseReranker, get_reranker
 from src.retriever import Retriever
 from src.vector_store import BaseVectorStore, InMemoryVectorStore
@@ -179,9 +180,15 @@ class RAGChain:
         )
 
         confidence: Literal["high", "medium", "low"]
-        # An answer that refuses, or cites nothing that was retrieved, is returned as a plain
-        # refusal. This also drops any advice a model appends after "I don't know".
-        if REFUSAL.rstrip(".") in answer_text or not citations:
+        # An answer that refuses, cites nothing that was retrieved, or is about another product than
+        # the question names, is returned as a plain refusal. This also drops any advice a model appends after "I don't know".
+        cited = {(c.path, c.chunk_id) for c in citations}
+        quoted = [f"{c.path} {c.content}" for c, _ in matched_chunks if (c.path, c.chunk_id) in cited]
+        if (
+            REFUSAL.rstrip(".") in answer_text
+            or not citations
+            or (self.reranker and missing_products(search_query, quoted))
+        ):
             answer_text, citations, confidence = REFUSAL, [], "low"
         # The reranker gives any passage about a bare topic nearly full marks, so that is not confidence
         elif (

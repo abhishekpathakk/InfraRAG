@@ -114,8 +114,9 @@ def test_refusal_points_to_the_closest_passages_without_citing_them():
         ("restart pod", 0.96, "high"),
         ("restart pod", 0.8, "medium"),
         ("restart pod", 0.6, "low"),
-        ("restart nomad pod", 0.96, "medium"),  # the runbooks never mention Nomad
-        ("restart nomad pod", 0.8, "low"),
+        ("restart frobnitz pod", 0.96, "medium"),  # a word the runbooks never use
+        ("restart frobnitz pod", 0.8, "low"),
+        ("restart nomad pod", 0.96, "low"),  # a product the passage does not mention
     ],
 )
 def test_confidence_bands_and_unknown_words(query, score, confidence):
@@ -164,7 +165,7 @@ def test_benchmark_gate_flags_only_metrics_below_their_floor():
 
     report = {
         "retrieval": {"recall@5": {"pct": 86.5}},
-        "end_to_end": {"correct": {"pct": 75.7}, "negative_rejection": {"pct": 92.3}, "truthfulness": 0.683},
+        "end_to_end": {"correct": {"pct": 75.7}, "evidence_in_answer": {"pct": 75.7}, "negative_rejection": {"pct": 92.3}, "truthfulness": 0.683},
     }
     assert failures(report) == []
     report["end_to_end"]["truthfulness"] = 0.41

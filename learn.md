@@ -1,9 +1,11 @@
 # Learning Log: InfraRAG
 
-## Summary (updated continuously)
-- **Current phase:** Phase 30 (Complete — Fail-Closed SHA-256 Model Verification, Table Target/Verdict Alignment & Automated Q&A Synchronization)
-- **What works now:** Sovereign local neural embeddings via `BAAI/bge-small-en-v1.5` (dim=384) with fail-closed runtime SHA-256 binary validation on `model_optimized.onnx` (`51f1bd0addd6e859e42c2c8021a5e5461385bb676a649f4b269aa445449f2431`); dense-gated BM25 hybrid retrieval; empirical refusal threshold locked at `0.80`; 15/15 negative refusal on v4 suite (Wilson 95% CI: [79.6%–100.0%]); automated synchronization of README benchmark tables and Question 8 directly from JSON reports via `scripts/sync_readme_metrics.py`; 22/22 pytest suite passing in 1.0s.
-- **Total estimated AWS cost so far:** **$0.00** (Offline local execution verified; AWS cloud architecture stays within AWS Free Tier <$5/mo).
+## Summary
+
+- **Now:** see the newest phase at the end of this file. The README has the current numbers.
+- **How it works:** local BGE-small embeddings and BM25 find candidates, a small reranker scores them, and the answer quotes the best passages. Below a reranker score of 0.7 it refuses.
+- **Older phases are history.** They describe parts that have since been replaced, such as FAISS, the 0.80 cosine threshold and the mock evaluation.
+- **AWS cost:** local use is free. The AWS endpoint is down (see the README).
 
 ---
 
@@ -1901,3 +1903,34 @@ GitHub Actions CI Run [40473494328](https://github.com/abhishekpathakk/InfraRAG/
 - **Issue:** typing "RAG" gave "No answer found". That was correct: no runbook covered it.
 - **Added:** `data/internal/infrarag_rag_pipeline.md`. It covers what RAG is, how this pipeline answers, why it refuses, wrong answers, adding a runbook and checking quality.
 - **Effect:** none of the 515 benchmark questions got a different answer. The index grew from 8,074 to 8,080 chunks.
+
+## Phase 28: Outside Review, Wrong-Product Answers and the Kubernetes Pages (2026-12-24)
+
+An outside reviewer scored the repository 6.75/10. The previous review gave 6.8. This phase works on the problems it listed.
+
+### Changelog: freeze tag `v8.0.0-eval-frozen`
+
+- **Added:** `evaluation/bench_blind_v4.json`, 130 questions (96 answerable, 34 not). Its author saw only the documents, with the Kubernetes pages included. No older dataset or label changed.
+- **Not perfectly blind:** the author's environment showed it project notes and some commit titles. It says it did not use them.
+- **The tag is cut before the first run.**
+
+### Decision rule for the Kubernetes pages, written before any result
+
+The candidate replaces 69 Kubernetes files with 381 pages from the official Tasks and Concepts sections. It ships only if all three hold:
+
+1. Old answerable questions (346): at most 7 fewer cite the right passage.
+2. Old unanswerable questions (169): at most 4 more get a wrong answer. A new answer counts as right only if a new page really answers it, checked by reading.
+3. New blind set: at least 60% of answerable questions cite the right passage, and at least 80% of the unanswerable ones are refused.
+
+- **First attempt: failed rule 2.** Rule 1 passed (227 against 228). 21 refusals became answers, and at least 9 of them were wrong, such as Google GKE steps for an Azure AKS question.
+- **Second attempt:** the same rule, after the two changes below. Rules 1 and 2 now use questions that guided the changes, so only rule 3 is a fresh test.
+
+### Changes made before the second attempt
+
+| Change | Old pages, 346 answerable and 169 not | Cost |
+| :--- | :--- | :--- |
+| Refuse when the question names a product that no quoted passage names (`src/products.py`) | Wrong answers to unanswerable questions 14 to 8, no good answer lost | A product missing from the list is not caught |
+| Quote up to 5 passages and 2,000 characters, not 3 and 1,500 | Evidence shown 220 to 239 | Median answer 1,888 to 2,557 characters |
+
+- **Tried and dropped:** product names learned from capital letters, and any rare word missing from the passage. Both also blocked good answers, because "climbing" and "wedged" are rare too.
+- *Analogy:* a librarian who checks that the book is about your car, not only about cars.

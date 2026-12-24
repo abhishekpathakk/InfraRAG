@@ -136,7 +136,7 @@ STOPWORDS = frozenset(
     "or our should that the their them these they this those to was we were what when which who why with you your".split()
 )
 # Quoted text shared by all passages. Each still gets one whole unit, so commands are never cut
-ANSWER_CHAR_BUDGET = 1500
+ANSWER_CHAR_BUDGET = 2000
 OMITTED = "[...]"
 # The reranker's even odds: below this a passage is more likely irrelevant. The best one is always kept.
 MIN_PASSAGE_SCORE = 0.5

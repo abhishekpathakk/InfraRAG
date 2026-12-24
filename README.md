@@ -88,7 +88,7 @@ flowchart LR
         S --> F[Reciprocal Rank Fusion<br/>top 10]
         F --> R[Cross-encoder reranker]
         R -->|best score below 0.7| N[I don't know]
-        R -->|top 3| G[Quote passages<br/>or call Bedrock]
+        R -->|top 5| G[Quote passages<br/>or call Bedrock]
         G --> V[Answer with citations]
     end
 ```

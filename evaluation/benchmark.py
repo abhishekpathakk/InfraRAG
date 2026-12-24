@@ -6,7 +6,7 @@ string, so scores do not depend on how documents were chunked. Everything runs a
 shipped configuration unless a flag overrides it.
 
     python evaluation/benchmark.py --split dev
-    python evaluation/benchmark.py --split blind_v3 --output evaluation/benchmark_report.json
+    python evaluation/benchmark.py --split blind_v4 --output evaluation/benchmark_report.json
 
 benchmark_report.json is the headline report that the README and docs tables are built from. Write
 only a blind split there, and run a blind split only once.
@@ -28,7 +28,7 @@ from typing import Any
 ROOT_DIR = Path(__file__).resolve().parent.parent
 REFUSAL = "I don't know based on the provided runbooks"
 RANK_DEPTH = 10
-SPLITS = ("dev", "test", "blind", "blind_v2", "blind_v3")
+SPLITS = ("dev", "test", "blind", "blind_v2", "blind_v3", "blind_v4")
 BANDS = ("high", "medium", "low")
 
 # CI floors for the test split. They sit two to four questions below the measured result, so they
@@ -36,6 +36,7 @@ BANDS = ("high", "medium", "low")
 FLOORS = {
     ("retrieval", "recall@5"): 80.0,
     ("end_to_end", "correct"): 70.0,
+    ("end_to_end", "evidence_in_answer"): 67.0,  # the headline: 28/37 when the floor was set
     ("end_to_end", "negative_rejection"): 84.0,
     ("end_to_end", "truthfulness"): 0.60,
 }
