@@ -2,7 +2,7 @@ name: InfraRAG CI Pipeline
 
 on:
   push:
-    branches: [ main, master, "feature/**" ]
+    branches: [ main, master, "feature/**", "feat/**" ]
   pull_request:
     branches: [ main, master ]
   workflow_dispatch:
@@ -328,11 +328,22 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      # Other branches and pull requests stop after this step, without AWS credentials
+      # Other branches and pull requests stop after the next step, without AWS credentials
       - name: Build Container Image & Verify ONNX SHA-256
         run: |
           docker build -t "$IMAGE" -f Dockerfile.lambda .
           docker images "$IMAGE"
+
+      # Asks the image one question through the Lambda emulator it contains
+      - name: Start the Image & Ask a Question
+        run: |
+          docker run -d --name ask -p 9000:8080 --memory 2g "$IMAGE"
+          curl -sS --retry 10 --retry-delay 2 --retry-all-errors --max-time 90 -o result.json \
+            -d '{"rawPath": "/ask", "body": "{\"question\": \"What causes container Exit Code 137?\"}"}' \
+            http://127.0.0.1:9000/2015-03-31/functions/function/invocations
+          jq -e '.statusCode == 200 and (.body | fromjson | (.confidence != "low") and (.citations | length > 0))' result.json \
+            || { cat result.json; docker logs ask; exit 1; }
+          docker rm -f ask
 
       - name: Configure AWS Credentials
         if: github.ref == 'refs/heads/main'
