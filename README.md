@@ -38,7 +38,8 @@ confidence was right in 61 of 77 answers, so check the cited passage before acti
 written by an AI model that saw only the corpus. Method, targets and limits:
 [docs/RAG_BENCHMARK.md](docs/RAG_BENCHMARK.md).
 
-The deployed AWS endpoint still runs the earlier pipeline.
+The AWS endpoint is down. An old ECR cleanup rule deleted the container image it ran. The rule is fixed in
+[terraform/main.tf](terraform/main.tf), but not applied yet.
 
 ## Quick start
 
@@ -68,7 +69,7 @@ python evaluation/benchmark.py --split test --check   # the quality gate CI runs
 Other ways to use it:
 
 - **MCP server**, for AI agents: `python -m src.mcp_server`. See [docs/aws-ops-agent.md](docs/aws-ops-agent.md).
-- **Web page**: `python -m http.server 8080 --directory ui`. It calls the deployed AWS endpoint. If that needs an
+- **Web page**: `python -m http.server 8080 --directory ui`. It calls the AWS endpoint, which is down for now. If that needs an
   API key, type it into the page; it is kept in memory only.
 - **Streamlit app**: `pip install streamlit`, then `streamlit run ui/app.py`.
 - **HTTP API**: described in [docs/openapi.yaml](docs/openapi.yaml).
