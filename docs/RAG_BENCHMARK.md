@@ -4,8 +4,12 @@ What a good RAG pipeline must do, how this project measures it, and what counts 
 Run it with:
 
 ```bash
-python evaluation/benchmark.py --split dev     # tune against this
-python evaluation/benchmark.py --split blind   # final check only, never tune against it
+python evaluation/benchmark.py --split dev            # tune against this
+python evaluation/benchmark.py --split test --check   # the CI gate
+
+# Once only, after the set is frozen with a git tag. Never tune against it.
+python evaluation/benchmark.py --split blind_v2 --output evaluation/benchmark_report.json
+python scripts/sync_readme_metrics.py                 # rebuilds the tables here and in the README
 ```
 
 ## Where the criteria come from
@@ -24,9 +28,17 @@ python evaluation/benchmark.py --split blind   # final check only, never tune ag
 - **Evidence, not filenames.** Each answerable question has a verbatim evidence string from the
   corpus. A chunk counts as relevant only if it contains that string, so finding the right file but
   the wrong passage is a miss. This also makes different chunkers comparable.
+- **What the reader sees comes first.** "Answer text shows the evidence" (`evidence_in_answer`)
+  requires the evidence string in the answer itself. "Correct" is more lenient: it only requires that
+  a cited passage contains the evidence, even if the answer does not show that part.
 - **Refusals are never hits.** Retrieval is reported separately from the end-to-end result.
 - **Shipped configuration.** The benchmark builds the chain with the same function as the CLI,
   API and MCP server.
+- **Confidence bands.** Results are also split by the confidence label on each response, to check that
+  a higher label really means a better answer. These rates cover every answered question, including
+  unanswerable ones that should have been refused.
+- **Related passages.** A refusal may offer nearby passages. The benchmark reports how often they held
+  the evidence for a question that was wrongly refused. This never counts as a correct answer.
 - **Every rate has a 95% Wilson interval.** These sets are small, so read the interval too.
 
 Two adaptations differ from CRAG. An answer is graded correct when a chunk it cites contains the
@@ -34,31 +46,57 @@ evidence, because offline mode quotes passages instead of writing prose. For una
 questions, refusing scores +1 and answering scores -1. Scores are therefore not comparable with
 published CRAG leaderboards.
 
-## Targets
+## Targets and results
 
-These are this project's own targets. The sources above define the metrics, not the pass marks.
+The targets are this project's own. The sources above define the metrics, not the pass marks. The
+75% target for correct answers was set for the lenient measure, and the stricter user-visible measure
+is held to it too. `scripts/sync_readme_metrics.py` writes this section from the benchmark reports.
 
-| Area | Metric | Target |
+<!-- results:start -->
+### `bench_blind.json`
+
+| Area | Metric | Target | Result | 95% interval | Verdict |
+|---|---|---|---|---|---|
+| Answers | **Answer text shows the evidence** | at least 75% | 62.5% (50/80) | 51.5% to 72.3% | **missed** |
+| Answers | Cites a passage holding the evidence ("correct") | at least 75% | 63.8% (51/80) | 52.8% to 73.4% | **missed** |
+| Answers | Precision when answering | at least 90% | 83.6% (51/61) | 72.4% to 90.8% | **missed** |
+| Refusal | Negative rejection | at least 90% | 90.0% (36/40) | 76.9% to 96.0% | met |
+| Overall | Truthfulness | at least 0.70 | 0.608 | - | **missed** |
+| Retrieval | Recall@5 | at least 85% | 91.2% (73/80) | 83.0% to 95.7% | met |
+| Retrieval | nDCG@10 | at least 0.75 | 0.819 | - | met |
+| Speed | p95 latency on a laptop | under 1000 ms | 615 ms | - | met |
+
+This run did not record confidence bands or related passages.
+<!-- results:end -->
+
+## Question sets
+
+Active sets:
+
+| Set | Questions | Use |
 |---|---|---|
-| Retrieval | Recall@5 | at least 85% |
-| Retrieval | nDCG@10 | at least 0.75 |
-| Answers | Correct, end to end | at least 75% |
-| Answers | Precision when answering | at least 90% |
-| Refusal | Negative rejection | at least 90% |
-| Overall | Truthfulness | at least 0.70 |
-| Speed | p95 latency on a laptop | under 1 second |
+| `bench_dev.json` | 25 answerable, 18 unanswerable | Tuning. |
+| `bench_test.json` | 37 answerable, 26 unanswerable | The CI gate. Written by the author of the pipeline changes, before those changes. |
+| `bench_blind_v2.json` | 80 answerable, 40 unanswerable | The next headline result. Written from `data/` alone, before its author read the pipeline. Run it once, after its freeze tag; after that it is spent too. |
 
-## Data splits
+Historic sets. They stay in the repository, hash-locked where listed in `frozen_dataset_hashes.json`,
+so that old results can be checked. Do not report new gains from them:
 
-| Split | Questions | Use |
-|---|---|---|
-| `bench_dev.json` | 25 answerable, 18 unanswerable | Tuning, together with the older golden, v1, v2 and v3 suites, which had already been seen. |
-| `bench_test.json` | 37 answerable, 26 unanswerable | Written by the author of the pipeline changes, before those changes. |
-| `bench_blind.json` | 80 answerable, 40 unanswerable | Written separately from `data/` alone, without seeing the pipeline or its results. Headline results come from here. |
+| Set | Status |
+|---|---|
+| `bench_blind.json` | **Spent.** It was run once and its results are published, so it can no longer show how the pipeline does on unseen questions. Its freeze tag was cut after that run, not before. |
+| `dev_calibration_dataset.json` | Older tuning questions, already seen. Not hash-locked. |
+| `held_out_dataset_v2.json`, `held_out_dataset_v3.json`, `held_out_dataset_v4.json` | Older suites, already seen. Only `scripts/evaluate_deployed_parity.py` still reads them, to test the deployed endpoint. |
+| `golden_dataset.json`, `held_out_dataset.json` | Older suites, already seen. Only the hash check still reads them. |
 
 ## Known limits
 
-- All three splits were written by an AI model, not by on-call engineers. Real incident questions
+- Some unanswerable questions in the first blind set are plainly off-topic, which makes them easy to
+  refuse, so its negative rejection is flattering. In `bench_blind_v2.json`, 34 of the 40 are about
+  related tools or settings that the runbooks do not cover, and 6 are off-topic.
+- The absence of an answer was checked by keyword search and by reading the matches. Each
+  unanswerable question in `bench_blind_v2.json` records its search terms and how many files matched.
+- All splits were written by an AI model, not by on-call engineers. Real incident questions
   would be a stronger test.
 - An answer citing a different passage that is also right is graded wrong, so correctness is
   slightly understated.

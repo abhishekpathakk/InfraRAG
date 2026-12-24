@@ -6,7 +6,10 @@ string, so scores do not depend on how documents were chunked. Everything runs a
 shipped configuration unless a flag overrides it.
 
     python evaluation/benchmark.py --split dev
-    python evaluation/benchmark.py --split test --output evaluation/benchmark_report.json
+    python evaluation/benchmark.py --split blind_v2 --output evaluation/benchmark_report.json
+
+benchmark_report.json is the headline report that the README and docs tables are built from. Write
+only a blind split there, and run a blind split only once.
 """
 
 from __future__ import annotations
@@ -25,6 +28,8 @@ from typing import Any
 ROOT_DIR = Path(__file__).resolve().parent.parent
 REFUSAL = "I don't know based on the provided runbooks"
 RANK_DEPTH = 10
+SPLITS = ("dev", "test", "blind", "blind_v2")
+BANDS = ("high", "medium", "low")
 
 # CI floors for the test split. They sit two to four questions below the measured result, so they
 # catch a real regression without failing on a single flipped question.
@@ -63,7 +68,8 @@ def rate(flags: list[bool]) -> dict[str, Any]:
 def grade(item: dict[str, Any], refused: bool, cited_text: str) -> int:
     """CRAG-style three-way grade: +1 correct, 0 missing, -1 wrong.
 
-    An answer is correct when a chunk it cites contains the evidence. For an unanswerable
+    An answer is correct when a chunk it cites contains the evidence, even if the answer text does
+    not show it: "evidence_in_answer" is the stricter, user-visible measure. For an unanswerable
     question the only correct behaviour is to refuse (RGB "negative rejection").
     """
     if not item["answerable"]:
@@ -73,12 +79,44 @@ def grade(item: dict[str, Any], refused: bool, cited_text: str) -> int:
     return 1 if item["evidence"] in cited_text else -1
 
 
+def by_confidence(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """Results for each confidence label. The rates cover answered questions, unanswerable included."""
+    bands = {}
+    for band in [*BANDS, *sorted({row["confidence"] for row in rows} - set(BANDS))]:
+        members = [row for row in rows if row["confidence"] == band]
+        answered = [row for row in members if not row["refused"]]
+        bands[band] = {
+            "questions": len(members),
+            "answered": len(answered),
+            "evidence_in_answer": rate([row["in_answer"] for row in answered]),
+            "cited_right_passage": rate([row["grade"] == 1 for row in answered]),
+        }
+    return bands
+
+
+def related_passages(rows: list[dict[str, Any]], supported: bool) -> dict[str, Any]:
+    """How useful the passages offered with a refusal are. They never count towards correctness."""
+    refused = [row for row in rows if row["refused"]]
+    wrongly = [row for row in refused if row["answerable"]]
+    rightly = [row for row in refused if not row["answerable"]]
+    return {
+        "supported": supported,
+        "evidence_when_wrongly_refused": rate([row["in_related"] for row in wrongly]),
+        "shown_when_wrongly_refused": rate([row["related"] > 0 for row in wrongly]),
+        "shown_when_rightly_refused": rate([row["related"] > 0 for row in rightly]),
+    }
+
+
 def run(chain: Any, items: list[dict[str, Any]]) -> dict[str, Any]:
     ranks: list[int | None] = []
     grades: dict[bool, list[int]] = {True: [], False: []}
     latencies: list[float] = []
     verbatim: list[bool] = []
     rows = []
+    # Related passages are citations without text, so their content is looked up in the index
+    store = getattr(chain, "vector_store", None)
+    contents = {(c.path, c.chunk_id): c.content for c in getattr(store, "chunks", [])}
+    supports_related = False
     for item in items:
         started = time.perf_counter()
         response = chain.answer_question(item["query"])
@@ -91,7 +129,13 @@ def run(chain: Any, items: list[dict[str, Any]]) -> dict[str, Any]:
         score = grade(item, refused, cited)
         grades[item["answerable"]].append(score)
 
+        supports_related = supports_related or hasattr(response, "related")
+        related = getattr(response, "related", None) or []
+        known = contents | {(c.path, c.chunk_id): c.content for c in response.retrieved_chunks}
+        related_text = " ".join(normalize(known.get((c.path, c.chunk_id), "")) for c in related)
+
         rank = None
+        in_answer = False
         if item["answerable"]:
             matches, _ = chain.retriever.retrieve(item["query"], top_k=RANK_DEPTH)
             for position, (chunk, _) in enumerate(matches, start=1):
@@ -99,8 +143,22 @@ def run(chain: Any, items: list[dict[str, Any]]) -> dict[str, Any]:
                     rank = position
                     break
             ranks.append(rank)
-            verbatim.append(not refused and item["evidence"] in normalize(response.answer))
-        rows.append({"id": item["id"], "query": item["query"], "rank": rank, "refused": refused, "grade": score})
+            in_answer = not refused and item["evidence"] in normalize(response.answer)
+            verbatim.append(in_answer)
+        rows.append(
+            {
+                "id": item["id"],
+                "query": item["query"],
+                "answerable": item["answerable"],
+                "rank": rank,
+                "refused": refused,
+                "grade": score,
+                "in_answer": in_answer,
+                "confidence": getattr(response, "confidence", None) or "unlabelled",
+                "related": len(related),
+                "in_related": item["answerable"] and item["evidence"] in related_text,
+            }
+        )
 
     answerable, negatives = grades[True], grades[False]
     answered = [g for g in answerable if g != 0]
@@ -112,13 +170,15 @@ def run(chain: Any, items: list[dict[str, Any]]) -> dict[str, Any]:
             "ndcg@10": round(statistics.mean(1 / math.log2(r + 1) if r else 0 for r in ranks), 3),
         },
         "end_to_end": {
-            "correct": rate([g == 1 for g in answerable]),
             "evidence_in_answer": rate(verbatim),
+            "correct": rate([g == 1 for g in answerable]),
             "false_refusal": rate([g == 0 for g in answerable]),
             "precision_when_answering": rate([g == 1 for g in answered]),
             "negative_rejection": rate([g == 1 for g in negatives]),
             "truthfulness": round(statistics.mean(every), 3),
         },
+        "by_confidence": by_confidence(rows),
+        "related": related_passages(rows, supports_related),
         "latency_ms": {
             "p50": round(statistics.median(latencies), 1),
             "p95": round(sorted(latencies)[max(0, math.ceil(0.95 * len(latencies)) - 1)], 1),
@@ -140,7 +200,7 @@ def failures(report: dict[str, Any]) -> list[str]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--split", choices=["dev", "test", "blind"], default="dev")
+    parser.add_argument("--split", choices=SPLITS, default="dev")
     parser.add_argument("--index", type=Path, default=ROOT_DIR / "index_cache" / "local_bge_small")
     parser.add_argument("--threshold", type=float, default=None, help="Override the shipped refusal threshold")
     parser.add_argument("--code-root", type=Path, default=ROOT_DIR, help="Benchmark another checkout's src/")
@@ -170,6 +230,9 @@ def main() -> None:
         **run(chain, items),
     }
     print(json.dumps({k: v for k, v in report.items() if k != "rows"}, indent=2))
+    shown, cited = report["end_to_end"]["evidence_in_answer"], report["end_to_end"]["correct"]
+    print(f"Answer text shows the evidence: {shown['n']} ({shown['pct']}%)")
+    print(f"Answer cites a passage with the evidence: {cited['n']} ({cited['pct']}%)")
     if args.output:
         args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     if args.check and (problems := failures(report)):

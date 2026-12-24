@@ -1,0 +1,1232 @@
+[
+  {
+    "query": "gitaly disk logs ext4 errors, how do i see if the filesystem is still clean",
+    "answerable": true,
+    "evidence": "sudo dumpe2fs -h /dev/<device>",
+    "sources": [
+      "data/public/gitlab/FilesystemExt4Errors.md"
+    ],
+    "id": "bench-blind-v2-001"
+  },
+  {
+    "query": "splunk forwarder stopped indexing",
+    "answerable": false,
+    "kind": "near_domain",
+    "checked": {
+      "files_matching": {
+        "splunk": 0
+      }
+    },
+    "id": "bench-blind-v2-002"
+  },
+  {
+    "query": "nginx sits behind envoy and speaks http 1.0, connections fail",
+    "answerable": true,
+    "evidence": "proxy_http_version 1.1;",
+    "sources": [
+      "data/public/istio/common-problems/network-issues/index.md"
+    ],
+    "id": "bench-blind-v2-003"
+  },
+  {
+    "query": "how to fix rook ceph HEALTH_WARN too few PGs per OSD",
+    "answerable": false,
+    "kind": "near_domain",
+    "checked": {
+      "files_matching": {
+        "ceph": 2,
+        "rook": 0
+      }
+    },
+    "id": "bench-blind-v2-004"
+  },
+  {
+    "query": "stop docker container logs growing forever",
+    "answerable": true,
+    "evidence": "\"max-size\": \"50m\"",
+    "sources": [
+      "data/internal/docker_daemon_out_of_space.md"
+    ],
+    "id": "bench-blind-v2-005"
+  },
+  {
+    "query": "drained a server through consul but one load balancer ignores it, is it ok to bounce the agent",
+    "answerable": true,
+    "evidence": "`systemctl restart gitlab-haproxy-agent` is safe at any time.",
+    "sources": [
+      "data/public/gitlab/HAProxyAgentConsulSyncStale.md"
+    ],
+    "id": "bench-blind-v2-006"
+  },
+  {
+    "query": "cannot lock references errors since a gitaly box was rebooted",
+    "answerable": true,
+    "evidence": ".optimize_repository }",
+    "sources": [
+      "data/public/gitlab/gitaly-stale-locks.md"
+    ],
+    "id": "bench-blind-v2-007"
+  },
+  {
+    "query": "vm was destroyed, how do i get rid of it in chef server",
+    "answerable": true,
+    "evidence": "knife node delete <NODE_FQDN> -y",
+    "sources": [
+      "data/public/gitlab/chef-remove-node.md"
+    ],
+    "id": "bench-blind-v2-008"
+  },
+  {
+    "query": "fix a leaking kitchen tap",
+    "answerable": false,
+    "kind": "off_topic",
+    "checked": {
+      "files_matching": {
+        "leaking": 2,
+        "kitchen": 3
+      }
+    },
+    "id": "bench-blind-v2-009"
+  },
+  {
+    "query": "spring boot targets get marked unhealthy before they finish booting on every deploy",
+    "answerable": true,
+    "evidence": "--unhealthy-threshold-count 5",
+    "sources": [
+      "data/internal/aws_network_load_balancer_unhealthy_hosts.md"
+    ],
+    "id": "bench-blind-v2-010"
+  },
+  {
+    "query": "ec2 instances behind the balancer get no traffic because their firewall only lists some CIDRs, how do we let the balancer in",
+    "answerable": true,
+    "evidence": "--source-group <alb-sg-id>",
+    "sources": [
+      "data/internal/aws_network_load_balancer_unhealthy_hosts.md"
+    ],
+    "id": "bench-blind-v2-011"
+  },
+  {
+    "query": "banned an abusive user but their imports are still loading gitaly",
+    "answerable": true,
+    "evidence": "To stop an import, cancel it.",
+    "sources": [
+      "data/public/gitlab/cancel-running-imports.md"
+    ],
+    "id": "bench-blind-v2-012"
+  },
+  {
+    "query": "vms drop outbound connections, nat error rate is high",
+    "answerable": true,
+    "evidence": "Bump `nat_ports_per_vm`.",
+    "sources": [
+      "data/public/gitlab/cloud-nat.md"
+    ],
+    "id": "bench-blind-v2-013"
+  },
+  {
+    "query": "flux kustomization is stuck reconciling",
+    "answerable": false,
+    "kind": "near_domain",
+    "checked": {
+      "files_matching": {
+        "fluxcd": 0,
+        "flux": 0,
+        "kustomization": 0
+      }
+    },
+    "id": "bench-blind-v2-014"
+  },
+  {
+    "query": "zipkin is empty on my macbook although mesh is running",
+    "answerable": true,
+    "evidence": "shutdown and then restart Docker before reinstalling Istio",
+    "sources": [
+      "data/public/istio/common-problems/observability-issues/index.md"
+    ],
+    "id": "bench-blind-v2-015"
+  },
+  {
+    "query": "print every command my init script runs",
+    "answerable": true,
+    "evidence": "`set -x` at the beginning of the script",
+    "sources": [
+      "data/public/kubernetes/debug-init-containers.md",
+      "data/public/kubernetes/debug/debug-application/debug-init-containers.md"
+    ],
+    "id": "bench-blind-v2-016"
+  },
+  {
+    "query": "proxy-config does not work against a vm in the mesh",
+    "answerable": true,
+    "evidence": "istioctl proxy-config clusters --file -",
+    "sources": [
+      "data/public/istio/diagnostic-tools/virtual-machines/index.md"
+    ],
+    "id": "bench-blind-v2-017"
+  },
+  {
+    "query": "where on the node is the numa memory assignment state kept",
+    "answerable": true,
+    "evidence": "`/var/lib/kubelet/memory_manager_state`",
+    "sources": [
+      "data/public/kubernetes/debug/debug-cluster/topology.md",
+      "data/public/kubernetes/topology.md"
+    ],
+    "id": "bench-blind-v2-018"
+  },
+  {
+    "query": "which pods get kicked out first when a node runs short of memory",
+    "answerable": true,
+    "evidence": "The kubelet prefers to evict `BestEffort` Pods",
+    "sources": [
+      "data/public/kubernetes/pod-qos.md",
+      "data/public/kubernetes/pods/pod-qos.md"
+    ],
+    "id": "bench-blind-v2-019"
+  },
+  {
+    "query": "istio wasm plugin written in rust panics, how do i get a backtrace",
+    "answerable": false,
+    "kind": "near_domain",
+    "checked": {
+      "files_matching": {
+        "rust_backtrace": 0,
+        "backtrace": 5,
+        "proxy-wasm-rust": 0
+      }
+    },
+    "id": "bench-blind-v2-020"
+  },
+  {
+    "query": "why did our cng image push start failing with MANIFEST_INVALID, nothing in the dockerfile changed",
+    "answerable": true,
+    "evidence": "The primary cause is **repeated cosign re-signing of cached images**.",
+    "sources": [
+      "data/public/gitlab/manifest-invalid-request-body-too-large.md"
+    ],
+    "id": "bench-blind-v2-021"
+  },
+  {
+    "query": "chef is broken on one vm and cannot be fixed tonight, silence the page",
+    "answerable": true,
+    "evidence": "s/chef_client_error 1.0/chef_client_error 0.0/",
+    "sources": [
+      "data/public/gitlab/chef-troubleshooting.md"
+    ],
+    "id": "bench-blind-v2-022"
+  },
+  {
+    "query": "does a pdb protect me if somebody deletes the deployment",
+    "answerable": true,
+    "evidence": "deleting deployments or pods bypasses Pod Disruption Budgets",
+    "sources": [
+      "data/public/kubernetes/disruptions.md",
+      "data/public/kubernetes/pods/disruptions.md"
+    ],
+    "id": "bench-blind-v2-023"
+  },
+  {
+    "query": "convert ingress-nginx to gateway api httproute",
+    "answerable": false,
+    "kind": "near_domain",
+    "checked": {
+      "files_matching": {
+        "ingress2gateway": 0,
+        "convert ingress": 0
+      },
+      "note": "HTTPRoute appears in Istio pages, no ingress-nginx conversion"
+    },
+    "id": "bench-blind-v2-024"
+  },
+  {
+    "query": "make istiod self signed root key 4096 bits",
+    "answerable": true,
+    "evidence": "CITADEL_SELF_SIGNED_CA_RSA_KEY_SIZE: 4096",
+    "sources": [
+      "data/public/istio/configuration/traffic-management/manage-mesh-certificates/index.md"
+    ],
+    "id": "bench-blind-v2-025"
+  },
+  {
+    "query": "istio-validation init container says connection refused 127.0.0.6:15002, where do i look next",
+    "answerable": true,
+    "evidence": "search the `istio-cni-node` for the pod ID",
+    "sources": [
+      "data/public/istio/diagnostic-tools/cni/index.md"
+    ],
+    "id": "bench-blind-v2-026"
+  },
+  {
+    "query": "consul connect sidecar proxy fails with permission denied intentions",
+    "answerable": false,
+    "kind": "near_domain",
+    "checked": {
+      "files_matching": {
+        "intentions": 0,
+        "consul connect": 0
+      },
+      "note": "corpus covers Consul as DNS/KV for Patroni and HAProxy, not service mesh intentions"
+    },
+    "id": "bench-blind-v2-027"
+  },
+  {
+    "query": "mongodb replica set has no primary",
+    "answerable": false,
+    "kind": "near_domain",
+    "checked": {
+      "files_matching": {
+        "mongodb": 2,
+        "mongo": 1
+      }
+    },
+    "id": "bench-blind-v2-028"
+  },
+  {
+    "query": "circleci machine runner cannot claim tasks",
+    "answerable": false,
+    "kind": "near_domain",
+    "checked": {
+      "files_matching": {
+        "circleci": 0,
+        "circle ci": 0
+      }
+    },
+    "id": "bench-blind-v2-029"
+  },
+  {
+    "query": "gateway terminates tls and the virtual service matches on sni, every request is 404",
+    "answerable": true,
+    "evidence": "you should switch the virtual service to specify `http` routing, instead of `tls`",
+    "sources": [
+      "data/public/istio/common-problems/network-issues/index.md"
+    ],
+    "id": "bench-blind-v2-030"
+  },
+  {
+    "query": "solr core will not load after a restart",
+    "answerable": false,
+    "kind": "near_domain",
+    "checked": {
+      "files_matching": {
+        "solr": 0
+      }
+    },
+    "id": "bench-blind-v2-031"
+  },
+  {
+    "query": "ci builders fill up every few days, want an automatic nightly cleanup",
+    "answerable": true,
+    "evidence": "0 2 * * * docker system prune -a -f --filter \"until=48h\"",
+    "sources": [
+      "data/internal/docker_daemon_out_of_space.md"
+    ],
+    "id": "bench-blind-v2-032"
+  },
+  {
+    "query": "mapper_parsing_exception tried to parse field as object, but found a concrete value - need logs back before tomorow",
+    "answerable": true,
+    "evidence": "node's `/opt/pubsubbeat/pubsubbeat.yml` (property `output.elasticsearch.index`)",
+    "sources": [
+      "data/public/gitlab/elk_mapper_parsing_exception.md"
+    ],
+    "id": "bench-blind-v2-033"
+  },
+  {
+    "query": "port name says tcp and appProtocol says http, who wins",
+    "answerable": true,
+    "evidence": "`appProtocol` takes precedence over the port name",
+    "sources": [
+      "data/public/istio/configuration/traffic-management/protocol-selection/index.md"
+    ],
+    "id": "bench-blind-v2-034"
+  },
+  {
+    "query": "best way to cook basmati rice",
+    "answerable": false,
+    "kind": "off_topic",
+    "checked": {
+      "files_matching": {
+        "basmati": 0,
+        "rice": 0
+      }
+    },
+    "id": "bench-blind-v2-035"
+  },
+  {
+    "query": "orbit dispatcher pods are up but not a single task has run in half an hour",
+    "answerable": true,
+    "evidence": "Check NATS, then restart the dispatcher",
+    "sources": [
+      "data/public/gitlab/OrbitDispatchTaskStopped.md"
+    ],
+    "id": "bench-blind-v2-036"
+  },
+  {
+    "query": "cap scratch space per container so one pod cannot fill the host",
+    "answerable": true,
+    "evidence": "ephemeral-storage: \"2Gi\"",
+    "sources": [
+      "data/internal/kubernetes_node_disk_pressure.md"
+    ],
+    "id": "bench-blind-v2-037"
+  },
+  {
+    "query": "changing storage size in a statefulset template gets rejected by argocd",
+    "answerable": true,
+    "evidence": "kubectl delete statefulset <sts> -n <namespace> --cascade=orphan",
+    "sources": [
+      "data/public/gitlab/k8s-pvc-resize.md"
+    ],
+    "id": "bench-blind-v2-038"
+  },
+  {
+    "query": "envoy sidecar aborts with assert failure: fd_ != -1 when traffic spikes",
+    "answerable": true,
+    "evidence": "Make sure to raise your ulimit.",
+    "sources": [
+      "data/public/istio/common-problems/network-issues/index.md"
+    ],
+    "id": "bench-blind-v2-039"
+  },
+  {
+    "query": "project page says No repository but the files are on the gitaly disk",
+    "answerable": true,
+    "evidence": ".repository.expire_all_method_caches",
+    "sources": [
+      "data/public/gitlab/missing_repos.md"
+    ],
+    "id": "bench-blind-v2-040"
+  },
+  {
+    "query": "podman rootless container cannot bind to port 80",
+    "answerable": false,
+    "kind": "near_domain",
+    "checked": {
+      "files_matching": {
+        "podman": 0
+      }
+    },
+    "id": "bench-blind-v2-041"
+  },
+  {
+    "query": "deny rule that matches on url path blocks everything on the port",
+    "answerable": true,
+    "evidence": "make sure the port name has the `http-` prefix",
+    "sources": [
+      "data/public/istio/common-problems/security-issues/index.md"
+    ],
+    "id": "bench-blind-v2-042"
+  },
+  {
+    "query": "how long are teleport production backups kept",
+    "answerable": true,
+    "evidence": "`90` days for Teleport production cluster",
+    "sources": [
+      "data/public/gitlab/teleport_disaster_recovery.md"
+    ],
+    "id": "bench-blind-v2-043"
+  },
+  {
+    "query": "velero backup finishes as PartiallyFailed",
+    "answerable": false,
+    "kind": "near_domain",
+    "checked": {
+      "files_matching": {
+        "velero": 1
+      }
+    },
+    "id": "bench-blind-v2-044"
+  },
+  {
+    "query": "kubectl drain hangs because an app with a pdb has pods that are already broken",
+    "answerable": true,
+    "evidence": "It is recommended to set `AlwaysAllow`",
+    "sources": [
+      "data/public/kubernetes/disruptions.md",
+      "data/public/kubernetes/pods/disruptions.md"
+    ],
+    "id": "bench-blind-v2-045"
+  },
+  {
+    "query": "what must exist on the node before i can give pods a custom uid range",
+    "answerable": true,
+    "evidence": "A user `kubelet` in the system",
+    "sources": [
+      "data/public/kubernetes/pods/user-namespaces.md",
+      "data/public/kubernetes/user-namespaces.md"
+    ],
+    "id": "bench-blind-v2-046"
+  },
+  {
+    "query": "curl: (35) error:1408F10B:SSL routines:ssl3_get_record:wrong version number to an external host from the mesh",
+    "answerable": true,
+    "evidence": "you should change the port protocol to HTTPS",
+    "sources": [
+      "data/public/istio/common-problems/network-issues/index.md"
+    ],
+    "id": "bench-blind-v2-047"
+  },
+  {
+    "query": "someone is hammering a single *.gitlab.io site, how do we cut it off",
+    "answerable": true,
+    "evidence": "Add the domain as a new line in",
+    "sources": [
+      "data/public/gitlab/block-pages-domain.md"
+    ],
+    "id": "bench-blind-v2-048"
+  },
+  {
+    "query": "sidecar never gets added to a pod that uses the host network",
+    "answerable": true,
+    "evidence": "Automatic sidecar injection will be ignored for pods that are on the host network.",
+    "sources": [
+      "data/public/istio/common-problems/injection/index.md"
+    ],
+    "id": "bench-blind-v2-049"
+  },
+  {
+    "query": "translate good morning to japanese",
+    "answerable": false,
+    "kind": "off_topic",
+    "checked": {
+      "files_matching": {
+        "japanese": 0,
+        "good morning": 0
+      }
+    },
+    "id": "bench-blind-v2-050"
+  },
+  {
+    "query": "coredns is crashing with loop detected plugin/loop",
+    "answerable": false,
+    "kind": "near_domain",
+    "checked": {
+      "files_matching": {
+        "plugin/loop": 0,
+        "loop detected": 0,
+        "coredns": 1
+      }
+    },
+    "id": "bench-blind-v2-051"
+  },
+  {
+    "query": "clock drift alert on a chef vm and chronyd looks hung",
+    "answerable": true,
+    "evidence": "`sudo systemctl restart chronyd.service`",
+    "sources": [
+      "data/public/gitlab/host_clock_skew.md"
+    ],
+    "id": "bench-blind-v2-052"
+  },
+  {
+    "query": "pod cannot resolve a hostname defined only in a ServiceEntry, sidecar mode",
+    "answerable": true,
+    "evidence": "ISTIO_META_DNS_CAPTURE: \"true\"",
+    "sources": [
+      "data/public/istio/configuration/traffic-management/dns-proxy/index.md"
+    ],
+    "id": "bench-blind-v2-053"
+  },
+  {
+    "query": "mysql replication broke with error 1062 duplicate entry",
+    "answerable": false,
+    "kind": "near_domain",
+    "checked": {
+      "files_matching": {
+        "mysql": 7,
+        "1062": 1
+      }
+    },
+    "id": "bench-blind-v2-054"
+  },
+  {
+    "query": "karpenter nodeclaim launched but never registers with the cluster",
+    "answerable": false,
+    "kind": "near_domain",
+    "checked": {
+      "files_matching": {
+        "nodeclaim": 0,
+        "nodepool registers": 0
+      }
+    },
+    "id": "bench-blind-v2-055"
+  },
+  {
+    "query": "block one ip in rack attack for a day",
+    "answerable": true,
+    "evidence": "setex cache:gitlab:rack::attack:allow2ban:ban:192.168.0.1 86400 \"1\"",
+    "sources": [
+      "data/public/gitlab/ban-an-IP-with-redis.md"
+    ],
+    "id": "bench-blind-v2-056"
+  },
+  {
+    "query": "how do i grow tomatoes on a balcony",
+    "answerable": false,
+    "kind": "off_topic",
+    "checked": {
+      "files_matching": {
+        "tomato": 0,
+        "tomatoes": 0,
+        "balcony": 0
+      }
+    },
+    "id": "bench-blind-v2-057"
+  },
+  {
+    "query": "fastly purge by surrogate key does nothing",
+    "answerable": false,
+    "kind": "near_domain",
+    "checked": {
+      "files_matching": {
+        "fastly": 2,
+        "surrogate key": 0,
+        "surrogate-key": 0
+      }
+    },
+    "id": "bench-blind-v2-058"
+  },
+  {
+    "query": "root partition of a vm ran out of inodes because of old kernel header packages",
+    "answerable": true,
+    "evidence": "dpkg -l | grep 'linux-\\(headers\\|image\\)-[34]'",
+    "sources": [
+      "data/public/gitlab/filesystem_alerts_inodes.md"
+    ],
+    "id": "bench-blind-v2-059"
+  },
+  {
+    "query": "rds postgres failover took too long, how to use rds proxy",
+    "answerable": false,
+    "kind": "near_domain",
+    "checked": {
+      "files_matching": {
+        "rds proxy": 0,
+        "rds": 5
+      }
+    },
+    "id": "bench-blind-v2-060"
+  },
+  {
+    "query": "chroot /host is denied in a kubectl debug node session",
+    "answerable": true,
+    "evidence": "use the `--profile=sysadmin` flag",
+    "sources": [
+      "data/public/kubernetes/debug-running-pod.md",
+      "data/public/kubernetes/debug/debug-application/debug-running-pod.md",
+      "data/public/kubernetes/debug/debug-cluster/kubectl-node-debug.md",
+      "data/public/kubernetes/kubectl-node-debug.md"
+    ],
+    "id": "bench-blind-v2-061"
+  },
+  {
+    "query": "HNS endpoints keep disapearing on windows nodes",
+    "answerable": true,
+    "evidence": "C:\\k\\kube-proxy.exe --hostname-override=$(hostname)",
+    "sources": [
+      "data/public/kubernetes/debug/debug-cluster/windows.md",
+      "data/public/kubernetes/windows.md"
+    ],
+    "id": "bench-blind-v2-062"
+  },
+  {
+    "query": "grafana panels are blank when i open the remote istio dashboards from my laptop",
+    "answerable": true,
+    "evidence": "to this problem is to verify a time synchronization service is running correctly",
+    "sources": [
+      "data/public/istio/common-problems/observability-issues/index.md"
+    ],
+    "id": "bench-blind-v2-063"
+  },
+  {
+    "query": "varnish hit ratio fell to zero after a vcl reload",
+    "answerable": false,
+    "kind": "near_domain",
+    "checked": {
+      "files_matching": {
+        "varnish": 0,
+        "vcl": 1
+      }
+    },
+    "id": "bench-blind-v2-064"
+  },
+  {
+    "query": "UPGRADE FAILED: another operation (install/upgrade/rollback) is in progress",
+    "answerable": true,
+    "evidence": "sh.helm.release.v1.gitlab-cny.v1234",
+    "sources": [
+      "data/public/gitlab/helm-upgrade-stuck.md"
+    ],
+    "id": "bench-blind-v2-065"
+  },
+  {
+    "query": "Failed to construct FQDN from Pod hostname and cluster domain",
+    "answerable": true,
+    "evidence": "results in an FQDN that does not exceed 64 characters",
+    "sources": [
+      "data/public/kubernetes/pod-hostname.md",
+      "data/public/kubernetes/pods/pod-hostname.md"
+    ],
+    "id": "bench-blind-v2-066"
+  },
+  {
+    "query": "eks nodes fail to join cluster aws-auth configmap",
+    "answerable": false,
+    "kind": "near_domain",
+    "checked": {
+      "files_matching": {
+        "aws-auth": 0,
+        "eks": 3
+      }
+    },
+    "id": "bench-blind-v2-067"
+  },
+  {
+    "query": "kubeadm certs renew all expired control plane certificates",
+    "answerable": false,
+    "kind": "near_domain",
+    "checked": {
+      "files_matching": {
+        "kubeadm certs": 0,
+        "certs renew": 0
+      },
+      "note": "kubeadm is mentioned as a user of static Pods only"
+    },
+    "id": "bench-blind-v2-068"
+  },
+  {
+    "query": "datadog agent is not sending kubernetes metrics",
+    "answerable": false,
+    "kind": "near_domain",
+    "checked": {
+      "files_matching": {
+        "datadog": 1
+      }
+    },
+    "id": "bench-blind-v2-069"
+  },
+  {
+    "query": "namespace enforces baseline pod security and istio-init will not start",
+    "answerable": true,
+    "evidence": "pod-security.kubernetes.io/enforce=privileged --overwrite",
+    "sources": [
+      "data/public/istio/deployment/application-requirements/index.md"
+    ],
+    "id": "bench-blind-v2-070"
+  },
+  {
+    "query": "can a static pod read a configmap",
+    "answerable": true,
+    "evidence": "The spec of a static Pod cannot refer to other API objects",
+    "sources": [
+      "data/public/kubernetes/pods/static-pods.md",
+      "data/public/kubernetes/static-pods.md"
+    ],
+    "id": "bench-blind-v2-071"
+  },
+  {
+    "query": "i think i mistyped a key in my pod yaml and it was ignored without any error, how can i catch that",
+    "answerable": true,
+    "evidence": "kubectl apply --validate -f mypod.yaml",
+    "sources": [
+      "data/public/kubernetes/debug-pods.md",
+      "data/public/kubernetes/debug/debug-application/debug-pods.md"
+    ],
+    "id": "bench-blind-v2-072"
+  },
+  {
+    "query": "i deleted kube-apiserver pod with kubectl and it came straight back",
+    "answerable": true,
+    "evidence": "the kubelet _does not_ remove the static Pod",
+    "sources": [
+      "data/public/kubernetes/pods/static-pods.md",
+      "data/public/kubernetes/static-pods.md"
+    ],
+    "id": "bench-blind-v2-073"
+  },
+  {
+    "query": "cilium agent stuck in BPF template compilation",
+    "answerable": false,
+    "kind": "near_domain",
+    "checked": {
+      "files_matching": {
+        "cilium": 4
+      }
+    },
+    "id": "bench-blind-v2-074"
+  },
+  {
+    "query": "how to see which authz policies are applied to a given pod",
+    "answerable": true,
+    "evidence": "istioctl x authz check POD-NAME.POD-NAMESPACE",
+    "sources": [
+      "data/public/istio/common-problems/security-issues/index.md"
+    ],
+    "id": "bench-blind-v2-075"
+  },
+  {
+    "query": "external-dns is not creating route53 records",
+    "answerable": false,
+    "kind": "near_domain",
+    "checked": {
+      "files_matching": {
+        "external-dns": 5,
+        "externaldns": 0
+      }
+    },
+    "id": "bench-blind-v2-076"
+  },
+  {
+    "query": "cosmos db returns 429 request rate is large",
+    "answerable": false,
+    "kind": "near_domain",
+    "checked": {
+      "files_matching": {
+        "cosmos db": 0,
+        "cosmosdb": 0
+      }
+    },
+    "id": "bench-blind-v2-077"
+  },
+  {
+    "query": "prometheus pod restarts nonstop and its volume is 100% full",
+    "answerable": true,
+    "evidence": "rm -rf /prometheus/*.tmp",
+    "sources": [
+      "data/public/gitlab/prometheus-pod-crashlooping.md"
+    ],
+    "id": "bench-blind-v2-078"
+  },
+  {
+    "query": "ping to the internet fails from a windows pod but curl works",
+    "answerable": true,
+    "evidence": "Windows Pods do not have outbound rules programmed for the ICMP protocol",
+    "sources": [
+      "data/public/kubernetes/debug/debug-cluster/windows.md",
+      "data/public/kubernetes/windows.md"
+    ],
+    "id": "bench-blind-v2-079"
+  },
+  {
+    "query": "cluster api machinedeployment stuck in provisioning phase",
+    "answerable": false,
+    "kind": "near_domain",
+    "checked": {
+      "files_matching": {
+        "machinedeployment": 0,
+        "cluster-api": 1,
+        "cluster api": 1
+      }
+    },
+    "id": "bench-blind-v2-080"
+  },
+  {
+    "query": "our kube-apiserver goes through a corporate proxy and injection quietly stopped working",
+    "answerable": true,
+    "evidence": "in the `no_proxy` value",
+    "sources": [
+      "data/public/istio/common-problems/injection/index.md"
+    ],
+    "id": "bench-blind-v2-081"
+  },
+  {
+    "query": "kubectl is talking to the wrong cluster, how do i change it",
+    "answerable": true,
+    "evidence": "kubectl config use-context <context-name>",
+    "sources": [
+      "data/public/kubernetes/debug/debug-cluster/troubleshoot-kubectl.md",
+      "data/public/kubernetes/troubleshoot-kubectl.md"
+    ],
+    "id": "bench-blind-v2-082"
+  },
+  {
+    "query": "git over ssh connections dropped at the top of every hour, sshd limit",
+    "answerable": true,
+    "evidence": "adjust the `gitlab.gitlab-shell.config.maxStartups` settings",
+    "sources": [
+      "data/public/gitlab/ssh-maxstartups-breach.md"
+    ],
+    "id": "bench-blind-v2-083"
+  },
+  {
+    "query": "503 UF from envoy, upstream pod is up but fails its readiness check",
+    "answerable": true,
+    "evidence": "Envoy will not route traffic to endpoints that Kubernetes marks as unready.",
+    "sources": [
+      "data/internal/istio_503_service_unavailable.md"
+    ],
+    "id": "bench-blind-v2-084"
+  },
+  {
+    "query": "aws step functions execution timed out waiting for a task token",
+    "answerable": false,
+    "kind": "near_domain",
+    "checked": {
+      "files_matching": {
+        "step functions": 0,
+        "stepfunctions": 0,
+        "task token": 0
+      }
+    },
+    "id": "bench-blind-v2-085"
+  },
+  {
+    "query": "how many days of annual leave do i have left",
+    "answerable": false,
+    "kind": "off_topic",
+    "checked": {
+      "files_matching": {
+        "annual leave": 0,
+        "vacation": 0
+      }
+    },
+    "id": "bench-blind-v2-086"
+  },
+  {
+    "query": "which laptop should i buy for video editing",
+    "answerable": false,
+    "kind": "off_topic",
+    "checked": {
+      "files_matching": {
+        "laptop should": 0,
+        "video editing": 0
+      }
+    },
+    "id": "bench-blind-v2-087"
+  },
+  {
+    "query": "aws lambda function times out inside a vpc",
+    "answerable": false,
+    "kind": "near_domain",
+    "checked": {
+      "files_matching": {
+        "lambda": 1
+      }
+    },
+    "id": "bench-blind-v2-088"
+  },
+  {
+    "query": "hosted runner usage objects failed to copy between s3 buckets, will aws retry by itself",
+    "answerable": true,
+    "evidence": "You must manually replicate the objects",
+    "sources": [
+      "data/public/gitlab/usage_replication_error.md"
+    ],
+    "id": "bench-blind-v2-089"
+  },
+  {
+    "query": "influxdb rejects writes, max series per database exceeded",
+    "answerable": false,
+    "kind": "near_domain",
+    "checked": {
+      "files_matching": {
+        "influxdb": 1,
+        "max series": 0,
+        "max-series": 0
+      }
+    },
+    "id": "bench-blind-v2-090"
+  },
+  {
+    "query": "gitlab merge train is not picking up my merge request",
+    "answerable": false,
+    "kind": "near_domain",
+    "checked": {
+      "files_matching": {
+        "merge train": 1,
+        "merge_train": 0
+      }
+    },
+    "id": "bench-blind-v2-091"
+  },
+  {
+    "query": "kinesis ExpiredIteratorException while reading a shard",
+    "answerable": false,
+    "kind": "near_domain",
+    "checked": {
+      "files_matching": {
+        "kinesis": 2,
+        "ExpiredIterator": 0
+      }
+    },
+    "id": "bench-blind-v2-092"
+  },
+  {
+    "query": "linkerd proxy injector webhook is timing out",
+    "answerable": false,
+    "kind": "near_domain",
+    "checked": {
+      "files_matching": {
+        "linkerd": 0
+      }
+    },
+    "id": "bench-blind-v2-093"
+  },
+  {
+    "query": "service resolves from its own namespace but not from another one",
+    "answerable": true,
+    "evidence": "adjust your app to use a cross-namespace name",
+    "sources": [
+      "data/public/kubernetes/debug-service.md",
+      "data/public/kubernetes/debug/debug-application/debug-service.md"
+    ],
+    "id": "bench-blind-v2-094"
+  },
+  {
+    "query": "max size of a termination message",
+    "answerable": true,
+    "evidence": "The kubelet truncates messages that are longer than 4096 bytes.",
+    "sources": [
+      "data/public/kubernetes/debug/debug-application/determine-reason-pod-failure.md",
+      "data/public/kubernetes/determine-reason-pod-failure.md"
+    ],
+    "id": "bench-blind-v2-095"
+  },
+  {
+    "query": "Error acquiring the state lock in hosted_runner_prepare",
+    "answerable": true,
+    "evidence": "Just wait for `hosted_runner_prepare` to finish on all other stacks",
+    "sources": [
+      "data/public/gitlab/prepare_error_state_lock.md"
+    ],
+    "id": "bench-blind-v2-096"
+  },
+  {
+    "query": "gitlab omnibus upgrade from 13 to 14 fails on legacy storage migration",
+    "answerable": false,
+    "kind": "near_domain",
+    "checked": {
+      "files_matching": {
+        "legacy storage": 0,
+        "hashed_storage": 0,
+        "13.12": 1,
+        "14.0": 5
+      }
+    },
+    "id": "bench-blind-v2-097"
+  },
+  {
+    "query": "livepatch shows disabled on a prod vm, which chef attribute do i look at",
+    "answerable": true,
+    "evidence": "knife search node 'name:<nodename>' -a gitlab-server.ubuntu-advantage.livepatch",
+    "sources": [
+      "data/public/gitlab/UbuntuLivepatch.md"
+    ],
+    "id": "bench-blind-v2-098"
+  },
+  {
+    "query": "last redis rdb snapshot was hours ago",
+    "answerable": true,
+    "evidence": "sudo journalctl -u redis-rdb-backup",
+    "sources": [
+      "data/public/gitlab/redis-rdb-snapshots.md"
+    ],
+    "id": "bench-blind-v2-099"
+  },
+  {
+    "query": "how to move from podsecuritypolicy to pod security standards",
+    "answerable": false,
+    "kind": "near_domain",
+    "checked": {
+      "files_matching": {
+        "podsecuritypolicy": 0
+      },
+      "note": "Pod Security Admission labels are covered, PSP migration is not"
+    },
+    "id": "bench-blind-v2-100"
+  },
+  {
+    "query": "five minutes between restarts is too long, can i lower the crash loop ceiling on a node",
+    "answerable": true,
+    "evidence": "under `crashLoopBackOff` set the `maxContainerRestartPeriod` field",
+    "sources": [
+      "data/public/kubernetes/pod-lifecycle.md",
+      "data/public/kubernetes/pods/pod-lifecycle.md"
+    ],
+    "id": "bench-blind-v2-101"
+  },
+  {
+    "query": "users get 504 on a report that takes two minutes, we run nginx ingress",
+    "answerable": true,
+    "evidence": "nginx.ingress.kubernetes.io/proxy-read-timeout: \"180\"",
+    "sources": [
+      "data/internal/kubernetes_ingress_504_gateway_timeout.md"
+    ],
+    "id": "bench-blind-v2-102"
+  },
+  {
+    "query": "log line refusing heartbeat deletions, should i just raise the limit",
+    "answerable": true,
+    "evidence": "fix that first. Do not raise the budget.",
+    "sources": [
+      "data/public/gitlab/ReaperBudgetRefusal.md"
+    ],
+    "id": "bench-blind-v2-103"
+  },
+  {
+    "query": "asset_proxy backend DOWN Layer4 timeout, dns has a new ip already",
+    "answerable": true,
+    "evidence": "sudo rm -f /etc/haproxy/state/global",
+    "sources": [
+      "data/public/gitlab/asset-proxy-down.md"
+    ],
+    "id": "bench-blind-v2-104"
+  },
+  {
+    "query": "The node was low on resource: memory, pods evicted although each was under its own limit",
+    "answerable": true,
+    "evidence": "always define explicit `requests` and `limits`",
+    "sources": [
+      "data/internal/kubernetes_oom_killed.md"
+    ],
+    "id": "bench-blind-v2-105"
+  },
+  {
+    "query": "reclaim buildkit cache on a ci host",
+    "answerable": true,
+    "evidence": "docker builder prune -a -f",
+    "sources": [
+      "data/internal/docker_daemon_out_of_space.md"
+    ],
+    "id": "bench-blind-v2-106"
+  },
+  {
+    "query": "exec probes are burning cpu on our dense nodes",
+    "answerable": true,
+    "evidence": "consider using the alternative probe mechanisms to avoid the overhead",
+    "sources": [
+      "data/public/kubernetes/pods/probes.md",
+      "data/public/kubernetes/probes.md"
+    ],
+    "id": "bench-blind-v2-107"
+  },
+  {
+    "query": "deploy is wedged, is it fine to use helm rollback on gitlab.com",
+    "answerable": true,
+    "evidence": "Do not use the `helm rollback` command.",
+    "sources": [
+      "data/public/gitlab/helm-upgrade-stuck.md"
+    ],
+    "id": "bench-blind-v2-108"
+  },
+  {
+    "query": "HTTP probe failed with statuscode: 500 and the app restarts before its cold start is over",
+    "answerable": true,
+    "evidence": "Increase `initialDelaySeconds` and `periodSeconds`.",
+    "sources": [
+      "data/internal/kubernetes_crashloopbackoff.md"
+    ],
+    "id": "bench-blind-v2-109"
+  },
+  {
+    "query": "want to keep one misbehaving pod around for strace while the deployment replaces it",
+    "answerable": true,
+    "evidence": "Edit the pod and drop or rename one of the matching labels:",
+    "sources": [
+      "data/public/gitlab/k8s-isolate-pod.md"
+    ],
+    "id": "bench-blind-v2-110"
+  },
+  {
+    "query": "gateway never becomes READY after switching identities to spire",
+    "answerable": true,
+    "evidence": "unless there is a preexisting, matching SPIRE registration",
+    "sources": [
+      "data/public/istio/integrations/spire/index.md"
+    ],
+    "id": "bench-blind-v2-111"
+  },
+  {
+    "query": "only some replicas get scheduled, the pod spec binds a hostPort",
+    "answerable": true,
+    "evidence": "then you can only schedule as many Pods as there are nodes in your Kubernetes cluster",
+    "sources": [
+      "data/public/kubernetes/debug-pods.md",
+      "data/public/kubernetes/debug/debug-application/debug-pods.md"
+    ],
+    "id": "bench-blind-v2-112"
+  },
+  {
+    "query": "replica is gone for good and its slot makes the primary keep piles of wal",
+    "answerable": true,
+    "evidence": "pg_drop_replication_slot('slot_name');",
+    "sources": [
+      "data/public/gitlab/postgres.md",
+      "data/public/gitlab/postgresql-disk-space.md"
+    ],
+    "id": "bench-blind-v2-113"
+  },
+  {
+    "query": "vertical pod autoscaler updateMode Auto keeps restarting pods",
+    "answerable": false,
+    "kind": "near_domain",
+    "checked": {
+      "files_matching": {
+        "updateMode": 0,
+        "verticalpodautoscaler": 4,
+        "vertical pod autoscaler": 0
+      },
+      "note": "VPA is mentioned as a consumer of the Metrics API only"
+    },
+    "id": "bench-blind-v2-114"
+  },
+  {
+    "query": "gateway timeouts only while we are rolling out a new version",
+    "answerable": true,
+    "evidence": "command: [\"/bin/sh\", \"-c\", \"sleep 15\"]",
+    "sources": [
+      "data/internal/kubernetes_ingress_504_gateway_timeout.md"
+    ],
+    "id": "bench-blind-v2-115"
+  },
+  {
+    "query": "legacy client pod without a proxy gets connection reset by a STRICT service, how do i bring its namespace into the mesh",
+    "answerable": true,
+    "evidence": "kubectl label namespace <client-ns> istio-injection=enabled",
+    "sources": [
+      "data/internal/istio_mtls_strict_failures.md"
+    ],
+    "id": "bench-blind-v2-116"
+  },
+  {
+    "query": "calico node is not ready BIRD is not ready BGP not established",
+    "answerable": false,
+    "kind": "near_domain",
+    "checked": {
+      "files_matching": {
+        "calico": 4,
+        "BIRD": 0
+      }
+    },
+    "id": "bench-blind-v2-117"
+  },
+  {
+    "query": "apt mirror has not picked up new packages for two days and the cronjob shows SUSPEND True",
+    "answerable": true,
+    "evidence": "kubectl -n apt-mirror patch cronjob apt-mirror-resync -p",
+    "sources": [
+      "data/public/gitlab/AptMirrorSyncStale.md"
+    ],
+    "id": "bench-blind-v2-118"
+  },
+  {
+    "query": "windows worker was deleted and rejoined, now flannel networking is broken on it",
+    "answerable": true,
+    "evidence": "Remove-Item C:\\k\\SourceVip.json",
+    "sources": [
+      "data/public/kubernetes/debug/debug-cluster/windows.md",
+      "data/public/kubernetes/windows.md"
+    ],
+    "id": "bench-blind-v2-119"
+  },
+  {
+    "query": "istio happily accepts broken yaml and there is no istio-validator webhook in the cluster",
+    "answerable": true,
+    "evidence": "the `global.configValidation` installation option is",
+    "sources": [
+      "data/public/istio/common-problems/validation/index.md"
+    ],
+    "id": "bench-blind-v2-120"
+  }
+]
