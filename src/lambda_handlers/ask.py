@@ -161,14 +161,15 @@ def handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
         body_json = parse_body(event)
 
         question = body_json.get("question") or body_json.get("query")
-        if not question or not str(question).strip():
-            return {
-                "statusCode": 400,
-                "headers": {"Content-Type": "application/json"},
-                "body": json.dumps({"error": "Missing 'question' in request body."}),
-            }
+        if not question or (isinstance(question, str) and not question.strip()):
+            raise BadRequest("Missing 'question' in request body.")
+        if not isinstance(question, str):
+            raise BadRequest("'question' must be text.")
+        # JSON can carry half of a surrogate pair, which no tokenizer accepts
+        if any("\ud800" <= char <= "\udfff" for char in question):
+            raise BadRequest("'question' must be valid Unicode text.")
 
-        question_str = str(question).strip()
+        question_str = question.strip()
         if len(question_str) > MAX_QUESTION_LENGTH:
             return {
                 "statusCode": 400,
