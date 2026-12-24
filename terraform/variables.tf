@@ -54,13 +54,13 @@ variable "embedding_provider" {
 }
 
 variable "embedding_dimension" {
-  description = "Embedding vector dimension matching active model (384 for BAAI/bge-small-en-v1.5, 1024 for Titan/Mock)"
+  description = "Embedding vector dimension matching active model (384 for BAAI/bge-small-en-v1.5; 256, 512 or 1024 for Titan Text Embeddings V2; 1024 for mock)"
   type        = number
   default     = 384
 }
 
 variable "lambda_layers" {
-  description = "Optional list of Lambda Layer ARNs (e.g. AWS-managed NumPy/SciPy layer)"
+  description = "Optional list of Lambda Layer ARNs for the ask function, used only with package type Zip"
   type        = list(string)
   default     = []
 }
@@ -91,6 +91,12 @@ variable "lambda_image_digest" {
     condition     = var.lambda_image_digest == "" || can(regex("^sha256:[0-9a-f]{64}$", var.lambda_image_digest))
     error_message = "lambda_image_digest must be sha256: followed by 64 lowercase hex characters."
   }
+}
+
+variable "force_destroy_bucket" {
+  description = "When true, terraform destroy also deletes every object in the storage bucket. To tear down, apply with true first, then destroy"
+  type        = bool
+  default     = false
 }
 
 variable "enable_ops_agent" {
