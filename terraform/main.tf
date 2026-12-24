@@ -10,14 +10,37 @@ resource "random_string" "suffix" {
 
 locals {
   bucket_name = "${var.project_name}-storage-${random_string.suffix.result}"
+
+  # A cross-region inference profile ID is a geography prefix plus the model ID,
+  # e.g. apac.amazon.nova-micro-v1:0. Calling one needs access to the profile and
+  # to the same model in every region it can route to.
+  geo_prefix = "/^(global|us-gov|us|eu|apac|jp|au|ca)\\./"
+
+  bedrock_resources = {
+    for name, id in { embedding = var.embedding_model_id, llm = var.llm_model_id } :
+    name => replace(id, local.geo_prefix, "") == id ? [
+      "arn:aws:bedrock:${var.aws_region}::foundation-model/${id}"
+      ] : [
+      "arn:aws:bedrock:${var.aws_region}:${data.aws_caller_identity.current.account_id}:inference-profile/${id}",
+      "arn:aws:bedrock:*::foundation-model/${replace(id, local.geo_prefix, "")}"
+    ]
+  }
+
+  # Mirrors get_embedding_provider() in src/embeddings.py
+  uses_local = contains(["local", "fastembed"], lower(var.embedding_provider))
+  uses_mock  = !local.uses_local && (lower(var.embedding_provider) == "mock" || contains(["true", "1", "yes"], lower(var.use_mock_bedrock)))
+  uses_titan = !local.uses_local && !local.uses_mock
+
+  # Empty when neither is set. The precondition on the ask function rejects that.
+  ask_image_uri = var.lambda_image_digest != "" ? "${aws_ecr_repository.ask_repo.repository_url}@${var.lambda_image_digest}" : var.lambda_image_uri
 }
 
 # ---------------------------------------------------------------------------
-# S3 Storage (Runbooks & Serialized FAISS Vectors)
+# S3 Storage (Runbooks & Search Index)
 # ---------------------------------------------------------------------------
 resource "aws_s3_bucket" "storage" {
   bucket        = local.bucket_name
-  force_destroy = true
+  force_destroy = var.force_destroy_bucket
 }
 
 resource "aws_s3_bucket_public_access_block" "storage_block" {
@@ -56,7 +79,7 @@ resource "aws_cloudwatch_log_group" "ask_logs" {
 # ---------------------------------------------------------------------------
 # IAM Roles & Policies (Separated Least-Privilege per Lambda)
 # ---------------------------------------------------------------------------
-# Ingest Role: Needs S3 PutObject/GetObject and Titan Embeddings
+# Ingest Role: logs only. The function refuses every request, so it needs no data access
 resource "aws_iam_role" "lambda_ingest_exec" {
   name = "${var.project_name}-lambda-ingest-role"
 
@@ -76,36 +99,11 @@ resource "aws_iam_role" "lambda_ingest_exec" {
 
 resource "aws_iam_policy" "lambda_ingest_policy" {
   name        = "${var.project_name}-ingest-policy"
-  description = "Scoped permissions for S3 write, Bedrock embeddings, and CloudWatch logs"
+  description = "Scoped permissions for S3 write, Bedrock embeddings, and CloudWatch logs" # Changing this text would replace the policy
 
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
-      {
-        Sid      = "S3BucketList"
-        Effect   = "Allow"
-        Action   = ["s3:ListBucket"]
-        Resource = [aws_s3_bucket.storage.arn]
-      },
-      {
-        Sid    = "S3ObjectReadWrite"
-        Effect = "Allow"
-        Action = [
-          "s3:GetObject",
-          "s3:PutObject"
-        ]
-        Resource = ["${aws_s3_bucket.storage.arn}/*"]
-      },
-      {
-        Sid    = "BedrockEmbeddingAccess"
-        Effect = "Allow"
-        Action = ["bedrock:InvokeModel"]
-        Resource = [
-          "arn:aws:bedrock:${var.aws_region}::foundation-model/${var.embedding_model_id}",
-          "arn:aws:bedrock:${var.aws_region}:${data.aws_caller_identity.current.account_id}:inference-profile/*",
-          "arn:aws:bedrock:*:*:inference-profile/*"
-        ]
-      },
       {
         Sid    = "CloudWatchLogsIngest"
         Effect = "Allow"
@@ -124,7 +122,7 @@ resource "aws_iam_role_policy_attachment" "lambda_ingest_policy_attach" {
   policy_arn = aws_iam_policy.lambda_ingest_policy.arn
 }
 
-# Ask Role: Read-ONLY access to FAISS vectors and Bedrock InvokeModel
+# Ask Role: Read-ONLY access to the index and Bedrock InvokeModel
 resource "aws_iam_role" "lambda_ask_exec" {
   name = "${var.project_name}-lambda-ask-role"
 
@@ -167,19 +165,10 @@ resource "aws_iam_policy" "lambda_ask_policy" {
         Resource = ["${aws_s3_bucket.storage.arn}/faiss_index/*"]
       },
       {
-        Sid    = "BedrockRuntimeAccess"
-        Effect = "Allow"
-        Action = ["bedrock:InvokeModel"]
-        Resource = [
-          "arn:aws:bedrock:${var.aws_region}::foundation-model/${var.embedding_model_id}",
-          "arn:aws:bedrock:${var.aws_region}::foundation-model/${var.llm_model_id}",
-          "arn:aws:bedrock:us-east-1::foundation-model/*",
-          "arn:aws:bedrock:us-west-2::foundation-model/*",
-          "arn:aws:bedrock:ap-southeast-1::foundation-model/*",
-          "arn:aws:bedrock:ap-northeast-1::foundation-model/*",
-          "arn:aws:bedrock:${var.aws_region}:${data.aws_caller_identity.current.account_id}:inference-profile/*",
-          "arn:aws:bedrock:*:*:inference-profile/*"
-        ]
+        Sid      = "BedrockRuntimeAccess"
+        Effect   = "Allow"
+        Action   = ["bedrock:InvokeModel"]
+        Resource = distinct(concat(local.bedrock_resources.embedding, local.bedrock_resources.llm))
       },
       {
         Sid    = "CloudWatchLogsAsk"
@@ -202,25 +191,24 @@ resource "aws_iam_role_policy_attachment" "lambda_ask_policy_attach" {
 # ---------------------------------------------------------------------------
 # Lambda Functions
 # ---------------------------------------------------------------------------
+# This function refuses every request (see the handler) and has no trigger. It is kept because
+# it is already deployed. Terraform builds its one-file zip, so a clean clone needs no build step.
+data "archive_file" "ingest" {
+  type             = "zip"
+  source_file      = "${path.module}/../src/lambda_handlers/ingest.py"
+  output_path      = "${path.module}/build/ingest.zip"
+  output_file_mode = "0644" # same hash on every machine
+}
+
 resource "aws_lambda_function" "ingest" {
   function_name    = "${var.project_name}-ingest"
   role             = aws_iam_role.lambda_ingest_exec.arn
-  handler          = "src.lambda_handlers.ingest.handler"
+  handler          = "ingest.handler"
   runtime          = "python3.12"
-  filename         = "${path.module}/build/lambda_payload.zip"
-  source_code_hash = fileexists("${path.module}/build/lambda_payload.zip") ? filebase64sha256("${path.module}/build/lambda_payload.zip") : null
-  timeout          = 60
-  memory_size      = 1024
-  layers           = var.lambda_layers
-
-  environment {
-    variables = {
-      S3_BUCKET_NAME             = local.bucket_name
-      EMBEDDING_PROVIDER         = var.embedding_provider
-      BEDROCK_EMBEDDING_MODEL_ID = var.embedding_model_id
-      USE_MOCK_BEDROCK           = var.use_mock_bedrock
-    }
-  }
+  filename         = data.archive_file.ingest.output_path
+  source_code_hash = data.archive_file.ingest.output_base64sha256
+  timeout          = 10
+  memory_size      = 128
 
   depends_on = [aws_cloudwatch_log_group.ingest_logs]
 }
@@ -237,6 +225,9 @@ resource "aws_ecr_repository" "ask_repo" {
   }
 }
 
+# ECR never lets a later rule expire an image whose tags match an earlier rule.
+# So an image tagged deployed-* is safe from the "last 3" rule. Add that tag before
+# each apply; the CI job summary prints the command.
 resource "aws_ecr_lifecycle_policy" "ask_repo_lifecycle" {
   repository = aws_ecr_repository.ask_repo.name
 
@@ -244,7 +235,20 @@ resource "aws_ecr_lifecycle_policy" "ask_repo_lifecycle" {
     rules = [
       {
         rulePriority = 1
-        description  = "Keep last 3 container images to minimize storage cost"
+        description  = "Keep the last 3 deployed images"
+        selection = {
+          tagStatus     = "tagged"
+          tagPrefixList = ["deployed-"]
+          countType     = "imageCountMoreThan"
+          countNumber   = 3
+        }
+        action = {
+          type = "expire"
+        }
+      },
+      {
+        rulePriority = 2
+        description  = "Expire other images outside the newest 3 to limit storage cost"
         selection = {
           tagStatus   = "any"
           countType   = "imageCountMoreThan"
@@ -262,7 +266,7 @@ resource "aws_lambda_function" "ask" {
   function_name = "${var.project_name}-ask"
   role          = aws_iam_role.lambda_ask_exec.arn
   package_type  = var.lambda_package_type
-  image_uri     = var.lambda_package_type == "Image" ? (var.lambda_image_digest != "" ? "${aws_ecr_repository.ask_repo.repository_url}@${var.lambda_image_digest}" : (var.lambda_image_uri != "" ? var.lambda_image_uri : "${aws_ecr_repository.ask_repo.repository_url}:latest")) : null
+  image_uri     = var.lambda_package_type == "Image" ? local.ask_image_uri : null
 
   handler          = var.lambda_package_type == "Zip" ? "src.lambda_handlers.ask.handler" : null
   runtime          = var.lambda_package_type == "Zip" ? "python3.12" : null
@@ -281,12 +285,43 @@ resource "aws_lambda_function" "ask" {
       BEDROCK_LLM_MODEL_ID       = var.llm_model_id
       USE_MOCK_BEDROCK           = var.use_mock_bedrock
       INFRARAG_API_KEY           = var.infrarag_api_key
+      REQUIRE_API_KEY            = tostring(var.require_api_key)
       INDEX_CACHE_PATH           = "/var/task/index_cache/local_bge_small"
       FASTEMBED_CACHE_PATH       = "/var/task/.cache/fastembed"
     }
   }
 
+  lifecycle {
+    precondition {
+      condition     = var.lambda_package_type != "Image" || var.lambda_image_digest != "" || var.lambda_image_uri != ""
+      error_message = "Set lambda_image_digest (sha256:... from the CI job summary) or lambda_image_uri. There is no default image, so an apply cannot roll production back by accident."
+    }
+
+    precondition {
+      condition     = var.lambda_package_type != "Zip" || fileexists("${path.module}/build/lambda_payload.zip")
+      error_message = "Package type Zip needs terraform/build/lambda_payload.zip, which nothing in this repository builds. It must hold src, its dependencies and the index. Use package type Image instead."
+    }
+
+    precondition {
+      condition     = !local.uses_titan || contains([256, 512, 1024], var.embedding_dimension)
+      error_message = "Titan Text Embeddings V2 returns 256, 512 or 1024 dimensions. Set embedding_dimension to the value the index was built with (scripts/build_live_index.py defaults to 1024)."
+    }
+
+    precondition {
+      condition     = !local.uses_mock || var.embedding_dimension >= 865
+      error_message = "The mock embeddings need embedding_dimension of at least 865; use 1024. They are active when embedding_provider is mock, or is bedrock while use_mock_bedrock is true."
+    }
+  }
+
   depends_on = [aws_cloudwatch_log_group.ask_logs]
+}
+
+# A warning only: with no key set, /ask stays closed and answers 401.
+check "ask_api_key" {
+  assert {
+    condition     = !var.require_api_key || var.infrarag_api_key != ""
+    error_message = "require_api_key is true but infrarag_api_key is empty, so /ask will reject every request. Set a key, or set require_api_key=false for a public demo."
+  }
 }
 
 # ---------------------------------------------------------------------------
@@ -349,4 +384,83 @@ resource "aws_lambda_permission" "apigw_health" {
   function_name = aws_lambda_function.ask.function_name
   principal     = "apigateway.amazonaws.com"
   source_arn    = "${aws_apigatewayv2_api.http_api.execution_arn}/*/*/health"
+}
+
+# ---------------------------------------------------------------------------
+# Opt-in AWS Ops Agent (formerly AWS DevOps Agent) CloudWatch Alarm Hooks
+# Disabled by default (enable_ops_agent = false) to enforce $0.00 baseline.
+# ---------------------------------------------------------------------------
+resource "aws_sns_topic" "ops_agent_alerts" {
+  count = var.enable_ops_agent ? 1 : 0
+  name  = "${var.project_name}-ops-agent-alerts-${var.environment}"
+}
+
+# SNS cannot send the HMAC signature or bearer token that Ops Agent webhooks require.
+# This only works with an endpoint that accepts plain SNS messages, such as your own
+# signing relay. See docs/aws-ops-agent.md.
+resource "aws_sns_topic_subscription" "ops_agent_webhook" {
+  count     = var.enable_ops_agent && var.ops_agent_webhook_url != "" ? 1 : 0
+  topic_arn = aws_sns_topic.ops_agent_alerts[0].arn
+  protocol  = "https"
+  endpoint  = var.ops_agent_webhook_url
+}
+
+resource "aws_cloudwatch_metric_alarm" "ask_lambda_errors" {
+  count               = var.enable_ops_agent ? 1 : 0
+  alarm_name          = "${var.project_name}-ask-errors-${var.environment}"
+  alarm_description   = "Triggers AWS Ops Agent investigation on sustained infrarag-ask Lambda errors."
+  comparison_operator = "GreaterThanThreshold"
+  evaluation_periods  = 2
+  metric_name         = "Errors"
+  namespace           = "AWS/Lambda"
+  period              = 300
+  statistic           = "Sum"
+  threshold           = 1
+  treat_missing_data  = "notBreaching"
+
+  dimensions = {
+    FunctionName = aws_lambda_function.ask.function_name
+  }
+
+  alarm_actions = [aws_sns_topic.ops_agent_alerts[0].arn]
+}
+
+resource "aws_cloudwatch_metric_alarm" "ask_lambda_duration" {
+  count               = var.enable_ops_agent ? 1 : 0
+  alarm_name          = "${var.project_name}-ask-duration-${var.environment}"
+  alarm_description   = "Triggers AWS Ops Agent investigation when infrarag-ask average duration exceeds 5s."
+  comparison_operator = "GreaterThanThreshold"
+  evaluation_periods  = 2
+  metric_name         = "Duration"
+  namespace           = "AWS/Lambda"
+  period              = 300
+  statistic           = "Average"
+  threshold           = 5000
+  treat_missing_data  = "notBreaching"
+
+  dimensions = {
+    FunctionName = aws_lambda_function.ask.function_name
+  }
+
+  alarm_actions = [aws_sns_topic.ops_agent_alerts[0].arn]
+}
+
+resource "aws_cloudwatch_metric_alarm" "apigw_5xx_errors" {
+  count               = var.enable_ops_agent ? 1 : 0
+  alarm_name          = "${var.project_name}-apigw-5xx-${var.environment}"
+  alarm_description   = "Triggers AWS Ops Agent investigation on API Gateway 5xx responses."
+  comparison_operator = "GreaterThanThreshold"
+  evaluation_periods  = 2
+  metric_name         = "5xx"
+  namespace           = "AWS/ApiGateway"
+  period              = 300
+  statistic           = "Sum"
+  threshold           = 1
+  treat_missing_data  = "notBreaching"
+
+  dimensions = {
+    ApiId = aws_apigatewayv2_api.http_api.id
+  }
+
+  alarm_actions = [aws_sns_topic.ops_agent_alerts[0].arn]
 }

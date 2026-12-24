@@ -1,9 +1,11 @@
 # Learning Log: InfraRAG
 
-## Summary (updated continuously)
-- **Current phase:** Phase 30 (Complete — Fail-Closed SHA-256 Model Verification, Table Target/Verdict Alignment & Automated Q&A Synchronization)
-- **What works now:** Sovereign local neural embeddings via `BAAI/bge-small-en-v1.5` (dim=384) with fail-closed runtime SHA-256 binary validation on `model_optimized.onnx` (`51f1bd0addd6e859e42c2c8021a5e5461385bb676a649f4b269aa445449f2431`); dense-gated BM25 hybrid retrieval; empirical refusal threshold locked at `0.80`; 15/15 negative refusal on v4 suite (Wilson 95% CI: [79.6%–100.0%]); automated synchronization of README benchmark tables and Question 8 directly from JSON reports via `scripts/sync_readme_metrics.py`; 22/22 pytest suite passing in 1.0s.
-- **Total estimated AWS cost so far:** **$0.00** (Offline local execution verified; AWS cloud architecture stays within AWS Free Tier <$5/mo).
+## Summary
+
+- **Now:** see the newest phase at the end of this file. The README has the current numbers.
+- **How it works:** local BGE-small embeddings and BM25 find candidates, a small reranker scores them, and the answer quotes the best passages. Below a reranker score of 0.7 it refuses.
+- **Older phases are history.** They describe parts that have since been replaced, such as FAISS, the 0.80 cosine threshold and the mock evaluation.
+- **AWS cost:** local use is free. The AWS endpoint is down (see the README).
 
 ---
 
@@ -1443,7 +1445,7 @@ GitHub Actions CI Run [40473494328](https://github.com/abhishekpathakk/InfraRAG/
    - Added `mock-evaluation-suite` to `.github/workflows/ci.yml` running `USE_MOCK_BEDROCK=true uv run python evaluation/evaluate.py` on every PR and push to `main`.
 4. **Verified CI Green Status & Dispatched Stakeholder Digest**:
    - Inspected CI runs `41636492498` and `41647411881` via `gh run view`, verifying all jobs passed with conclusion `success`.
-   - Verified automated AWS SES stakeholder email delivery to verified identities (`mr.abhishekpathak@gmail.com` and `abhisheknaa@gmail.com`).
+   - Verified automated AWS SES stakeholder email delivery to verified identities (`<redacted>` and `<redacted>`).
 5. **Audited and Cleared Blanket Guarantee Claims**:
    - Audited all occurrences of `guarantee` and `100%` across the codebase using `grep -nE "guarantee|100%"`. Verified zero occurrences in active code and documentation; remaining occurrences in `learn.md` are exclusively educational analogies or changelog retrospectives documenting what was eliminated.
 
@@ -1757,3 +1759,224 @@ GitHub Actions CI Run [40473494328](https://github.com/abhishekpathakk/InfraRAG/
 - **Test Suite**: 38/38 tests passing (`uv run pytest tests/`).
 - **Live Query Latency**: 67.05 ms round-trip on API Gateway.
 - **Citation Path Format**: Canonical corpus-relative (`data/internal/kubernetes_crashloopbackoff.md`).
+
+
+---
+
+## Phase 26: Benchmark-Driven Rebuild of Chunking, Retrieval and Refusal
+
+### 1. What was done
+- Wrote a benchmark from published criteria (BEIR, CRAG, RGB, Ragas, ML Test Score, OWASP): `docs/RAG_BENCHMARK.md` and `evaluation/benchmark.py`.
+- Rebuilt the chunker so code and YAML stay intact and no chunk exceeds the embedding model's limit.
+- Replaced the BM25 score boost with real Reciprocal Rank Fusion, and added a local cross-encoder reranker that also decides when to refuse.
+- Gave the CLI, API, MCP server and benchmark one shared way to build the pipeline.
+- Hardened the API, MCP server, UI, CI and Terraform. Nothing was deployed.
+
+### 2. Concepts in plain language
+- **Cross-encoder reranking:** reads the question and passage together instead of comparing two summaries. *Analogy:* interviewing the shortlisted candidates instead of only comparing CVs.
+- **Evidence-based scoring:** a result counts only if it contains the sentence that answers the question. *Analogy:* the right page of the book, not just the right book.
+
+### 3. Issues and fixes
+| Issue | Cause | Fix |
+| :--- | :--- | :--- |
+| README install refused every question | `faiss-cpu` was installed but its index was never filled | Removed FAISS. Exact NumPy search is fast enough here. |
+| Off-topic questions answered with high confidence | Cosine threshold was 0.25, while nonsense scores about 0.64 | The reranker score decides. Refusals are always low confidence. |
+| Commands and YAML flattened | Chunker re-joined words with spaces | Chunks are built from whole lines and blocks |
+| 16% of corpus tokens never embedded | Chunk size counted words, and BGE stops at 512 tokens | Sizes use the model's tokenizer |
+| Mock evaluation gate failed on v2 and v3 | It scored keyword-bucket mock vectors, which lost ground under equal-weight fusion | Replaced with a gate on the real models. The mock evaluators and reports were removed; git history keeps them. |
+
+### 4. Measured results (blind set, 120 questions, run once)
+- Truthfulness 0.275 → 0.608. Wrong answers 23 → 10 of 80. Correct refusals 24 → 36 of 40.
+- Correct answers 48 → 51 of 80, which is within noise. Median laptop latency 49 → 526 ms. Cost $0.00.
+- Missed targets: correct answers (64% against 75%), precision (84% against 90%), truthfulness (0.61 against 0.70).
+
+### 5. Decisions and trade-offs
+- **Slower but more trustworthy:** the reranker adds about half a second on a laptop, and much more on a 1024 MB Lambda.
+- **Threshold 0.7** was chosen on 143 already-seen questions. The blind set was not used for tuning.
+- **The new datasets are tagged `v5.0.0-eval-frozen`**, but the tag was cut after the first run, not before it.
+
+### Repository cleanup (24 December 2026)
+
+- **Removed:** the mock evaluators and their reports, three index and threshold scripts that other scripts had replaced, the unused `src/observability.py`, and the `FAISSVectorStore` alias.
+- **README:** cut to install, usage, architecture, decisions, deployment and licences. The historic benchmark tables remain in git history.
+- **API description:** `docs/openapi.yaml` no longer lists `POST /ingest`, which API Gateway never exposed, and now lists `GET /health`.
+- **Checks after the cleanup:** 64 tests passed (5 fewer, because the old gate's tests went with it), and ruff and mypy were clean.
+
+### Dataset changelog
+
+- **`v6.0.0-eval-frozen` (24 December 2026):** added `evaluation/bench_blind_v2.json`, 120 questions (80 answerable, 40 unanswerable, of which 34 are near-domain and 6 off-topic). It was written from `data/` before its author read the pipeline, and frozen before its first run. SHA-256 starts `66440ac7`. It replaces `bench_blind.json` as the headline set, because that set has been run and published. No existing dataset, label or hash changed.
+
+## Phase 27: Independent Review, Fixes, and a Second Blind Set
+
+### 1. What was done
+- A reviewer with no background on the project scored it 6.8 out of 10 and listed ten problems. Five agents reproduced and worked on them separately.
+- **Fixed:** the ingest Lambda that could overwrite a good index with an empty one, deployment from a clean clone, AWS key exposure in CI, API document drift, missing headings and cut-off remedies in answers, and hidden missed targets.
+- **Added:** closest runbooks on a refusal, a "medium" confidence level, typing-slip repair, and a stricter rule for questions with words no runbook uses.
+
+### 2. Concepts in plain language
+- **Fresh blind set:** questions are locked before the first run and never tuned on. *Analogy:* a new exam paper, because the class has already seen the last one.
+- **Padding cost:** scoring passages as one batch stretches each to the longest. *Analogy:* posting every letter in the biggest envelope.
+
+### 3. Measured results (second blind set, 120 questions, one run per version)
+| Metric | Original | Before these fixes | After |
+| :--- | :--- | :--- | :--- |
+| Answer text shows the evidence | 19/80 | 46/80 | 43/80 |
+| Cites the right passage | 41/80 | 49/80 | 46/80 |
+| Precision when answering | 41/70 | 49/69 | 46/66 |
+| Correct refusals | 27/40 | 31/40 | 32/40 |
+| Truthfulness | 0.217 | 0.425 | 0.417 |
+| Median laptop latency | 10 ms | 437 ms | 235 ms |
+
+- **The refusal changes did not improve quality here.** They lost three correct answers and gained one correct refusal, which is within noise. Dev had suggested a gain (truthfulness 0.791 to 0.884), so that gain did not generalise.
+- Of 14 wrongly refused questions, 13 now show related passages, and 8 of those lists hold the evidence.
+- The first blind set was easier: truthfulness was 0.608 there and 0.425 here for the same version. Seven of eight targets are now missed. Cost $0.00.
+
+### 4. Decisions and trade-offs
+- **The refusal rules were kept as measured.** Changing them after seeing this set would make its numbers describe a pipeline that does not exist.
+- **Reranking one passage at a time** halves CPU work with identical scores. Lambda uses one thread.
+- **The 43-question dev set is too small** to choose rules on. The next step is a larger one, then retrieval, because the right passage is missing from the top 5 for 16 of 80 questions.
+
+### Dataset changelog: `v7.0.0-eval-frozen` (24 December 2026)
+
+- Added `evaluation/bench_blind_v3.json`: 169 questions (124 answerable, 45 not), SHA-256 `a01fd652`. Its author saw only `data/`. 31 of the 200 questions written were removed by script before any run, because they repeated the wording or evidence of an earlier set.
+- **Decision rule, written before the first run.** `SHOW_FIX_SECTION` also quotes the fix section of the best document. It can only add evidence, so it must earn its length: it ships only if at least 4 more answers show the evidence and the median answer grows by no more than 15%.
+
+### Result: the fix section did not ship
+
+- **Practice (185 answerable, already seen):** 5 more correct answers, all from the second blind set, whose author had been asked to favour questions about fixes.
+- **Third blind set (124 answerable):** added to 22 answers, helped 0. 80 of 124 answers show the evidence either way. The code was removed.
+- **Lesson:** the way one question set was written looked like a weakness of the pipeline. *Analogy:* training for one examiner's favourite topic.
+- **Also tested on practice data and not shipped:** 20 candidates, neighbouring sections in the ranking (no gain), blending search rank with the reranker (about one question). The unknown-word rule was kept, because it raised truthfulness on both halves.
+- **Current pipeline on the third set:** 82/124 correct, 41/45 correct refusals, truthfulness 0.568 (corrected, see below).
+
+### Correction: the third blind set was first scored too low
+
+- **Issue:** the scorer collapsed whitespace in the runbook text but not in the expected evidence, so 20 of 124 questions whose evidence spans lines could never be marked correct. Other sets had no such evidence.
+- **Found by:** comparing recall with a separate script, which gave 114/124 where the report said 97/124.
+- **Fix:** the scorer normalises both sides, with a regression test. The pipeline did not change, and both versions gave the same answers as before. Latency figures are from the first run, because the second shared the laptop with other work.
+- **Correct answers after the fix:** 71 to 82 of 124 for the current pipeline, 74 to 85 for the original. Truthfulness 0.438 to 0.568, and 0.213 to 0.343.
+- **Lesson:** check the ruler before blaming the thing it measures.
+
+### Found by hand testing in the UI
+
+| Issue | Cause | Fix |
+| :--- | :--- | :--- |
+| `k8s` alone was answered as high confidence with three unrelated passages | The reranker scores any passage about a bare topic near 1.0 | A one-word topic is never "high", and the app asks for a question |
+| "How do I drain a k8s node safely" was refused although the right passage was found | The reranker does not know the abbreviation: 0.17 against 1.00 for "kubernetes" | `k8s` is read as `kubernetes` in the question and when matching passages |
+
+- No benchmark question is one word or contains `k8s`, so 500 AI-written questions missed both. All 169 results on the third blind set are unchanged.
+- **Open:** about 1% of chunks start mid-sentence, because long blocks are split by line. Fixing it needs an index rebuild.
+
+### Model swaps tested on practice data and not shipped
+
+| Change | Current | Candidate |
+| :--- | :--- | :--- |
+| Search model: right passage in the fused top 10, of 309 | 280 (BGE-small) | 281 (Arctic-small), 280 (Granite-small) |
+| Reranker: right passage in the top 3, of 309 | 243 (MiniLM L-6) | 240 (Jina-turbo) |
+| Reranker: separating answerable from unanswerable (AUC) | 0.923 | 0.921 (Jina-turbo) |
+
+- MiniLM L-12 was dropped after nine questions: it was as sure as L-6 about questions the runbooks do not cover.
+- **Known limit:** the reranker scores topic, not whether a passage answers the question. "GitLab to GitHub" and "GitHub to GitLab" get the same passages at the same score, and the runbooks cover only the second.
+- **Conclusion:** small free model swaps have stopped helping. The next gain needs a model that reads the passages and judges whether they answer the question.
+
+### RDS runbook added after a hand-tested question
+
+- **Issue:** "How I can increase storage in RDS?" was refused. That was correct: no runbook covered RDS.
+- **Added:** `data/internal/aws_rds_storage_and_snapshots.md`, checked against the Amazon RDS User Guide. It covers increasing storage, autoscaling, snapshots and restores, not failover, RDS Proxy or Aurora. The index grew from 8,065 to 8,074 chunks.
+- **First draft problem:** a short "Prevention" section that only mentioned storage ranked above the steps. Its two lines moved into the sections they belong to. *Analogy:* a signpost that names the town outranked the town.
+- **Scores:** the published results were measured before this runbook was added. A re-run on the third blind set gave the same 169 results.
+- **Still wrong, before and after:** "how do I rotate the RDS master password" is answered as high confidence with GitLab's Rails password steps.
+
+### Licences
+
+- **Issue:** the repository had no LICENSE file, and GitLab's MIT notice was missing from the copied runbooks. The Istio docs were listed as CC BY 4.0, but their repository says Apache 2.0.
+- **Fix:** added [LICENSE](LICENSE) (Apache 2.0), [NOTICE](NOTICE) and the upstream texts in [licenses/](licenses/), and corrected the Istio entry.
+- *Analogy:* a photocopied page still needs its author's name on it.
+
+### Match strength shown instead of confidence
+
+- **Issue:** the UI said "HIGH confidence", but on the third blind set 16 of 77 such answers were wrong. The score measures how well a passage matches the topic, not whether it answers the question.
+- **Fix:** both UIs and the command line now say "Strong match", "Possible match" or "No answer found", and ask the reader to check the passage. The API still returns `high`, `medium` and `low`, and scoring is unchanged.
+
+### A runbook about this RAG pipeline
+
+- **Issue:** typing "RAG" gave "No answer found". That was correct: no runbook covered it.
+- **Added:** `data/internal/infrarag_rag_pipeline.md`. It covers what RAG is, how this pipeline answers, why it refuses, wrong answers, adding a runbook and checking quality.
+- **Effect:** none of the 515 benchmark questions got a different answer. The index grew from 8,074 to 8,080 chunks.
+
+## Phase 28: Outside Review, Wrong-Product Answers and the Kubernetes Pages (2026-12-24)
+
+An outside reviewer scored the repository 6.75/10. The previous review gave 6.8. This phase works on the problems it listed.
+
+### Changelog: freeze tag `v8.0.0-eval-frozen`
+
+- **Added:** `evaluation/bench_blind_v4.json`, 130 questions (96 answerable, 34 not). Its author saw only the documents, with the Kubernetes pages included. No older dataset or label changed.
+- **Not perfectly blind:** the author's environment showed it project notes and some commit titles. It says it did not use them.
+- **The tag is cut before the first run.**
+
+### Decision rule for the Kubernetes pages, written before any result
+
+The candidate replaces 69 Kubernetes files with 381 pages from the official Tasks and Concepts sections. It ships only if all three hold:
+
+1. Old answerable questions (346): at most 7 fewer cite the right passage.
+2. Old unanswerable questions (169): at most 4 more get a wrong answer. A new answer counts as right only if a new page really answers it, checked by reading.
+3. New blind set: at least 60% of answerable questions cite the right passage, and at least 80% of the unanswerable ones are refused.
+
+- **First attempt: failed rule 2.** Rule 1 passed (227 against 228). 21 refusals became answers, and at least 9 of them were wrong, such as Google GKE steps for an Azure AKS question.
+- **Second attempt:** the same rule, after the two changes below. Rules 1 and 2 now use questions that guided the changes, so only rule 3 is a fresh test.
+
+### Changes made before the second attempt
+
+| Change | Old pages, 346 answerable and 169 not | Cost |
+| :--- | :--- | :--- |
+| Refuse when the question names a product that no quoted passage names (`src/products.py`) | Wrong answers to unanswerable questions 14 to 8, no good answer lost | A product missing from the list is not caught |
+| Quote up to 5 passages and 2,000 characters, not 3 and 1,500 | Evidence shown 220 to 239 | Median answer 1,888 to 2,557 characters |
+
+- **Tried and dropped:** product names learned from capital letters, and any rare word missing from the passage. Both also blocked good answers, because "climbing" and "wedged" are rare too.
+- *Analogy:* a librarian who checks that the book is about your car, not only about cars.
+
+### Result: the pages are not shipped
+
+| Rule 3, blind set v4, first run with the pages | Needed | Result |
+| :--- | :--- | :--- |
+| Answerable questions that cite the right passage | 60% | 63.5% (61/96), pass |
+| Unanswerable questions refused | 80% | 73.5% (25/34), **fail** |
+
+A second run without the pages shows what they change:
+
+| Same questions | Without the pages | With the pages |
+| :--- | :--- | :--- |
+| 60 about the new Kubernetes pages, cites the right passage | 7 | 39 |
+| 36 about the other documents, cites the right passage | 22 | 22 |
+| 34 unanswerable, answered wrongly | 7 | 9 |
+
+- **Decision:** the rule was written first, so it stands. The pages are on the branch `feat/kubernetes-pages`.
+- **The rule had a flaw:** it set a fixed refusal rate and did not ask what the current version scores. 7 of the 9 wrong answers happen without the pages too. *Analogy:* failing a new tyre because the engine is weak. The next rule should compare both versions.
+- **What still goes wrong:** seven of the 9 ask for a detail the documents leave out, such as a default value or a limit, and a page on the same topic scores high. The reranker cannot see that the detail is missing.
+
+### Shipped in this phase
+
+- **Third blind set, already seen:** evidence shown 80 to 86 of 124, right passage cited 82 to 88, correct refusals 41 to 43 of 45, truthfulness 0.568 to 0.663. Median latency 233 ms. Cost $0.00.
+- **CI:** now also runs on `feat/**` branches, starts the Lambda image and asks it a question, and fails if fewer than 67% of test answers show the evidence.
+- **Safety:** the web page no longer offers delete or prune commands to copy. The Docker runbook no longer tells people to prune volumes without a warning.
+- **Tests:** added for 9 guards that the reviewer broke without any test failing.
+- **UI:** the Streamlit app has a theme, clickable examples, a source filter and sources grouped by file.
+
+**Trade-offs:** a product list needs upkeep, but it blocked no good answer in 346. Five passages find more, but there is more to read.
+- **Keyword filter loosened after the v4 run:** a passage needed up to 3 words from the question to be quoted, and now needs 1. On 346 old answerable questions evidence shown went from 239 to 240, and wrong answers did not rise. The v4 results above were measured before this change.
+
+### Final outside review
+
+- **Score: 7.3 out of 10**, by a second new reviewer on commit `3ae05c0`. The weighted areas gave about 7.0, and the reviewer added 0.3 for reproducible numbers and candid reporting.
+- **Compare with care:** each score is one reviewer's judgement, on that reviewer's own questions.
+
+| Fixed after the review, so not part of the score | Cause |
+| :--- | :--- |
+| One malformed question ended the MCP server | It caught only two kinds of error |
+| The disk pressure runbook gave 15% as the default for every disk | The root filesystem default is 10% |
+| An EKS question could get GKE steps | Both names were treated as background |
+| Every question was written to the log | Incident questions can hold hostnames or secrets |
+| Terraform provider versions were not pinned | The lock file was ignored by git |
+
+- **Blind set v4, second run on the final code:** 22 of the 36 covered questions show the evidence (first run 19), 1 cites only wrong passages (first run 4), and 27 of 34 unanswerable ones are refused (no change).
+- **Still open:** "high" means the topic matches, not that the question is answered. The part with the fix can still be cut or ranked too low. Fixing either needs a model that reads the passage and judges it.

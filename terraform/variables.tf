@@ -29,10 +29,16 @@ variable "llm_model_id" {
 }
 
 variable "infrarag_api_key" {
-  description = "Optional API key for /ask endpoint (enforces x-api-key authentication when non-empty)"
+  description = "API key for the /ask endpoint, sent by callers as x-api-key. Always enforced when non-empty"
   type        = string
   default     = ""
   sensitive   = true
+}
+
+variable "require_api_key" {
+  description = "When true, /ask rejects every request without a valid x-api-key, even if no key is configured. For a public demo, set this to false and leave infrarag_api_key empty: anyone can then call /ask, limited only by API Gateway throttling. The bundled browser UI sends the key its user types in"
+  type        = bool
+  default     = true
 }
 
 variable "use_mock_bedrock" {
@@ -48,13 +54,13 @@ variable "embedding_provider" {
 }
 
 variable "embedding_dimension" {
-  description = "Embedding vector dimension matching active model (384 for BAAI/bge-small-en-v1.5, 1024 for Titan/Mock)"
+  description = "Embedding vector dimension matching active model (384 for BAAI/bge-small-en-v1.5; 256, 512 or 1024 for Titan Text Embeddings V2; 1024 for mock)"
   type        = number
   default     = 384
 }
 
 variable "lambda_layers" {
-  description = "Optional list of Lambda Layer ARNs (e.g. AWS-managed NumPy/SciPy layer)"
+  description = "Optional list of Lambda Layer ARNs for the ask function, used only with package type Zip"
   type        = list(string)
   default     = []
 }
@@ -66,14 +72,43 @@ variable "lambda_package_type" {
 }
 
 variable "lambda_image_uri" {
-  description = "ECR or local container image URI for the /ask Lambda function when package_type is 'Image'"
+  description = "Full ECR image URI for the /ask Lambda function, used when lambda_image_digest is empty. The :latest tag is rejected because it is stale"
   type        = string
   default     = ""
+
+  validation {
+    condition     = !endswith(var.lambda_image_uri, ":latest")
+    error_message = "Do not deploy :latest. Use lambda_image_digest, or a URI with a commit tag or digest."
+  }
 }
 
 variable "lambda_image_digest" {
-  description = "Pinned immutable SHA-256 digest of the ECR container image (e.g. sha256:...)"
+  description = "SHA-256 digest of the ECR container image to deploy (sha256:...), shown in the CI job summary. Required for package type Image unless lambda_image_uri is set"
   type        = string
   default     = ""
+
+  validation {
+    condition     = var.lambda_image_digest == "" || can(regex("^sha256:[0-9a-f]{64}$", var.lambda_image_digest))
+    error_message = "lambda_image_digest must be sha256: followed by 64 lowercase hex characters."
+  }
+}
+
+variable "force_destroy_bucket" {
+  description = "When true, terraform destroy also deletes every object in the storage bucket. To tear down, apply with true first, then destroy"
+  type        = bool
+  default     = false
+}
+
+variable "enable_ops_agent" {
+  description = "Opt-in toggle for AWS Ops Agent CloudWatch alarms and SNS webhook hooks (default false = $0.00)"
+  type        = bool
+  default     = false
+}
+
+variable "ops_agent_webhook_url" {
+  description = "Optional HTTPS endpoint for alarm messages. It must accept plain SNS messages; an AWS Ops Agent webhook does not, because SNS cannot send its signature or token"
+  type        = string
+  default     = ""
+  sensitive   = true
 }
 

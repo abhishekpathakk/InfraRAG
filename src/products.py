@@ -1,0 +1,44 @@
+"""Infrastructure products, used to notice an answer that is about a different one.
+
+The reranker scores the topic, so "drain a Docker Swarm node" gets full marks for draining a
+Kubernetes node. A question that names one of these is only answered from a passage that names it too.
+Left out on purpose: names that are also everyday words, and platforms the runbooks assume without
+saying so (Kubernetes, Docker, Istio, GitLab, AWS, GCP, EKS and GKE).
+"""
+
+import re
+
+PRODUCTS = frozenset(
+    """
+    activemq airflow akamai aks alloydb ansible apigee argocd aurora azure bamboo bigquery bitbucket
+    bigtable buildkite calico cassandra ceph certbot cilium circleci clickhouse cloudformation
+    cloudflare cloudfront cockroachdb cognito cosmosdb couchbase couchdb crossplane datadog db2
+    digitalocean dynamodb dynatrace ebs ecr ecs efs elasticache elasticsearch etcd eventbridge
+    fargate firestore flannel fluentd fluentbit fluxcd glusterfs gluster grafana graylog hadoop haproxy
+    hbase heroku influxdb jaeger jenkins kafka karpenter keda kibana kinesis kong kubevirt kyverno
+    lightsail linkerd linode logstash loki longhorn lxc lxd mariadb memcached memorystore minio
+    mongodb mssql mysql nagios neo4j nomad oke openebs opensearch openshift openstack openvpn oracle
+    packer pagerduty podman portworx postgres prometheus proxmox pulsar pulumi rabbitmq rancher rds
+    redis redshift route53 sagemaker sentry snowflake solr spanner spinnaker splunk sqs swarm
+    tailscale teamcity tekton terraform terragrunt traefik vagrant varnish vault velero victoriametrics
+    vmware vsphere weave wireguard zabbix zookeeper
+    """.split()
+) | {"app mesh", "cloud run", "cloud sql", "github actions", "sql server", "step functions"}
+MANAGED_KUBERNETES = {"eks", "gke", "aks"}
+ALIASES = {"postgresql": "postgres", "mongo": "mongodb", "cloudsql": "cloud sql"}
+
+
+def named_products(text: str) -> set[str]:
+    words = re.findall(r"[a-z0-9]+", text.lower())
+    names = {ALIASES.get(word, word) for word in words}
+    names |= {" ".join(pair) for pair in zip(words, words[1:], strict=False)}
+    return names & PRODUCTS
+
+
+def missing_products(question: str, passages: list[str]) -> set[str]:
+    """Products the question names and no passage does."""
+    quoted = " ".join(passages)
+    missing = named_products(question) - named_products(quoted)
+    # Generic steps may answer an EKS question, but steps for GKE do not
+    asked, found = (MANAGED_KUBERNETES & set(re.findall(r"[a-z]+", text.lower())) for text in (question, quoted))
+    return missing | asked if found and not asked & found else missing

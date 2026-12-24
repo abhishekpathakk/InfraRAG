@@ -4,7 +4,7 @@ import tempfile
 from pathlib import Path
 from src.embeddings import MockEmbeddingProvider
 from src.models import DocumentChunk
-from src.vector_store import FAISSVectorStore
+from src.vector_store import InMemoryVectorStore
 
 
 def test_mock_embedding_provider():
@@ -40,7 +40,7 @@ def test_mock_embedding_provider_dimension_guard():
 
 def test_faiss_vector_store_add_and_search():
     provider = MockEmbeddingProvider(dimension=1024)
-    store = FAISSVectorStore(dimension=1024)
+    store = InMemoryVectorStore(dimension=1024)
 
     chunk1 = DocumentChunk(
         chunk_id="chunk-1",
@@ -70,7 +70,7 @@ def test_faiss_vector_store_add_and_search():
 
 def test_vector_store_save_and_load():
     provider = MockEmbeddingProvider(dimension=1024)
-    store = FAISSVectorStore(dimension=1024)
+    store = InMemoryVectorStore(dimension=1024)
 
     chunk = DocumentChunk(
         chunk_id="c-save-1",
@@ -85,7 +85,7 @@ def test_vector_store_save_and_load():
         assert (Path(tmpdir) / "chunks.json").exists()
         assert (Path(tmpdir) / "index_metadata.json").exists()
 
-        new_store = FAISSVectorStore(dimension=1024)
+        new_store = InMemoryVectorStore(dimension=1024)
         new_store.load_local(tmpdir, expected_model_id="mock-v1")
         assert len(new_store.chunks) == 1
         assert new_store.chunks[0].chunk_id == "c-save-1"
@@ -101,14 +101,14 @@ def test_vector_store_save_and_load():
 def test_vector_store_model_mismatch_guard():
     import pytest
     provider = MockEmbeddingProvider(dimension=1024)
-    store = FAISSVectorStore(dimension=1024)
+    store = InMemoryVectorStore(dimension=1024)
     chunk = DocumentChunk(chunk_id="c-1", source_file="test.md", section_title="T", content="C")
     store.add_documents([chunk], provider.embed_batch([chunk.content]))
 
     with tempfile.TemporaryDirectory() as tmpdir:
         store.save_local(tmpdir, embedding_model_id="mock-provider")
 
-        new_store = FAISSVectorStore(dimension=1024)
+        new_store = InMemoryVectorStore(dimension=1024)
         with pytest.raises(ValueError, match="Embedding model mismatch"):
             new_store.load_local(tmpdir, expected_model_id="amazon.titan-embed-text-v2:0")
 
@@ -117,7 +117,7 @@ def test_vector_store_load_local_parity_and_fast_latency():
     """Validates that loaded vector store has exact search parity and fast retrieval."""
     import time
     provider = MockEmbeddingProvider(dimension=1024)
-    original_store = FAISSVectorStore(dimension=1024)
+    original_store = InMemoryVectorStore(dimension=1024)
 
     # Ingest 25 synthetic incident chunks
     chunks = [
@@ -137,7 +137,7 @@ def test_vector_store_load_local_parity_and_fast_latency():
     with tempfile.TemporaryDirectory() as tmpdir:
         original_store.save_local(tmpdir, embedding_model_id="mock-test")
 
-        loaded_store = FAISSVectorStore(dimension=1024)
+        loaded_store = InMemoryVectorStore(dimension=1024)
         loaded_store.load_local(tmpdir, expected_model_id="mock-test")
 
         # 1. Verify cached matrix is allocated
@@ -164,7 +164,7 @@ def test_vector_store_load_local_parity_and_fast_latency():
 def test_vector_store_s3_save_and_load():
     """Tests S3 serialization and deserialization using in-memory mock client."""
     provider = MockEmbeddingProvider(dimension=1024)
-    store = FAISSVectorStore(dimension=1024)
+    store = InMemoryVectorStore(dimension=1024)
     chunk = DocumentChunk(chunk_id="s3-c1", source_file="aws.md", section_title="S3", content="S3 vector persistence")
     store.add_documents([chunk], provider.embed_batch([chunk.content]))
 
@@ -195,7 +195,7 @@ def test_vector_store_s3_save_and_load():
     # Load from mock S3 with persistent target_dir
     with tempfile.TemporaryDirectory() as destdir:
         dest_path = Path(destdir)
-        restored_store = FAISSVectorStore(dimension=1024)
+        restored_store = InMemoryVectorStore(dimension=1024)
         restored_store.load_from_s3(
             s3_client=mock_s3,
             bucket=bucket,
@@ -234,9 +234,9 @@ def test_bm25_index_and_hybrid_search():
     assert len(restored_results) == len(results)
     assert restored_results[0][0] == results[0][0]
 
-    # Test integrated hybrid search in FAISSVectorStore
+    # Test integrated hybrid search in InMemoryVectorStore
     provider = MockEmbeddingProvider(dimension=1024)
-    store = FAISSVectorStore(dimension=1024)
+    store = InMemoryVectorStore(dimension=1024)
     chunks = [
         DocumentChunk(chunk_id=f"c-{i}", source_file=f"doc_{i}.md", section_title=f"Sec {i}", content=doc)
         for i, doc in enumerate(docs)
@@ -251,10 +251,32 @@ def test_bm25_index_and_hybrid_search():
     assert "Exit Code 137" in hybrid_res[0][0].content
 
 
+def test_empty_store_is_never_uploaded():
+    import pytest
+
+    class NoUploads:
+        def upload_file(self, *args):
+            raise AssertionError("an empty index reached S3")
+
+    with pytest.raises(ValueError, match="empty index"):
+        InMemoryVectorStore(dimension=1024).save_to_s3(NoUploads(), bucket="b")
+
+
+def test_unknown_words_and_spelling_use_the_indexed_vocabulary():
+    from src.vector_store import BM25Index
+
+    bm25 = BM25Index()
+    bm25.index_documents(["debug the crashloopbackoff in the checkout pod", "linked svc container"])
+    assert bm25.unknown_words("linkerd in checkout-svc didn't start on web-01 10.0.0.1") == ["linkerd", "start", "web"]
+    assert bm25.fix_spelling("CrashLopBackoff in a contianer") == "crashloopbackoff in a container"
+    # A product name is not a typo for the ordinary word inside it
+    assert bm25.fix_spelling("linkerd podd") == "linkerd podd"
+
+
 def test_vector_store_safe_npy_serialization():
     """Validates that vector matrices serialize safely without pickle."""
     provider = MockEmbeddingProvider(dimension=1024)
-    store = FAISSVectorStore(dimension=1024)
+    store = InMemoryVectorStore(dimension=1024)
     chunk = DocumentChunk(chunk_id="npy-1", source_file="t.md", section_title="T", content="Testing npy save")
     store.add_documents([chunk], provider.embed_batch([chunk.content]))
 
@@ -267,7 +289,7 @@ def test_vector_store_safe_npy_serialization():
         assert (Path(tmpdir) / "bm25_index.json").exists()
 
         # Load back into clean store
-        new_store = FAISSVectorStore(dimension=1024)
+        new_store = InMemoryVectorStore(dimension=1024)
         new_store.load_local(tmpdir, expected_model_id="mock")
         assert len(new_store.chunks) == 1
         assert new_store.chunks[0].chunk_id == "npy-1"

@@ -1,0 +1,1077 @@
+[
+  {
+    "id": "bench-blind-v4-001",
+    "query": "can a single cluster span our own datacenter and the cloud?",
+    "answerable": true,
+    "evidence": "Kubernetes does not directly\n  support hybrid clusters. Instead, you can set up multiple clusters.",
+    "sources": [
+      "data/public/kubernetes/concepts/cluster-administration/_index.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-002",
+    "query": "how big can an aurora cluster volume get before it stops growing",
+    "answerable": false,
+    "checked": "Searched data/: /aurora/i 1 file, /cluster volume/i 0 files. Why not answered: the RDS runbook says only that Aurora manages storage differently and is not covered there."
+  },
+  {
+    "id": "bench-blind-v4-003",
+    "query": "can we do the cloud sql major version upgrade through terrafrom if the instance has replicas",
+    "answerable": true,
+    "evidence": "Databases with replicas cannot be upgraded via Terraform and need to be upgraded manually via the GCP console.",
+    "sources": [
+      "data/public/gitlab/cloud-sql.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-004",
+    "query": "pod gets rejected when I set hostnameOverride together with hostNetwork: true, can they not be combined",
+    "answerable": true,
+    "evidence": "If `hostnameOverride` is set, you cannot simultaneously set the `hostNetwork` and `setHostnameAsFQDN` fields.",
+    "sources": [
+      "data/public/kubernetes/concepts/workloads/pods/pod-hostname.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-005",
+    "query": "GitalySnapshotVerificationNoRecentChanges just paged, what is it telling me",
+    "answerable": true,
+    "evidence": "This alert means a verification pipeline found no repository that has a recent commit.",
+    "sources": [
+      "data/public/gitlab/snapshot-verification.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-006",
+    "query": "which kubernetes versions does istio 1.27 officially support",
+    "answerable": false,
+    "checked": "Searched data/: /istio 1\\.[0-9]+/i 10 files, /support status|supported releases/i 1 file, /supported kubernetes versions?/i 1 file. Why not answered: the Istio pages name Istio versions only for single features, image signing and load test results. The other two hits are Kubernetes pages about metrics APIs and KMS plugins. No page maps an Istio release to the Kubernetes versions it supports."
+  },
+  {
+    "id": "bench-blind-v4-007",
+    "query": "MemoryQoS recommended kernel version",
+    "answerable": true,
+    "evidence": "Kernel 5.9 or higher is recommended",
+    "sources": [
+      "data/public/kubernetes/concepts/workloads/pods/pod-qos.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-008",
+    "query": "prometheus runs outside the mesh and cant scrape port 9090 on a STRICT mtls service. how do I let plaintext in on just that one port",
+    "answerable": true,
+    "evidence": "configure a `PeerAuthentication` port-level exception",
+    "sources": [
+      "data/internal/istio_mtls_strict_failures.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-009",
+    "query": "github actions self-hosted runner shows offline after a reboot, how do I register it again",
+    "answerable": false,
+    "checked": "Searched data/: /github actions/i 1 file, /self-hosted runners?/i 0 files. Why not answered: the Docker runbook only lists GitHub Actions runners among the affected hosts. The runner pages are about GitLab's own runners."
+  },
+  {
+    "id": "bench-blind-v4-010",
+    "query": "patroni log dir has the wrong owner after the os upgrade, who should it belong to",
+    "answerable": true,
+    "evidence": "chown -R syslog:syslog patroni/",
+    "sources": [
+      "data/public/gitlab/os_upgrade_reference_architecture.md",
+      "data/public/gitlab/manual_data_team_clone.md",
+      "data/public/gitlab/provisioning_bench_env.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-011",
+    "query": "how early does the kubelet ask for a new cert before the current one runs out",
+    "answerable": true,
+    "evidence": "This can happen at any point between 30% and 10% of the time remaining on the \ncertificate.",
+    "sources": [
+      "data/public/kubernetes/tasks/tls/certificate-rotation.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-012",
+    "query": "api server refuses a pod with procMount: Unmasked, what else has to be in the spec",
+    "answerable": true,
+    "evidence": "Setting `procMount` to Unmasked requires the `spec.hostUsers` value in the pod\nspec to be `false`.",
+    "sources": [
+      "data/public/kubernetes/tasks/configure-pod-container/security-context.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-013",
+    "query": "merged two kubeconfigs and both define a user with the same name but diffrent certs, which one gets used",
+    "answerable": true,
+    "evidence": "If two files specify a `red-user`, use only values from the first file's `red-user`.",
+    "sources": [
+      "data/public/kubernetes/concepts/configuration/organize-cluster-access-kubeconfig.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-014",
+    "query": "pod with our own schedulerName just sits in Pending although the second scheduler is running, what does that name have to match",
+    "answerable": true,
+    "evidence": "must match the `schedulerName` field of the `KubeSchedulerProfile`",
+    "sources": [
+      "data/public/kubernetes/tasks/extend-kubernetes/configure-multiple-schedulers.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-015",
+    "query": "want to put the sample kiali dashboard on the internet for the team, what do I have to change in its config first",
+    "answerable": true,
+    "evidence": "be sure to change the `signing_key` in Kiali's ConfigMap",
+    "sources": [
+      "data/public/istio/integrations/kiali/index.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-016",
+    "query": "yaml for a resourcequota that allows max 2 LoadBalancer services and no NodePorts at all",
+    "answerable": true,
+    "evidence": "services.loadbalancers: \"2\"\n    services.nodeports: \"0\"",
+    "sources": [
+      "data/public/kubernetes/tasks/administer-cluster/quota-api-object.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-017",
+    "query": "evented pleg containerd version",
+    "answerable": true,
+    "evidence": "**Containerd**\n   Version 1.7+",
+    "sources": [
+      "data/public/kubernetes/tasks/administer-cluster/switch-to-evented-pleg.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-018",
+    "query": "complete:13: command not found: compdef",
+    "answerable": true,
+    "evidence": "$ autoload -Uz compinit\n$ compinit",
+    "sources": [
+      "data/public/istio/diagnostic-tools/istioctl/index.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-019",
+    "query": "switched on shareProcessNamespace and now `kill -HUP 1` doesnt reload nginx any more",
+    "answerable": true,
+    "evidence": "`kill -HUP 1` will signal the pod sandbox",
+    "sources": [
+      "data/public/kubernetes/tasks/configure-pod-container/share-process-namespace.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-020",
+    "query": "envoy access log shows `503 UO` for one service under load, which destination rule settings do I raise",
+    "answerable": true,
+    "evidence": "Tune `maxConnections` and `maxPendingRequests` in the `DestinationRule.spec.trafficPolicy.connectionPool`.",
+    "sources": [
+      "data/internal/istio_503_service_unavailable.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-021",
+    "query": "how to move dockers storage directory to another disk",
+    "answerable": false,
+    "checked": "Searched data/: /data-root/i 0 files, //var/lib/docker/i 3 files, /daemon\\.json/i 2 files. Why not answered: the Docker runbook covers clean-up, log truncation and log rotation, not relocating the directory. The Kubernetes hits are mount examples and a note on mount propagation."
+  },
+  {
+    "id": "bench-blind-v4-022",
+    "query": "want to see what a kustomize directory would change on the live cluster before I apply it",
+    "answerable": true,
+    "evidence": "kubectl diff -k ./",
+    "sources": [
+      "data/public/kubernetes/tasks/manage-kubernetes-objects/kustomization.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-023",
+    "query": "terminationGracePeriodSeconds on a readiness probe allowed?",
+    "answerable": true,
+    "evidence": "Probe-level `terminationGracePeriodSeconds` **cannot** be set for readiness probes.",
+    "sources": [
+      "data/public/kubernetes/concepts/workloads/pods/probes.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-024",
+    "query": "registry pods crash on startup with ErrDatabaseInUse",
+    "answerable": true,
+    "evidence": "If `database.enabled` is `false`, pods fail to start with `ErrDatabaseInUse`.",
+    "sources": [
+      "data/public/gitlab/prefer-mode.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-025",
+    "query": "kubectl watch service until external ip assigned",
+    "answerable": true,
+    "evidence": "kubectl get service frontend --watch",
+    "sources": [
+      "data/public/kubernetes/tasks/access-application-cluster/connecting-frontend-backend.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-026",
+    "query": "kubectl proxy, apiserver proxy, kube-proxy... which one lets me reach a node or a pod from outside the cluster",
+    "answerable": true,
+    "evidence": "can be used to reach a Node, Pod, or Service",
+    "sources": [
+      "data/public/kubernetes/tasks/access-application-cluster/access-cluster.md",
+      "data/public/kubernetes/concepts/cluster-administration/proxies.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-027",
+    "query": "if I delete the old deb publications that still point at the previous signing key, do the packages go with them?",
+    "answerable": true,
+    "evidence": "Deleting publications does NOT delete any packages.",
+    "sources": [
+      "data/public/gitlab/manage-repository-metadata-signing-keys.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-028",
+    "query": "we grew the storage on an RDS instance this morning and its still not enough. can we resize it again today?",
+    "answerable": true,
+    "evidence": "You can change the storage again only after it completes, and at most four times in 24 hours.",
+    "sources": [
+      "data/internal/aws_rds_storage_and_snapshots.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-029",
+    "query": "pulumi up says the stack is currently locked by 1 lock, how do I clear it",
+    "answerable": false,
+    "checked": "Searched data/: /pulumi/i 0 files, /state lock/i 2 files. Why not answered: Pulumi is never mentioned. The state lock hits are about a Terraform lock in GitLab's hosted runner jobs."
+  },
+  {
+    "id": "bench-blind-v4-030",
+    "query": "service is dual stack but kubctl get svc shows only one ip",
+    "answerable": true,
+    "evidence": "The `kubectl get svc` command will only show the primary IP in the `CLUSTER-IP` field.",
+    "sources": [
+      "data/public/kubernetes/tasks/network/validate-dual-stack.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-031",
+    "query": "kube-apiserver max-requests-inflight default value",
+    "answerable": false,
+    "checked": "Searched data/: /max-requests-inflight/i 1 file, /max-mutating-requests-inflight/i 1 file. Why not answered: flow-control.md explains what the two flags do and that they are summed under priority and fairness, but gives no default number for either."
+  },
+  {
+    "id": "bench-blind-v4-032",
+    "query": "resource weights in the scheduler scoring strategy, whats the default and can they be negative",
+    "answerable": true,
+    "evidence": "The `weight` parameter is optional and is set to 1 if not specified. Also, the\n`weight` cannot be set to a negative value.",
+    "sources": [
+      "data/public/kubernetes/concepts/scheduling-eviction/resource-bin-packing.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-033",
+    "query": "python script running inside a pod, which client call picks up the service account creds on its own",
+    "answerable": true,
+    "evidence": "The `config.load_incluster_config()` function handles API host discovery and authentication automatically.",
+    "sources": [
+      "data/public/kubernetes/tasks/run-application/access-api-from-pod.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-034",
+    "query": "deleting a replicaset with curl against the api but the pods have to keep running, what goes in the body",
+    "answerable": true,
+    "evidence": "\"propagationPolicy\":\"Orphan\"",
+    "sources": [
+      "data/public/kubernetes/tasks/administer-cluster/use-cascading-deletion.md",
+      "data/public/kubernetes/concepts/workloads/controllers/replicaset.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-035",
+    "query": "kubelet wont start, invalid configuration error, only thing I changed was adding tokenAttributes to the credential provider config",
+    "answerable": true,
+    "evidence": "if this field is set without the `KubeletServiceAccountTokenForCredentialProviders` feature gate enabled,",
+    "sources": [
+      "data/public/kubernetes/tasks/administer-cluster/kubelet-credential-provider.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-036",
+    "query": "PodSecurityPolicy removed in which release",
+    "answerable": true,
+    "evidence": "removed from Kubernetes in v1.25",
+    "sources": [
+      "data/public/kubernetes/concepts/security/pod-security-policy.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-037",
+    "query": "how many endpoints go in one EndpointSlice and how high can I push that",
+    "answerable": true,
+    "evidence": "no\nmore than 100 endpoints each. You can configure this with the\n`--max-endpoints-per-slice`\nkube-controller-manager\nflag, up to a maximum of 1000.",
+    "sources": [
+      "data/public/kubernetes/concepts/services-networking/endpoint-slices.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-038",
+    "query": "namespace is on the restricted pod security level. we drop ALL capabilities, which one are we still allowed to add back",
+    "answerable": true,
+    "evidence": "are only permitted to add back\n \t\t\t\t\tthe <code>NET_BIND_SERVICE</code> capability",
+    "sources": [
+      "data/public/kubernetes/concepts/security/pod-security-standards.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-039",
+    "query": "worker node is filling up with old unused images, how do i make containerd drop them right now",
+    "answerable": true,
+    "evidence": "crictl rmi --prune",
+    "sources": [
+      "data/internal/kubernetes_node_disk_pressure.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-040",
+    "query": "our spring boot app takes 45 seconds to come up and the NLB flips the target to unhealthy on every deploy, what health check values should the target group have",
+    "answerable": true,
+    "evidence": "--health-check-interval-seconds 30 \\\n  --health-check-timeout-seconds 10 \\\n  --healthy-threshold-count 2 \\\n  --unhealthy-threshold-count 5",
+    "sources": [
+      "data/internal/aws_network_load_balancer_unhealthy_hosts.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-041",
+    "query": "NodeDeclaredFeatureValidator rejects my resize of an init container",
+    "answerable": true,
+    "evidence": "admission controller rejects the update unless\nthe node running that Pod declares this feature",
+    "sources": [
+      "data/public/kubernetes/concepts/scheduling-eviction/node-declared-features.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-042",
+    "query": "gitlab-pages log keeps saying \"Updated 0 domains\"",
+    "answerable": true,
+    "evidence": "This means gitlab-pages had trouble reading `/var/opt/gitlab/gitlab-rails/shared/pages/.update`.",
+    "sources": [
+      "data/public/gitlab/gitlab-pages.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-043",
+    "query": "installed the skywalking sample in the mesh, UI works but not a single trace shows up",
+    "answerable": true,
+    "evidence": "Istio proxies by default don't send traces to SkyWalking.",
+    "sources": [
+      "data/public/istio/integrations/skywalking/index.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-044",
+    "query": "composite pod group max nesting depth",
+    "answerable": true,
+    "evidence": "The group-template hierarchy supports a maximum depth of 4 levels.",
+    "sources": [
+      "data/public/kubernetes/concepts/workloads/compositepodgroup-api/lifecycle.md",
+      "data/public/kubernetes/concepts/workloads/workload-api/_index.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-045",
+    "query": "keda ScaledObject example that scales a deployment on sqs queue length",
+    "answerable": false,
+    "checked": "Searched data/: /ScaledObject/i 0 files, /\\bkeda\\b/i 5 files, /\\bSQS\\b/i 1 file. Why not answered: autoscaling.md introduces KEDA in a few sentences without any configuration. The GitLab hits list it as a platform workload or show minimum and maximum replica values, and the SQS hit is a link about Sidekiq."
+  },
+  {
+    "id": "bench-blind-v4-046",
+    "query": "Invalid value: \"700m\": must be less than or equal to cpu limit. but I only set a request, there is no limit in my yaml",
+    "answerable": true,
+    "evidence": "a default value for the _limit_ that is set by LimitRange may be\nless than the _request_ value specified for the container",
+    "sources": [
+      "data/public/kubernetes/concepts/policy/limit-range.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-047",
+    "query": "is it still ok to use externalIPs on a service or should we be moving off it",
+    "answerable": true,
+    "evidence": "All users should begin migrating away from `externalIPs`.",
+    "sources": [
+      "data/public/kubernetes/concepts/services-networking/service.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-048",
+    "query": "is cross-zone load balancing turned on by default for a network load balancer",
+    "answerable": false,
+    "checked": "Searched data/: /cross-zone/i 0 files, /cross.?zone/i 5 files, /across zones/i 5 files. Why not answered: the hits are about spreading pods, volumes, snapshots or Vault across zones. The NLB runbook does not mention cross-zone balancing."
+  },
+  {
+    "id": "bench-blind-v4-049",
+    "query": "add an iam role as cluster admin in the aws-auth configmap on eks",
+    "answerable": false,
+    "checked": "Searched data/: /aws-auth/i 0 files, /eksctl/i 0 files, /\\bEKS\\b/i 3 files. Why not answered: the EKS hits are a certificate sync alert, a node group quota error and a roadmap note. None maps IAM roles to cluster access."
+  },
+  {
+    "id": "bench-blind-v4-050",
+    "query": "how to invalidate one path in cloudfront after a bad deploy",
+    "answerable": false,
+    "checked": "Searched data/: /cloudfront/i 0 files, /invalidation/i 3 files. Why not answered: the invalidation hits are Consul sessions, Redis cache entries and a caching worker on Cloudflare. CloudFront is never mentioned."
+  },
+  {
+    "id": "bench-blind-v4-051",
+    "query": "is there an official k8s client library for haskell or .net",
+    "answerable": true,
+    "evidence": "Kubernetes officially supports client libraries for [Go](#go-client), [Python](#python-client),\n[Java](#java-client), [dotnet](#dotnet-client), [JavaScript](#javascript-client), and\n[Haskell]",
+    "sources": [
+      "data/public/kubernetes/tasks/administer-cluster/access-cluster-api.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-052",
+    "query": "nginx ingress annotation to cap requests per second per client ip",
+    "answerable": false,
+    "checked": "Searched data/: /nginx\\.ingress\\.kubernetes\\.io/i 2 files, /limit-rps|limit-rpm|limit-connections/i 0 files. Why not answered: the only nginx annotations shown are three timeouts in the 504 runbook and service-upstream on an Istio page. No rate limit annotation appears."
+  },
+  {
+    "id": "bench-blind-v4-053",
+    "query": "edited the gang minCount in the Workload template, will pod groups that already exist pick that up",
+    "answerable": true,
+    "evidence": "Changes to the\nWorkload's templates only affect newly created PodGroups, not existing ones.",
+    "sources": [
+      "data/public/kubernetes/concepts/workloads/workload-api/policies.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-054",
+    "query": "kubelets cant authenticate to the apiserver since we pointed client-ca-file and requestheader-client-ca-file at the same CA, whats happening",
+    "answerable": true,
+    "evidence": "client requests that normally would pass via `--client-ca-file`\nwill fail, because the CA will match the CA in `--requestheader-client-ca-file`",
+    "sources": [
+      "data/public/kubernetes/tasks/extend-kubernetes/configure-aggregation-layer.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-055",
+    "query": "az command to upgrade only the node image on an aks node pool",
+    "answerable": false,
+    "checked": "Searched data/: /az aks/i 0 files, /\\bAKS\\b/i 5 files, /node images?/i 1 file. Why not answered: the AKS hits are an ingress controller link, a networking link and kubelogin links on the kubectl install pages. The node image hit is a general remark about autoscalers. No AKS command appears."
+  },
+  {
+    "id": "bench-blind-v4-056",
+    "query": "postgres crashed cause the disk is 100% full. is there anything on there I can safely delete to get it started again",
+    "answerable": true,
+    "evidence": "`DO_NOT_MOVE_THIS_FILE` which you can remove to create space to do\nthis",
+    "sources": [
+      "data/public/gitlab/postgresql-disk-space.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-057",
+    "query": "how do I promote our cross region RDS read replica to be the new primary",
+    "answerable": false,
+    "checked": "Searched data/: /read replicas?/i 5 files, /promote-read-replica/i 0 files, /cross.region/i 1 file. Why not answered: the read replica hits are GitLab's own Patroni and registry databases, plus one Istio phrase about spreading replicas. The cross-region hit is a subnet table. The RDS runbook does not cover replicas."
+  },
+  {
+    "id": "bench-blind-v4-058",
+    "query": "injected pod has two containers exposing metrics but prometheus only ever gets one of them",
+    "answerable": true,
+    "evidence": "The `prometheus.istio.io/scrape-targets` annotation lets a pod declare more than one endpoint.",
+    "sources": [
+      "data/public/istio/integrations/prometheus/index.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-059",
+    "query": "can I dump all of a pod's labels into one env var with the downward api",
+    "answerable": true,
+    "evidence": "available through a `downwardAPI` volume \n`fieldRef`, **but not as environment variables**",
+    "sources": [
+      "data/public/kubernetes/concepts/workloads/pods/downward-api.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-060",
+    "query": "container blew past its memory limit and the kernel killed a worker process, but the container itself never restarted. why not",
+    "answerable": true,
+    "evidence": "If that process is the container's PID 1, and the container is marked\n  as restartable, Kubernetes restarts the container.",
+    "sources": [
+      "data/public/kubernetes/concepts/configuration/manage-resources-containers.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-061",
+    "query": "comand to mark a node as having an ssd so I can pin pods to it",
+    "answerable": true,
+    "evidence": "kubectl label nodes <your-node-name> disktype=ssd",
+    "sources": [
+      "data/public/kubernetes/tasks/configure-pod-container/assign-pods-nodes-using-node-affinity.md",
+      "data/public/kubernetes/tasks/configure-pod-container/assign-pods-nodes.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-062",
+    "query": "traffic goes cloud LB then nginx then istio gateway and the app sees the wrong client ip, how many trusted proxies do I configure",
+    "answerable": true,
+    "evidence": "if you have a cloud based Load Balancer and a reverse proxy in front of your Istio gateway, set `numTrustedProxies` to `2`",
+    "sources": [
+      "data/public/istio/configuration/traffic-management/network-topologies/index.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-063",
+    "query": "federating prometheus over several istio clusters, what should CLUSTER_NAME be",
+    "answerable": true,
+    "evidence": "`CLUSTER_NAME` should be set to the same value that you used to create the cluster",
+    "sources": [
+      "data/public/istio/configuration/telemetry/monitoring-multicluster-prometheus/index.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-064",
+    "query": "our operator creates bare pods and a PDB with maxUnavailable doesnt work for them, what can we set instead",
+    "answerable": true,
+    "evidence": "only `.spec.minAvailable` can be used, not `.spec.maxUnavailable`.",
+    "sources": [
+      "data/public/kubernetes/tasks/run-application/configure-pdb.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-065",
+    "query": "who won the last cricket world cup",
+    "answerable": false,
+    "checked": "Searched data/: /cricket/i 0 files, /world cup/i 0 files. Why not answered: nothing in the documents is about sport."
+  },
+  {
+    "id": "bench-blind-v4-066",
+    "query": "traefik ingress gives 504 after a minute, which setting raises the backend timeout",
+    "answerable": false,
+    "checked": "Searched data/: /traefik/i 2 files, /respondingTimeouts|forwardingTimeouts/i 0 files. Why not answered: Traefik is named in the summary of the 504 runbook and in the list of ingress controllers. The runbook gives timeout settings only for nginx and ALB."
+  },
+  {
+    "id": "bench-blind-v4-067",
+    "query": "drained the node istiod was on and no pod could be created anywhere until it came back, how do we stop that happening again",
+    "answerable": true,
+    "evidence": "set `autoscaleMin` to at least `2` in your Helm values\noverride",
+    "sources": [
+      "data/public/istio/best-practices/deployment/index.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-068",
+    "query": "writing the rbac for our cloud controller manager, what permisions does the service controller need to update a Service's status",
+    "answerable": true,
+    "evidence": "it requires\n**patch** and **update** access to the `status` subresource",
+    "sources": [
+      "data/public/kubernetes/concepts/architecture/cloud-controller.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-069",
+    "query": "nodeport works from inside the network but curl to the node's public ip just hangs",
+    "answerable": true,
+    "evidence": "create a firewall rule that allows TCP traffic\n   on your node port",
+    "sources": [
+      "data/public/kubernetes/tasks/access-application-cluster/service-access-application-cluster.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-070",
+    "query": "user has no create permission on PVCs yet new ones keep appearing from their pods, how is that possible",
+    "answerable": true,
+    "evidence": "Using generic ephemeral volumes allows users to create PVCs indirectly\nif they can create Pods",
+    "sources": [
+      "data/public/kubernetes/concepts/storage/ephemeral-volumes.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-071",
+    "query": "podgroup never gets scheduled: \"all pods in a single pod group should have the same priority as the pod group\"",
+    "answerable": true,
+    "evidence": "When the priorities of individual pods forming this PodGroup differ from PodGroup priority\nthe PodGroup will not be scheduled",
+    "sources": [
+      "data/public/kubernetes/concepts/workloads/workload-api/disruption-and-priority.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-072",
+    "query": "loki says too many outstanding requests whenever a big dashboard loads",
+    "answerable": false,
+    "checked": "Searched data/: /\\bloki\\b/i 1 file, /too many outstanding requests/i 0 files. Why not answered: Loki appears once, in a list of log stores in observability.md. The error text appears nowhere."
+  },
+  {
+    "id": "bench-blind-v4-073",
+    "query": "pvc sits in Pending forever. storage class is WaitForFirstConsumer and the pod has nodeName set directly",
+    "answerable": true,
+    "evidence": "the scheduler will be bypassed and PVC will remain in `pending` state",
+    "sources": [
+      "data/public/kubernetes/concepts/storage/storage-classes.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-074",
+    "query": "limit is 2 cpus but the container never gets past 1 core on a single cpu node, why is that",
+    "answerable": true,
+    "evidence": "the Container cannot use more than 1 CPU regardless of the CPU limit specified for the Container.",
+    "sources": [
+      "data/public/kubernetes/tasks/configure-pod-container/assign-cpu-resource.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-075",
+    "query": "upgrading contol plane to N+1 with an external cloud provider, do we keep leader migration enabled on kube-controller-manager?",
+    "answerable": true,
+    "evidence": "MUST NOT have Leader Migration enabled because, with an external cloud provider",
+    "sources": [
+      "data/public/kubernetes/tasks/administer-cluster/controller-manager-leader-migration.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-076",
+    "query": "just tightened the rbac for our DRA driver, where would permission denials show up",
+    "answerable": true,
+    "evidence": "Watch API server audit events for denied `resourceclaims/binding` and\n   `resourceclaims/driver` requests.",
+    "sources": [
+      "data/public/kubernetes/tasks/administer-cluster/hardening-dra.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-077",
+    "query": "max number of days RDS will keep automated backups",
+    "answerable": false,
+    "checked": "Searched data/: /backup retention/i 1 file, /backup-retention-period/i 0 files, /retention period/i 3 files. Why not answered: the RDS runbook mentions the backup retention period without any number. The other hits are Teleport backups and Vault log storage."
+  },
+  {
+    "id": "bench-blind-v4-078",
+    "query": "alb ingress gives 504 after exactly 60 seconds on a slow report endpoint, annotation to bump the idle timeout?",
+    "answerable": true,
+    "evidence": "alb.ingress.kubernetes.io/load-balancer-attributes: idle_timeout.timeout_seconds=180",
+    "sources": [
+      "data/internal/kubernetes_ingress_504_gateway_timeout.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-079",
+    "query": "force deleted a statefulset pod but its still hanging around in Unknown state, now what",
+    "answerable": true,
+    "evidence": "kubectl patch pod <pod> -p '{\"metadata\":{\"finalizers\":null}}'",
+    "sources": [
+      "data/public/kubernetes/tasks/run-application/force-delete-stateful-set-pod.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-080",
+    "query": "created a new SUBSCRIPTION_PORTAL_ADMIN_TOKEN, where do I put it so rails picks it up",
+    "answerable": true,
+    "evidence": "./bin/gkms-vault-edit gitlab-omnibus-secrets {gprd,gstg}",
+    "sources": [
+      "data/public/gitlab/api-key-rotation.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-081",
+    "query": "istioctl tag set, how do I move the prod tag to a new revision",
+    "answerable": false,
+    "checked": "Searched data/: /istioctl tag/i 0 files, /revision tags?/i 0 files, /istio\\.io/rev/i 2 files. Why not answered: istio.io/rev appears only as a label inside webhook validation and check-inject output. Revision tags are never described."
+  },
+  {
+    "id": "bench-blind-v4-082",
+    "query": "can --emulated-version be higher than the actual binary version",
+    "answerable": true,
+    "evidence": "The `--emulated-version` must be <= `binaryVersion`.",
+    "sources": [
+      "data/public/kubernetes/concepts/cluster-administration/compatibility-version.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-083",
+    "query": "one container in the pod is pegged at its cpu limit but the HPA wont add replicas",
+    "answerable": true,
+    "evidence": "a single container might be running with high usage and the HPA will not scale out because the overall\npod usage is still within acceptable limits",
+    "sources": [
+      "data/public/kubernetes/concepts/workloads/autoscaling/horizontal-pod-autoscale.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-084",
+    "query": "one running container has a 40GB json log and the docker host is full, is it ok to just rm the file?",
+    "answerable": true,
+    "evidence": "# Safely truncate (do NOT delete) active open log files",
+    "sources": [
+      "data/internal/docker_daemon_out_of_space.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-085",
+    "query": "volume condition on a PVC went Inaccessible, will k8s move the pod somewhere else by itself or do we have to do it",
+    "answerable": true,
+    "evidence": "Nothing in Kubernetes reschedules Pods, fails over volumes, or otherwise reacts\n  to a reported condition on its own.",
+    "sources": [
+      "data/public/kubernetes/concepts/storage/volume-health-monitoring.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-086",
+    "query": "aws waf rule to block any ip sending more than 2000 requests in 5 minutes",
+    "answerable": false,
+    "checked": "Searched data/: /aws waf|wafv2/i 0 files, /rate-based/i 0 files, /\\bWAF\\b/i 9 files. Why not answered: the WAF hits are GitLab's Cloudflare rules, Istio's general advice on web application firewalls and two entries in the ingress controller list. None covers AWS WAF."
+  },
+  {
+    "id": "bench-blind-v4-087",
+    "query": "whats the default number for terminated-pod-gc-threshold",
+    "answerable": false,
+    "checked": "Searched data/: /terminated-pod-gc-threshold/i 1 file, /12500/i 0 files. Why not answered: pod-lifecycle.md names the flag as the threshold for cleaning up finished pods and gives no number."
+  },
+  {
+    "id": "bench-blind-v4-088",
+    "query": "java service keeps getting OOMKilled even with a bigger memory limit, which heap flag should we set on the jvm",
+    "answerable": true,
+    "evidence": "For JVM applications: set `-XX:MaxRAMPercentage=75.0` or `-Xmx` explicitly.",
+    "sources": [
+      "data/internal/kubernetes_oom_killed.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-089",
+    "query": "how long should sourdough proof in the fridge",
+    "answerable": false,
+    "checked": "Searched data/: /sourdough/i 0 files, /\\bbread\\b/i 0 files, /\\bdough\\b/i 0 files. Why not answered: nothing in the documents is about baking."
+  },
+  {
+    "id": "bench-blind-v4-090",
+    "query": "restore just one k8s namespace from a velero backup",
+    "answerable": false,
+    "checked": "Searched data/: /velero/i 1 file, /namespace restor|restor[a-z]* (a )?namespaces?/i 2 files. Why not answered: nats-jetstream.md only names a Velero schedule. The namespace restore pages recover GitLab groups from database backups and disk snapshots, not Kubernetes namespaces from Velero."
+  },
+  {
+    "id": "bench-blind-v4-091",
+    "query": "cluster autoscaler never removes nodes that have pods with the istio sidecar on them",
+    "answerable": true,
+    "evidence": "add a pod annotation `\"cluster-autoscaler.kubernetes.io/safe-to-evict\":\n\"true\"` to the injected pods",
+    "sources": [
+      "data/public/istio/common-problems/injection/index.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-092",
+    "query": "does kubernetes itself recommend one monitoring pipeline or is that up to us",
+    "answerable": true,
+    "evidence": "Kubernetes does not recommend any specific metrics pipeline",
+    "sources": [
+      "data/public/kubernetes/tasks/debug/debug-cluster/resource-usage-monitoring.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-093",
+    "query": "how many nodes can one kubernets cluster officially scale to",
+    "answerable": false,
+    "checked": "Searched data/: /5,?000.nodes?/i 1 file, /nodes per cluster/i 0 files, /large clusters?/i 5 files, /maximum number of nodes/i 1 file. Why not answered: scheduler-perf-tuning.md only uses a 5000-node cluster as a scoring example, the large-cluster hits are scheduling, cloud-controller and Istio advice, and the maximum-nodes hit is a GitLab node pool cap. No page states a supported maximum."
+  },
+  {
+    "id": "bench-blind-v4-094",
+    "query": "one vault pod wont come up and the log complains about boltdb corruption, how do I get it back",
+    "answerable": true,
+    "evidence": "delete its PVC and kill the pod to force reinitialisation from a fresh Raft snapshot",
+    "sources": [
+      "data/public/gitlab/troubleshooting.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-095",
+    "query": "added a networkpolicy and now wget to nginx from a pod without the label just hangs till it times out, is that whats supposed to happen?",
+    "answerable": true,
+    "evidence": "When you attempt to access the `nginx` Service from a Pod without the correct labels, the request times out",
+    "sources": [
+      "data/public/kubernetes/tasks/administer-cluster/declare-network-policy.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-096",
+    "query": "running the kubelet rootless and none of our nfs or iscsi volumes work, is that expected",
+    "answerable": true,
+    "evidence": "Most of \"non-local\" volume drivers such as `nfs` and `iscsi` do not work.",
+    "sources": [
+      "data/public/kubernetes/tasks/administer-cluster/kubelet-in-userns.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-097",
+    "query": "our custom allocation controller cant update status.allocation on a ResourceClaim, which rbac subresource is it missing",
+    "answerable": true,
+    "evidence": "**`resourceclaims/binding`**\n  - Required to modify `status.allocation` and `status.reservedFor`.",
+    "sources": [
+      "data/public/kubernetes/concepts/security/hardening-guide/dynamic-resource-allocation.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-098",
+    "query": "how to see which pods a NoExecute device taint would evict before turning it on for real",
+    "answerable": true,
+    "evidence": "Create a DeviceTaintRule with the desired selectors and `effect: None`.",
+    "sources": [
+      "data/public/kubernetes/concepts/resource-management/dynamic-resource-allocation/device-taints.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-099",
+    "query": "linkerd proxy isnt being injected into new pods",
+    "answerable": false,
+    "checked": "Searched data/: /linkerd/i 0 files, /sidecar injection/i 7 files. Why not answered: Linkerd is never mentioned. The injection pages are about Istio's webhook and labels."
+  },
+  {
+    "id": "bench-blind-v4-100",
+    "query": "max pods per node on a gke autopilot cluster",
+    "answerable": false,
+    "checked": "Searched data/: /autopilot/i 3 files, /pods.per.node/i 1 file, /gke autopilot/i 0 files. Why not answered: autopilot here is Vault's Raft autopilot and a synonym for vertical scaling. The pods-per-node hit is a table of GitLab runner subnets on ordinary GKE clusters."
+  },
+  {
+    "id": "bench-blind-v4-101",
+    "query": "cert-manager certifcate for the istio ingress gateway, which namespace does it have to live in",
+    "answerable": true,
+    "evidence": "The `Certificate` should be created in the same namespace as the `istio-ingressgateway` deployment.",
+    "sources": [
+      "data/public/istio/integrations/certmanager/index.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-102",
+    "query": "istio log rotation how many old files to keep flag",
+    "answerable": true,
+    "evidence": "`--log_rotate_max_backups` option lets you control\nthe maximum number of rotated files to keep",
+    "sources": [
+      "data/public/istio/diagnostic-tools/component-logging/index.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-103",
+    "query": "istio nftables required nft version",
+    "answerable": true,
+    "evidence": "The `nft` binary must be version 1.0.1 or later, and it\nrequires Linux kernel version 5.13 or higher.",
+    "sources": [
+      "data/public/istio/deployment/platform-requirements/index.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-104",
+    "query": "default deregistration delay on an alb target group in seconds",
+    "answerable": false,
+    "checked": "Searched data/: /deregistration/i 1 file, /deregistration_delay/i 0 files. Why not answered: the NLB runbook says in passing to increase deregistration, but its command changes only health check values and it states no delay or default."
+  },
+  {
+    "id": "bench-blind-v4-105",
+    "query": "ECS fargate task fails with CannotPullContainerError, pull image manifest has been retried 5 times",
+    "answerable": false,
+    "checked": "Searched data/: /CannotPullContainer/i 0 files, /fargate/i 0 files, /\\bECS\\b/i 2 files. Why not answered: the ECS hits are a CloudWatch log group name for GitLab hosted runners and an Alibaba Cloud product. Image pull pages are about Kubernetes and none covers ECS tasks."
+  },
+  {
+    "id": "bench-blind-v4-106",
+    "query": "lines I add to /etc/hosts in a container dissapear when it restarts, whats the proper way to do it",
+    "answerable": true,
+    "evidence": "The Kubernetes project recommends modifying DNS configuration using the `hostAliases` field",
+    "sources": [
+      "data/public/kubernetes/tasks/network/customize-hosts-file-for-pods.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-107",
+    "query": "which components need the DRANodeAllocatableResources gate turned on",
+    "answerable": true,
+    "evidence": "is enabled in the `kube-apiserver`,\n`kube-scheduler`, and `kubelet`",
+    "sources": [
+      "data/public/kubernetes/concepts/resource-management/dynamic-resource-allocation/how-dra-works.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-108",
+    "query": "shell one liner for an init container that waits for a service in dns and gives up after 100 tries",
+    "answerable": true,
+    "evidence": "for i in {1..100}; do sleep 1; if nslookup myservice; then exit 0; fi; done; exit 1",
+    "sources": [
+      "data/public/kubernetes/concepts/workloads/pods/init-containers.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-109",
+    "query": "rotating the docker hub token for the dependency proxy, what scope should the new org token have",
+    "answerable": true,
+    "evidence": "Create a new Organization Access Token with `Public Repo Read-only` scope.",
+    "sources": [
+      "data/public/gitlab/dependency-proxy-for-containers-runbook.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-110",
+    "query": "atlantis still holds a lock and its blocking an urgent MR, where can I clear it",
+    "answerable": true,
+    "evidence": "It's also a location where, in an emergency, locks could be removed.",
+    "sources": [
+      "data/public/gitlab/webui.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-111",
+    "query": "why are the leaves on my monstera turning yellow",
+    "answerable": false,
+    "checked": "Searched data/: /monstera/i 0 files, /houseplants?/i 0 files, /watering/i 0 files. Why not answered: nothing in the documents is about plants."
+  },
+  {
+    "id": "bench-blind-v4-112",
+    "query": "topology manager caps out at 8 numa nodes but our new boxes have 12, any way around that",
+    "answerable": true,
+    "evidence": "You can enable this option by adding `max-allowable-numa-nodes=<integer>` to the Topology Manager policy options",
+    "sources": [
+      "data/public/kubernetes/tasks/administer-cluster/topology-manager.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-113",
+    "query": "ok to use a mutating webhook to fill in defualt values on our own CRD?",
+    "answerable": true,
+    "evidence": "don't use admission webhooks to validate values in CustomResource specifications\nor to set default values for fields",
+    "sources": [
+      "data/public/kubernetes/concepts/cluster-administration/admission-webhooks-good-practices.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-114",
+    "query": "openshift: unable to validate against any security context constraint",
+    "answerable": false,
+    "checked": "Searched data/: /openshift/i 2 files, /security context constraints?/i 0 files. Why not answered: OpenShift is named only as a Kompose target and in the network add-on list. Security context constraints are never mentioned, and the pod security pages describe Kubernetes's own standards."
+  },
+  {
+    "id": "bench-blind-v4-115",
+    "query": "stop karpenter from consolidating nodes during business hours",
+    "answerable": false,
+    "checked": "Searched data/: /karpenter/i 3 files, /consolidat/i 11 files, /expireAfter|consolidateAfter/i 0 files. Why not answered: node-autoscaling.md introduces Karpenter and node consolidation in general terms, node-overprovisioning.md mentions how it treats affinity, and the disk runbook names it once. The other consolidation hits are ordinary uses of the word. None gives a setting or schedule that limits consolidation."
+  },
+  {
+    "id": "bench-blind-v4-116",
+    "query": "two hosts share one wildcard cert on separate istio gateways, chrome opens the first one fine then gets 404 on the second",
+    "answerable": true,
+    "evidence": "You can avoid this problem by configuring a single wildcard `Gateway`, instead of two (`gw1` and `gw2`).",
+    "sources": [
+      "data/public/istio/common-problems/network-issues/index.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-117",
+    "query": "pod crashlooping, last state says exit code 139. what should I be checking?",
+    "answerable": true,
+    "evidence": "Check architecture compatibility (e.g., amd64 vs arm64) and native shared library versions (`glibc` vs `musl`).",
+    "sources": [
+      "data/internal/kubernetes_crashloopbackoff.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-118",
+    "query": "auditor flagged a rolebinding to system:unauthenticated, whats the actual risk",
+    "answerable": true,
+    "evidence": "this gives access to anyone who can contact the API server at a network level",
+    "sources": [
+      "data/public/kubernetes/concepts/security/application-security-checklist.md",
+      "data/public/kubernetes/concepts/security/rbac-good-practices.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-119",
+    "query": "how to schedule garbage collection in harbor",
+    "answerable": false,
+    "checked": "Searched data/: /harbor/i 0 files, /garbage.?collect/i 32 files. Why not answered: Harbor is never mentioned. The garbage collection hits are Kubernetes objects and images, disk clean-up runbooks, Git, Postgres and GitLab's own container registry."
+  },
+  {
+    "id": "bench-blind-v4-120",
+    "query": "PostgresSplitBrain: how can patroni end up with two leaders in the first place",
+    "answerable": true,
+    "evidence": "Incorrect health check results can cause Patroni to incorrectly promote a new leader or fail to demote a current leader.",
+    "sources": [
+      "data/public/gitlab/PostgresSplitBrain.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-121",
+    "query": "web ops rate is about 3x what users actually send us, why does one request get counted more than once",
+    "answerable": true,
+    "evidence": "therefore reflect three requests, rather than one",
+    "sources": [
+      "data/public/gitlab/definition-service-ops-rate.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-122",
+    "query": "forgot the root pasword on our self managed gitlab box, how do I reset it",
+    "answerable": false,
+    "checked": "Searched data/: /root password/i 0 files, /password:reset/i 0 files, /reset.password/i 1 file, /gitlab-rake/i 4 files. Why not answered: the reset password hit is a database index name, and the gitlab-rake hits are other maintenance tasks. The GitLab pages describe running GitLab.com and never cover resetting the root account."
+  },
+  {
+    "id": "bench-blind-v4-123",
+    "query": "pod failed with \"Resources cannot be allocated with Topology locality\", what usually causes it",
+    "answerable": true,
+    "evidence": "a node has not enough resources available to satisfy the pod's request\n* the pod's request is rejected due to particular Topology Manager policy constraints",
+    "sources": [
+      "data/public/kubernetes/tasks/debug/debug-cluster/topology.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-124",
+    "query": "somebody dropped a table on the RDS database about an hour ago, how do we get back to the minute before that",
+    "answerable": true,
+    "evidence": "aws rds restore-db-instance-to-point-in-time",
+    "sources": [
+      "data/internal/aws_rds_storage_and_snapshots.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-125",
+    "query": "powershell append default kube config to KUBECONFIG",
+    "answerable": true,
+    "evidence": "$Env:KUBECONFIG=\"$Env:KUBECONFIG;$HOME\\.kube\\config\"",
+    "sources": [
+      "data/public/kubernetes/tasks/access-application-cluster/configure-access-multiple-clusters.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-126",
+    "query": "is it safe to offline cpu cores on a running node that uses the static cpu manager policy",
+    "answerable": true,
+    "evidence": "CPU Manager doesn't support offlining and onlining of CPUs at runtime.",
+    "sources": [
+      "data/public/kubernetes/concepts/resource-management/resource-managers.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-127",
+    "query": "freshly deployed service has no upstream_rq_total in the envoy stats, did I misconfigure something?",
+    "answerable": true,
+    "evidence": "they are missing for clusters that have not received traffic yet",
+    "sources": [
+      "data/public/istio/configuration/telemetry/envoy-stats/index.md"
+    ]
+  },
+  {
+    "id": "bench-blind-v4-128",
+    "query": "how do I get a coffee stain out of a white shirt",
+    "answerable": false,
+    "checked": "Searched data/: /coffee/i 0 files, /laundry/i 0 files, /shirts?/i 2 files. Why not answered: the shirt hits are a sample custom resource in the Kubernetes docs. Nothing is about cleaning clothes."
+  },
+  {
+    "id": "bench-blind-v4-129",
+    "query": "istio outlier detection, how long does a host stay ejected by default",
+    "answerable": false,
+    "checked": "Searched data/: /outlierDetection|outlier detection/i 0 files, /outlier_detection/i 1 file, /baseEjectionTime/i 0 files, /consecutive5xx/i 0 files. Why not answered: envoy-stats shows outlier_detection only as a statistics name to include. No page describes the outlier detection settings or their defaults."
+  },
+  {
+    "id": "bench-blind-v4-130",
+    "query": "node-local-dns got OOMKilled and every lookup on that node failed until it was back up, why didn't dns just bypass it",
+    "answerable": true,
+    "evidence": "does not clean up the custom\npacket filtering rules that it previously added during startup",
+    "sources": [
+      "data/public/kubernetes/tasks/administer-cluster/nodelocaldns.md"
+    ]
+  }
+]

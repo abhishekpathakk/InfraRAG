@@ -16,6 +16,7 @@ from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import Any
 
+from src.chunker import approximate_tokens
 from src.config import settings
 
 logger = logging.getLogger(__name__)
@@ -39,6 +40,16 @@ class BaseEmbeddingProvider(ABC):
     def dimension(self) -> int:
         """Vector dimensionality."""
         pass
+
+    @property
+    @abstractmethod
+    def model_id(self) -> str:
+        """Identifies the vector space. Stored with an index so a mismatched model is rejected."""
+        pass
+
+    def count_tokens(self, text: str) -> int:
+        """Token count used for chunk sizing. Overridden where a real tokenizer is available."""
+        return approximate_tokens(text)
 
 
 class MockEmbeddingProvider(BaseEmbeddingProvider):
@@ -127,6 +138,10 @@ class MockEmbeddingProvider(BaseEmbeddingProvider):
     def dimension(self) -> int:
         return self._dim
 
+    @property
+    def model_id(self) -> str:
+        return "mock"
+
     def embed_text(self, text: str) -> list[float]:
         normalized_text = text.lower()
         vec = [0.0] * self._dim
@@ -190,6 +205,10 @@ class BedrockTitanEmbeddingProvider(BaseEmbeddingProvider):
     @property
     def dimension(self) -> int:
         return self._dim
+
+    @property
+    def model_id(self) -> str:
+        return self._model_id
 
     def embed_text(self, text: str) -> list[float]:
         client = self._get_client()
@@ -310,6 +329,13 @@ class LocalFastEmbedProvider(BaseEmbeddingProvider):
             else:
                 self.onnx_sha256 = ""
 
+        # A private copy, because the model's own tokenizer truncates and would hide long inputs
+        from tokenizers import Tokenizer
+
+        self._tokenizer = Tokenizer.from_str(self._model.model.tokenizer.to_str())  # type: ignore[attr-defined]
+        self._tokenizer.no_truncation()
+        self._tokenizer.no_padding()
+
         # Determine actual embedding dimension
         probe_emb = list(self._model.embed(["probe"]))[0]
         self._dim = len(probe_emb)
@@ -318,13 +344,25 @@ class LocalFastEmbedProvider(BaseEmbeddingProvider):
     def dimension(self) -> int:
         return self._dim
 
+    @property
+    def model_id(self) -> str:
+        return f"fastembed:{self.model_name}@{self.onnx_sha256[:12]}"
+
+    def count_tokens(self, text: str) -> int:
+        return len(self._tokenizer.encode(text).ids)
+
     def embed_text(self, text: str) -> list[float]:
         embs = list(self._model.embed([text]))
         return [float(x) for x in embs[0]]
 
     def embed_batch(self, texts: list[str]) -> list[list[float]]:
-        embs = list(self._model.embed(texts, batch_size=self.batch_size))
-        return [[float(x) for x in emb] for emb in embs]
+        # Batches are padded to their longest text, so grouping similar lengths avoids wasted work
+        order = sorted(range(len(texts)), key=lambda i: len(texts[i]))
+        embeddings: list[list[float]] = [[] for _ in texts]
+        vectors = self._model.embed([texts[i] for i in order], batch_size=self.batch_size)
+        for i, vector in zip(order, vectors, strict=True):
+            embeddings[i] = [float(x) for x in vector]
+        return embeddings
 
 
 def get_embedding_provider() -> BaseEmbeddingProvider:
@@ -334,9 +372,10 @@ def get_embedding_provider() -> BaseEmbeddingProvider:
         logger.info("Using Sovereign LocalFastEmbedProvider (BAAI/bge-small-en-v1.5, 384-dim).")
         return LocalFastEmbedProvider()
     dim = int(os.getenv("EMBEDDING_DIMENSION", str(getattr(settings, "EMBEDDING_DIMENSION", 1024))))
-    if provider_type == "mock" or os.getenv("USE_MOCK_BEDROCK", "").lower() in ("true", "1", "yes"):
+    if provider_type == "mock" or os.getenv("USE_MOCK_BEDROCK", str(settings.USE_MOCK_BEDROCK)).lower() in ("true", "1", "yes"):
         logger.info("Using MockEmbeddingProvider for offline execution.")
-        return MockEmbeddingProvider(dimension=dim)
+        # EMBEDDING_DIMENSION defaults to BGE-small's 384, which is too small for the mock vectors
+        return MockEmbeddingProvider(dimension=int(os.getenv("EMBEDDING_DIMENSION", "1024")))
     return BedrockTitanEmbeddingProvider(
         region_name=settings.AWS_REGION,
         model_id=settings.BEDROCK_EMBEDDING_MODEL_ID,

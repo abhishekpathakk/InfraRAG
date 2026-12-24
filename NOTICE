@@ -1,0 +1,22 @@
+InfraRAG
+Copyright 2026 Abhishek Pathak
+
+The code and the runbooks in data/internal/ are licensed under the Apache
+License, Version 2.0 (see LICENSE).
+
+The documents in data/public/, and the passages copied from them into
+index_cache/, belong to their authors and keep their own licenses:
+
+- data/public/kubernetes/  Kubernetes documentation, The Kubernetes Authors
+  https://github.com/kubernetes/website
+  CC BY 4.0, see licenses/kubernetes-website-CC-BY-4.0.txt
+
+- data/public/istio/  Istio documentation, Istio Authors
+  https://github.com/istio/istio.io
+  Apache License 2.0, see licenses/istio-io-Apache-2.0.txt
+
+- data/public/gitlab/  GitLab runbooks, GitLab, Inc.
+  https://gitlab.com/gitlab-com/runbooks
+  MIT License, see licenses/gitlab-runbooks-MIT.txt
+
+Changes made to these copies are listed in SOURCES.md.

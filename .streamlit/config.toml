@@ -1,0 +1,25 @@
+[client]
+toolbarMode = "minimal"
+
+[theme]
+baseFontSize = 16
+baseRadius = "small"
+showWidgetBorder = true
+showSidebarBorder = true
+paddingTop = "1rem"
+
+[theme.light]
+primaryColor = "#0b6e5b"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f4f6f5"
+textColor = "#1c2421"
+linkColor = "#0b6e5b"
+borderColor = "#d9dfdc"
+
+[theme.dark]
+primaryColor = "#3fae94"
+backgroundColor = "#141917"
+secondaryBackgroundColor = "#1d2421"
+textColor = "#e4eae7"
+linkColor = "#6cc7b1"
+borderColor = "#323b37"

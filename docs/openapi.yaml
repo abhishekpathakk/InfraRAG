@@ -1,30 +1,30 @@
 openapi: 3.1.0
 info:
   title: InfraRAG API
-  description: Serverless Autonomous DevOps & SRE Incident Runbook Assistant
+  description: Answers DevOps questions from runbooks, with citations
   version: 1.0.0
   contact:
-    name: InfraRAG Core Team
-    url: https://github.com/infrarag
+    name: InfraRAG
+    url: https://github.com/abhishekpathakk/InfraRAG
 servers:
   - url: https://{api-id}.execute-api.{region}.amazonaws.com
-    description: Production API Gateway HTTP API v2 (Zero-Idle Free Tier)
+    description: AWS API Gateway
     variables:
       api-id:
         default: infrarag-api
       region:
         default: ap-south-1
-  - url: http://localhost:8000
-    description: Local Offline Development Server (100% Free Mock Bedrock)
 
 paths:
   /ask:
     post:
-      summary: Query Runbooks & Generate Grounded Answer
+      summary: Ask a question
       description: |
-        Performs hybrid dense (Titan v2 / FAISS) and sparse (Okapi BM25) retrieval over incident runbooks,
-        synthesizes grounded answers via AWS Bedrock Nova Micro, and provides source citations and latency telemetry.
+        Combines vector and keyword search, reranks the results, and answers with citations. The answer is
+        "I don't know based on the provided runbooks." when no passage is relevant enough. A refusal may
+        list the closest runbooks in `related`.
       operationId: askQuestion
+      # The key is required by default in Terraform (require_api_key) and optional when that is off
       security:
         - ApiKeyAuth: []
         - {}
@@ -39,19 +39,25 @@ paths:
               type_filter: "internal"
       responses:
         '200':
-          description: Grounded incident triage answer with verified citations
+          description: An answer with citations, or a refusal
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/AskResponse'
         '400':
-          description: Malformed request, missing question, or question length exceeded (>1000 chars)
+          description: Invalid JSON, missing question, question over 1000 characters, or unknown type_filter
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '401':
-          description: Unauthorized - missing or invalid x-api-key header when authentication is enforced
+          description: Missing or invalid x-api-key header, when a key is required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected error. The request_id matches a log entry.
           content:
             application/json:
               schema:
@@ -63,36 +69,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
 
-  /ingest:
-    post:
-      summary: Incremental Runbook Ingestion
-      description: |
-        Ingests a single runbook Markdown document into the vector index and updates S3 persistence.
-        Bulk indexing across hundreds of files is restricted to offline builds (scripts/build_live_index.py)
-        to prevent Lambda 60s execution timeout ceiling breaches.
-      operationId: ingestRunbook
-      security:
-        - ApiKeyAuth: []
-        - {}
-      requestBody:
-        required: false
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/IngestRequest'
+  /health:
+    get:
+      summary: Service health
+      operationId: getHealth
       responses:
         '200':
-          description: Ingestion complete
+          description: The handler ran. `status` is `degraded` when no index is loaded.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/IngestResponse'
-        '400':
-          description: Synchronous bulk indexing rejected; use offline live indexer
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: '#/components/schemas/HealthResponse'
+        '500':
+          description: The health check failed. The body holds only `status`, set to `unhealthy`.
 
 components:
   securitySchemes:
@@ -100,7 +89,7 @@ components:
       type: apiKey
       in: header
       name: x-api-key
-      description: Pre-shared API key matching INFRARAG_API_KEY environment variable.
+      description: Must match the INFRARAG_API_KEY environment variable of the function.
 
   schemas:
     AskRequest:
@@ -111,13 +100,13 @@ components:
         question:
           type: string
           description: Technical incident or infrastructure troubleshooting question
+          minLength: 1
           maxLength: 1000
           example: "What causes container Exit Code 137 in Kubernetes?"
         type_filter:
-          type: string
-          enum: [internal, public]
-          nullable: true
-          description: Optional corpus partition filter
+          type: [string, "null"]
+          enum: [internal, public, all, null]
+          description: Search only one part of the corpus. Omit it, or send `all`, to search everything.
 
     Citation:
       type: object
@@ -126,6 +115,9 @@ components:
         - section_title
         - chunk_id
         - relevance_score
+        - source
+        - path
+        - type
       properties:
         source_file:
           type: string
@@ -135,7 +127,7 @@ components:
           example: "Exit Code 137"
         chunk_id:
           type: string
-          example: "kubernetes_oom_killed.md-c1"
+          example: "internal/kubernetes_oom_killed.md-c1"
         relevance_score:
           type: number
           format: float
@@ -152,6 +144,13 @@ components:
 
     TelemetryMetrics:
       type: object
+      required:
+        - latency_ms
+        - retrieval_latency_ms
+        - generation_latency_ms
+        - input_tokens
+        - output_tokens
+        - estimated_cost_usd
       properties:
         retrieval_latency_ms:
           type: number
@@ -161,7 +160,8 @@ components:
           type: number
           format: float
           example: 0.2
-        total_latency_ms:
+        latency_ms:
+          description: Total time to answer
           type: number
           format: float
           example: 7.0
@@ -182,6 +182,7 @@ components:
         - query
         - answer
         - citations
+        - related
         - confidence
         - metrics
       properties:
@@ -189,39 +190,48 @@ components:
           type: string
         answer:
           type: string
-          description: Factually grounded markdown response with strict inline citations
+          description: Markdown answer with inline citations, or the refusal sentence
         citations:
+          description: Passages the answer uses. Empty on a refusal.
           type: array
           items:
             $ref: '#/components/schemas/Citation'
+        related:
+          description: >-
+            Closest runbooks (may not answer your question). Only on a refusal, at most 3, best first.
+            Do not present these as an answer.
+          type: array
+          maxItems: 3
+          items:
+            $ref: '#/components/schemas/Citation'
         confidence:
+          description: >-
+            `medium` means the cited passages should be checked before acting. `low` always means the
+            question was refused.
           type: string
-          enum: [high, low]
+          enum: [high, medium, low]
         metrics:
           $ref: '#/components/schemas/TelemetryMetrics'
 
-    IngestRequest:
+    HealthResponse:
       type: object
-      properties:
-        file_path:
-          type: string
-          example: "data/internal/kubernetes_crashloopbackoff.md"
-        s3_key:
-          type: string
-          example: "runbooks/k8s.md"
-
-    IngestResponse:
-      type: object
+      required: [status, provider, model_sha256, dimension, threshold, chunks_count]
       properties:
         status:
           type: string
-          example: "success"
-        total_chunks:
+          enum: [healthy, degraded]
+        provider:
+          type: string
+          example: "LocalFastEmbedProvider"
+        model_sha256:
+          type: string
+        dimension:
           type: integer
-          example: 12
-        latency_ms:
+          example: 384
+        threshold:
           type: number
-          example: 450.2
+        chunks_count:
+          type: integer
 
     ErrorResponse:
       type: object
@@ -230,5 +240,8 @@ components:
       properties:
         error:
           type: string
-          example: "Unauthorized: Missing or invalid API key"
+          example: "Unauthorized: Missing or invalid 'x-api-key' header."
+        request_id:
+          type: string
+          description: Sent only with a 500
 

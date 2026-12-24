@@ -11,8 +11,10 @@ and optionally uploads directly to Amazon S3.
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
+import hashlib
 import logging
 from pathlib import Path
+import re
 import sys
 import time
 from typing import Any
@@ -24,11 +26,11 @@ if str(ROOT_DIR) not in sys.path:
 from rich.console import Console  # noqa: E402
 from rich.progress import BarColumn, Progress, SpinnerColumn, TextColumn, TimeElapsedColumn  # noqa: E402
 
-from src.chunker import MarkdownChunker  # noqa: E402
+from src.chunker import MarkdownChunker, dedupe_chunks  # noqa: E402
 from src.config import settings  # noqa: E402
 from src.embeddings import BedrockTitanEmbeddingProvider, MockEmbeddingProvider  # noqa: E402
 from src.models import DocumentChunk  # noqa: E402
-from src.vector_store import FAISSVectorStore  # noqa: E402
+from src.vector_store import InMemoryVectorStore  # noqa: E402
 
 console = Console()
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
@@ -45,6 +47,7 @@ def parse_args():
     parser.add_argument("--bucket", type=str, default=settings.S3_BUCKET_NAME, help="Destination S3 bucket name")
     parser.add_argument("--region", type=str, default=settings.AWS_REGION, help="AWS region")
     parser.add_argument("--model-id", type=str, default=settings.BEDROCK_EMBEDDING_MODEL_ID, help="Titan embedding model ID")
+    parser.add_argument("--dimension", type=int, choices=(256, 512, 1024), default=1024, help="Titan v2 vector size. The ask function needs the same EMBEDDING_DIMENSION (mock needs 1024)")
     return parser.parse_args()
 
 
@@ -63,6 +66,7 @@ def load_and_chunk_documents(data_dir: Path) -> list[DocumentChunk]:
         chunks = chunker.chunk_markdown_file(file_path=file_path, source=source, doc_type=doc_type)
         all_chunks.extend(chunks)
 
+    all_chunks = dedupe_chunks(all_chunks)
     console.print(f"[bold green]Parsed {len(all_chunks)} chunks across corpus.[/bold green]")
     return all_chunks
 
@@ -88,17 +92,11 @@ def embed_chunks_with_checkpoint(
                 cached_embeddings = json.load(f)
             console.print(f"[bold green]Resuming from JSON checkpoint: {len(cached_embeddings)} chunks already embedded.[/bold green]")
         except Exception as e:
-            console.print(f"[yellow]Warning: Could not read JSON checkpoint ({e}), trying legacy fallback.[/yellow]")
-    elif checkpoint_file.exists():
-        try:
-            import pickle
-            with open(checkpoint_file, "rb") as f:
-                cached_embeddings = pickle.load(f)
-            console.print(f"[bold green]Resuming from legacy pickle checkpoint: {len(cached_embeddings)} chunks already embedded.[/bold green]")
-        except Exception as e:
-            console.print(f"[yellow]Warning: Could not read legacy checkpoint ({e}), starting fresh.[/yellow]")
+            console.print(f"[yellow]Warning: Could not read JSON checkpoint ({e}), starting fresh.[/yellow]")
 
-    pending_indices = [i for i, c in enumerate(chunks) if c.chunk_id not in cached_embeddings]
+    # Keyed by text, because an edited runbook keeps its chunk IDs
+    keys = [hashlib.sha256(c.content.encode("utf-8")).hexdigest() for c in chunks]
+    pending_indices = [i for i, key in enumerate(keys) if key not in cached_embeddings]
 
     console.print(f"[bold yellow]Embedding {len(pending_indices)} pending chunks with {max_workers} worker threads...[/bold yellow]")
 
@@ -126,7 +124,7 @@ def embed_chunks_with_checkpoint(
                 completed_count = 0
                 for future in as_completed(future_to_idx):
                     idx, vec = future.result()
-                    cached_embeddings[chunks[idx].chunk_id] = vec
+                    cached_embeddings[keys[idx]] = vec
                     progress.advance(task)
                     completed_count += 1
 
@@ -140,7 +138,7 @@ def embed_chunks_with_checkpoint(
             json.dump(cached_embeddings, f)
 
     # Return vectors in exact original chunk order
-    return [cached_embeddings[c.chunk_id] for c in chunks]
+    return [cached_embeddings[key] for key in keys]
 
 
 def main():
@@ -156,28 +154,31 @@ def main():
     # 1. Initialize Embedding Provider & Vector Store
     if args.mock:
         console.print("[dim]Running in MOCK mode (--mock flag passed).[/dim]")
-        provider = MockEmbeddingProvider(dimension=settings.EMBEDDING_DIMENSION)
+        provider = MockEmbeddingProvider(dimension=args.dimension)
         active_model_id = "mock"
     else:
         console.print(f"[bold]Connecting to Amazon Bedrock ({args.region})...[/bold]")
         provider = BedrockTitanEmbeddingProvider(
             region_name=args.region,
             model_id=args.model_id,
-            dimension=settings.EMBEDDING_DIMENSION,
+            dimension=args.dimension,
         )
         active_model_id = args.model_id
 
-    vector_store = FAISSVectorStore(dimension=settings.EMBEDDING_DIMENSION)
+    vector_store = InMemoryVectorStore(dimension=args.dimension)
 
     # 2. Chunk runbooks
     start_time = time.time()
     chunks = load_and_chunk_documents(args.data_dir)
     if not chunks:
         console.print("[red]No chunks found to index. Aborting.[/red]")
-        return
+        sys.exit(1)
 
     # 3. Embed chunks with checkpoint support
-    checkpoint_file = args.output_dir / "embedding_checkpoint.json"
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    # Vectors from another model or size must never be reused, so each has its own checkpoint
+    model_slug = re.sub(r"[^A-Za-z0-9-]", "_", active_model_id)
+    checkpoint_file = args.output_dir / f"embedding_checkpoint_{model_slug}_{args.dimension}.json"
     embeddings = embed_chunks_with_checkpoint(
         chunks=chunks,
         provider=provider,
@@ -190,7 +191,6 @@ def main():
     console.print(f"[bold green]Ingestion complete in {elapsed:.1f}s ({len(chunks) / elapsed:.1f} chunks/sec).[/bold green]")
 
     # 4. Save locally with metadata guard
-    args.output_dir.mkdir(parents=True, exist_ok=True)
     vector_store.save_local(args.output_dir, embedding_model_id=active_model_id)
     console.print(f"[bold]Saved index and metadata guard to [cyan]{args.output_dir}[/cyan][/bold]")
 
@@ -208,7 +208,7 @@ def main():
         console.print(f"[bold green]Index successfully uploaded to S3 bucket '{args.bucket}'![/bold green]")
 
     # 6. Verify index can be re-loaded cleanly
-    test_store = FAISSVectorStore(dimension=settings.EMBEDDING_DIMENSION)
+    test_store = InMemoryVectorStore(dimension=args.dimension)
     test_store.load_local(args.output_dir, expected_model_id=active_model_id)
     console.print(f"[bold green]Self-test verification passed: loaded {len(test_store.chunks)} chunks.[/bold green]\n")
 

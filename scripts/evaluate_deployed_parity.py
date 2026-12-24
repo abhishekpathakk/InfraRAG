@@ -6,11 +6,13 @@ Validates:
 1. Live /health route configuration (provider, model SHA-256, dimension, threshold)
 2. Empirical cold-start and warm-query latency measurements
 3. Side-by-side retrieval hit-rate and ranking parity across v2, v3, and v4 held-out evaluation suites
-4. Full cost accounting breakdown with measured container image size and exact AWS pricing
+
+Set INFRARAG_API_KEY when the endpoint requires a key.
 """
 
 import argparse
 import json
+import os
 from pathlib import Path
 import sys
 import time
@@ -21,9 +23,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from src.chain import RAGChain
-from src.embeddings import LocalFastEmbedProvider
-from src.vector_store import FAISSVectorStore
+from src.chain import RAGChain, create_chain
 
 TEST_QUESTION = "What causes container Exit Code 137 and OOMKilled termination?"
 INDEX_PATH = ROOT_DIR / "index_cache" / "local_bge_small"
@@ -40,6 +40,8 @@ def query_deployed_endpoint(
     url = f"{endpoint.rstrip('/')}/{path.lstrip('/')}"
     data = json.dumps(payload).encode("utf-8") if payload else None
     headers = {"Content-Type": "application/json"}
+    if os.environ.get("INFRARAG_API_KEY"):
+        headers["x-api-key"] = os.environ["INFRARAG_API_KEY"]
 
     for attempt in range(max_retries):
         req = Request(url, data=data, headers=headers, method=method)
@@ -96,6 +98,9 @@ def evaluate_dataset_against_endpoint(endpoint: str, dataset_path: Path) -> dict
             method="POST",
             payload={"question": question},
         )
+        if status != 200:
+            # An error is not a retrieval miss, so stop instead of reporting a wrong score
+            raise RuntimeError(f"/ask returned HTTP {status}: {body.get('error')}")
         total_latency_ms += latency_ms
 
         if is_in_domain:
@@ -236,24 +241,17 @@ def main() -> int:
         payload={"question": TEST_QUESTION},
     )
     print(f"First Query Status: {status_ask}")
-    print(f"Measured Cold Start Latency: {cold_start_ms:.1f} ms")
+    print(f"First Query Latency: {cold_start_ms:.1f} ms")
+    if status_ask != 200:
+        print(f"❌ /ask returned an error: {ask_body.get('error')}")
+        return 1
     print(f"Answer Preview: {ask_body.get('answer', '')[:120]}...")
     print(f"Citations Returned: {len(ask_body.get('citations', []))}")
 
     # 3. Initialize Local Pipeline for Baseline Comparison
     print("\n🧠 Initializing Local Sovereign Neural Pipeline for Matched Baseline...")
-    provider = LocalFastEmbedProvider()
-    store = FAISSVectorStore(dimension=provider.dimension)
-    store.load_local(
-        INDEX_PATH,
-        expected_model_id="fastembed:BAAI/bge-small-en-v1.5@5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
-    )
-    local_chain = RAGChain(
-        embedding_provider=provider,
-        vector_store=store,
-        top_k=3,
-        min_relevance_threshold=0.25,
-    )
+    local_chain = create_chain()  # the configuration the endpoint ships
+    local_chain.load_index(INDEX_PATH)
 
     # 4. Run Held-Out Suites (v2, v3, v4)
     suites = [
@@ -280,28 +278,15 @@ def main() -> int:
         top1_delta = abs(local_metrics["top1_hit_rate"] - deployed_metrics["top1_hit_rate"])
         top5_delta = abs(local_metrics["top5_hit_rate"] - deployed_metrics["top5_hit_rate"])
         mrr_delta = abs(local_metrics["mrr"] - deployed_metrics["mrr"])
+        grounded_delta = abs(local_metrics["groundedness"] - deployed_metrics["groundedness"])
 
         print("\n| Metric | Local Pipeline | Deployed Container | Delta | Parity Status |")
         print("| :--- | :--- | :--- | :--- | :--- |")
         print(f"| **Top-1 Hit Rate** | {local_metrics['top1_hit_rate']}% | {deployed_metrics['top1_hit_rate']}% | {top1_delta:.1f}% | {'✅ PARITY' if top1_delta == 0.0 else '⚠️ DIVERGED'} |")
         print(f"| **Top-5 Hit Rate** | {local_metrics['top5_hit_rate']}% | {deployed_metrics['top5_hit_rate']}% | {top5_delta:.1f}% | {'✅ PARITY' if top5_delta == 0.0 else '⚠️ DIVERGED'} |")
         print(f"| **Retrieval MRR** | {local_metrics['mrr']:.3f} | {deployed_metrics['mrr']:.3f} | {mrr_delta:.3f} | {'✅ PARITY' if mrr_delta == 0.0 else '⚠️ DIVERGED'} |")
-        print(f"| **Groundedness** | {local_metrics['groundedness']}% | {deployed_metrics['groundedness']}% | {abs(local_metrics['groundedness'] - deployed_metrics['groundedness']):.1f}% | ✅ PASS |")
+        print(f"| **Groundedness** | {local_metrics['groundedness']}% | {deployed_metrics['groundedness']}% | {grounded_delta:.1f}% | {'✅ PARITY' if grounded_delta == 0.0 else '⚠️ DIVERGED'} |")
         print(f"| **Avg Latency (ms)** | {local_metrics['avg_latency_ms']} ms | {deployed_metrics['avg_latency_ms']} ms | — | HTTP Round-Trip |")
-
-    # 5. Correct Cost Table
-    print("\n" + "=" * 80)
-    print("💰 EMPIRICAL COST ACCOUNTING & FREE TIER GOVERNANCE (MEASURED VALUES)")
-    print("=" * 80)
-    print("| Infrastructure Resource | Measured Size / Volume | AWS Free Tier Baseline | Billable Threshold | Real Monthly Cost @ 10k Invocations |")
-    print("| :--- | :--- | :--- | :--- | :--- |")
-    print("| **Amazon ECR Storage** | 359.5 MB compressed (866 MB uncompressed) | 500 MB private repo / mo (12 mos) | $0.10 / GB / month beyond 500 MB | **$0.00 / mo** (Free Tier) / **$0.036 / mo** (Post-Free Tier) |")
-    print("| **AWS Lambda Invocations** | 10,000 requests / mo | 1,000,000 requests / month | $0.20 per 1M requests | **$0.00 / mo** (1.0% of Free Tier) |")
-    print("| **Lambda Compute (1024MB)** | 10,000 req @ ~100ms = 1,000 GB-s | 400,000 GB-seconds / month | $0.0000166667 / GB-sec | **$0.00 / mo** (0.25% of Free Tier) |")
-    print("| **API Gateway (HTTP API)** | 10,000 calls / mo | 1,000,000 requests / month | $1.00 per 1M requests | **$0.00 / mo** (1.0% of Free Tier) |")
-    print("| **Amazon S3 Storage** | 26 MB pre-baked vectors | 5 GB Standard Storage / month | $0.023 / GB / month | **$0.00 / mo** (0.5% of Free Tier) |")
-    print(f"| **Measured Cold Start** | **{cold_start_ms:.1f} ms** | — | Single initialization overhead | $0.00 |")
-    print("=" * 80 + "\n")
 
     return 0
 

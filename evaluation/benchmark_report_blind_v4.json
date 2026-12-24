@@ -1,0 +1,1741 @@
+{
+  "split": "blind_v4",
+  "dataset_sha256": "b72732349c4477789c48cd0a10a3f1c43da40f0e79e21310e6a29c2ee089cab2",
+  "chunks": 8080,
+  "threshold": 0.7,
+  "generator": "extractive (no LLM)",
+  "retrieval": {
+    "recall@1": {
+      "pct": 33.3,
+      "n": "32/96",
+      "ci95": [
+        24.7,
+        43.2
+      ]
+    },
+    "recall@3": {
+      "pct": 42.7,
+      "n": "41/96",
+      "ci95": [
+        33.3,
+        52.7
+      ]
+    },
+    "recall@5": {
+      "pct": 42.7,
+      "n": "41/96",
+      "ci95": [
+        33.3,
+        52.7
+      ]
+    },
+    "recall@10": {
+      "pct": 43.8,
+      "n": "42/96",
+      "ci95": [
+        34.3,
+        53.7
+      ]
+    },
+    "mrr@10": 0.378,
+    "ndcg@10": 0.393
+  },
+  "end_to_end": {
+    "evidence_in_answer": {
+      "pct": 27.1,
+      "n": "26/96",
+      "ci95": [
+        19.2,
+        36.7
+      ]
+    },
+    "correct": {
+      "pct": 30.2,
+      "n": "29/96",
+      "ci95": [
+        21.9,
+        40.0
+      ]
+    },
+    "false_refusal": {
+      "pct": 53.1,
+      "n": "51/96",
+      "ci95": [
+        43.2,
+        62.8
+      ]
+    },
+    "precision_when_answering": {
+      "pct": 64.4,
+      "n": "29/45",
+      "ci95": [
+        49.8,
+        76.8
+      ]
+    },
+    "negative_rejection": {
+      "pct": 79.4,
+      "n": "27/34",
+      "ci95": [
+        63.2,
+        89.7
+      ]
+    },
+    "truthfulness": 0.254
+  },
+  "by_confidence": {
+    "high": {
+      "questions": 29,
+      "answered": 29,
+      "evidence_in_answer": {
+        "pct": 58.6,
+        "n": "17/29",
+        "ci95": [
+          40.7,
+          74.5
+        ]
+      },
+      "cited_right_passage": {
+        "pct": 65.5,
+        "n": "19/29",
+        "ci95": [
+          47.3,
+          80.1
+        ]
+      }
+    },
+    "medium": {
+      "questions": 23,
+      "answered": 23,
+      "evidence_in_answer": {
+        "pct": 39.1,
+        "n": "9/23",
+        "ci95": [
+          22.2,
+          59.2
+        ]
+      },
+      "cited_right_passage": {
+        "pct": 43.5,
+        "n": "10/23",
+        "ci95": [
+          25.6,
+          63.2
+        ]
+      }
+    },
+    "low": {
+      "questions": 78,
+      "answered": 0,
+      "evidence_in_answer": {
+        "pct": null,
+        "n": "0/0",
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "cited_right_passage": {
+        "pct": null,
+        "n": "0/0",
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "related": {
+    "supported": true,
+    "evidence_when_wrongly_refused": {
+      "pct": 15.7,
+      "n": "8/51",
+      "ci95": [
+        8.2,
+        28.0
+      ]
+    },
+    "shown_when_wrongly_refused": {
+      "pct": 68.6,
+      "n": "35/51",
+      "ci95": [
+        55.0,
+        79.7
+      ]
+    },
+    "shown_when_rightly_refused": {
+      "pct": 66.7,
+      "n": "18/27",
+      "ci95": [
+        47.8,
+        81.4
+      ]
+    }
+  },
+  "latency_ms": {
+    "p50": 229.8,
+    "p95": 305.7
+  },
+  "rows": [
+    {
+      "id": "bench-blind-v4-001",
+      "query": "can a single cluster span our own datacenter and the cloud?",
+      "answerable": true,
+      "rank": null,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 3,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-002",
+      "query": "how big can an aurora cluster volume get before it stops growing",
+      "answerable": false,
+      "rank": null,
+      "refused": true,
+      "grade": 1,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-003",
+      "query": "can we do the cloud sql major version upgrade through terrafrom if the instance has replicas",
+      "answerable": true,
+      "rank": 1,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "medium",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-004",
+      "query": "pod gets rejected when I set hostnameOverride together with hostNetwork: true, can they not be combined",
+      "answerable": true,
+      "rank": 1,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "high",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-005",
+      "query": "GitalySnapshotVerificationNoRecentChanges just paged, what is it telling me",
+      "answerable": true,
+      "rank": 1,
+      "refused": false,
+      "grade": -1,
+      "in_answer": false,
+      "confidence": "medium",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-006",
+      "query": "which kubernetes versions does istio 1.27 officially support",
+      "answerable": false,
+      "rank": null,
+      "refused": false,
+      "grade": -1,
+      "in_answer": false,
+      "confidence": "high",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-007",
+      "query": "MemoryQoS recommended kernel version",
+      "answerable": true,
+      "rank": 1,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "high",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-008",
+      "query": "prometheus runs outside the mesh and cant scrape port 9090 on a STRICT mtls service. how do I let plaintext in on just that one port",
+      "answerable": true,
+      "rank": 1,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 3,
+      "in_related": true
+    },
+    {
+      "id": "bench-blind-v4-009",
+      "query": "github actions self-hosted runner shows offline after a reboot, how do I register it again",
+      "answerable": false,
+      "rank": null,
+      "refused": true,
+      "grade": 1,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 3,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-010",
+      "query": "patroni log dir has the wrong owner after the os upgrade, who should it belong to",
+      "answerable": true,
+      "rank": 1,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 3,
+      "in_related": true
+    },
+    {
+      "id": "bench-blind-v4-011",
+      "query": "how early does the kubelet ask for a new cert before the current one runs out",
+      "answerable": true,
+      "rank": null,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 1,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-012",
+      "query": "api server refuses a pod with procMount: Unmasked, what else has to be in the spec",
+      "answerable": true,
+      "rank": null,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 2,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-013",
+      "query": "merged two kubeconfigs and both define a user with the same name but diffrent certs, which one gets used",
+      "answerable": true,
+      "rank": null,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-014",
+      "query": "pod with our own schedulerName just sits in Pending although the second scheduler is running, what does that name have to match",
+      "answerable": true,
+      "rank": null,
+      "refused": false,
+      "grade": -1,
+      "in_answer": false,
+      "confidence": "medium",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-015",
+      "query": "want to put the sample kiali dashboard on the internet for the team, what do I have to change in its config first",
+      "answerable": true,
+      "rank": 1,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "medium",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-016",
+      "query": "yaml for a resourcequota that allows max 2 LoadBalancer services and no NodePorts at all",
+      "answerable": true,
+      "rank": null,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 1,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-017",
+      "query": "evented pleg containerd version",
+      "answerable": true,
+      "rank": null,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-018",
+      "query": "complete:13: command not found: compdef",
+      "answerable": true,
+      "rank": 1,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "high",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-019",
+      "query": "switched on shareProcessNamespace and now `kill -HUP 1` doesnt reload nginx any more",
+      "answerable": true,
+      "rank": null,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-020",
+      "query": "envoy access log shows `503 UO` for one service under load, which destination rule settings do I raise",
+      "answerable": true,
+      "rank": 6,
+      "refused": false,
+      "grade": -1,
+      "in_answer": false,
+      "confidence": "medium",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-021",
+      "query": "how to move dockers storage directory to another disk",
+      "answerable": false,
+      "rank": null,
+      "refused": true,
+      "grade": 1,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 3,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-022",
+      "query": "want to see what a kustomize directory would change on the live cluster before I apply it",
+      "answerable": true,
+      "rank": null,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 1,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-023",
+      "query": "terminationGracePeriodSeconds on a readiness probe allowed?",
+      "answerable": true,
+      "rank": 2,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "high",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-024",
+      "query": "registry pods crash on startup with ErrDatabaseInUse",
+      "answerable": true,
+      "rank": 1,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "high",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-025",
+      "query": "kubectl watch service until external ip assigned",
+      "answerable": true,
+      "rank": null,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 3,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-026",
+      "query": "kubectl proxy, apiserver proxy, kube-proxy... which one lets me reach a node or a pod from outside the cluster",
+      "answerable": true,
+      "rank": null,
+      "refused": false,
+      "grade": -1,
+      "in_answer": false,
+      "confidence": "high",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-027",
+      "query": "if I delete the old deb publications that still point at the previous signing key, do the packages go with them?",
+      "answerable": true,
+      "rank": 1,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "high",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-028",
+      "query": "we grew the storage on an RDS instance this morning and its still not enough. can we resize it again today?",
+      "answerable": true,
+      "rank": 2,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "medium",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-029",
+      "query": "pulumi up says the stack is currently locked by 1 lock, how do I clear it",
+      "answerable": false,
+      "rank": null,
+      "refused": true,
+      "grade": 1,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-030",
+      "query": "service is dual stack but kubctl get svc shows only one ip",
+      "answerable": true,
+      "rank": null,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 3,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-031",
+      "query": "kube-apiserver max-requests-inflight default value",
+      "answerable": false,
+      "rank": null,
+      "refused": false,
+      "grade": -1,
+      "in_answer": false,
+      "confidence": "high",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-032",
+      "query": "resource weights in the scheduler scoring strategy, whats the default and can they be negative",
+      "answerable": true,
+      "rank": null,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-033",
+      "query": "python script running inside a pod, which client call picks up the service account creds on its own",
+      "answerable": true,
+      "rank": null,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 1,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-034",
+      "query": "deleting a replicaset with curl against the api but the pods have to keep running, what goes in the body",
+      "answerable": true,
+      "rank": null,
+      "refused": false,
+      "grade": -1,
+      "in_answer": false,
+      "confidence": "medium",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-035",
+      "query": "kubelet wont start, invalid configuration error, only thing I changed was adding tokenAttributes to the credential provider config",
+      "answerable": true,
+      "rank": null,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-036",
+      "query": "PodSecurityPolicy removed in which release",
+      "answerable": true,
+      "rank": null,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-037",
+      "query": "how many endpoints go in one EndpointSlice and how high can I push that",
+      "answerable": true,
+      "rank": null,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 1,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-038",
+      "query": "namespace is on the restricted pod security level. we drop ALL capabilities, which one are we still allowed to add back",
+      "answerable": true,
+      "rank": null,
+      "refused": false,
+      "grade": -1,
+      "in_answer": false,
+      "confidence": "medium",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-039",
+      "query": "worker node is filling up with old unused images, how do i make containerd drop them right now",
+      "answerable": true,
+      "rank": 1,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-040",
+      "query": "our spring boot app takes 45 seconds to come up and the NLB flips the target to unhealthy on every deploy, what health check values should the target group have",
+      "answerable": true,
+      "rank": 1,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "high",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-041",
+      "query": "NodeDeclaredFeatureValidator rejects my resize of an init container",
+      "answerable": true,
+      "rank": null,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 1,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-042",
+      "query": "gitlab-pages log keeps saying \"Updated 0 domains\"",
+      "answerable": true,
+      "rank": 3,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "high",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-043",
+      "query": "installed the skywalking sample in the mesh, UI works but not a single trace shows up",
+      "answerable": true,
+      "rank": 1,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "high",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-044",
+      "query": "composite pod group max nesting depth",
+      "answerable": true,
+      "rank": null,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-045",
+      "query": "keda ScaledObject example that scales a deployment on sqs queue length",
+      "answerable": false,
+      "rank": null,
+      "refused": true,
+      "grade": 1,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 3,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-046",
+      "query": "Invalid value: \"700m\": must be less than or equal to cpu limit. but I only set a request, there is no limit in my yaml",
+      "answerable": true,
+      "rank": null,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 1,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-047",
+      "query": "is it still ok to use externalIPs on a service or should we be moving off it",
+      "answerable": true,
+      "rank": null,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 1,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-048",
+      "query": "is cross-zone load balancing turned on by default for a network load balancer",
+      "answerable": false,
+      "rank": null,
+      "refused": false,
+      "grade": -1,
+      "in_answer": false,
+      "confidence": "medium",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-049",
+      "query": "add an iam role as cluster admin in the aws-auth configmap on eks",
+      "answerable": false,
+      "rank": null,
+      "refused": true,
+      "grade": 1,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 3,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-050",
+      "query": "how to invalidate one path in cloudfront after a bad deploy",
+      "answerable": false,
+      "rank": null,
+      "refused": true,
+      "grade": 1,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 2,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-051",
+      "query": "is there an official k8s client library for haskell or .net",
+      "answerable": true,
+      "rank": null,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 2,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-052",
+      "query": "nginx ingress annotation to cap requests per second per client ip",
+      "answerable": false,
+      "rank": null,
+      "refused": true,
+      "grade": 1,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 3,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-053",
+      "query": "edited the gang minCount in the Workload template, will pod groups that already exist pick that up",
+      "answerable": true,
+      "rank": null,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 3,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-054",
+      "query": "kubelets cant authenticate to the apiserver since we pointed client-ca-file and requestheader-client-ca-file at the same CA, whats happening",
+      "answerable": true,
+      "rank": null,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 2,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-055",
+      "query": "az command to upgrade only the node image on an aks node pool",
+      "answerable": false,
+      "rank": null,
+      "refused": true,
+      "grade": 1,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 3,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-056",
+      "query": "postgres crashed cause the disk is 100% full. is there anything on there I can safely delete to get it started again",
+      "answerable": true,
+      "rank": 2,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "medium",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-057",
+      "query": "how do I promote our cross region RDS read replica to be the new primary",
+      "answerable": false,
+      "rank": null,
+      "refused": true,
+      "grade": 1,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 3,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-058",
+      "query": "injected pod has two containers exposing metrics but prometheus only ever gets one of them",
+      "answerable": true,
+      "rank": 1,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "high",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-059",
+      "query": "can I dump all of a pod's labels into one env var with the downward api",
+      "answerable": true,
+      "rank": 1,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "medium",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-060",
+      "query": "container blew past its memory limit and the kernel killed a worker process, but the container itself never restarted. why not",
+      "answerable": true,
+      "rank": null,
+      "refused": false,
+      "grade": -1,
+      "in_answer": false,
+      "confidence": "medium",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-061",
+      "query": "comand to mark a node as having an ssd so I can pin pods to it",
+      "answerable": true,
+      "rank": null,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 1,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-062",
+      "query": "traffic goes cloud LB then nginx then istio gateway and the app sees the wrong client ip, how many trusted proxies do I configure",
+      "answerable": true,
+      "rank": 1,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "medium",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-063",
+      "query": "federating prometheus over several istio clusters, what should CLUSTER_NAME be",
+      "answerable": true,
+      "rank": 2,
+      "refused": false,
+      "grade": 1,
+      "in_answer": false,
+      "confidence": "high",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-064",
+      "query": "our operator creates bare pods and a PDB with maxUnavailable doesnt work for them, what can we set instead",
+      "answerable": true,
+      "rank": null,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 3,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-065",
+      "query": "who won the last cricket world cup",
+      "answerable": false,
+      "rank": null,
+      "refused": true,
+      "grade": 1,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-066",
+      "query": "traefik ingress gives 504 after a minute, which setting raises the backend timeout",
+      "answerable": false,
+      "rank": null,
+      "refused": false,
+      "grade": -1,
+      "in_answer": false,
+      "confidence": "high",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-067",
+      "query": "drained the node istiod was on and no pod could be created anywhere until it came back, how do we stop that happening again",
+      "answerable": true,
+      "rank": null,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 3,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-068",
+      "query": "writing the rbac for our cloud controller manager, what permisions does the service controller need to update a Service's status",
+      "answerable": true,
+      "rank": null,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-069",
+      "query": "nodeport works from inside the network but curl to the node's public ip just hangs",
+      "answerable": true,
+      "rank": null,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 2,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-070",
+      "query": "user has no create permission on PVCs yet new ones keep appearing from their pods, how is that possible",
+      "answerable": true,
+      "rank": null,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 3,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-071",
+      "query": "podgroup never gets scheduled: \"all pods in a single pod group should have the same priority as the pod group\"",
+      "answerable": true,
+      "rank": null,
+      "refused": false,
+      "grade": -1,
+      "in_answer": false,
+      "confidence": "high",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-072",
+      "query": "loki says too many outstanding requests whenever a big dashboard loads",
+      "answerable": false,
+      "rank": null,
+      "refused": true,
+      "grade": 1,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-073",
+      "query": "pvc sits in Pending forever. storage class is WaitForFirstConsumer and the pod has nodeName set directly",
+      "answerable": true,
+      "rank": null,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 1,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-074",
+      "query": "limit is 2 cpus but the container never gets past 1 core on a single cpu node, why is that",
+      "answerable": true,
+      "rank": null,
+      "refused": false,
+      "grade": -1,
+      "in_answer": false,
+      "confidence": "medium",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-075",
+      "query": "upgrading contol plane to N+1 with an external cloud provider, do we keep leader migration enabled on kube-controller-manager?",
+      "answerable": true,
+      "rank": null,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-076",
+      "query": "just tightened the rbac for our DRA driver, where would permission denials show up",
+      "answerable": true,
+      "rank": null,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-077",
+      "query": "max number of days RDS will keep automated backups",
+      "answerable": false,
+      "rank": null,
+      "refused": true,
+      "grade": 1,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 3,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-078",
+      "query": "alb ingress gives 504 after exactly 60 seconds on a slow report endpoint, annotation to bump the idle timeout?",
+      "answerable": true,
+      "rank": 1,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "high",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-079",
+      "query": "force deleted a statefulset pod but its still hanging around in Unknown state, now what",
+      "answerable": true,
+      "rank": null,
+      "refused": false,
+      "grade": -1,
+      "in_answer": false,
+      "confidence": "high",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-080",
+      "query": "created a new SUBSCRIPTION_PORTAL_ADMIN_TOKEN, where do I put it so rails picks it up",
+      "answerable": true,
+      "rank": 1,
+      "refused": false,
+      "grade": -1,
+      "in_answer": false,
+      "confidence": "medium",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-081",
+      "query": "istioctl tag set, how do I move the prod tag to a new revision",
+      "answerable": false,
+      "rank": null,
+      "refused": false,
+      "grade": -1,
+      "in_answer": false,
+      "confidence": "medium",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-082",
+      "query": "can --emulated-version be higher than the actual binary version",
+      "answerable": true,
+      "rank": null,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-083",
+      "query": "one container in the pod is pegged at its cpu limit but the HPA wont add replicas",
+      "answerable": true,
+      "rank": null,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 3,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-084",
+      "query": "one running container has a 40GB json log and the docker host is full, is it ok to just rm the file?",
+      "answerable": true,
+      "rank": 1,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 1,
+      "in_related": true
+    },
+    {
+      "id": "bench-blind-v4-085",
+      "query": "volume condition on a PVC went Inaccessible, will k8s move the pod somewhere else by itself or do we have to do it",
+      "answerable": true,
+      "rank": null,
+      "refused": false,
+      "grade": -1,
+      "in_answer": false,
+      "confidence": "medium",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-086",
+      "query": "aws waf rule to block any ip sending more than 2000 requests in 5 minutes",
+      "answerable": false,
+      "rank": null,
+      "refused": true,
+      "grade": 1,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 3,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-087",
+      "query": "whats the default number for terminated-pod-gc-threshold",
+      "answerable": false,
+      "rank": null,
+      "refused": true,
+      "grade": 1,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 2,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-088",
+      "query": "java service keeps getting OOMKilled even with a bigger memory limit, which heap flag should we set on the jvm",
+      "answerable": true,
+      "rank": 2,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 3,
+      "in_related": true
+    },
+    {
+      "id": "bench-blind-v4-089",
+      "query": "how long should sourdough proof in the fridge",
+      "answerable": false,
+      "rank": null,
+      "refused": true,
+      "grade": 1,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-090",
+      "query": "restore just one k8s namespace from a velero backup",
+      "answerable": false,
+      "rank": null,
+      "refused": true,
+      "grade": 1,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 3,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-091",
+      "query": "cluster autoscaler never removes nodes that have pods with the istio sidecar on them",
+      "answerable": true,
+      "rank": 1,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "high",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-092",
+      "query": "does kubernetes itself recommend one monitoring pipeline or is that up to us",
+      "answerable": true,
+      "rank": 1,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "high",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-093",
+      "query": "how many nodes can one kubernets cluster officially scale to",
+      "answerable": false,
+      "rank": null,
+      "refused": true,
+      "grade": 1,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 3,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-094",
+      "query": "one vault pod wont come up and the log complains about boltdb corruption, how do I get it back",
+      "answerable": true,
+      "rank": 1,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 3,
+      "in_related": true
+    },
+    {
+      "id": "bench-blind-v4-095",
+      "query": "added a networkpolicy and now wget to nginx from a pod without the label just hangs till it times out, is that whats supposed to happen?",
+      "answerable": true,
+      "rank": null,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-096",
+      "query": "running the kubelet rootless and none of our nfs or iscsi volumes work, is that expected",
+      "answerable": true,
+      "rank": null,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 1,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-097",
+      "query": "our custom allocation controller cant update status.allocation on a ResourceClaim, which rbac subresource is it missing",
+      "answerable": true,
+      "rank": null,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-098",
+      "query": "how to see which pods a NoExecute device taint would evict before turning it on for real",
+      "answerable": true,
+      "rank": null,
+      "refused": false,
+      "grade": -1,
+      "in_answer": false,
+      "confidence": "medium",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-099",
+      "query": "linkerd proxy isnt being injected into new pods",
+      "answerable": false,
+      "rank": null,
+      "refused": true,
+      "grade": 1,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 3,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-100",
+      "query": "max pods per node on a gke autopilot cluster",
+      "answerable": false,
+      "rank": null,
+      "refused": false,
+      "grade": -1,
+      "in_answer": false,
+      "confidence": "high",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-101",
+      "query": "cert-manager certifcate for the istio ingress gateway, which namespace does it have to live in",
+      "answerable": true,
+      "rank": 3,
+      "refused": false,
+      "grade": 1,
+      "in_answer": false,
+      "confidence": "medium",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-102",
+      "query": "istio log rotation how many old files to keep flag",
+      "answerable": true,
+      "rank": 1,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "high",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-103",
+      "query": "istio nftables required nft version",
+      "answerable": true,
+      "rank": 1,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "high",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-104",
+      "query": "default deregistration delay on an alb target group in seconds",
+      "answerable": false,
+      "rank": null,
+      "refused": false,
+      "grade": -1,
+      "in_answer": false,
+      "confidence": "high",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-105",
+      "query": "ECS fargate task fails with CannotPullContainerError, pull image manifest has been retried 5 times",
+      "answerable": false,
+      "rank": null,
+      "refused": true,
+      "grade": 1,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 3,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-106",
+      "query": "lines I add to /etc/hosts in a container dissapear when it restarts, whats the proper way to do it",
+      "answerable": true,
+      "rank": null,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 3,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-107",
+      "query": "which components need the DRANodeAllocatableResources gate turned on",
+      "answerable": true,
+      "rank": null,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-108",
+      "query": "shell one liner for an init container that waits for a service in dns and gives up after 100 tries",
+      "answerable": true,
+      "rank": 1,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "medium",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-109",
+      "query": "rotating the docker hub token for the dependency proxy, what scope should the new org token have",
+      "answerable": true,
+      "rank": 1,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "high",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-110",
+      "query": "atlantis still holds a lock and its blocking an urgent MR, where can I clear it",
+      "answerable": true,
+      "rank": 1,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 1,
+      "in_related": true
+    },
+    {
+      "id": "bench-blind-v4-111",
+      "query": "why are the leaves on my monstera turning yellow",
+      "answerable": false,
+      "rank": null,
+      "refused": true,
+      "grade": 1,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-112",
+      "query": "topology manager caps out at 8 numa nodes but our new boxes have 12, any way around that",
+      "answerable": true,
+      "rank": null,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 1,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-113",
+      "query": "ok to use a mutating webhook to fill in defualt values on our own CRD?",
+      "answerable": true,
+      "rank": null,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 1,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-114",
+      "query": "openshift: unable to validate against any security context constraint",
+      "answerable": false,
+      "rank": null,
+      "refused": true,
+      "grade": 1,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 1,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-115",
+      "query": "stop karpenter from consolidating nodes during business hours",
+      "answerable": false,
+      "rank": null,
+      "refused": true,
+      "grade": 1,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-116",
+      "query": "two hosts share one wildcard cert on separate istio gateways, chrome opens the first one fine then gets 404 on the second",
+      "answerable": true,
+      "rank": 2,
+      "refused": false,
+      "grade": 1,
+      "in_answer": false,
+      "confidence": "high",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-117",
+      "query": "pod crashlooping, last state says exit code 139. what should I be checking?",
+      "answerable": true,
+      "rank": 1,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "medium",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-118",
+      "query": "auditor flagged a rolebinding to system:unauthenticated, whats the actual risk",
+      "answerable": true,
+      "rank": null,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-119",
+      "query": "how to schedule garbage collection in harbor",
+      "answerable": false,
+      "rank": null,
+      "refused": true,
+      "grade": 1,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-120",
+      "query": "PostgresSplitBrain: how can patroni end up with two leaders in the first place",
+      "answerable": true,
+      "rank": 2,
+      "refused": false,
+      "grade": -1,
+      "in_answer": false,
+      "confidence": "high",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-121",
+      "query": "web ops rate is about 3x what users actually send us, why does one request get counted more than once",
+      "answerable": true,
+      "rank": 1,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "medium",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-122",
+      "query": "forgot the root pasword on our self managed gitlab box, how do I reset it",
+      "answerable": false,
+      "rank": null,
+      "refused": true,
+      "grade": 1,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 3,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-123",
+      "query": "pod failed with \"Resources cannot be allocated with Topology locality\", what usually causes it",
+      "answerable": true,
+      "rank": 1,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "high",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-124",
+      "query": "somebody dropped a table on the RDS database about an hour ago, how do we get back to the minute before that",
+      "answerable": true,
+      "rank": 1,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 1,
+      "in_related": true
+    },
+    {
+      "id": "bench-blind-v4-125",
+      "query": "powershell append default kube config to KUBECONFIG",
+      "answerable": true,
+      "rank": null,
+      "refused": false,
+      "grade": -1,
+      "in_answer": false,
+      "confidence": "high",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-126",
+      "query": "is it safe to offline cpu cores on a running node that uses the static cpu manager policy",
+      "answerable": true,
+      "rank": null,
+      "refused": false,
+      "grade": -1,
+      "in_answer": false,
+      "confidence": "medium",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-127",
+      "query": "freshly deployed service has no upstream_rq_total in the envoy stats, did I misconfigure something?",
+      "answerable": true,
+      "rank": 1,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 2,
+      "in_related": true
+    },
+    {
+      "id": "bench-blind-v4-128",
+      "query": "how do I get a coffee stain out of a white shirt",
+      "answerable": false,
+      "rank": null,
+      "refused": true,
+      "grade": 1,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 0,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-129",
+      "query": "istio outlier detection, how long does a host stay ejected by default",
+      "answerable": false,
+      "rank": null,
+      "refused": true,
+      "grade": 1,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 1,
+      "in_related": false
+    },
+    {
+      "id": "bench-blind-v4-130",
+      "query": "node-local-dns got OOMKilled and every lookup on that node failed until it was back up, why didn't dns just bypass it",
+      "answerable": true,
+      "rank": null,
+      "refused": true,
+      "grade": 0,
+      "in_answer": false,
+      "confidence": "low",
+      "related": 2,
+      "in_related": false
+    }
+  ]
+}

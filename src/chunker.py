@@ -1,42 +1,85 @@
-"""
-Document Chunker for InfraRAG.
+"""Structure-aware Markdown chunker.
 
-Explaining Chunk Size and Overlap for DevOps/SRE:
-------------------------------------------------
-1. Chunk Size (e.g., 500 tokens / ~350-400 words):
-   - In DevOps runbooks, troubleshooting steps must be kept together. If a chunk is too small
-     (e.g., 50 words), the command (`kubectl describe pod`) gets separated from its explanation
-     ("Exit code 137 indicates OOMKilled").
-   - If a chunk is too large (e.g., 3000 words), the embedding vector averages out multiple
-     different topics, diluting search accuracy and wasting LLM context window tokens.
-2. Chunk Overlap (e.g., 100 tokens / ~70 words):
-   - Overlap acts as a sliding buffer across chunk boundaries. It preserves multi-line
-     YAML snippets or consecutive shell commands that span boundary lines are never split
-     in half without context in at least one chunk.
+Runbooks are mostly commands, YAML and numbered steps, so chunks are assembled from whole
+lines and blocks and never re-flowed. Fenced code is kept intact when it fits, and a `#`
+comment inside a fence is not treated as a heading.
+
+Sizes are in embedding-model tokens. BGE-small truncates at 512 tokens, so anything larger
+would be stored but never searchable.
 """
 
 import re
+from collections.abc import Callable, Iterable
 from pathlib import Path
+
 from src.models import DocumentChunk
+
+HEADING = re.compile(r"^(#{1,4})\s+(.+?)\s*#*\s*$")
+FENCE = re.compile(r"^\s*(`{3,}|~{3,})")
+FRONT_MATTER = re.compile(r"\A---\s*\n(.*?)\n---\s*(?:\n|\Z)", re.DOTALL)
+
+TokenCounter = Callable[[str], int]
+
+
+def approximate_tokens(text: str) -> int:
+    """Conservative estimate for when no tokenizer is available. Commands and URLs split finely."""
+    return max(1, len(text) // 3)
+
+
+def dedupe_chunks(chunks: Iterable[DocumentChunk]) -> list[DocumentChunk]:
+    """Drops chunks whose text already appeared, so copies of a page cannot fill the top-k.
+
+    A chunk is only a duplicate within its own `type`, otherwise a filtered search could lose it.
+    """
+    unique: dict[tuple[str, str], DocumentChunk] = {}
+    for chunk in chunks:
+        unique.setdefault((chunk.type, " ".join(chunk.content.split())), chunk)
+    return list(unique.values())
+
+
+def split_blocks(text: str) -> list[str]:
+    """Groups lines into paragraphs, lists, tables and whole code fences."""
+    blocks: list[str] = []
+    current: list[str] = []
+    fence = ""
+
+    def flush() -> None:
+        if any(text.strip() for text in current):
+            blocks.append("\n".join(current).strip("\n"))
+        current.clear()
+
+    for line in text.split("\n"):
+        marker = FENCE.match(line)
+        if marker and not fence:
+            flush()
+            fence = marker.group(1)
+            current.append(line)
+        elif marker and marker.group(1).startswith(fence):
+            current.append(line)
+            fence = ""
+            flush()
+        elif not fence and not line.strip():
+            flush()
+        else:
+            current.append(line)
+    flush()
+    return blocks
 
 
 class MarkdownChunker:
-    """
-    Sliding-window chunker with Markdown header awareness.
-    Splits documents into overlapping chunks while tagging each chunk
-    with its containing Markdown section header.
-    """
+    """Splits Markdown into heading-scoped chunks of at most `chunk_size` tokens."""
 
-    def __init__(self, chunk_size: int = 500, chunk_overlap: int = 100):
+    def __init__(
+        self,
+        chunk_size: int = 400,
+        chunk_overlap: int = 60,
+        token_counter: TokenCounter | None = None,
+    ):
         if chunk_overlap >= chunk_size:
             raise ValueError("chunk_overlap must be strictly less than chunk_size")
         self.chunk_size = chunk_size
         self.chunk_overlap = chunk_overlap
-
-    def approximate_token_count(self, text: str) -> int:
-        """Rough token count approximation (1 token ≈ 4 characters or ~0.75 words)."""
-        words = text.split()
-        return max(1, int(len(words) * 1.3))
+        self.count_tokens = token_counter or approximate_tokens
 
     def chunk_markdown_file(
         self,
@@ -49,28 +92,19 @@ class MarkdownChunker:
         if not path.exists():
             raise FileNotFoundError(f"Runbook file not found: {file_path}")
 
-        # Relativize path to ensure corpus portability and avoid host filesystem leaks
-        str_p = str(path)
+        # Corpus-relative paths keep the index portable and avoid leaking host directories
+        str_p = path.as_posix()
         if "data/" in str_p:
             path_str = "data/" + str_p.split("data/", 1)[1]
         else:
             path_str = f"data/{path.name}"
         if doc_type is None:
             doc_type = "public" if "public" in path_str else "internal"
-
         if source is None:
-            if "kubernetes" in path_str:
-                source = "kubernetes"
-            elif "istio" in path_str:
-                source = "istio"
-            elif "gitlab" in path_str:
-                source = "gitlab"
-            else:
-                source = "internal"
+            source = next((s for s in ("kubernetes", "istio", "gitlab") if s in path_str), "internal")
 
-        content = path.read_text(encoding="utf-8")
         return self.chunk_text(
-            content=content,
+            content=path.read_text(encoding="utf-8"),
             source_file=path.name,
             source=source,
             path=path_str,
@@ -85,73 +119,106 @@ class MarkdownChunker:
         path: str = "",
         doc_type: str = "internal",
     ) -> list[DocumentChunk]:
-        """
-        Splits text content into overlapping chunks tagged with Markdown heading hierarchy.
-        Stores metadata: source, path, section, type.
-        """
-        # Split into sections based on markdown headers (# to ####)
-        section_pattern = re.compile(r"^(#{1,4}\s+.+)$", re.MULTILINE)
-        splits = section_pattern.split(content)
+        """Splits Markdown text into chunks prefixed with their `[Title > Section]` breadcrumb."""
+        title, body = self._extract_title(content)
+        # Basenames repeat across the corpus (59 files are named index.md), so IDs use the path
+        id_prefix = re.sub(r"[\s\[\]#]+", "_", path.removeprefix("data/") or source_file)
 
         chunks: list[DocumentChunk] = []
-        current_section = "General Overview"
-        chunk_idx = 0
-
-        idx = 0
-        while idx < len(splits):
-            part = splits[idx].strip()
-            if not part:
-                idx += 1
-                continue
-
-            if part.startswith("#"):
-                current_section = part.lstrip("#").strip()
-                idx += 1
-                continue
-
-            words = part.split()
-            if not words:
-                idx += 1
-                continue
-
-            step = max(1, self.chunk_size - self.chunk_overlap)
-            start_word = 0
-
-            while start_word < len(words):
-                end_word = min(start_word + self.chunk_size, len(words))
-                chunk_words = words[start_word:end_word]
-                chunk_text = " ".join(chunk_words)
-
-                # Prepend the section title to the chunk text so embedding captures the header
-                enriched_text = f"[{current_section}]\n{chunk_text}"
-                approx_tokens = self.approximate_token_count(enriched_text)
-
-                chunk = DocumentChunk(
-                    chunk_id=f"{source_file}-c{chunk_idx}",
-                    source_file=source_file,
-                    section_title=current_section,
-                    content=enriched_text,
-                    source=source,
-                    path=path,
-                    type=doc_type,
-                    token_count=approx_tokens,
-                    metadata={
-                        "source": source,
-                        "path": path,
-                        "section": current_section,
-                        "type": doc_type,
-                        "word_count": len(chunk_words),
-                        "start_word_index": start_word,
-                        "end_word_index": end_word,
-                    },
+        for section, lines in self._sections(body):
+            breadcrumb = f"[{title} > {section}]" if title and title != section else f"[{section}]"
+            budget = max(1, self.chunk_size - self.count_tokens(breadcrumb))
+            for text in self._pack(split_blocks("\n".join(lines)), budget):
+                enriched = f"{breadcrumb}\n{text}"
+                chunks.append(
+                    DocumentChunk(
+                        chunk_id=f"{id_prefix}-c{len(chunks)}",
+                        source_file=source_file,
+                        section_title=section,
+                        content=enriched,
+                        source=source,
+                        path=path,
+                        type=doc_type,
+                        token_count=self.count_tokens(enriched),
+                    )
                 )
-                chunks.append(chunk)
-                chunk_idx += 1
-
-                if end_word >= len(words):
-                    break
-                start_word += step
-
-            idx += 1
-
         return chunks
+
+    @staticmethod
+    def _extract_title(content: str) -> tuple[str, str]:
+        """Returns (title, body without front matter)."""
+        title = ""
+        match = FRONT_MATTER.match(content)
+        if match:
+            content = content[match.end():]
+            found = re.search(r"^title:\s*(.+)$", match.group(1), re.MULTILINE)
+            title = found.group(1).strip().strip("\"'") if found else ""
+        if not title:
+            found = re.search(r"\A\s*#\s+(.+)$", content, re.MULTILINE)
+            title = found.group(1).strip() if found else ""
+        return title, content
+
+    @staticmethod
+    def _sections(content: str) -> Iterable[tuple[str, list[str]]]:
+        """Yields (heading, lines), ignoring heading-like lines inside code fences."""
+        section, fence = "General Overview", ""
+        lines: list[str] = []
+        for line in content.splitlines():
+            marker = FENCE.match(line)
+            if marker:
+                if not fence:
+                    fence = marker.group(1)
+                elif marker.group(1).startswith(fence):
+                    fence = ""
+            heading = None if fence or marker else HEADING.match(line)
+            if heading:
+                if any(text.strip() for text in lines):
+                    yield section, lines
+                section, lines = heading.group(2).strip(), []
+            else:
+                lines.append(line.rstrip())
+        if any(text.strip() for text in lines):
+            yield section, lines
+
+    def _pack(self, blocks: list[str], budget: int) -> Iterable[str]:
+        """Greedily fills chunks with whole blocks, repeating a short trailing block as overlap."""
+        pieces = [piece for block in blocks for piece in self._split_block(block, budget)]
+        current: list[str] = []
+        for piece in pieces:
+            if current and self.count_tokens("\n\n".join([*current, piece])) > budget:
+                yield "\n\n".join(current)
+                tail = current[-1]
+                fits = self.count_tokens(tail) <= self.chunk_overlap
+                current = [tail] if fits and self.count_tokens(f"{tail}\n\n{piece}") <= budget else []
+            current.append(piece)
+        if current:
+            yield "\n\n".join(current)
+
+    def _split_block(self, block: str, budget: int) -> list[str]:
+        """Splits an oversized block on lines, re-opening code fences; over-long lines split on words."""
+        if self.count_tokens(block) <= budget:
+            return [block]
+        lines = block.split("\n")
+        opening = lines[0] if FENCE.match(lines[0]) else ""
+        closing = ""
+        if opening:
+            closing = FENCE.match(opening).group(1)  # type: ignore[union-attr]
+            lines = lines[1:-1] if len(lines) > 1 and FENCE.match(lines[-1]) else lines[1:]
+            budget = max(1, budget - self.count_tokens(f"{opening}\n\n{closing}"))
+
+        groups: list[list[str]] = [[]]
+        for part in (part for line in lines for part in self._split_line(line, budget)):
+            if groups[-1] and self.count_tokens("\n".join([*groups[-1], part])) > budget:
+                groups.append([])
+            groups[-1].append(part)
+        texts = ["\n".join(group) for group in groups if any(text.strip() for text in group)]
+        return [f"{opening}\n{text}\n{closing}" for text in texts] if opening else texts
+
+    def _split_line(self, line: str, budget: int) -> list[str]:
+        if self.count_tokens(line) <= budget:
+            return [line]
+        middle = len(line) // 2
+        cut = line.rfind(" ", 1, middle) if " " in line[1:middle] else middle
+        if cut <= 0:
+            return [line]
+        return self._split_line(line[:cut], budget) + self._split_line(line[cut:].lstrip(), budget)

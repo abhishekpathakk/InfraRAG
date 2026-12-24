@@ -1,0 +1,528 @@
+[
+  {
+    "query": "where can i find logs written by the istio cni plugin",
+    "answerable": true,
+    "evidence": "you can see CNI log entries in the `kubelet` log",
+    "sources": [
+      "data/public/istio/diagnostic-tools/cni/index.md"
+    ],
+    "id": "bench-test-001"
+  },
+  {
+    "query": "how do i check that the pulp signing services carry the right key fingerprint",
+    "answerable": true,
+    "evidence": "pulp --profile ops signing-service list",
+    "sources": [
+      "data/public/gitlab/manage-repository-metadata-signing-keys.md"
+    ],
+    "id": "bench-test-002"
+  },
+  {
+    "query": "hosted runner usage logs aren't reaching s3, which log group has the fluentd output",
+    "answerable": true,
+    "evidence": "Navigate to the log group associated with Fluentd",
+    "sources": [
+      "data/public/gitlab/logging_service_usage_logs_error.md"
+    ],
+    "id": "bench-test-003"
+  },
+  {
+    "query": "which admission plugins must be enabled on the api server for istio webhooks",
+    "answerable": true,
+    "evidence": "Verify `MutatingAdmissionWebhook` and `ValidatingAdmissionWebhook` plugins are",
+    "sources": [
+      "data/public/istio/configuration/mesh/webhook/index.md"
+    ],
+    "id": "bench-test-004"
+  },
+  {
+    "query": "requests in my multicluster mesh never leave the local cluster, could it be expected",
+    "answerable": true,
+    "evidence": "locality load balancing will prefer the local-cluster and is working as",
+    "sources": [
+      "data/public/istio/diagnostic-tools/multicluster/index.md"
+    ],
+    "id": "bench-test-005"
+  },
+  {
+    "query": "check when my kubeconfig certificate expires",
+    "answerable": true,
+    "evidence": "openssl x509 -noout -dates",
+    "sources": [
+      "data/public/gitlab/kube-administration.md",
+      "data/public/kubernetes/debug/debug-cluster/troubleshoot-kubectl.md",
+      "data/public/kubernetes/troubleshoot-kubectl.md"
+    ],
+    "id": "bench-test-006"
+  },
+  {
+    "query": "gitaly server crashed and now some git repos have empty object files, how to find them",
+    "answerable": true,
+    "evidence": "-size 0 -mtime +1 > /var/tmp/zerofiles.txt",
+    "sources": [
+      "data/public/gitlab/gitaly-down.md"
+    ],
+    "id": "bench-test-007"
+  },
+  {
+    "query": "does istio send traces to skywalking out of the box",
+    "answerable": true,
+    "evidence": "Istio proxies by default don't send traces to SkyWalking",
+    "sources": [
+      "data/public/istio/integrations/skywalking/index.md"
+    ],
+    "id": "bench-test-008"
+  },
+  {
+    "query": "which kernel module is needed for connection tracking if we run istio with nftables",
+    "answerable": true,
+    "evidence": "Needed for connection tracking support",
+    "sources": [
+      "data/public/istio/deployment/platform-requirements/index.md"
+    ],
+    "id": "bench-test-009"
+  },
+  {
+    "query": "how do web ide assets get copied to cloudflare r2 from ci",
+    "answerable": true,
+    "evidence": "we use `rclone` to recursively copy assets",
+    "sources": [
+      "data/public/gitlab/web-ide-assets.md"
+    ],
+    "id": "bench-test-010"
+  },
+  {
+    "query": "our registry api started timing out and there's an alert about db connection pool being nearly full, what could cause that",
+    "answerable": true,
+    "evidence": "An application bug is leading to a connection leak",
+    "sources": [
+      "data/public/gitlab/app-db-conn-pool-saturation.md"
+    ],
+    "id": "bench-test-011"
+  },
+  {
+    "query": "what does the audit log record for a kubectl patch",
+    "answerable": true,
+    "evidence": "request body is a JSON array with patch operations",
+    "sources": [
+      "data/public/kubernetes/audit.md",
+      "data/public/kubernetes/debug/debug-cluster/audit.md"
+    ],
+    "id": "bench-test-012"
+  },
+  {
+    "query": "is there a size limit on each target when istio merges application metrics",
+    "answerable": true,
+    "evidence": "Each target's response is capped at 10 MiB",
+    "sources": [
+      "data/public/istio/integrations/prometheus/index.md"
+    ],
+    "id": "bench-test-013"
+  },
+  {
+    "query": "where does the code review team keep external diffs",
+    "answerable": true,
+    "evidence": "Object storage for storing [external diffs]",
+    "sources": [
+      "data/public/gitlab/code-review-group.md"
+    ],
+    "id": "bench-test-014"
+  },
+  {
+    "query": "does google http load balancer support mtls towards istio gateway in standalone mode",
+    "answerable": true,
+    "evidence": "if mTLS is not required as mTLS is not supported",
+    "sources": [
+      "data/public/istio/integrations/loadbalancers/index.md"
+    ],
+    "id": "bench-test-015"
+  },
+  {
+    "query": "my wasm plugin image is tagged latest and i did not set a pull policy, will istio pull it again",
+    "answerable": true,
+    "evidence": "specifies an OCI image that has a tag value of `latest`, Istio will use `Always` behavior",
+    "sources": [
+      "data/public/istio/configuration/extensibility/wasm-pull-policy/index.md"
+    ],
+    "id": "bench-test-016"
+  },
+  {
+    "query": "what values can the status field of a pod condition have",
+    "answerable": true,
+    "evidence": "with possible values `\"True\"`, `\"False\"`, or `\"Unknown\"`",
+    "sources": [
+      "data/public/kubernetes/pod-condition.md",
+      "data/public/kubernetes/pods/pod-condition.md"
+    ],
+    "id": "bench-test-017"
+  },
+  {
+    "query": "default request timeout applied by the istio edge proxy profile",
+    "answerable": true,
+    "evidence": "`300s` (5 minutes)",
+    "sources": [
+      "data/public/istio/configuration/traffic-management/edge-proxy/index.md"
+    ],
+    "id": "bench-test-018"
+  },
+  {
+    "query": "how do VMs in the mesh renew their mTLS certs since they have no service account token",
+    "answerable": true,
+    "evidence": "existing mTLS credentials are used to authenticate with the certificate authority",
+    "sources": [
+      "data/public/istio/diagnostic-tools/virtual-machines/index.md"
+    ],
+    "id": "bench-test-019"
+  },
+  {
+    "query": "apdex dropped for a service, what should i look at first",
+    "answerable": true,
+    "evidence": "identify the specific Service Level Indicator (SLI) reporting elevated slow request metrics",
+    "sources": [
+      "data/public/gitlab/ApdexSLOViolation.md"
+    ],
+    "id": "bench-test-020"
+  },
+  {
+    "query": "kubernetes runner manager pod is Ready but it's not picking up any jobs and there is nothing in its logs",
+    "answerable": true,
+    "evidence": "The pod stays Ready and logs nothing while this lasts",
+    "sources": [
+      "data/public/gitlab/RunnerManagerNotRequestingJobs.md"
+    ],
+    "id": "bench-test-021"
+  },
+  {
+    "query": "how many inputs can a single gitlab pipeline take",
+    "answerable": true,
+    "evidence": "Maximum 20 inputs per pipeline",
+    "sources": [
+      "data/public/gitlab/inputs.md"
+    ],
+    "id": "bench-test-022"
+  },
+  {
+    "query": "pod points to a PodGroup that hasn't been created yet, what will the scheduler do",
+    "answerable": true,
+    "evidence": "the `Pod` remains pending",
+    "sources": [
+      "data/public/kubernetes/pods/scheduling-group.md",
+      "data/public/kubernetes/scheduling-group.md"
+    ],
+    "id": "bench-test-023"
+  },
+  {
+    "query": "adding a new shard to redis cluster, how do i know the first chef run on the vm has finished",
+    "answerable": true,
+    "evidence": "tail the serial port output to check when the initial run is completed",
+    "sources": [
+      "data/public/gitlab/provisioning-redis-cluster.md",
+      "data/public/gitlab/scaling-redis-cluster.md"
+    ],
+    "id": "bench-test-024"
+  },
+  {
+    "query": "where can i chat with people who are new to kubernetes",
+    "answerable": true,
+    "evidence": "`#kubernetes-novice`",
+    "sources": [
+      "data/public/kubernetes/debug/_index.md"
+    ],
+    "id": "bench-test-025"
+  },
+  {
+    "query": "make istio cni logging more verbose",
+    "answerable": true,
+    "evidence": "editing the `values.cni.logLevel` installation option",
+    "sources": [
+      "data/public/istio/diagnostic-tools/cni/index.md"
+    ],
+    "id": "bench-test-026"
+  },
+  {
+    "query": "which kibana field lets me tell safety net authorization refreshes apart from the others",
+    "answerable": true,
+    "evidence": "json.meta.authorized_projects_refresh_purpose",
+    "sources": [
+      "data/public/gitlab/project-authorization-refresh-fan-out.md"
+    ],
+    "id": "bench-test-027"
+  },
+  {
+    "query": "how can i tell why a deployment is not getting a sidecar without reading webhook yaml",
+    "answerable": true,
+    "evidence": "istioctl experimental check-inject",
+    "sources": [
+      "data/public/istio/diagnostic-tools/check-inject/index.md"
+    ],
+    "id": "bench-test-028"
+  },
+  {
+    "query": "can service names clash between teams that run separate federated meshes",
+    "answerable": true,
+    "evidence": "is rarely distinct",
+    "sources": [
+      "data/public/istio/deployment/deployment-models/index.md"
+    ],
+    "id": "bench-test-029"
+  },
+  {
+    "query": "does the memory number in kubectl top include page cache",
+    "answerable": true,
+    "evidence": "The working set metric typically also includes some cached (file-backed) memory",
+    "sources": [
+      "data/public/kubernetes/debug/debug-cluster/resource-metrics-pipeline.md",
+      "data/public/kubernetes/resource-metrics-pipeline.md"
+    ],
+    "id": "bench-test-030"
+  },
+  {
+    "query": "pod has been Pending forever, first step to debug",
+    "answerable": true,
+    "evidence": "If a Pod is stuck in `Pending` it means that it can not be",
+    "sources": [
+      "data/public/kubernetes/debug/debug-application/debug-pods.md",
+      "data/public/kubernetes/debug-pods.md"
+    ],
+    "id": "bench-test-031"
+  },
+  {
+    "query": "pod status shows TopologyAffinityError, why",
+    "answerable": true,
+    "evidence": "the pod's request is rejected due to particular Topology Manager policy constraints",
+    "sources": [
+      "data/public/kubernetes/debug/debug-cluster/topology.md",
+      "data/public/kubernetes/topology.md"
+    ],
+    "id": "bench-test-032"
+  },
+  {
+    "query": "how long can hostnameOverride be",
+    "answerable": true,
+    "evidence": "The `hostnameOverride` field has a length limitation of 64 characters",
+    "sources": [
+      "data/public/kubernetes/pod-hostname.md",
+      "data/public/kubernetes/pods/pod-hostname.md"
+    ],
+    "id": "bench-test-033"
+  },
+  {
+    "query": "how should prometheus be set up for a large production istio mesh",
+    "answerable": true,
+    "evidence": "is to use [hierarchical federation]",
+    "sources": [
+      "data/public/istio/best-practices/observability/index.md"
+    ],
+    "id": "bench-test-034"
+  },
+  {
+    "query": "hook up my laptop to a remote cluster so i can curl services by their cluster name",
+    "answerable": true,
+    "evidence": "run `telepresence connect` to launch",
+    "sources": [
+      "data/public/kubernetes/debug/debug-cluster/local-debugging.md",
+      "data/public/kubernetes/local-debugging.md"
+    ],
+    "id": "bench-test-035"
+  },
+  {
+    "query": "cloudflare worker metrics have a gap, how can i confirm whether the data exists for that period",
+    "answerable": true,
+    "evidence": "first verify whether the metrics exist for the affected time frame",
+    "sources": [
+      "data/public/gitlab/missing-metrics.md"
+    ],
+    "id": "bench-test-036"
+  },
+  {
+    "query": "do waypoint proxies use the same envoy cluster names as sidecars",
+    "answerable": true,
+    "evidence": "Waypoint proxies in ambient mode use different cluster names",
+    "sources": [
+      "data/public/istio/configuration/telemetry/envoy-stats/index.md"
+    ],
+    "id": "bench-test-037"
+  },
+  {
+    "query": "octopus deploy tentacle is offline",
+    "answerable": false,
+    "evidence": null,
+    "sources": [],
+    "id": "bench-test-038"
+  },
+  {
+    "query": "hadoop namenode will not leave safe mode",
+    "answerable": false,
+    "evidence": null,
+    "sources": [],
+    "id": "bench-test-039"
+  },
+  {
+    "query": "couchbase bucket rebalance is stuck at 40 percent",
+    "answerable": false,
+    "evidence": null,
+    "sources": [],
+    "id": "bench-test-040"
+  },
+  {
+    "query": "rotate kms keys for encrypted ebs volumes across accounts",
+    "answerable": false,
+    "evidence": null,
+    "sources": [],
+    "id": "bench-test-041"
+  },
+  {
+    "query": "windows iis app pool stops every night",
+    "answerable": false,
+    "evidence": null,
+    "sources": [],
+    "id": "bench-test-042"
+  },
+  {
+    "query": "vmware esxi host shows purple screen",
+    "answerable": false,
+    "evidence": null,
+    "sources": [],
+    "id": "bench-test-043"
+  },
+  {
+    "query": "linkerd proxy injection is skipped for my namespace",
+    "answerable": false,
+    "evidence": null,
+    "sources": [],
+    "id": "bench-test-044"
+  },
+  {
+    "query": "renew a lets encrypt cert with certbot on nginx",
+    "answerable": false,
+    "evidence": null,
+    "sources": [],
+    "id": "bench-test-045"
+  },
+  {
+    "query": "recipe for a chocolate cake without eggs",
+    "answerable": false,
+    "evidence": null,
+    "sources": [],
+    "id": "bench-test-046"
+  },
+  {
+    "query": "consul service mesh intentions deny all traffic",
+    "answerable": false,
+    "evidence": null,
+    "sources": [],
+    "id": "bench-test-047"
+  },
+  {
+    "query": "how to set up pagerduty schedules with terraform provider",
+    "answerable": false,
+    "evidence": null,
+    "sources": [],
+    "id": "bench-test-048"
+  },
+  {
+    "query": "who won the cricket world cup in 2011",
+    "answerable": false,
+    "evidence": null,
+    "sources": [],
+    "id": "bench-test-049"
+  },
+  {
+    "query": "how many vacation days can i carry over to next year",
+    "answerable": false,
+    "evidence": null,
+    "sources": [],
+    "id": "bench-test-050"
+  },
+  {
+    "query": "how do i drain a docker swarm node",
+    "answerable": false,
+    "evidence": null,
+    "sources": [],
+    "id": "bench-test-051"
+  },
+  {
+    "query": "kubevirt vm live migration fails",
+    "answerable": false,
+    "evidence": null,
+    "sources": [],
+    "id": "bench-test-052"
+  },
+  {
+    "query": "rook operator does not create the object store",
+    "answerable": false,
+    "evidence": null,
+    "sources": [],
+    "id": "bench-test-053"
+  },
+  {
+    "query": "zookeeper ensemble lost quorum",
+    "answerable": false,
+    "evidence": null,
+    "sources": [],
+    "id": "bench-test-054"
+  },
+  {
+    "query": "how do i rebalance shards in a mongodb sharded cluster",
+    "answerable": false,
+    "evidence": null,
+    "sources": [],
+    "id": "bench-test-055"
+  },
+  {
+    "query": "teamcity build agent shows as unauthorized",
+    "answerable": false,
+    "evidence": null,
+    "sources": [],
+    "id": "bench-test-056"
+  },
+  {
+    "query": "airflow scheduler is not picking up new dags",
+    "answerable": false,
+    "evidence": null,
+    "sources": [],
+    "id": "bench-test-057"
+  },
+  {
+    "query": "tune mysql innodb buffer pool on a 64gb server",
+    "answerable": false,
+    "evidence": null,
+    "sources": [],
+    "id": "bench-test-058"
+  },
+  {
+    "query": "keda scaledobject does not scale on sqs queue depth",
+    "answerable": false,
+    "evidence": null,
+    "sources": [],
+    "id": "bench-test-059"
+  },
+  {
+    "query": "cilium network policy to allow dns only",
+    "answerable": false,
+    "evidence": null,
+    "sources": [],
+    "id": "bench-test-060"
+  },
+  {
+    "query": "solr collection has a replica in down state",
+    "answerable": false,
+    "evidence": null,
+    "sources": [],
+    "id": "bench-test-061"
+  },
+  {
+    "query": "ceph osd is near full and cluster is in warning state",
+    "answerable": false,
+    "evidence": null,
+    "sources": [],
+    "id": "bench-test-062"
+  },
+  {
+    "query": "dynamodb throttling on a hot partition key",
+    "answerable": false,
+    "evidence": null,
+    "sources": [],
+    "id": "bench-test-063"
+  }
+]

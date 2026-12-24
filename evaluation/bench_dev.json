@@ -1,0 +1,361 @@
+[
+  {
+    "query": "what happens to requests with underscores in header names at an istio edge gateway",
+    "answerable": true,
+    "evidence": "`REJECT_REQUEST`",
+    "sources": [
+      "data/public/istio/configuration/traffic-management/edge-proxy/index.md"
+    ],
+    "id": "bench-dev-001"
+  },
+  {
+    "query": "where are kubelet logs on a node without systemd",
+    "answerable": true,
+    "evidence": "`/var/log/kubelet.log`",
+    "sources": [
+      "data/public/kubernetes/debug/debug-cluster/_index.md"
+    ],
+    "id": "bench-dev-002"
+  },
+  {
+    "query": "can i add a container to a pod that is already running",
+    "answerable": true,
+    "evidence": "you cannot add a container to a Pod once it has been created",
+    "sources": [
+      "data/public/kubernetes/ephemeral-containers.md",
+      "data/public/kubernetes/pods/ephemeral-containers.md"
+    ],
+    "id": "bench-dev-003"
+  },
+  {
+    "query": "do sidecar containers keep running once the main containers start",
+    "answerable": true,
+    "evidence": "sidecars defined within `initContainers` continue to",
+    "sources": [
+      "data/public/kubernetes/pods/sidecar-containers.md",
+      "data/public/kubernetes/sidecar-containers.md"
+    ],
+    "id": "bench-dev-004"
+  },
+  {
+    "query": "which grafana dashboard covers ambient mode node proxy",
+    "answerable": true,
+    "evidence": "monitors the ztunnel component used in Istio ambient mode",
+    "sources": [
+      "data/public/istio/integrations/grafana/index.md"
+    ],
+    "id": "bench-dev-005"
+  },
+  {
+    "query": "i get authorization errors while setting up a duo license on staging, who do i talk to",
+    "answerable": true,
+    "evidence": "Verify Okta access and permissions",
+    "sources": [
+      "data/public/gitlab/duo_license.md"
+    ],
+    "id": "bench-dev-006"
+  },
+  {
+    "query": "how to install node problem detector and use my own config",
+    "answerable": true,
+    "evidence": "Create a Node Problem Detector configuration similar to",
+    "sources": [
+      "data/public/kubernetes/debug/debug-cluster/monitor-node-health.md",
+      "data/public/kubernetes/monitor-node-health.md"
+    ],
+    "id": "bench-dev-007"
+  },
+  {
+    "query": "ai gateway is logging that old JWKS got cached again because some key providers failed, how urgent is it",
+    "answerable": true,
+    "evidence": "A relatively small and sparse amount of these should not result in service degradation",
+    "sources": [
+      "data/public/gitlab/AiGatewayJwksFetchFailed.md"
+    ],
+    "id": "bench-dev-008"
+  },
+  {
+    "query": "what usually causes a whole kubernetes cluster to fail",
+    "answerable": true,
+    "evidence": "Network partition within cluster, or between cluster and users",
+    "sources": [
+      "data/public/kubernetes/debug/debug-cluster/_index.md"
+    ],
+    "id": "bench-dev-009"
+  },
+  {
+    "query": "can i expose all pod labels as env vars through the downward api",
+    "answerable": true,
+    "evidence": "formatted as `label-key=\"escaped-label-value\"` with one label per line",
+    "sources": [
+      "data/public/kubernetes/downward-api.md",
+      "data/public/kubernetes/pods/downward-api.md"
+    ],
+    "id": "bench-dev-010"
+  },
+  {
+    "query": "what does the sidecar do with the response body when it handles an http health probe for my app",
+    "answerable": true,
+    "evidence": "strips the response body, only returning the response code",
+    "sources": [
+      "data/public/istio/configuration/mesh/app-health-check/index.md"
+    ],
+    "id": "bench-dev-011"
+  },
+  {
+    "query": "pods are not being created, events say failed calling webhook sidecar-injector connection refused",
+    "answerable": true,
+    "evidence": "if the `istiod` control plane pod was not running when you tried to deploy your pod",
+    "sources": [
+      "data/public/istio/common-problems/injection/index.md"
+    ],
+    "id": "bench-dev-012"
+  },
+  {
+    "query": "wasm module url is pinned by digest but policy says Always, what happens",
+    "answerable": true,
+    "evidence": "regardless of `ImagePullPolicy`, `IfNotPresent` policy is used",
+    "sources": [
+      "data/public/istio/configuration/extensibility/wasm-pull-policy/index.md"
+    ],
+    "id": "bench-dev-013"
+  },
+  {
+    "query": "does kubernetes recommend a particular monitoring stack",
+    "answerable": true,
+    "evidence": "Kubernetes does not recommend any specific metrics pipeline",
+    "sources": [
+      "data/public/kubernetes/debug/debug-cluster/resource-usage-monitoring.md",
+      "data/public/kubernetes/resource-usage-monitoring.md"
+    ],
+    "id": "bench-dev-014"
+  },
+  {
+    "query": "how do i reserve extra memory for the sandbox itself when using a vm based runtime class",
+    "answerable": true,
+    "evidence": "Pod overhead allows you to account for the resources consumed by the Pod infrastructure",
+    "sources": [
+      "data/public/kubernetes/advanced-pod-config.md",
+      "data/public/kubernetes/pods/advanced-pod-config.md"
+    ],
+    "id": "bench-dev-015"
+  },
+  {
+    "query": "what is the naming pattern of an outbound cluster in envoy stats",
+    "answerable": true,
+    "evidence": "<service FQDN>",
+    "sources": [
+      "data/public/istio/configuration/telemetry/envoy-stats/index.md"
+    ],
+    "id": "bench-dev-016"
+  },
+  {
+    "query": "what component turns istio routing rules into envoy config",
+    "answerable": true,
+    "evidence": "Istiod converts high level routing rules that control traffic behavior into",
+    "sources": [
+      "data/public/istio/deployment/architecture/index.md"
+    ],
+    "id": "bench-dev-017"
+  },
+  {
+    "query": "two containers expose the same metric name and prometheus can't parse the merged istio scrape",
+    "answerable": true,
+    "evidence": "both are included in the merged",
+    "sources": [
+      "data/public/istio/integrations/prometheus/index.md"
+    ],
+    "id": "bench-dev-018"
+  },
+  {
+    "query": "when istio docs say tcp protocol do they mean anything that isn't udp",
+    "answerable": true,
+    "evidence": "we are treating it as a raw stream of bytes",
+    "sources": [
+      "data/public/istio/configuration/traffic-management/traffic-routing/index.md"
+    ],
+    "id": "bench-dev-019"
+  },
+  {
+    "query": "can i set spec.priority on a pod by hand",
+    "answerable": true,
+    "evidence": "you cannot set `.spec.priority` directly",
+    "sources": [
+      "data/public/kubernetes/advanced-pod-config.md",
+      "data/public/kubernetes/pods/advanced-pod-config.md"
+    ],
+    "id": "bench-dev-020"
+  },
+  {
+    "query": "which flag turns on cloudflare dns for a cells environment",
+    "answerable": true,
+    "evidence": "Set the `cloudflare_enabled` flag to true",
+    "sources": [
+      "data/public/gitlab/dns.md"
+    ],
+    "id": "bench-dev-021"
+  },
+  {
+    "query": "my image is busybox based and lacks debugging tools, how can i get a copy of the pod with an extra ubuntu container",
+    "answerable": true,
+    "evidence": "kubectl debug myapp -it --image=ubuntu",
+    "sources": [
+      "data/public/kubernetes/debug/debug-application/debug-running-pod.md",
+      "data/public/kubernetes/debug-running-pod.md"
+    ],
+    "id": "bench-dev-022"
+  },
+  {
+    "query": "for tcp liveness probes under istio who actually does the port check",
+    "answerable": true,
+    "evidence": "the sidecar agent will then do the port check while avoiding the traffic redirection",
+    "sources": [
+      "data/public/istio/configuration/mesh/app-health-check/index.md"
+    ],
+    "id": "bench-dev-023"
+  },
+  {
+    "query": "a scheduled pipeline failed because an input was missing, where would i see the error",
+    "answerable": true,
+    "evidence": "The pipeline will be marked as failed in the pipelines list",
+    "sources": [
+      "data/public/gitlab/inputs.md"
+    ],
+    "id": "bench-dev-024"
+  },
+  {
+    "query": "why do we use curl rather than the pulp cli when attaching a content guard to a deb distribution",
+    "answerable": true,
+    "evidence": "does not support the `--content-guard` flag",
+    "sources": [
+      "data/public/gitlab/user-management.md"
+    ],
+    "id": "bench-dev-025"
+  },
+  {
+    "query": "how to restore an etcd snapshot with etcdutl",
+    "answerable": false,
+    "evidence": null,
+    "sources": [],
+    "id": "bench-dev-026"
+  },
+  {
+    "query": "set up blue green deployment with argo rollouts",
+    "answerable": false,
+    "evidence": null,
+    "sources": [],
+    "id": "bench-dev-027"
+  },
+  {
+    "query": "oracle data guard standby is lagging behind",
+    "answerable": false,
+    "evidence": null,
+    "sources": [],
+    "id": "bench-dev-028"
+  },
+  {
+    "query": "crossplane composition is not creating an rds instance",
+    "answerable": false,
+    "evidence": null,
+    "sources": [],
+    "id": "bench-dev-029"
+  },
+  {
+    "query": "glusterfs split brain recovery steps",
+    "answerable": false,
+    "evidence": null,
+    "sources": [],
+    "id": "bench-dev-030"
+  },
+  {
+    "query": "pulumi stack is locked after a cancelled update",
+    "answerable": false,
+    "evidence": null,
+    "sources": [],
+    "id": "bench-dev-031"
+  },
+  {
+    "query": "nomad job allocation failed because of missing host volume",
+    "answerable": false,
+    "evidence": null,
+    "sources": [],
+    "id": "bench-dev-032"
+  },
+  {
+    "query": "kyverno policy is rejecting my deployment",
+    "answerable": false,
+    "evidence": null,
+    "sources": [],
+    "id": "bench-dev-033"
+  },
+  {
+    "query": "write me a poem about autumn",
+    "answerable": false,
+    "evidence": null,
+    "sources": [],
+    "id": "bench-dev-034"
+  },
+  {
+    "query": "azure aks node pool upgrade is stuck",
+    "answerable": false,
+    "evidence": null,
+    "sources": [],
+    "id": "bench-dev-035"
+  },
+  {
+    "query": "longhorn volume is stuck in degraded state",
+    "answerable": false,
+    "evidence": null,
+    "sources": [],
+    "id": "bench-dev-036"
+  },
+  {
+    "query": "activemq broker ran out of store space",
+    "answerable": false,
+    "evidence": null,
+    "sources": [],
+    "id": "bench-dev-037"
+  },
+  {
+    "query": "jenkins agent keeps going offline, how to reconnect it over jnlp",
+    "answerable": false,
+    "evidence": null,
+    "sources": [],
+    "id": "bench-dev-038"
+  },
+  {
+    "query": "tekton pipelinerun is stuck waiting for a workspace pvc",
+    "answerable": false,
+    "evidence": null,
+    "sources": [],
+    "id": "bench-dev-039"
+  },
+  {
+    "query": "neo4j causal cluster lost its leader",
+    "answerable": false,
+    "evidence": null,
+    "sources": [],
+    "id": "bench-dev-040"
+  },
+  {
+    "query": "spinnaker pipeline fails at the bake stage",
+    "answerable": false,
+    "evidence": null,
+    "sources": [],
+    "id": "bench-dev-041"
+  },
+  {
+    "query": "create a snowflake warehouse that suspends itself",
+    "answerable": false,
+    "evidence": null,
+    "sources": [],
+    "id": "bench-dev-042"
+  },
+  {
+    "query": "openshift route returns application is not available",
+    "answerable": false,
+    "evidence": null,
+    "sources": [],
+    "id": "bench-dev-043"
+  }
+]

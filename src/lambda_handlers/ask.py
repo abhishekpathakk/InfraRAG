@@ -1,9 +1,10 @@
 """
 AWS Lambda Handler: /ask
 Receives questions via API Gateway HTTP API POST /ask,
-performs similarity search against cached FAISS index, and generates answers.
+performs similarity search against the cached index, and generates answers.
 """
 
+import base64
 import hmac
 import json
 import logging
@@ -12,7 +13,7 @@ from pathlib import Path
 from typing import Any
 import uuid
 
-from src.chain import RAGChain
+from src.chain import RAGChain, create_chain
 from src.config import settings
 
 logger = logging.getLogger()
@@ -21,24 +22,25 @@ logger.setLevel(logging.INFO)
 MAX_QUESTION_LENGTH = 1000
 ALLOWED_TYPES = {"internal", "public"}
 
-# Global warm cache for FAISS index across Lambda invocations
+# Global warm cache for the index across Lambda invocations
 _CACHED_CHAIN: RAGChain | None = None
 
 
-def get_expected_model_id() -> str:
-    """Returns expected model ID for vector index verification based on active provider."""
-    provider_type = os.getenv("EMBEDDING_PROVIDER", getattr(settings, "EMBEDDING_PROVIDER", "local")).lower()
-    if provider_type in ("local", "fastembed"):
-        return os.getenv(
-            "EXPECTED_EMBEDDING_MODEL_ID",
-            "fastembed:BAAI/bge-small-en-v1.5@5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
-        )
-    if provider_type == "mock" or os.getenv("USE_MOCK_BEDROCK", "").lower() in ("true", "1", "yes"):
-        return os.getenv("EXPECTED_EMBEDDING_MODEL_ID", "mock")
-    return os.getenv(
-        "EXPECTED_EMBEDDING_MODEL_ID",
-        getattr(settings, "BEDROCK_EMBEDDING_MODEL_ID", "amazon.titan-embed-text-v2:0"),
-    )
+class BadRequest(ValueError):
+    """The caller sent something invalid. Reported as HTTP 400, not logged as a server fault."""
+
+
+def parse_body(event: dict[str, Any]) -> dict[str, Any]:
+    body = event.get("body") or "{}"
+    try:
+        if event.get("isBase64Encoded"):
+            body = base64.b64decode(body, validate=True).decode("utf-8")
+        parsed = json.loads(body) if isinstance(body, str) else body
+    except ValueError as e:  # covers malformed base64, UTF-8 and JSON
+        raise BadRequest("Request body must be valid JSON.") from e
+    if not isinstance(parsed, dict):
+        raise BadRequest("Request body must be a JSON object.")
+    return parsed
 
 
 def get_cached_chain() -> RAGChain:
@@ -46,8 +48,8 @@ def get_cached_chain() -> RAGChain:
     if _CACHED_CHAIN is not None and _CACHED_CHAIN.vector_store.chunks:
         return _CACHED_CHAIN
 
-    chain = RAGChain()
-    expected_model = get_expected_model_id()
+    chain = create_chain()
+    expected_model = os.getenv("EXPECTED_EMBEDDING_MODEL_ID") or chain.embedding_provider.model_id
     bucket_name = os.environ.get("S3_BUCKET_NAME", settings.S3_BUCKET_NAME)
 
     # 1. Resolve candidate directories in priority order:
@@ -63,7 +65,7 @@ def get_cached_chain() -> RAGChain:
         candidate_dirs.append(settings.CACHE_DIR / "local_bge_small")
         candidate_dirs.append(settings.CACHE_DIR)
 
-    tmp_path = Path("/tmp/faiss_index")  # nosec B108
+    tmp_path = Path("/tmp/infrarag_index")  # nosec B108
     candidate_dirs.append(tmp_path)
 
     loaded = False
@@ -85,6 +87,7 @@ def get_cached_chain() -> RAGChain:
             chain.vector_store.load_from_s3(
                 s3_client=s3,
                 bucket=bucket_name,
+                # FAISS is gone, but deployed buckets and the IAM policy still use this prefix
                 prefix="faiss_index",
                 expected_model_id=expected_model,
                 target_dir=tmp_path,
@@ -138,7 +141,7 @@ def handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
             return {
                 "statusCode": 500,
                 "headers": {"Content-Type": "application/json"},
-                "body": json.dumps({"status": "unhealthy", "error": str(e)}),
+                "body": json.dumps({"status": "unhealthy"}),
             }
 
     try:
@@ -148,28 +151,25 @@ def handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
         if require_auth:
             headers = event.get("headers") or {}
             client_key = headers.get("x-api-key") or headers.get("X-API-KEY") or ""
-            if not expected_key or not hmac.compare_digest(client_key, expected_key):
+            if not expected_key or not hmac.compare_digest(client_key.encode(), expected_key.encode()):
                 return {
                     "statusCode": 401,
                     "headers": {"Content-Type": "application/json"},
                     "body": json.dumps({"error": "Unauthorized: Missing or invalid 'x-api-key' header."}),
                 }
 
-        body = event.get("body", "{}")
-        if isinstance(body, str):
-            body_json = json.loads(body) if body else {}
-        else:
-            body_json = body
+        body_json = parse_body(event)
 
         question = body_json.get("question") or body_json.get("query")
-        if not question or not str(question).strip():
-            return {
-                "statusCode": 400,
-                "headers": {"Content-Type": "application/json"},
-                "body": json.dumps({"error": "Missing 'question' in request body."}),
-            }
+        if not question or (isinstance(question, str) and not question.strip()):
+            raise BadRequest("Missing 'question' in request body.")
+        if not isinstance(question, str):
+            raise BadRequest("'question' must be text.")
+        # JSON can carry half of a surrogate pair, which no tokenizer accepts
+        if any("\ud800" <= char <= "\udfff" for char in question):
+            raise BadRequest("'question' must be valid Unicode text.")
 
-        question_str = str(question).strip()
+        question_str = question.strip()
         if len(question_str) > MAX_QUESTION_LENGTH:
             return {
                 "statusCode": 400,
@@ -210,6 +210,8 @@ def handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
                 "answer": response.answer,
                 "confidence": response.confidence,
                 "citations": [c.model_dump() for c in response.citations],
+                # Closest runbooks on a refusal. They may not answer the question.
+                "related": [c.model_dump() for c in getattr(response, "related", None) or []],
                 "metrics": {
                     "latency_ms": response.latency_ms,
                     "retrieval_latency_ms": response.retrieval_latency_ms,
@@ -221,6 +223,12 @@ def handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
             }),
         }
 
+    except BadRequest as e:
+        return {
+            "statusCode": 400,
+            "headers": {"Content-Type": "application/json"},
+            "body": json.dumps({"error": str(e)}),
+        }
     except Exception as e:
         request_id = str(uuid.uuid4())[:8]
         logger.error(f"Ask handler failed [request_id={request_id}]: {e}", exc_info=True)

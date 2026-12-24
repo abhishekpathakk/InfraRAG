@@ -9,22 +9,16 @@ from scripts.generate_stakeholder_report import (
     build_stakeholder_digest,
     dispatch_via_ses,
     parse_trivy_report,
+    check_sbom_status,
+    load_retrieval_metrics,
+    parse_coverage_xml,
     render_html_email,
     render_plain_text,
 )
 
 
 def test_build_stakeholder_digest_pass():
-    retrieval = {
-        "status": "PASS",
-        "top1_pct": 68.0,
-        "top1_ci": [54.0, 79.3],
-        "top5_pct": 84.0,
-        "mrr": 0.75,
-        "refusal_pct": 100.0,
-        "refusal_count": "15/15",
-        "avg_latency_ms": 5.2,
-    }
+    retrieval = {"status": "PASS", "correct_pct": 80.0, "correct_ci": [70.0, 87.0], "refusal_pct": 95.0, "refusal_ci": [84.0, 99.0], "p95_latency_ms": 600.0}
     coverage = {"coverage_pct": 88.5, "status": "PASS"}
     security = {
         "status": "PASS",
@@ -47,12 +41,11 @@ def test_build_stakeholder_digest_pass():
 
     assert digest["overall_status"] == "PASS"
     assert "ALL SYSTEMS PASS" in digest["overall_badge"]
-    assert len(digest["scorecard"]) == 8
-    assert any("Retrieval Top-1" in row["category"] for row in digest["scorecard"])
+    assert all(row["verdict"] == "PASS" for row in digest["scorecard"])
 
 
 def test_build_stakeholder_digest_attention_on_medium_cve():
-    retrieval = {"status": "PASS", "top1_pct": 68.0, "refusal_pct": 100.0}
+    retrieval = {"status": "PASS", "correct_pct": 80.0, "correct_ci": [70.0, 87.0], "refusal_pct": 95.0, "refusal_ci": [84.0, 99.0], "p95_latency_ms": 600.0}
     coverage = {"coverage_pct": 85.0, "status": "PASS"}
     security = {
         "status": "ATTENTION",
@@ -86,7 +79,7 @@ def test_build_stakeholder_digest_attention_on_medium_cve():
 
 
 def test_build_stakeholder_digest_failing_on_critical_cve():
-    retrieval = {"status": "PASS", "top1_pct": 68.0, "refusal_pct": 100.0}
+    retrieval = {"status": "PASS", "correct_pct": 80.0, "correct_ci": [70.0, 87.0], "refusal_pct": 95.0, "refusal_ci": [84.0, 99.0], "p95_latency_ms": 600.0}
     coverage = {"coverage_pct": 85.0, "status": "PASS"}
     security = {
         "status": "FAILING",
@@ -135,7 +128,7 @@ def test_render_templates():
 
 def test_parse_trivy_report_empty(tmp_path: Path):
     res = parse_trivy_report(None)
-    assert res["status"] == "PASS"
+    assert res["status"] == "NOT RUN"
     assert res["critical_count"] == 0
 
     dummy_trivy = tmp_path / "trivy.json"
@@ -160,3 +153,34 @@ def test_dispatch_via_ses_mock():
 
         assert success is True
         mock_ses.send_email.assert_called_once()
+
+
+def test_missing_inputs_are_never_reported_as_passing(tmp_path: Path):
+    missing = tmp_path / "missing"
+    digest = build_stakeholder_digest(
+        commit_sha="abc",
+        retrieval=load_retrieval_metrics(missing),
+        coverage=parse_coverage_xml(missing),
+        security=parse_trivy_report(None),
+        sbom=check_sbom_status(None),
+    )
+    assert {row["verdict"] for row in digest["scorecard"]} == {"NOT RUN"}
+    assert digest["overall_status"] == "ATTENTION"
+
+
+def test_trivy_secrets_are_counted(tmp_path: Path):
+    report = tmp_path / "trivy.json"
+    report.write_text('{"Results": [{"Secrets": [{"RuleID": "aws-access-key-id"}]}]}')
+    assert parse_trivy_report(report)["status"] == "FAILING"
+
+
+def test_html_email_escapes_scanner_text():
+    digest = build_stakeholder_digest(
+        commit_sha="abc",
+        retrieval={"status": "NOT RUN"},
+        coverage={"status": "NOT RUN"},
+        security={"status": "ATTENTION", "medium_count": 1, "advisories": [{"id": "CVE-1", "title": "<img src=x>"}]},
+        sbom={"status": "NOT RUN"},
+    )
+    html = render_html_email(digest)
+    assert "<img" not in html and "&lt;img src=x&gt;" in html

@@ -97,7 +97,7 @@ echo "📂 Extracting GitLab production incident runbooks..."
 if [ -d "${GITLAB_TMP}/docs" ]; then
   find "${GITLAB_TMP}/docs" -type f -name "*.md" -maxdepth 3 -exec cp {} "${PUBLIC_DIR}/gitlab/" \; 2>/dev/null || true
   # Neutralize dummy sample webhook URLs that trigger GitHub Push Protection
-  find "${PUBLIC_DIR}/gitlab" -type f -name "*.md" -exec sed -i '' 's|https://hooks.slack.com/services/|https://hooks.slack.example.com/services/|g' {} + 2>/dev/null || true
+  find "${PUBLIC_DIR}/gitlab" -type f -name "*.md" -exec perl -pi -e 's|https://hooks\.slack\.com/services/|https://hooks.slack.example.com/services/|g' {} +
 fi
 
 # ------------------------------------------------------------------------------

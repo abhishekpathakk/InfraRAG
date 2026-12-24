@@ -1,7 +1,7 @@
 # Kubernetes Runbook: NodeDiskPressure & Eviction Triage
 
 ## Overview & Symptoms
-`NodeDiskPressure` occurs when the Kubelet detects that available disk space or inodes on the root filesystem (or the image filesystem) falls below configured eviction thresholds (default: available disk < 15% or free inodes < 5%). When triggered:
+`NodeDiskPressure` occurs when the Kubelet detects that available disk space or inodes on the root filesystem (or the image filesystem) falls below configured eviction thresholds (default: available disk < 15% or free inodes < 5%). The 15% is for the image filesystem (`imagefs`). For the root filesystem (`nodefs`) the default is 10%. When triggered:
 1. The node status updates to `DiskPressure=True`.
 2. The Kubelet immediately refuses to schedule new pods on the affected node.
 3. The Kubelet begins evicting active non-critical (BestEffort, then Burstable) pods to prevent kernel panic.

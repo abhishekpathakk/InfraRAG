@@ -13,6 +13,7 @@ import time
 from abc import ABC, abstractmethod
 from typing import Any
 
+from src.chunker import split_blocks
 from src.config import settings
 from src.models import Citation, DocumentChunk
 
@@ -20,6 +21,8 @@ import re
 import uuid
 
 logger = logging.getLogger(__name__)
+
+REFUSAL = "I don't know based on the provided runbooks."
 
 SYSTEM_PROMPT = """You are InfraRAG, an autonomous DevOps and SRE incident response assistant.
 Your job is to answer questions about infrastructure runbooks, Kubernetes, Istio, Docker, and cloud incidents.
@@ -128,78 +131,123 @@ class BaseLLMProvider(ABC):
         pass
 
 
-class MockLLMProvider(BaseLLMProvider):
-    """
-    Offline extractive mock LLM generator.
-    Extracts relevant facts directly from retrieved context chunks using query term overlap
-    with verifiable source citations. Does NOT use hardcoded question/answer rules.
+STOPWORDS = frozenset(
+    "a an and are as at be been by can do does during for from had has have how i in is it its me my of on "
+    "or our should that the their them these they this those to was we were what when which who why with you your".split()
+)
+# Quoted text shared by all passages. Each still gets one whole unit, so commands are never cut
+ANSWER_CHAR_BUDGET = 2000
+OMITTED = "[...]"
+# The reranker's even odds: below this a passage is more likely irrelevant. The best one is always kept.
+MIN_PASSAGE_SCORE = 0.5
+# Istio pages fence their code with shortcodes instead of backticks
+SHORTCODE_FENCE = re.compile(r"\{\{<\s*(/?)\s*(?:text|highlight)\b")
+
+
+# The reranker does not know this abbreviation, and scores the right passage near 0 when a question uses it
+K8S = re.compile(r"\bk8s\b", re.IGNORECASE)
+
+
+def spell_out(text: str) -> str:
+    return K8S.sub("kubernetes", text)
+
+
+def content_words(text: str) -> set[str]:
+    return set(re.findall(r"\w+", spell_out(text).lower())) - STOPWORDS
+
+
+def split_breadcrumb(content: str) -> tuple[str, str]:
+    """Separates the chunker's `[Title > Section]` first line from the passage."""
+    first, _, rest = content.partition("\n")
+    if rest and first.startswith("[") and first.endswith("]"):
+        return re.sub(r"\s*\{#[^}]*\}", "", first[1:-1]), rest
+    return "", content
+
+
+def text_lines(text: str) -> set[str]:
+    return {" ".join(line.split()) for line in text.splitlines() if line.strip()}
+
+
+def quotable_units(text: str) -> list[str]:
+    """Groups blocks that must be quoted together: shortcode-fenced code, and a "Run this:" line with its command."""
+    units: list[str] = []
+    in_code = joined = False
+    for block in split_blocks(text):
+        if units and (in_code or joined):
+            units[-1] += f"\n\n{block}"
+        else:
+            units.append(block)
+        fences = SHORTCODE_FENCE.findall(block)
+        if fences:
+            in_code = fences[-1] == ""
+        joined = block.rstrip(" *_").endswith(":")
+    return units
+
+
+def is_topic(query: str) -> bool:
+    """True when a query is one bare word, such as `k8s`, which does not say what the reader wants to know."""
+    return len(content_words(query)) < 2
+
+
+class ExtractiveProvider(BaseLLMProvider):
+    """Offline mode: quotes the best passages verbatim. No language model is involved.
+
+    Quoting keeps commands and YAML exactly as written in the runbook.
     """
 
     def generate(
         self, query: str, chunks: list[tuple[DocumentChunk, float]]
     ) -> tuple[str, list[Citation], int, int, float]:
         start = time.perf_counter()
-
-        # If no chunks or below threshold, refuse
-        if not chunks or (chunks and chunks[0][1] < settings.MIN_RELEVANCE_THRESHOLD):
-            latency = (time.perf_counter() - start) * 1000.0
-            return "I don't know based on the provided runbooks.", [], 50, 10, latency
-
-        top_chunk, top_score = chunks[0]
-        stopwords = {
-            "what", "is", "the", "in", "to", "how", "a", "an", "and", "or", "of", "for",
-            "do", "does", "during", "which", "who", "why", "when", "can", "should", "be",
-            "i", "are", "me", "my", "we", "our", "you", "your", "it", "its", "they", "them",
-            "their", "this", "that", "these", "those", "with", "from", "at", "by", "on", "as",
-            "was", "were", "had", "has", "have", "been",
-        }
-        q_words = set(re.findall(r"\w+", query.lower())) - stopwords
-
-        min_overlap = 3 if len(q_words) >= 6 else (2 if len(q_words) >= 4 else 1)
-
-        # Rank candidate sentences/code lines across retrieved chunks
-        # Split on newlines or sentence boundaries (avoiding decimals like 75.0 or hostnames like istio.io)
-        candidate_snippets = []
-        for c, score in chunks:
-            pieces = re.split(r"\n+|(?<=[a-zA-Z0-9])\.\s+", c.content)
-            for p in pieces:
-                clean = p.strip().lstrip("#-*> `").rstrip("`").strip()
-                if not clean:
-                    continue
-                # Keep short shell commands (e.g., docker ps, kubectl top) while dropping noise
-                if len(clean) < 8 and not any(kw in clean.lower() for kw in ["ps", "top", "run", "log", "cat", "get"]):
-                    continue
-                words = set(re.findall(r"\w+", clean.lower()))
-                overlap = len(q_words & words)
-                if overlap >= min_overlap:
-                    candidate_snippets.append((overlap, clean, c))
-
-
-        candidate_snippets.sort(key=lambda x: x[0], reverse=True)
-
-        if candidate_snippets:
-            top_lines: list[str] = []
-            seen = set()
-            for ov, s, c in candidate_snippets:
-                if s not in seen and len(top_lines) < 3:
-                    seen.add(s)
-                    top_lines.append(f"{s} [{c.source_file}#{c.chunk_id}]")
-            answer = " ".join(top_lines)
-        else:
-            # If retrieved chunks have no query overlap, the information is absent -> refusal fallback
-            return "I don't know based on the provided runbooks.", [], 50, 10, (time.perf_counter() - start) * 1000.0
-
+        answer = "\n\n".join(self._passages(content_words(query), chunks)) or REFUSAL
         latency = (time.perf_counter() - start) * 1000.0
-        input_tokens = sum(c.token_count for c, _ in chunks) + 80
-        output_tokens = len(answer.split())
-        citations = parse_citations_from_answer(answer, chunks)
+        # No model runs, so no tokens are consumed
+        return answer, parse_citations_from_answer(answer, chunks), 0, 0, latency
 
-        # Non-refusal answers without valid citations are treated as ungrounded
-        if not citations and "I don't know based on the provided runbooks" not in answer:
-            answer = "I don't know based on the provided runbooks."
+    def _passages(self, words: set[str], chunks: list[tuple[DocumentChunk, float]]) -> list[str]:
+        """Quotes passages best first. They share one length budget, so the best is trimmed last."""
+        relevant = [(c, score) for c, score in chunks if words & content_words(c.content)]
+        best_score = max((score for _, score in relevant), default=0.0)
+        cutoff = min(best_score, MIN_PASSAGE_SCORE)
 
-        return answer, citations, input_tokens, output_tokens, latency
+        passages: list[str] = []
+        shown: set[str] = set()
+        budget = ANSWER_CHAR_BUDGET
+        for chunk, score in sorted(relevant, key=lambda pair: pair[1], reverse=True):
+            heading, body = split_breadcrumb(chunk.content)
+            # Only line-for-line repeats are dropped: `/var/log/x` and `/host/var/log/x` are different answers
+            if score < cutoff or text_lines(body) <= shown:
+                continue
+            excerpt = self._excerpt(body, words, budget)
+            budget -= len(excerpt)
+            shown |= text_lines(excerpt)
+            citation = f"[{chunk.source_file}#{chunk.chunk_id}]"
+            passages.append(f"**{heading or chunk.section_title}**\n\n{excerpt}\n{citation}")
+        return passages
 
+    @staticmethod
+    def _excerpt(body: str, words: set[str], budget: int) -> str:
+        """Returns whole consecutive units around the best match. OMITTED marks text left out."""
+        units = quotable_units(body)
+        if not units:
+            return body
+        best = max(range(len(units)), key=lambda i: len(words & content_words(units[i])))
+        first, last = best, best
+        size = len(units[best])
+        # Grow forwards first: the fix usually follows the sentence that names the problem
+        while last + 1 < len(units) and size + len(units[last + 1]) <= budget:
+            last += 1
+            size += len(units[last])
+        while first > 0 and size + len(units[first - 1]) <= budget:
+            first -= 1
+            size += len(units[first])
+        before = [OMITTED] if first > 0 else []
+        after = [OMITTED] if last + 1 < len(units) else []
+        return "\n\n".join([*before, *units[first : last + 1], *after])
+
+
+# Earlier name, still imported by scripts and tests
+MockLLMProvider = ExtractiveProvider
 
 
 class BedrockLLMProvider(BaseLLMProvider):
@@ -269,7 +317,7 @@ class BedrockLLMProvider(BaseLLMProvider):
 def get_llm_provider() -> BaseLLMProvider:
     """Factory returns Mock or Bedrock LLM provider based on config."""
     if settings.USE_MOCK_BEDROCK:
-        return MockLLMProvider()
+        return ExtractiveProvider()
     return BedrockLLMProvider(
         region_name=settings.AWS_REGION,
         model_id=settings.BEDROCK_LLM_MODEL_ID,

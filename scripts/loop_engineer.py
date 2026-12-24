@@ -46,7 +46,7 @@ def check_free_tier_status():
     print("• S3 Free Tier: 5GB storage, 20,000 GET requests")
     print("• Lambda Free Tier: 1,000,000 requests / month")
     print("• API Gateway Free Tier: 1,000,000 requests / month")
-    print("✅ Cost safety guardrails verified: zero unexpected spend.")
+    print("These are reference limits. AWS was not contacted, so actual spend was not checked.")
 
 
 def main():
@@ -104,11 +104,13 @@ def main():
 
     # Run evaluation benchmark if requested
     eval_ok = True
-    eval_script = ROOT_DIR / "evaluation" / "evaluate.py"
+    eval_script = ROOT_DIR / "evaluation" / "benchmark.py"
     sync_script = ROOT_DIR / "scripts" / "sync_readme_metrics.py"
-    if eval_script.exists():
+    if args.dry_run:
+        print("Dry run: skipping the benchmark, which has its own CI job.")
+    elif eval_script.exists():
         try:
-            eval_ok = run_cmd([python_cmd, str(eval_script)], "Evaluation Benchmark (Hit-rate & Faithfulness)")
+            eval_ok = run_cmd([python_cmd, str(eval_script), "--split", "test", "--check"], "RAG Benchmark Gate")
             if eval_ok and sync_script.exists():
                 run_cmd([python_cmd, str(sync_script)], "Sync README Benchmark Tables")
         except Exception as e:
