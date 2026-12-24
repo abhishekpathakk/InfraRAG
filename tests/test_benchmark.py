@@ -72,6 +72,14 @@ def test_scores_what_the_user_sees_apart_from_what_is_cited():
     assert list(result)[0] == "evidence_in_answer"
 
 
+def test_evidence_that_spans_lines_can_be_scored_correct():
+    items = [{"id": "q", "query": "q", "answerable": True, "evidence": "restart\n  the widget"}]
+    report = benchmark.run(FakeChain({"q": response("Restart the thing: restart the\nwidget.", ["right"], ["right"])}), items)
+    assert report["end_to_end"]["evidence_in_answer"]["n"] == "1/1"
+    assert report["end_to_end"]["correct"]["n"] == "1/1"
+    assert report["retrieval"]["recall@3"]["n"] == "1/1"
+
+
 def test_reports_results_by_confidence_band():
     report = score(
         {

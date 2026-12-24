@@ -57,22 +57,22 @@ is held to it too. `scripts/sync_readme_metrics.py` writes this section from the
 
 | Area | Metric | Target | Result | 95% interval | Verdict |
 |---|---|---|---|---|---|
-| Answers | **Answer text shows the evidence** | at least 75% | 56.5% (70/124) | 47.7% to 64.9% | **missed** |
-| Answers | Cites a passage holding the evidence ("correct") | at least 75% | 57.3% (71/124) | 48.5% to 65.6% | **missed** |
-| Answers | Precision when answering | at least 90% | 67.6% (71/105) | 58.2% to 75.8% | **missed** |
+| Answers | **Answer text shows the evidence** | at least 75% | 64.5% (80/124) | 55.8% to 72.4% | **missed** |
+| Answers | Cites a passage holding the evidence ("correct") | at least 75% | 66.1% (82/124) | 57.4% to 73.9% | **missed** |
+| Answers | Precision when answering | at least 90% | 78.1% (82/105) | 69.3% to 84.9% | **missed** |
 | Refusal | Negative rejection | at least 90% | 91.1% (41/45) | 79.3% to 96.5% | met |
-| Overall | Truthfulness | at least 0.70 | 0.438 | - | **missed** |
-| Retrieval | Recall@5 | at least 85% | 75.0% (93/124) | 66.7% to 81.8% | **missed** |
-| Retrieval | nDCG@10 | at least 0.75 | 0.685 | - | **missed** |
+| Overall | Truthfulness | at least 0.70 | 0.568 | - | **missed** |
+| Retrieval | Recall@5 | at least 85% | 86.3% (107/124) | 79.1% to 91.3% | met |
+| Retrieval | nDCG@10 | at least 0.75 | 0.783 | - | met |
 | Speed | p95 latency on a laptop | under 1000 ms | 332 ms | - | met |
 
 | Confidence | Questions | Answered | Answer text shows the evidence | Cites the right passage |
 |---|---|---|---|---|
-| high | 77 | 77 | 51/77 | 52/77 |
-| medium | 32 | 32 | 19/32 | 19/32 |
+| high | 77 | 77 | 60/77 | 61/77 |
+| medium | 32 | 32 | 20/32 | 21/32 |
 | low | 60 | 0 | 0/0 | 0/0 |
 
-Wrongly refused questions whose evidence was among the related passages: 11/19. Rightly refused questions that still showed related passages: 21/41.
+Wrongly refused questions whose evidence was among the related passages: 13/19. Rightly refused questions that still showed related passages: 21/41.
 
 ### `bench_blind.json`
 
@@ -136,5 +136,5 @@ Both cutoffs apply to the reranker score of the best passage and were chosen on 
 - A question with a word that no runbook uses must score at least 0.95 to be answered.
 - "High" confidence means at least 0.95 and no such word. Other answers are "medium".
 
-On the dev set "high" was right 21 times in 22. On the later blind sets it was right 33 times in 47 and 52 times in 77, so
+On the dev set "high" was right 21 times in 22. On the later blind sets it was right 33 times in 47 and 61 times in 77, so
 the label separates better answers from worse ones but is not a guarantee.

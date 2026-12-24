@@ -6,55 +6,55 @@
   "generator": "extractive (no LLM)",
   "retrieval": {
     "recall@1": {
-      "pct": 55.6,
-      "n": "69/124",
+      "pct": 63.7,
+      "n": "79/124",
       "ci95": [
-        46.9,
-        64.1
+        55.0,
+        71.6
       ]
     },
     "recall@3": {
-      "pct": 71.0,
-      "n": "88/124",
+      "pct": 82.3,
+      "n": "102/124",
       "ci95": [
-        62.4,
-        78.2
+        74.6,
+        88.0
       ]
     },
     "recall@5": {
-      "pct": 74.2,
-      "n": "92/124",
+      "pct": 85.5,
+      "n": "106/124",
       "ci95": [
-        65.8,
-        81.1
+        78.2,
+        90.6
       ]
     },
     "recall@10": {
-      "pct": 75.8,
-      "n": "94/124",
+      "pct": 88.7,
+      "n": "110/124",
       "ci95": [
-        67.6,
-        82.5
+        81.9,
+        93.2
       ]
     },
-    "mrr@10": 0.63,
-    "ndcg@10": 0.661
+    "mrr@10": 0.724,
+    "ndcg@10": 0.764
   },
   "end_to_end": {
     "evidence_in_answer": {
-      "pct": 36.3,
-      "n": "45/124",
+      "pct": 41.9,
+      "n": "52/124",
       "ci95": [
-        28.4,
-        45.0
+        33.6,
+        50.7
       ]
     },
     "correct": {
-      "pct": 59.7,
-      "n": "74/124",
+      "pct": 68.5,
+      "n": "85/124",
       "ci95": [
-        50.9,
-        67.9
+        59.9,
+        76.1
       ]
     },
     "false_refusal": {
@@ -66,11 +66,11 @@
       ]
     },
     "precision_when_answering": {
-      "pct": 65.5,
-      "n": "74/113",
+      "pct": 75.2,
+      "n": "85/113",
       "ci95": [
-        56.3,
-        73.6
+        66.5,
+        82.3
       ]
     },
     "negative_rejection": {
@@ -81,26 +81,26 @@
         65.0
       ]
     },
-    "truthfulness": 0.213
+    "truthfulness": 0.343
   },
   "by_confidence": {
     "high": {
       "questions": 169,
       "answered": 135,
       "evidence_in_answer": {
-        "pct": 33.3,
-        "n": "45/135",
+        "pct": 38.5,
+        "n": "52/135",
         "ci95": [
-          25.9,
-          41.6
+          30.7,
+          46.9
         ]
       },
       "cited_right_passage": {
-        "pct": 54.8,
-        "n": "74/135",
+        "pct": 63.0,
+        "n": "85/135",
         "ci95": [
-          46.4,
-          63.0
+          54.6,
+          70.6
         ]
       }
     },
@@ -301,9 +301,9 @@
       "id": "bench-blind-v3-013",
       "query": "cosign verify on pilot 1.31.1 fails with the old key, which public key signs newer istio images",
       "answerable": true,
-      "rank": null,
+      "rank": 1,
       "refused": false,
-      "grade": -1,
+      "grade": 1,
       "in_answer": false,
       "confidence": "high",
       "related": 0,
@@ -373,10 +373,10 @@
       "id": "bench-blind-v3-023",
       "query": "the istio-validator validatingwebhookconfiguration is missing completely, which install option controls it",
       "answerable": true,
-      "rank": null,
+      "rank": 1,
       "refused": false,
-      "grade": -1,
-      "in_answer": false,
+      "grade": 1,
+      "in_answer": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -433,10 +433,10 @@
       "id": "bench-blind-v3-028",
       "query": "rotating a postgres password right now, not scheduled. which change label goes on the issue so deploys are blocked",
       "answerable": true,
-      "rank": null,
+      "rank": 1,
       "refused": false,
-      "grade": -1,
-      "in_answer": false,
+      "grade": 1,
+      "in_answer": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -445,7 +445,7 @@
       "id": "bench-blind-v3-029",
       "query": "one web pod throws all the 500s, why shouldnt I just delete it",
       "answerable": true,
-      "rank": null,
+      "rank": 10,
       "refused": false,
       "grade": -1,
       "in_answer": false,
@@ -709,10 +709,10 @@
       "id": "bench-blind-v3-055",
       "query": "If a pod has restartPolicy Always, what policy applies when one of its init containers fails?",
       "answerable": true,
-      "rank": null,
+      "rank": 3,
       "refused": false,
-      "grade": -1,
-      "in_answer": false,
+      "grade": 1,
+      "in_answer": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -949,7 +949,7 @@
       "id": "bench-blind-v3-078",
       "query": "app in the mesh calls a hostname that doesnt resolve, there is a ServiceEntry but envoy never logs anything. why",
       "answerable": true,
-      "rank": null,
+      "rank": 1,
       "refused": true,
       "grade": 0,
       "in_answer": false,
@@ -1273,7 +1273,7 @@
       "id": "bench-blind-v3-110",
       "query": "what log level do istio components use out of the box",
       "answerable": true,
-      "rank": null,
+      "rank": 2,
       "refused": true,
       "grade": 0,
       "in_answer": false,
@@ -1429,10 +1429,10 @@
       "id": "bench-blind-v3-125",
       "query": "vault-raft-snapshot cronjob shows suspend true, how do i turn it back on",
       "answerable": true,
-      "rank": null,
+      "rank": 3,
       "refused": false,
-      "grade": -1,
-      "in_answer": false,
+      "grade": 1,
+      "in_answer": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1525,9 +1525,9 @@
       "id": "bench-blind-v3-134",
       "query": "what replaces the EnvoyFilter we use to set xff_num_trusted_hops on the ingress gateway?",
       "answerable": true,
-      "rank": null,
+      "rank": 1,
       "refused": false,
-      "grade": -1,
+      "grade": 1,
       "in_answer": false,
       "confidence": "high",
       "related": 0,
@@ -1549,7 +1549,7 @@
       "id": "bench-blind-v3-136",
       "query": "audit log mode blocking vs blocking-strict, whats the actual difference",
       "answerable": true,
-      "rank": null,
+      "rank": 1,
       "refused": true,
       "grade": 0,
       "in_answer": false,
@@ -1633,10 +1633,10 @@
       "id": "bench-blind-v3-145",
       "query": "does the kubelet check the certificate when a probe uses scheme HTTPS? ours is self signed",
       "answerable": true,
-      "rank": null,
+      "rank": 1,
       "refused": false,
-      "grade": -1,
-      "in_answer": false,
+      "grade": 1,
+      "in_answer": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1681,7 +1681,7 @@
       "id": "bench-blind-v3-149",
       "query": "Will a Job hang forever if I put a log shipper as a restartable init container next to the main one?",
       "answerable": true,
-      "rank": null,
+      "rank": 7,
       "refused": false,
       "grade": -1,
       "in_answer": false,
@@ -1777,9 +1777,9 @@
       "id": "bench-blind-v3-157",
       "query": "in multicluster what lets a primary istiod read endpoints from the other clusters api server",
       "answerable": true,
-      "rank": null,
+      "rank": 1,
       "refused": false,
-      "grade": -1,
+      "grade": 1,
       "in_answer": false,
       "confidence": "high",
       "related": 0,
@@ -1849,9 +1849,9 @@
       "id": "bench-blind-v3-163",
       "query": "cloudflare page rules come out in the wrong order after terraform apply even though priority is set",
       "answerable": true,
-      "rank": null,
+      "rank": 1,
       "refused": false,
-      "grade": -1,
+      "grade": 1,
       "in_answer": false,
       "confidence": "high",
       "related": 0,
@@ -1921,10 +1921,10 @@
       "id": "bench-blind-v3-172",
       "query": "ZoektSearchApdexBurn is firing but the ZoektService SLO alert is quiet. where is the slowness?",
       "answerable": true,
-      "rank": null,
+      "rank": 1,
       "refused": false,
-      "grade": -1,
-      "in_answer": false,
+      "grade": 1,
+      "in_answer": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -2161,10 +2161,10 @@
       "id": "bench-blind-v3-196",
       "query": "need to set a custom pod condition by hand to test a readiness gate, does kubectl patch support that",
       "answerable": true,
-      "rank": null,
+      "rank": 3,
       "refused": false,
-      "grade": -1,
-      "in_answer": false,
+      "grade": 1,
+      "in_answer": true,
       "confidence": "high",
       "related": 0,
       "in_related": false

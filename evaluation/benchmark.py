@@ -118,6 +118,9 @@ def run(chain: Any, items: list[dict[str, Any]]) -> dict[str, Any]:
     contents = {(c.path, c.chunk_id): c.content for c in getattr(store, "chunks", [])}
     supports_related = False
     for item in items:
+        if item["answerable"]:
+            # Chunks are compared with whitespace collapsed, so evidence that spans lines must be too
+            item = {**item, "evidence": normalize(item["evidence"])}
         started = time.perf_counter()
         response = chain.answer_question(item["query"])
         latencies.append((time.perf_counter() - started) * 1000)

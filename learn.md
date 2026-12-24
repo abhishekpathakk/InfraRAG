@@ -1842,7 +1842,15 @@ GitHub Actions CI Run [40473494328](https://github.com/abhishekpathakk/InfraRAG/
 ### Result: the fix section did not ship
 
 - **Practice (185 answerable, already seen):** 5 more correct answers, all from the second blind set, whose author had been asked to favour questions about fixes.
-- **Third blind set (124 answerable):** added to 22 answers, helped 0. 70 of 124 answers show the evidence either way. The code was removed.
+- **Third blind set (124 answerable):** added to 22 answers, helped 0. 80 of 124 answers show the evidence either way. The code was removed.
 - **Lesson:** the way one question set was written looked like a weakness of the pipeline. *Analogy:* training for one examiner's favourite topic.
 - **Also tested on practice data and not shipped:** 20 candidates, neighbouring sections in the ranking (no gain), blending search rank with the reranker (about one question). The unknown-word rule was kept, because it raised truthfulness on both halves.
-- **Current pipeline on the third set:** 71/124 correct, 41/45 correct refusals, truthfulness 0.438.
+- **Current pipeline on the third set:** 82/124 correct, 41/45 correct refusals, truthfulness 0.568 (corrected, see below).
+
+### Correction: the third blind set was first scored too low
+
+- **Issue:** the scorer collapsed whitespace in the runbook text but not in the expected evidence, so 20 of 124 questions whose evidence spans lines could never be marked correct. Other sets had no such evidence.
+- **Found by:** comparing recall with a separate script, which gave 114/124 where the report said 97/124.
+- **Fix:** the scorer normalises both sides, with a regression test. The pipeline did not change, and both versions gave the same answers as before. Latency figures are from the first run, because the second shared the laptop with other work.
+- **Correct answers after the fix:** 71 to 82 of 124 for the current pipeline, 74 to 85 for the original. Truthfulness 0.438 to 0.568, and 0.213 to 0.343.
+- **Lesson:** check the ruler before blaming the thing it measures.
