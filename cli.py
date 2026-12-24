@@ -17,8 +17,34 @@ from rich.table import Table
 
 from src.chain import RAGChain, create_chain
 from src.config import settings
+from src.models import Citation
 
 console = Console()
+
+# confidence -> (panel title, colour)
+CONFIDENCE_STYLES = {
+    "high": ("Answer (Confidence: HIGH)", "green"),
+    "medium": ("Answer (Confidence: MEDIUM, check the cited passages)", "yellow"),
+    "low": ("No answer found (Confidence: LOW)", "red"),
+}
+
+
+def citation_table(title: str, citations: list[Citation]) -> Table:
+    table = Table(title=title, show_header=True, header_style="bold magenta")
+    table.add_column("Source", style="cyan")
+    table.add_column("Type", style="bold yellow")
+    table.add_column("File / Section", style="white")
+    table.add_column("Chunk ID", style="dim")
+    table.add_column("Score", justify="right", style="green")
+    for cit in citations:
+        table.add_row(
+            escape(cit.source),
+            escape(cit.type),
+            escape(f"{cit.source_file}\n{cit.section_title}"),
+            escape(cit.chunk_id),
+            f"{cit.relevance_score:.4f}",
+        )
+    return table
 
 
 def get_index_dir() -> Path:
@@ -64,32 +90,21 @@ def do_ask(question: str, type_filter: str | None = None):
         response = chain.answer_question(question, type_filter=type_filter)
 
     # Render Answer Panel
+    title, colour = CONFIDENCE_STYLES.get(response.confidence, CONFIDENCE_STYLES["low"])
     console.print(
         Panel(
             escape(response.answer),  # citations look like [file#chunk], which Rich treats as markup
-            title=f"[bold green]Answer (Confidence: {response.confidence.upper()})[/bold green]",
-            border_style="green" if response.confidence == "high" else "yellow",
+            title=f"[bold {colour}]{title}[/bold {colour}]",
+            border_style=colour,
         )
     )
 
     # Render Citations Table
     if response.citations:
-        cit_table = Table(title="Source Citations", show_header=True, header_style="bold magenta")
-        cit_table.add_column("Source", style="cyan")
-        cit_table.add_column("Type", style="bold yellow")
-        cit_table.add_column("File / Section", style="white")
-        cit_table.add_column("Chunk ID", style="dim")
-        cit_table.add_column("Score", justify="right", style="green")
-
-        for cit in response.citations:
-            cit_table.add_row(
-                cit.source,
-                cit.type,
-                escape(f"{cit.source_file}\n{cit.section_title}"),
-                escape(cit.chunk_id),
-                f"{cit.relevance_score:.4f}",
-            )
-        console.print(cit_table)
+        console.print(citation_table("Source Citations", response.citations))
+    related = getattr(response, "related", None) or []
+    if related:
+        console.print(citation_table("Closest runbooks (may not answer your question)", related))
 
     # Render Metrics Table
     metrics_table = Table(title="Execution & Cost Metrics", show_header=True, header_style="bold yellow")

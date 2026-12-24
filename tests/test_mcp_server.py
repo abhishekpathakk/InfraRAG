@@ -2,6 +2,7 @@
 
 import io
 import json
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
@@ -10,7 +11,7 @@ from src.chain import RAGChain
 from src.embeddings import MockEmbeddingProvider
 from src.generator import MockLLMProvider
 from src.mcp_server import handle_jsonrpc_message, search_runbooks
-from src.models import DocumentChunk
+from src.models import Citation, DocumentChunk
 from src.vector_store import InMemoryVectorStore
 
 
@@ -156,4 +157,38 @@ def test_mcp_unreachable_remote_is_reported_as_a_tool_error(monkeypatch):
     monkeypatch.setenv("INFRARAG_API_URL", "https://example.invalid")
     request = {"id": 3, "method": "tools/call", "params": {"name": "search_runbooks", "arguments": {"question": "q"}}}
     with patch("urllib.request.urlopen", side_effect=urllib.error.URLError("down")):
+        assert handle_jsonrpc_message(request)["result"]["isError"] is True
+
+
+def _remote_reply(payload):
+    reply = io.BytesIO(json.dumps(payload).encode("utf-8"))
+    return patch("urllib.request.urlopen", return_value=reply)
+
+
+def test_related_runbooks_are_labelled_as_not_an_answer(monkeypatch):
+    monkeypatch.delenv("INFRARAG_API_URL", raising=False)
+    chain = _build_test_chain()
+    refusal = chain.answer_question("How do I bake a chocolate cake?")
+    passage = Citation(source_file="nginx_504.md", section_title="Gateway Timeout", chunk_id="pub-c1")
+    stub = SimpleNamespace(**{**refusal.model_dump(), "related": [passage]})
+    with patch.object(chain, "answer_question", return_value=stub):
+        local = search_runbooks("q", chain=chain)
+
+    monkeypatch.setenv("INFRARAG_API_URL", "https://example.invalid")
+    with _remote_reply({"answer": "no", "citations": [], "related": [passage.model_dump()]}):
+        remote = search_runbooks("q")
+    for result in (local, remote):
+        assert result["citations"] == []
+        assert result["related"][0]["chunk_id"] == "pub-c1"
+        assert result["related_note"] == "Closest runbooks (may not answer your question)"
+
+    with _remote_reply({"answer": "yes"}):  # an API deployed before the field existed
+        older = search_runbooks("q")
+    assert older["related"] == [] and "related_note" not in older
+
+
+def test_mcp_remote_reply_that_is_not_an_object_is_a_tool_error(monkeypatch):
+    monkeypatch.setenv("INFRARAG_API_URL", "https://example.invalid")
+    request = {"id": 4, "method": "tools/call", "params": {"name": "search_runbooks", "arguments": {"question": "q"}}}
+    with _remote_reply([1, 2]):
         assert handle_jsonrpc_message(request)["result"]["isError"] is True

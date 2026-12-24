@@ -4,6 +4,7 @@ InfraRAG Streamlit Web UI.
 A modern, low-overhead SRE & DevOps runbook assistant interface.
 """
 
+import re
 import sys
 from pathlib import Path
 
@@ -14,6 +15,7 @@ sys.path.insert(0, str(ROOT_DIR))
 import streamlit as st  # noqa: E402
 from src.chain import RAGChain, create_chain  # noqa: E402
 from src.config import settings  # noqa: E402
+from src.models import Citation  # noqa: E402
 
 # Page configuration
 st.set_page_config(
@@ -61,6 +63,19 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+
+
+def plain(text: str) -> str:
+    """Escape Markdown, so runbook titles and file names cannot add links, images or formatting."""
+    return re.sub(r"([\\`*_{}\[\]()<>#+!|~$:-])", r"\\\1", text.replace("\n", " "))
+
+
+def show_passages(passages: list[Citation]) -> None:
+    for p in passages:
+        st.markdown(
+            f"- 📄 **{plain(p.source_file)}** | Section: {plain(p.section_title)} | "
+            f"Chunk: {plain(p.chunk_id)} | Score: **{p.relevance_score:.4f}**"
+        )
 
 
 def get_index_path() -> Path:
@@ -144,18 +159,21 @@ def main():
         # Confidence tag
         if response.confidence == "high":
             st.success(f"**Confidence:** HIGH (Grounded in {len(response.citations)} runbook sections)")
+        elif response.confidence == "medium":
+            st.warning("**Confidence:** MEDIUM. Check the cited passages before acting.")
         else:
-            st.warning("**Confidence:** LOW / UNGROUNDED")
+            st.error("**Confidence:** LOW. No answer found in the runbooks.")
 
         st.markdown(response.answer)
 
         # Source Citations
         if response.citations:
             st.subheader("📎 Source Citations")
-            for cit in response.citations:
-                st.markdown(
-                    f"- 📄 **`{cit.source_file}`** | Section: *{cit.section_title}* | Chunk: `{cit.chunk_id}` | Similarity Score: **{cit.relevance_score:.4f}**"
-                )
+            show_passages(response.citations)
+        related = getattr(response, "related", None) or []
+        if related:
+            st.subheader("Closest runbooks (may not answer your question)")
+            show_passages(related)
 
         # Latency & Cost Metrics
         st.divider()

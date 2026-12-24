@@ -3,11 +3,14 @@
 import json
 from pathlib import Path
 import tempfile
+from types import SimpleNamespace
 from unittest.mock import patch
+
+import yaml  # installed with fastembed, through huggingface-hub
 
 from src.config import settings
 from src.lambda_handlers import ask
-from src.models import DocumentChunk
+from src.models import Citation, DocumentChunk
 from src.embeddings import MockEmbeddingProvider
 from src.vector_store import InMemoryVectorStore
 
@@ -167,3 +170,59 @@ def test_ask_handler_rejects_non_ascii_api_key():
     with patch.dict("os.environ", {"INFRARAG_API_KEY": "secret-123"}):
         res = ask.handler({"headers": {"x-api-key": "ключ"}, "body": "{}"}, None)
         assert res["statusCode"] == 401
+
+
+def _stub_chain(**overrides):
+    """A chain whose response has `related`, whether or not RAGResponse defines it yet."""
+    passage = Citation(source_file="patroni.md", section_title="Failover", chunk_id="patroni.md-c1", path="data/patroni.md")
+    fields = {
+        "query": "q", "answer": "a", "confidence": "high", "citations": [passage], "latency_ms": 1.0,
+        "retrieval_latency_ms": 1.0, "generation_latency_ms": 0.0, "input_tokens": 0, "output_tokens": 0,
+        "estimated_cost_usd": 0.0, **overrides,
+    }
+    return SimpleNamespace(
+        vector_store=SimpleNamespace(chunks=[1]),
+        embedding_provider=SimpleNamespace(dimension=384),
+        answer_question=lambda *args, **kwargs: SimpleNamespace(**fields),
+    )
+
+
+def _ask(chain, path="/ask"):
+    with patch.object(ask, "get_cached_chain", return_value=chain):
+        return json.loads(ask.handler({"rawPath": path, "body": json.dumps({"question": "q"})}, None)["body"])
+
+
+def test_refusal_returns_related_runbooks_apart_from_citations():
+    related = [Citation(source_file="gitaly.md", section_title="Disk", chunk_id="gitaly.md-c0")]
+    body = _ask(_stub_chain(confidence="low", citations=[], related=related))
+    assert body["citations"] == []
+    assert [c["chunk_id"] for c in body["related"]] == ["gitaly.md-c0"]
+    assert _ask(_stub_chain())["related"] == []  # a response without the field
+
+
+def test_openapi_documents_exactly_what_the_handler_returns():
+    schemas = yaml.safe_load(Path("docs/openapi.yaml").read_text(encoding="utf-8"))["components"]["schemas"]
+
+    def assert_matches(name, returned):
+        documented = schemas[name]
+        assert set(documented["properties"]) == set(returned), name
+        assert set(documented["required"]) == set(returned), name
+
+    body = _ask(_stub_chain())
+    assert_matches("AskResponse", body)
+    assert_matches("TelemetryMetrics", body["metrics"])
+    assert_matches("Citation", body["citations"][0])
+    assert_matches("HealthResponse", _ask(_stub_chain(), path="/health"))
+    assert schemas["AskResponse"]["properties"]["confidence"]["enum"] == ["high", "medium", "low"]
+    question = schemas["AskRequest"]["properties"]["question"]
+    assert question["maxLength"] == ask.MAX_QUESTION_LENGTH
+    filters = set(schemas["AskRequest"]["properties"]["type_filter"]["enum"])
+    assert filters == ask.ALLOWED_TYPES | {"all", None}
+
+
+def test_openapi_documents_the_error_fields():
+    schemas = yaml.safe_load(Path("docs/openapi.yaml").read_text(encoding="utf-8"))["components"]["schemas"]
+    with patch.object(ask, "get_cached_chain", side_effect=RuntimeError("boom")):
+        res = ask.handler({"rawPath": "/ask", "body": json.dumps({"question": "q"})}, None)
+    assert res["statusCode"] == 500
+    assert set(json.loads(res["body"])) == set(schemas["ErrorResponse"]["properties"])
