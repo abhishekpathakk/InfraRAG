@@ -135,11 +135,45 @@ STOPWORDS = frozenset(
     "a an and are as at be been by can do does during for from had has have how i in is it its me my of on "
     "or our should that the their them these they this those to was we were what when which who why with you your".split()
 )
-MAX_EXCERPT_CHARS = 900
+# Quoted text shared by all passages. Each still gets one whole unit, so commands are never cut
+ANSWER_CHAR_BUDGET = 1500
+OMITTED = "[...]"
+# The reranker's even odds: below this a passage is more likely irrelevant. The best one is always kept.
+MIN_PASSAGE_SCORE = 0.5
+# Istio pages fence their code with shortcodes instead of backticks
+SHORTCODE_FENCE = re.compile(r"\{\{<\s*(/?)\s*(?:text|highlight)\b")
 
 
 def content_words(text: str) -> set[str]:
     return set(re.findall(r"\w+", text.lower())) - STOPWORDS
+
+
+def split_breadcrumb(content: str) -> tuple[str, str]:
+    """Separates the chunker's `[Title > Section]` first line from the passage."""
+    first, _, rest = content.partition("\n")
+    if rest and first.startswith("[") and first.endswith("]"):
+        return re.sub(r"\s*\{#[^}]*\}", "", first[1:-1]), rest
+    return "", content
+
+
+def text_lines(text: str) -> set[str]:
+    return {" ".join(line.split()) for line in text.splitlines() if line.strip()}
+
+
+def quotable_units(text: str) -> list[str]:
+    """Groups blocks that must be quoted together: shortcode-fenced code, and a "Run this:" line with its command."""
+    units: list[str] = []
+    in_code = joined = False
+    for block in split_blocks(text):
+        if units and (in_code or joined):
+            units[-1] += f"\n\n{block}"
+        else:
+            units.append(block)
+        fences = SHORTCODE_FENCE.findall(block)
+        if fences:
+            in_code = fences[-1] == ""
+        joined = block.rstrip(" *_").endswith(":")
+    return units
 
 
 class ExtractiveProvider(BaseLLMProvider):
@@ -152,37 +186,52 @@ class ExtractiveProvider(BaseLLMProvider):
         self, query: str, chunks: list[tuple[DocumentChunk, float]]
     ) -> tuple[str, list[Citation], int, int, float]:
         start = time.perf_counter()
-        words = content_words(query)
-        min_overlap = 3 if len(words) >= 6 else (2 if len(words) >= 4 else 1)
-
-        excerpts = [
-            f"{self._excerpt(chunk.content, words)}\n[{chunk.source_file}#{chunk.chunk_id}]"
-            for chunk, _ in chunks
-            if len(words & content_words(chunk.content)) >= min_overlap
-        ]
-        answer = "\n\n".join(excerpts) or REFUSAL
+        answer = "\n\n".join(self._passages(content_words(query), chunks)) or REFUSAL
         latency = (time.perf_counter() - start) * 1000.0
         # No model runs, so no tokens are consumed
         return answer, parse_citations_from_answer(answer, chunks), 0, 0, latency
 
+    def _passages(self, words: set[str], chunks: list[tuple[DocumentChunk, float]]) -> list[str]:
+        """Quotes passages best first. They share one length budget, so the best is trimmed last."""
+        min_overlap = 3 if len(words) >= 6 else (2 if len(words) >= 4 else 1)
+        relevant = [(c, score) for c, score in chunks if len(words & content_words(c.content)) >= min_overlap]
+        best_score = max((score for _, score in relevant), default=0.0)
+        cutoff = min(best_score, MIN_PASSAGE_SCORE)
+
+        passages: list[str] = []
+        shown: set[str] = set()
+        budget = ANSWER_CHAR_BUDGET
+        for chunk, score in sorted(relevant, key=lambda pair: pair[1], reverse=True):
+            heading, body = split_breadcrumb(chunk.content)
+            # Only line-for-line repeats are dropped: `/var/log/x` and `/host/var/log/x` are different answers
+            if score < cutoff or text_lines(body) <= shown:
+                continue
+            excerpt = self._excerpt(body, words, budget)
+            budget -= len(excerpt)
+            shown |= text_lines(excerpt)
+            citation = f"[{chunk.source_file}#{chunk.chunk_id}]"
+            passages.append(f"**{heading or chunk.section_title}**\n\n{excerpt}\n{citation}")
+        return passages
+
     @staticmethod
-    def _excerpt(content: str, words: set[str]) -> str:
-        """Returns whole consecutive blocks around the best match, up to MAX_EXCERPT_CHARS."""
-        body = content.split("\n", 1)[1] if content.startswith("[") and "\n" in content else content
-        blocks = split_blocks(body)
-        if not blocks:
+    def _excerpt(body: str, words: set[str], budget: int) -> str:
+        """Returns whole consecutive units around the best match. OMITTED marks text left out."""
+        units = quotable_units(body)
+        if not units:
             return body
-        best = max(range(len(blocks)), key=lambda i: len(words & content_words(blocks[i])))
+        best = max(range(len(units)), key=lambda i: len(words & content_words(units[i])))
         first, last = best, best
-        size = len(blocks[best])
+        size = len(units[best])
         # Grow forwards first: the fix usually follows the sentence that names the problem
-        while last + 1 < len(blocks) and size + len(blocks[last + 1]) <= MAX_EXCERPT_CHARS:
+        while last + 1 < len(units) and size + len(units[last + 1]) <= budget:
             last += 1
-            size += len(blocks[last])
-        while first > 0 and size + len(blocks[first - 1]) <= MAX_EXCERPT_CHARS:
+            size += len(units[last])
+        while first > 0 and size + len(units[first - 1]) <= budget:
             first -= 1
-            size += len(blocks[first])
-        return "\n\n".join(blocks[first : last + 1])
+            size += len(units[first])
+        before = [OMITTED] if first > 0 else []
+        after = [OMITTED] if last + 1 < len(units) else []
+        return "\n\n".join([*before, *units[first : last + 1], *after])
 
 
 # Earlier name, still imported by scripts and tests
