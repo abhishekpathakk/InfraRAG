@@ -26,7 +26,7 @@ if str(ROOT_DIR) not in sys.path:
 from rich.console import Console  # noqa: E402
 from rich.progress import BarColumn, Progress, SpinnerColumn, TextColumn, TimeElapsedColumn  # noqa: E402
 
-from src.chunker import MarkdownChunker  # noqa: E402
+from src.chunker import MarkdownChunker, dedupe_chunks  # noqa: E402
 from src.config import settings  # noqa: E402
 from src.embeddings import BedrockTitanEmbeddingProvider, MockEmbeddingProvider  # noqa: E402
 from src.models import DocumentChunk  # noqa: E402
