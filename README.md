@@ -146,14 +146,16 @@ covered by code but not verified live.
 
 ## Data and licences
 
+The code and the internal runbooks are licensed under [Apache 2.0](LICENSE). The public documents keep their own licences, listed in [NOTICE](NOTICE).
+
 Sources are listed in [SOURCES.md](SOURCES.md). The upstream commits were not recorded.
 
-1. **`internal`** ([data/internal/](data/internal/)): 9 sample runbooks written for this project (OOMKilled, CrashLoopBackOff, NodeDiskPressure, 504 Timeout, Istio 503 UF/UC, STRICT mTLS bypass, Docker out-of-space, AWS NLB unhealthy hosts, AWS RDS storage and snapshots). Stated as Apache 2.0, but the repository has no LICENSE file yet.
-2. **`kubernetes`** ([data/public/kubernetes/](data/public/kubernetes/)): 69 Markdown files (37 distinct; the rest are copies in subfolders) from [kubernetes/website](https://github.com/kubernetes/website). Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-3. **`istio`** ([data/public/istio/](data/public/istio/)): 71 Markdown docs from [istio/istio.io](https://github.com/istio/istio.io). Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-4. **`gitlab`** ([data/public/gitlab/](data/public/gitlab/)): 671 Markdown production runbooks from [gitlab-com/runbooks](https://gitlab.com/gitlab-com/runbooks). Licensed under [MIT License](https://gitlab.com/gitlab-com/runbooks/-/blob/master/LICENSE).
+1. **`internal`** ([data/internal/](data/internal/)): 9 sample runbooks written for this project (OOMKilled, CrashLoopBackOff, NodeDiskPressure, 504 Timeout, Istio 503 UF/UC, STRICT mTLS bypass, Docker out-of-space, AWS NLB unhealthy hosts, AWS RDS storage and snapshots). Licensed under [Apache 2.0](LICENSE).
+2. **`kubernetes`** ([data/public/kubernetes/](data/public/kubernetes/)): 69 Markdown files (37 distinct; the rest are copies in subfolders) from [kubernetes/website](https://github.com/kubernetes/website). Licensed under [CC BY 4.0](licenses/kubernetes-website-CC-BY-4.0.txt).
+3. **`istio`** ([data/public/istio/](data/public/istio/)): 71 Markdown docs from [istio/istio.io](https://github.com/istio/istio.io). Licensed under [Apache 2.0](licenses/istio-io-Apache-2.0.txt).
+4. **`gitlab`** ([data/public/gitlab/](data/public/gitlab/)): 671 Markdown production runbooks from [gitlab-com/runbooks](https://gitlab.com/gitlab-com/runbooks). Licensed under the [MIT License](licenses/gitlab-runbooks-MIT.txt).
 
-The public licences are as stated upstream. Their licence texts are not included here.
+The public licences are as stated upstream on 24 December 2026. Copies of the licence texts are in [licenses/](licenses/).
 
 To fetch the current public sources, then rebuild the index:
 

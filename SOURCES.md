@@ -2,11 +2,11 @@
 
 Where the runbooks in `data/` come from, and their licences.
 
-- The public licences below are as stated upstream. This repository does not include the licence texts.
+- The public licences below are as stated upstream on 24 December 2026. Copies of the texts are in [licenses/](licenses/).
 - The upstream commits were not recorded, so the exact versions are unknown.
 - Changes made to the copies: `scripts/fetch_sources.sh` keeps only Markdown files and replaces the
   sample Slack webhook host in the GitLab files. Other edits, if any, were not recorded.
-- The internal runbooks are stated as Apache 2.0, but the repository has no LICENSE file yet.
+- The internal runbooks are licensed under [Apache 2.0](LICENSE).
 
 ---
 
@@ -14,9 +14,9 @@ Where the runbooks in `data/` come from, and their licences.
 
 | Source Identifier | Type | Origin Repository | Extracted Path | Ingested Topics | License |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`internal`** | `internal` | Local Repository | `data/internal/` | Kubernetes OOMKilled, CrashLoopBackOff, NodeDiskPressure, Ingress 504, Istio 503, STRICT mTLS, Docker Space, AWS NLB | Apache 2.0 |
+| **`internal`** | `internal` | Local Repository | `data/internal/` | Kubernetes OOMKilled, CrashLoopBackOff, NodeDiskPressure, Ingress 504, Istio 503, STRICT mTLS, Docker Space, AWS NLB, AWS RDS | Apache 2.0 |
 | **`kubernetes`** | `public` | [kubernetes/website](https://github.com/kubernetes/website) | `data/public/kubernetes/` | Pod Lifecycle, Container Debugging, Cluster Troubleshooting, Ephemeral Containers | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| **`istio`** | `public` | [istio/istio.io](https://github.com/istio/istio.io) | `data/public/istio/` | Envoy Proxy Diagnostics, Service Mesh Connectivity, Ingress/Egress Troubleshooting, Traffic Management | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| **`istio`** | `public` | [istio/istio.io](https://github.com/istio/istio.io) | `data/public/istio/` | Envoy Proxy Diagnostics, Service Mesh Connectivity, Ingress/Egress Troubleshooting, Traffic Management | [Apache 2.0](https://github.com/istio/istio.io/blob/master/LICENSE) |
 | **`gitlab`** | `public` | [gitlab-com/runbooks](https://gitlab.com/gitlab-com/runbooks) | `data/public/gitlab/` | Production SRE Incident Runbooks, Patroni/Postgres Failover, Gitaly Storage, Sidekiq Queue Saturation | [MIT License](https://gitlab.com/gitlab-com/runbooks/-/blob/master/LICENSE) |
 
 ---
@@ -52,7 +52,7 @@ Where the runbooks in `data/` come from, and their licences.
 ### 3. Istio Service Mesh Documentation (`type=public`, `source=istio`)
 - **Repository URL:** [https://github.com/istio/istio.io](https://github.com/istio/istio.io)
 - **Upstream Documentation:** [https://istio.io/latest/docs/](https://istio.io/latest/docs/)
-- **License:** Creative Commons Attribution 4.0 International ([CC BY 4.0](https://github.com/istio/istio.io/blob/master/LICENSE))
+- **License:** [Apache 2.0](https://github.com/istio/istio.io/blob/master/LICENSE)
 - **Ingestion Scope:**
   - `content/en/docs/ops/` (Operational tools, diagnostic commands, envoy access log analysis, MTLS troubleshooting)
 

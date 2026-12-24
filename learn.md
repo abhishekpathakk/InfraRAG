@@ -1884,3 +1884,9 @@ GitHub Actions CI Run [40473494328](https://github.com/abhishekpathakk/InfraRAG/
 - **First draft problem:** a short "Prevention" section that only mentioned storage ranked above the steps. Its two lines moved into the sections they belong to. *Analogy:* a signpost that names the town outranked the town.
 - **Scores:** the published results were measured before this runbook was added. A re-run on the third blind set gave the same 169 results.
 - **Still wrong, before and after:** "how do I rotate the RDS master password" is answered as high confidence with GitLab's Rails password steps.
+
+### Licences
+
+- **Issue:** the repository had no LICENSE file, and GitLab's MIT notice was missing from the copied runbooks. The Istio docs were listed as CC BY 4.0, but their repository says Apache 2.0.
+- **Fix:** added [LICENSE](LICENSE) (Apache 2.0), [NOTICE](NOTICE) and the upstream texts in [licenses/](licenses/), and corrected the Istio entry.
+- *Analogy:* a photocopied page still needs its author's name on it.
