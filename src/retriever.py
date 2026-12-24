@@ -72,6 +72,6 @@ class Retriever:
             matches = sorted(rescored, key=lambda pair: pair[1], reverse=True)[:k]
 
         latency_ms = (time.perf_counter() - start_time) * 1000.0
-        logger.info(f"Retrieved {len(matches)} chunks in {latency_ms:.2f}ms for query: '{query}' (filter: {type_filter})")
+        logger.info(f"Retrieved {len(matches)} chunks in {latency_ms:.2f}ms (filter: {type_filter})")
 
         return matches, latency_ms

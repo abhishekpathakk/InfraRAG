@@ -24,6 +24,7 @@ PRODUCTS = frozenset(
     vmware vsphere weave wireguard zabbix zookeeper
     """.split()
 ) | {"app mesh", "cloud run", "cloud sql", "github actions", "sql server", "step functions"}
+MANAGED_KUBERNETES = {"eks", "gke", "aks"}
 ALIASES = {"postgresql": "postgres", "mongo": "mongodb", "cloudsql": "cloud sql"}
 
 
@@ -36,4 +37,8 @@ def named_products(text: str) -> set[str]:
 
 def missing_products(question: str, passages: list[str]) -> set[str]:
     """Products the question names and no passage does."""
-    return named_products(question) - named_products(" ".join(passages))
+    quoted = " ".join(passages)
+    missing = named_products(question) - named_products(quoted)
+    # Generic steps may answer an EKS question, but steps for GKE do not
+    asked, found = (MANAGED_KUBERNETES & set(re.findall(r"[a-z]+", text.lower())) for text in (question, quoted))
+    return missing | asked if found and not asked & found else missing

@@ -1964,3 +1964,19 @@ A second run without the pages shows what they change:
 
 **Trade-offs:** a product list needs upkeep, but it blocked no good answer in 346. Five passages find more, but there is more to read.
 - **Keyword filter loosened after the v4 run:** a passage needed up to 3 words from the question to be quoted, and now needs 1. On 346 old answerable questions evidence shown went from 239 to 240, and wrong answers did not rise. The v4 results above were measured before this change.
+
+### Final outside review
+
+- **Score: 7.3 out of 10**, by a second new reviewer on commit `3ae05c0`. The weighted areas gave about 7.0, and the reviewer added 0.3 for reproducible numbers and candid reporting.
+- **Compare with care:** each score is one reviewer's judgement, on that reviewer's own questions.
+
+| Fixed after the review, so not part of the score | Cause |
+| :--- | :--- |
+| One malformed question ended the MCP server | It caught only two kinds of error |
+| The disk pressure runbook gave 15% as the default for every disk | The root filesystem default is 10% |
+| An EKS question could get GKE steps | Both names were treated as background |
+| Every question was written to the log | Incident questions can hold hostnames or secrets |
+| Terraform provider versions were not pinned | The lock file was ignored by git |
+
+- **Blind set v4, second run on the final code:** 22 of the 36 covered questions show the evidence (first run 19), 1 cites only wrong passages (first run 4), and 27 of 34 unanswerable ones are refused (no change).
+- **Still open:** "high" means the topic matches, not that the question is answered. The part with the fix can still be cut or ranked too low. Fixing either needs a model that reads the passage and judges it.

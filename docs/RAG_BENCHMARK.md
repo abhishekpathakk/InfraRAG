@@ -64,7 +64,7 @@ is held to it too. `scripts/sync_readme_metrics.py` writes this section from the
 | Overall | Truthfulness | at least 0.70 | 0.663 | - | **missed** |
 | Retrieval | Recall@5 | at least 85% | 86.3% (107/124) | 79.1% to 91.3% | met |
 | Retrieval | nDCG@10 | at least 0.75 | 0.783 | - | met |
-| Speed | p95 latency on a laptop | under 1000 ms | 346 ms | - | met |
+| Speed | p95 latency on a laptop | under 1000 ms | 319 ms | - | met |
 
 | Confidence | Questions | Answered | Answer text shows the evidence | Cites the right passage |
 |---|---|---|---|---|

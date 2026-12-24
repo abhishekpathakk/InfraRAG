@@ -192,3 +192,13 @@ def test_mcp_remote_reply_that_is_not_an_object_is_a_tool_error(monkeypatch):
     request = {"id": 4, "method": "tools/call", "params": {"name": "search_runbooks", "arguments": {"question": "q"}}}
     with _remote_reply([1, 2]):
         assert handle_jsonrpc_message(request)["result"]["isError"] is True
+
+
+def test_mcp_survives_an_unexpected_error():
+    def fail(*args, **kwargs):
+        raise TypeError("TextInputSequence must be str")  # what the tokenizer says to half a surrogate pair
+
+    chain = SimpleNamespace(vector_store=SimpleNamespace(chunks=[1]), answer_question=fail)
+    request = {"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+               "params": {"name": "search_runbooks", "arguments": {"question": "disk \ud800 full"}}}
+    assert handle_jsonrpc_message(request, chain=chain)["result"]["isError"] is True

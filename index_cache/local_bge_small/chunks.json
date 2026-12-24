@@ -597,11 +597,11 @@
     "chunk_id": "internal/kubernetes_node_disk_pressure.md-c0",
     "source_file": "kubernetes_node_disk_pressure.md",
     "section_title": "Overview & Symptoms",
-    "content": "[Kubernetes Runbook: NodeDiskPressure & Eviction Triage > Overview & Symptoms]\n`NodeDiskPressure` occurs when the Kubelet detects that available disk space or inodes on the root filesystem (or the image filesystem) falls below configured eviction thresholds (default: available disk < 15% or free inodes < 5%). When triggered:\n1. The node status updates to `DiskPressure=True`.\n2. The Kubelet immediately refuses to schedule new pods on the affected node.\n3. The Kubelet begins evicting active non-critical (BestEffort, then Burstable) pods to prevent kernel panic.\n4. Pods enter `Evicted` status with the reason `The node was low on resource: ephemeral-storage`.",
+    "content": "[Kubernetes Runbook: NodeDiskPressure & Eviction Triage > Overview & Symptoms]\n`NodeDiskPressure` occurs when the Kubelet detects that available disk space or inodes on the root filesystem (or the image filesystem) falls below configured eviction thresholds (default: available disk < 15% or free inodes < 5%). The 15% is for the image filesystem (`imagefs`). For the root filesystem (`nodefs`) the default is 10%. When triggered:\n1. The node status updates to `DiskPressure=True`.\n2. The Kubelet immediately refuses to schedule new pods on the affected node.\n3. The Kubelet begins evicting active non-critical (BestEffort, then Burstable) pods to prevent kernel panic.\n4. Pods enter `Evicted` status with the reason `The node was low on resource: ephemeral-storage`.",
     "source": "kubernetes",
     "path": "data/internal/kubernetes_node_disk_pressure.md",
     "type": "internal",
-    "token_count": 175,
+    "token_count": 210,
     "metadata": {}
   },
   {

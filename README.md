@@ -29,12 +29,13 @@ Bedrock can write the answers instead, but that path has not been tested live.
 | Correctly refused unanswerable questions | 23/45 | 43/45 |
 | Right passage in the top 5 | 106/124 | 107/124 |
 | Truthfulness (-1 to +1) | 0.343 | 0.663 |
-| Median latency on a laptop | 10 ms | 243 ms |
+| Median latency on a laptop | 10 ms | 226 ms |
 <!-- results:end -->
 
-**These questions are no longer unseen:** they helped choose the latest settings. On the newest blind set, run
-once, results were lower: of the 36 questions its loaded documents cover, 19 answers showed the evidence and 4 cited only
-the wrong passages, and 27 of 34 unanswerable questions were refused.
+**These questions are no longer unseen:** they helped choose the latest settings. The first run on the newest blind
+set was weaker: of the 36 questions its loaded documents cover, 19 answers showed the evidence and 4 cited only the wrong
+passages, and 27 of 34 unanswerable questions were refused. "High" confidence was right in 14 of 20. After one more change
+to the answer step, a second run gave 22, 1, 27 and 15 of 20.
 
 **Known weaknesses:** it misses its targets for correct answers, precision and truthfulness. "High"
 confidence was right in 65 of 76 answers above, so check the cited passage before acting. It often answers a
