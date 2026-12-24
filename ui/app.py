@@ -159,11 +159,11 @@ def main():
 
         # Confidence tag
         if response.confidence == "high":
-            st.success(f"**Confidence:** HIGH (Grounded in {len(response.citations)} runbook sections)")
+            st.success("**Strong match.** Check that the passage answers your question before acting.")
         elif response.confidence == "medium":
-            st.warning("**Confidence:** MEDIUM. Check the cited passages before acting.")
+            st.warning("**Possible match.** It may be about a different problem. Read the passage first.")
         else:
-            st.error("**Confidence:** LOW. No answer found in the runbooks.")
+            st.error("**No answer found** in the runbooks.")
 
         if is_topic(user_query):
             st.info(

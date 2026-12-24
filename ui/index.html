@@ -861,7 +861,7 @@
               </svg>
               <span>RUNBOOK ROOT CAUSE &amp; MITIGATION</span>
             </div>
-            <span class="sev-badge sev-high" id="triage-confidence-badge">STRICT GROUNDING: HIGH</span>
+            <span class="sev-badge sev-high" id="triage-confidence-badge">STRONG MATCH: CHECK THE PASSAGE</span>
           </div>
           
           <div class="card-content">
@@ -1141,10 +1141,10 @@
       confidenceBadge.className = "sev-badge";
       if (conf === "high") {
         confidenceBadge.classList.add("sev-high");
-        confidenceBadge.innerText = "HIGH CONFIDENCE";
+        confidenceBadge.innerText = "STRONG MATCH: CHECK THE PASSAGE";
       } else if (conf === "medium") {
         confidenceBadge.classList.add("sev-medium");
-        confidenceBadge.innerText = "MEDIUM CONFIDENCE: CHECK THE CITED PASSAGES";
+        confidenceBadge.innerText = "POSSIBLE MATCH: READ THE PASSAGE FIRST";
       } else {
         confidenceBadge.classList.add("sev-ungrounded");
         confidenceBadge.innerText = "NO ANSWER FOUND";

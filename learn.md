@@ -1890,3 +1890,8 @@ GitHub Actions CI Run [40473494328](https://github.com/abhishekpathakk/InfraRAG/
 - **Issue:** the repository had no LICENSE file, and GitLab's MIT notice was missing from the copied runbooks. The Istio docs were listed as CC BY 4.0, but their repository says Apache 2.0.
 - **Fix:** added [LICENSE](LICENSE) (Apache 2.0), [NOTICE](NOTICE) and the upstream texts in [licenses/](licenses/), and corrected the Istio entry.
 - *Analogy:* a photocopied page still needs its author's name on it.
+
+### Match strength shown instead of confidence
+
+- **Issue:** the UI said "HIGH confidence", but on the third blind set 16 of 77 such answers were wrong. The score measures how well a passage matches the topic, not whether it answers the question.
+- **Fix:** both UIs and the command line now say "Strong match", "Possible match" or "No answer found", and ask the reader to check the passage. The API still returns `high`, `medium` and `low`, and scoring is unchanged.

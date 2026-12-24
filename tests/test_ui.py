@@ -37,20 +37,23 @@ def _chain(confidence: str) -> SimpleNamespace:
     )
 
 
+SHOWN = {"high": "Strong match", "medium": "Possible match", "low": "No answer found"}
+
+
 @pytest.mark.parametrize("confidence", ["high", "medium", "low"])
-def test_cli_shows_confidence_and_related(confidence):
+def test_cli_shows_match_strength_and_related(confidence):
     with patch.object(cli, "get_chain", return_value=_chain(confidence)), patch.object(cli, "console", Console(width=200)) as console:
         with console.capture() as capture:
             cli.do_ask("q")
     output = capture.get()
-    assert confidence.upper() in output
+    assert SHOWN[confidence] in output
     assert (LABEL in output) == (confidence == "low")
     assert ("Source Citations" in output) == (confidence != "low")
     assert "[bold]" in output  # printed as text, not read as Rich markup
 
 
 @pytest.mark.parametrize("confidence", ["high", "medium", "low"])
-def test_streamlit_app_shows_confidence_and_related(confidence):
+def test_streamlit_app_shows_match_strength_and_related(confidence):
     testing = pytest.importorskip("streamlit.testing.v1", reason="streamlit is an optional extra")
     import streamlit
 
@@ -62,7 +65,7 @@ def test_streamlit_app_shows_confidence_and_related(confidence):
         app.text_input[0].set_value("q").run()
     assert not app.exception
     boxes = {"high": app.success, "medium": app.warning, "low": app.error}
-    assert confidence.upper() in boxes[confidence][0].value
+    assert SHOWN[confidence] in boxes[confidence][0].value
     assert (LABEL in [s.value for s in app.subheader]) == (confidence == "low")
     passage = next(m.value for m in app.markdown if "gitaly" in m.value)
     assert "![x](" not in passage and "\\<img" in passage
@@ -116,10 +119,10 @@ def test_web_page_shows_related_on_a_refusal_and_escapes_it():
     assert LABEL in Path("ui/index.html").read_text(encoding="utf-8")
 
 
-def test_web_page_shows_medium_confidence_without_related():
+def test_web_page_shows_possible_match_without_related():
     page = _run_page(_api_body("medium"))["elements"]
     assert page["related-card"]["style"]["display"] == "none"
-    assert "MEDIUM" in page["triage-confidence-badge"]["innerText"]
+    assert page["triage-confidence-badge"]["innerText"].startswith("POSSIBLE MATCH")
     assert "<img" not in page["evidence-ledger-container"]["innerHTML"]
     assert page["remediation-cmd-body"]["innerText"] == "kubectl get pods"
 
