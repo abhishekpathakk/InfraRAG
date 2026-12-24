@@ -10,16 +10,14 @@ import json
 import logging
 import math
 import re
+import string
 import time
 from abc import ABC, abstractmethod
 from collections import Counter
 from pathlib import Path
 from typing import Any
-try:
-    import numpy as np
-    HAS_NUMPY = True
-except ImportError:
-    HAS_NUMPY = False
+
+import numpy as np
 
 from src.models import DocumentChunk
 
@@ -42,6 +40,9 @@ ENGLISH_STOPWORDS = {
 }
 
 
+# The tokenizer splits "didn't" at the apostrophe, which leaves "didn"
+CONTRACTION_STEMS = {word.split("'")[0] for word in ENGLISH_STOPWORDS if "'" in word}
+
 FUSION_DEPTH = 50  # candidates taken from each ranking before fusion
 RRF_K = 60  # constant from Cormack et al., SIGIR 2009
 
@@ -53,6 +54,23 @@ def reciprocal_rank_fusion(rankings: list[list[int]], k: int = RRF_K) -> list[in
         for rank, idx in enumerate(ranking, start=1):
             fused[idx] = fused.get(idx, 0.0) + 1.0 / (k + rank)
     return sorted(fused, key=lambda idx: fused[idx], reverse=True)
+
+
+MIN_SPELLING_LENGTH = 5  # shorter words are one letter away from too many others
+
+
+def one_slip_away(word: str) -> set[str]:
+    """Undoes one missing, wrong, swapped or doubled letter.
+
+    Other extra letters are left alone: names such as Linkerd are a common word plus a letter.
+    """
+    letters = string.ascii_lowercase
+    splits = [(word[:i], word[i:]) for i in range(len(word) + 1)]
+    missing = {a + x + b for a, b in splits for x in letters}
+    wrong = {a + x + b[1:] for a, b in splits if b for x in letters}
+    swapped = {a + b[1] + b[0] + b[2:] for a, b in splits if len(b) > 1}
+    doubled = {a + b[1:] for a, b in splits if len(b) > 1 and b[0] == b[1]}
+    return missing | wrong | swapped | doubled
 
 
 class BM25Index:
@@ -72,6 +90,30 @@ class BM25Index:
         """Tokenize text into lowercase words and alphanumeric incident identifiers, filtering common stopwords."""
         words = re.findall(r"\b[a-zA-Z0-9_\-\.]+\b", text.lower())
         return [w for w in words if w not in ENGLISH_STOPWORDS and len(w) > 1]
+
+    def unknown_words(self, text: str) -> list[str]:
+        """Words in text that no indexed document uses, such as a product the runbooks do not cover.
+
+        Compound names are split, so `checkout-svc` is known if both parts are. Parts with digits are
+        ignored: hostnames and ids are always unique.
+        """
+        return [
+            part
+            for token in self.tokenize(text)
+            if token not in self.doc_freqs
+            for part in re.split(r"[-._]", token)
+            if part.isalpha() and len(part) > 2 and part not in self.doc_freqs and part not in ENGLISH_STOPWORDS | CONTRACTION_STEMS
+        ]
+
+    def fix_spelling(self, text: str) -> str:
+        """Replaces unknown words by the most common indexed word one typing slip away, if there is one."""
+        for word in set(self.unknown_words(text)):
+            if len(word) >= MIN_SPELLING_LENGTH:
+                known = [w for w in one_slip_away(word) if w in self.doc_freqs]
+                if known:
+                    best = max(known, key=lambda w: (self.doc_freqs[w], w))
+                    text = re.sub(rf"\b{word}\b", best, text, flags=re.IGNORECASE)
+        return text
 
     def index_documents(self, documents: list[str]) -> None:
         """Indexes a collection of document texts."""
@@ -166,6 +208,14 @@ class BaseVectorStore(ABC):
         """Search top-k most similar document chunks and return (chunk, score) pairs, optionally filtered by type."""
         pass
 
+    def unknown_words(self, text: str) -> list[str]:
+        """Words in text that no indexed document uses. Empty when the store keeps no vocabulary."""
+        return []
+
+    def fix_spelling(self, text: str) -> str:
+        """Repairs typing slips against the indexed vocabulary, when the store keeps one."""
+        return text
+
     @abstractmethod
     def save_local(self, directory: str | Path, embedding_model_id: str = "mock") -> None:
         """Persist index and metadata to local disk."""
@@ -201,7 +251,6 @@ class InMemoryVectorStore(BaseVectorStore):
         super().__init__()
         self.dimension = dimension
         self.chunks: list[DocumentChunk] = []
-        self._vectors: list[list[float]] = []  # only used when NumPy is unavailable
         self._matrix: Any = None
         self.bm25 = BM25Index()
 
@@ -212,11 +261,8 @@ class InMemoryVectorStore(BaseVectorStore):
         if not chunks:
             return
 
-        if HAS_NUMPY:
-            new_rows = np.array(embeddings, dtype=np.float32)
-            self._matrix = new_rows if self._matrix is None else np.vstack([self._matrix, new_rows])
-        else:
-            self._vectors.extend(embeddings)
+        new_rows = np.array(embeddings, dtype=np.float32)
+        self._matrix = new_rows if self._matrix is None else np.vstack([self._matrix, new_rows])
 
         self.chunks.extend(chunks)
         # Update BM25 index with section header + body text
@@ -252,17 +298,19 @@ class InMemoryVectorStore(BaseVectorStore):
 
         return [(self.chunks[i], max(0.0, min(1.0, float(scores[i])))) for i in order[:top_k]]
 
+    def unknown_words(self, text: str) -> list[str]:
+        return self.bm25.unknown_words(text)
+
+    def fix_spelling(self, text: str) -> str:
+        return self.bm25.fix_spelling(text)
+
     def _dense_scores(self, query_embedding: list[float]) -> Any:
         """Cosine similarity of the query to every chunk (vectors are unit length).
 
         Exhaustive search takes a few milliseconds at this corpus size and lets the type filter
         apply before ranking, so there is no approximate index to keep in sync.
         """
-        if HAS_NUMPY:
-            if self._matrix is None:
-                self._matrix = np.array(self._vectors, dtype=np.float32)
-            return self._matrix @ np.array(query_embedding, dtype=np.float32)
-        return [sum(a * b for a, b in zip(vec, query_embedding)) for vec in self._vectors]
+        return self._matrix @ np.array(query_embedding, dtype=np.float32)
 
     def save_local(self, directory: str | Path, embedding_model_id: str = "mock") -> None:
         path = Path(directory)
@@ -284,11 +332,7 @@ class InMemoryVectorStore(BaseVectorStore):
             json.dump(index_meta, f, indent=2)
 
         # 3. Save vectors
-        if HAS_NUMPY:
-            np.save(str(path / "vectors.npy"), self._matrix)
-        else:
-            with open(path / "vectors.json", "w", encoding="utf-8") as f:
-                json.dump(self._vectors, f)
+        np.save(str(path / "vectors.npy"), self._matrix)
 
         # 4. Save pre-computed BM25 keyword index state for fast zero-cost cold-starts
         if self.bm25.num_docs > 0:
@@ -344,16 +388,10 @@ class InMemoryVectorStore(BaseVectorStore):
             self.bm25.index_documents([f"{c.section_title} {c.content}" for c in self.chunks])
 
         # 3. Load vectors
-        if HAS_NUMPY and (path / "vectors.npy").exists():
-            self._matrix = np.load(str(path / "vectors.npy"), allow_pickle=False)
-            count = len(self._matrix)
-        elif (path / "vectors.json").exists():
-            with open(path / "vectors.json", "r", encoding="utf-8") as f:
-                self._vectors = json.load(f)
-            self._matrix = np.array(self._vectors, dtype=np.float32) if HAS_NUMPY else None
-            count = len(self._vectors)
-        else:
+        if not (path / "vectors.npy").exists():
             raise FileNotFoundError(f"No vectors found in {path}. Rebuild the index.")
+        self._matrix = np.load(str(path / "vectors.npy"), allow_pickle=False)
+        count = len(self._matrix)
         if not count == len(self.chunks) == self.bm25.num_docs:
             raise ValueError(
                 f"Corrupt index at {path}: {len(self.chunks)} chunks, {count} vectors, "
@@ -364,6 +402,8 @@ class InMemoryVectorStore(BaseVectorStore):
 
     def save_to_s3(self, s3_client: Any, bucket: str, prefix: str = "faiss_index", embedding_model_id: str = "mock") -> None:
         """Serializes and uploads index to Amazon S3."""
+        if not self.chunks:
+            raise ValueError("Refusing to upload an empty index: it would overwrite the good one in S3.")
         import tempfile
         with tempfile.TemporaryDirectory() as tmpdir:
             self.save_local(tmpdir, embedding_model_id=embedding_model_id)
@@ -388,7 +428,7 @@ class InMemoryVectorStore(BaseVectorStore):
         if target_dir is not None:
             dest_dir = Path(target_dir)
             dest_dir.mkdir(parents=True, exist_ok=True)
-            for filename in ["chunks.json", "index_metadata.json", "vectors.npy", "vectors.json", "bm25_index.json"]:
+            for filename in ["chunks.json", "index_metadata.json", "vectors.npy", "bm25_index.json"]:
                 s3_key = f"{prefix}/{filename}"
                 try:
                     local_target = dest_dir / filename
@@ -400,7 +440,7 @@ class InMemoryVectorStore(BaseVectorStore):
             import tempfile
             with tempfile.TemporaryDirectory() as tmpdir:
                 tmp_path = Path(tmpdir)
-                for filename in ["chunks.json", "index_metadata.json", "vectors.npy", "vectors.json", "bm25_index.json"]:
+                for filename in ["chunks.json", "index_metadata.json", "vectors.npy", "bm25_index.json"]:
                     s3_key = f"{prefix}/{filename}"
                     try:
                         local_target = tmp_path / filename

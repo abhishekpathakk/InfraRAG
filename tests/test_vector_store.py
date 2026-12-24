@@ -251,6 +251,28 @@ def test_bm25_index_and_hybrid_search():
     assert "Exit Code 137" in hybrid_res[0][0].content
 
 
+def test_empty_store_is_never_uploaded():
+    import pytest
+
+    class NoUploads:
+        def upload_file(self, *args):
+            raise AssertionError("an empty index reached S3")
+
+    with pytest.raises(ValueError, match="empty index"):
+        InMemoryVectorStore(dimension=1024).save_to_s3(NoUploads(), bucket="b")
+
+
+def test_unknown_words_and_spelling_use_the_indexed_vocabulary():
+    from src.vector_store import BM25Index
+
+    bm25 = BM25Index()
+    bm25.index_documents(["debug the crashloopbackoff in the checkout pod", "linked svc container"])
+    assert bm25.unknown_words("linkerd in checkout-svc didn't start on web-01 10.0.0.1") == ["linkerd", "start", "web"]
+    assert bm25.fix_spelling("CrashLopBackoff in a contianer") == "crashloopbackoff in a container"
+    # A product name is not a typo for the ordinary word inside it
+    assert bm25.fix_spelling("linkerd podd") == "linkerd podd"
+
+
 def test_vector_store_safe_npy_serialization():
     """Validates that vector matrices serialize safely without pickle."""
     provider = MockEmbeddingProvider(dimension=1024)

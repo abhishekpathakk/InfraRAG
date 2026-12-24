@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -34,7 +35,12 @@ class Settings(BaseSettings):
     RERANKER_MODEL_ID: str = "Xenova/ms-marco-MiniLM-L-6-v2"
     RERANKER_ONNX_SHA256: str = "c623d0bcb99f4622beb413eaef00cfbe5db20df9f1dd982da4b4f26022881870"
     RERANK_CANDIDATES: int = 10
+    RERANKER_THREADS: int | None = None  # None lets ONNX Runtime decide. Set 1 below one vCPU (Lambda)
     RERANK_THRESHOLD: float = 0.7  # chosen on seen data only, see docs/RAG_BENCHMARK.md
+    # At or above this an answer is "high" confidence. A question using a word the runbooks never
+    # use must reach it to be answered at all. Chosen on bench_dev.json.
+    HIGH_CONFIDENCE_THRESHOLD: float = 0.95
+    RELATED_THRESHOLD: float = 0.05  # refusals point to passages above this; off-topic ones score near 0
 
     BASE_DIR: Path = ROOT_DIR
     DATA_DIR: Path = ROOT_DIR / "data"
@@ -46,6 +52,16 @@ class Settings(BaseSettings):
         "amazon.nova-micro-v1:0": {"input_per_1k": 0.000035, "output_per_1k": 0.00014},
         "anthropic.claude-3-haiku-20240307-v1:0": {"input_per_1k": 0.00025, "output_per_1k": 0.00125},
     }
+
+    @model_validator(mode="after")
+    def _check_titan_dimension(self) -> "Settings":
+        """Titan Text Embeddings V2 has no 384-dimension output, which is the local default."""
+        if self.EMBEDDING_PROVIDER == "bedrock" and not self.USE_MOCK_BEDROCK:
+            if "EMBEDDING_DIMENSION" not in self.model_fields_set:
+                self.EMBEDDING_DIMENSION = 1024
+            elif self.EMBEDDING_DIMENSION not in (256, 512, 1024):
+                raise ValueError(f"EMBEDDING_DIMENSION must be 256, 512 or 1024 for Titan, got {self.EMBEDDING_DIMENSION}")
+        return self
 
 
 settings = Settings()

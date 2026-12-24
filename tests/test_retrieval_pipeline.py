@@ -91,6 +91,58 @@ def test_reranker_decides_order_and_refusal():
     assert (bad.answer, bad.citations, bad.confidence) == (REFUSAL, [], "low")
 
 
+class FixedReranker(BaseReranker):
+    def __init__(self, *scores: float):
+        self.scores = scores
+
+    def score(self, query: str, passages: list[str]) -> list[float]:
+        return list(self.scores[: len(passages)])
+
+
+def test_refusal_points_to_the_closest_passages_without_citing_them():
+    chunks = [make_chunk(n, f"restart the pod {n}") for n in "abcde"]
+    response = build_chain(chunks, reranker=FixedReranker(0.2, 0.6, 0.01, 0.4, 0.3)).answer_question("restart pod")
+    assert (response.answer, response.citations, response.confidence) == (REFUSAL, [], "low")
+    assert [c.relevance_score for c in response.related] == [0.6, 0.4, 0.3]
+    off_topic = build_chain(chunks, reranker=FixedReranker(*[0.01] * 5)).answer_question("restart pod")
+    assert off_topic.related == []
+
+
+@pytest.mark.parametrize(
+    ("query", "score", "confidence"),
+    [
+        ("restart pod", 0.96, "high"),
+        ("restart pod", 0.8, "medium"),
+        ("restart pod", 0.6, "low"),
+        ("restart nomad pod", 0.96, "medium"),  # the runbooks never mention Nomad
+        ("restart nomad pod", 0.8, "low"),
+    ],
+)
+def test_confidence_bands_and_unknown_words(query, score, confidence):
+    response = build_chain([make_chunk("a", "restart the pod")], reranker=FixedReranker(score)).answer_question(query)
+    assert response.confidence == confidence
+    assert bool(response.citations) == (confidence != "low")
+    assert bool(response.related) == (confidence == "low")
+
+
+def test_typing_slips_are_repaired_before_search():
+    response = build_chain([make_chunk("a", "restart the container")]).answer_question("restrat contaner")
+    assert response.citations and response.query == "restrat contaner"
+
+
+def test_reranker_scores_one_passage_per_run():
+    from src.reranker import CrossEncoderReranker
+
+    class Model:
+        def rerank(self, query, passages, batch_size=64):
+            assert batch_size == 1  # larger batches pad short passages to the longest
+            return [0.0 for _ in passages]
+
+    reranker = CrossEncoderReranker.__new__(CrossEncoderReranker)
+    reranker._model = Model()
+    assert reranker.score("q", ["a", "b"]) == [0.5, 0.5]
+
+
 @pytest.mark.parametrize(
     "answer",
     [f"{REFUSAL} But try `rm -rf /var/lib/etcd` [a.md#a-c0]", "Delete everything", "Do it [fake.md#fake-c0]"],

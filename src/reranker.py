@@ -31,12 +31,13 @@ class CrossEncoderReranker(BaseReranker):
         model_name: str = settings.RERANKER_MODEL_ID,
         expected_sha256: str | None = settings.RERANKER_ONNX_SHA256,
         cache_dir: str | None = None,
+        threads: int | None = settings.RERANKER_THREADS,
     ):
         from fastembed.rerank.cross_encoder import TextCrossEncoder
 
         self.model_name = model_name
         self._model = TextCrossEncoder(
-            model_name=model_name, cache_dir=cache_dir or os.getenv("FASTEMBED_CACHE_PATH")
+            model_name=model_name, cache_dir=cache_dir or os.getenv("FASTEMBED_CACHE_PATH"), threads=threads
         )
         if expected_sha256:
             self._verify(expected_sha256)
@@ -51,7 +52,9 @@ class CrossEncoderReranker(BaseReranker):
             raise RuntimeError(f"Reranker integrity violation: expected {expected}, got {actual}")
 
     def score(self, query: str, passages: list[str]) -> list[float]:
-        return [1 / (1 + math.exp(-float(logit))) for logit in self._model.rerank(query, passages)]
+        # One passage per run: a batch pads every passage to the longest, about doubling CPU time
+        logits = self._model.rerank(query, passages, batch_size=1)
+        return [1 / (1 + math.exp(-float(logit))) for logit in logits]
 
 
 def get_reranker() -> BaseReranker | None:

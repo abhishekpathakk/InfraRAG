@@ -27,7 +27,8 @@ def test_rag_chain_grounded_answer():
     assert "Exit Code 137" in response.answer or "OOMKilled" in response.answer
     assert len(response.citations) > 0
     assert response.citations[0].source_file == "kubernetes_oom_killed.md"
-    assert response.confidence == "high"
+    # Cosine scores are not calibrated, so only the reranker can earn "high"
+    assert response.confidence == "medium"
 
 
 def test_rag_chain_ungrounded_fallback():
