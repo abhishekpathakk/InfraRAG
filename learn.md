@@ -1864,3 +1864,15 @@ GitHub Actions CI Run [40473494328](https://github.com/abhishekpathakk/InfraRAG/
 
 - No benchmark question is one word or contains `k8s`, so 500 AI-written questions missed both. All 169 results on the third blind set are unchanged.
 - **Open:** about 1% of chunks start mid-sentence, because long blocks are split by line. Fixing it needs an index rebuild.
+
+### Model swaps tested on practice data and not shipped
+
+| Change | Current | Candidate |
+| :--- | :--- | :--- |
+| Search model: right passage in the fused top 10, of 309 | 280 (BGE-small) | 281 (Arctic-small), 280 (Granite-small) |
+| Reranker: right passage in the top 3, of 309 | 243 (MiniLM L-6) | 240 (Jina-turbo) |
+| Reranker: separating answerable from unanswerable (AUC) | 0.923 | 0.921 (Jina-turbo) |
+
+- MiniLM L-12 was dropped after nine questions: it was as sure as L-6 about questions the runbooks do not cover.
+- **Known limit:** the reranker scores topic, not whether a passage answers the question. "GitLab to GitHub" and "GitHub to GitLab" get the same passages at the same score, and the runbooks cover only the second.
+- **Conclusion:** small free model swaps have stopped helping. The next gain needs a model that reads the passages and judges whether they answer the question.
