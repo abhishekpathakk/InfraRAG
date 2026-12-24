@@ -88,6 +88,105 @@
     "metadata": {}
   },
   {
+    "chunk_id": "internal/aws_rds_storage_and_snapshots.md-c0",
+    "source_file": "aws_rds_storage_and_snapshots.md",
+    "section_title": "Overview & Symptoms",
+    "content": "[AWS RDS Runbook: Increase Storage, Snapshots & Restore > Overview & Symptoms]\nUse this runbook when an Amazon RDS DB instance is running out of disk space, or when you need to back up or restore an RDS database.\n- **Symptoms:** the instance status is `storage-full`, the CloudWatch metric `FreeStorageSpace` is close to zero, or the database stops accepting connections or writes.\n- **Early warning:** create a CloudWatch alarm on `FreeStorageSpace`, so you can act before the instance is full.\n- **Scope:** RDS DB instances. Aurora manages its storage differently and is not covered here.",
+    "source": "internal",
+    "path": "data/internal/aws_rds_storage_and_snapshots.md",
+    "type": "internal",
+    "token_count": 150,
+    "metadata": {}
+  },
+  {
+    "chunk_id": "internal/aws_rds_storage_and_snapshots.md-c1",
+    "source_file": "aws_rds_storage_and_snapshots.md",
+    "section_title": "Immediate Triage Commands",
+    "content": "[AWS RDS Runbook: Increase Storage, Snapshots & Restore > Immediate Triage Commands]\nCheck the status, the allocated storage and the autoscaling limit:\n\n```bash\naws rds describe-db-instances \\\n  --db-instance-identifier <db-instance> \\\n  --query 'DBInstances[0].[DBInstanceStatus,AllocatedStorage,MaxAllocatedStorage,StorageType]'\n```",
+    "source": "internal",
+    "path": "data/internal/aws_rds_storage_and_snapshots.md",
+    "type": "internal",
+    "token_count": 104,
+    "metadata": {}
+  },
+  {
+    "chunk_id": "internal/aws_rds_storage_and_snapshots.md-c2",
+    "source_file": "aws_rds_storage_and_snapshots.md",
+    "section_title": "Increase RDS Storage",
+    "content": "[AWS RDS Runbook: Increase Storage, Snapshots & Restore > Increase RDS Storage]\nRead this before you change the size:\n- The new size must be at least 10% larger than the current one.\n- **Allocated storage can never be reduced**, and you pay for the larger size every month.\n- Scaling storage usually causes no outage.\n\nIn the console: **RDS > Databases > your instance > Modify > Allocated storage**. Enter the new size, choose **Continue**, then **Apply immediately**, then **Modify DB instance**.\n\nWith the AWS CLI, sizes are in GiB:\n\n```bash\naws rds modify-db-instance \\\n  --db-instance-identifier <db-instance> \\\n  --allocated-storage <new-size-gib> \\\n  --apply-immediately\n```\n\nWithout `--apply-immediately`, the change waits for the next maintenance window. The same command recovers an instance whose status is `storage-full`.",
+    "source": "internal",
+    "path": "data/internal/aws_rds_storage_and_snapshots.md",
+    "type": "internal",
+    "token_count": 227,
+    "metadata": {}
+  },
+  {
+    "chunk_id": "internal/aws_rds_storage_and_snapshots.md-c3",
+    "source_file": "aws_rds_storage_and_snapshots.md",
+    "section_title": "Verify the RDS storage change",
+    "content": "[AWS RDS Runbook: Increase Storage, Snapshots & Restore > Verify the RDS storage change]\nThe status becomes `storage-optimization`, which can take several hours. You can change the storage again only after it completes, and at most four times in 24 hours.\n\n```bash\naws rds describe-db-instances \\\n  --db-instance-identifier <db-instance> \\\n  --query 'DBInstances[0].[DBInstanceStatus,AllocatedStorage]'\n```",
+    "source": "internal",
+    "path": "data/internal/aws_rds_storage_and_snapshots.md",
+    "type": "internal",
+    "token_count": 117,
+    "metadata": {}
+  },
+  {
+    "chunk_id": "internal/aws_rds_storage_and_snapshots.md-c4",
+    "source_file": "aws_rds_storage_and_snapshots.md",
+    "section_title": "Turn On RDS Storage Autoscaling",
+    "content": "[AWS RDS Runbook: Increase Storage, Snapshots & Restore > Turn On RDS Storage Autoscaling]\nAutoscaling grows the storage by itself when free space stays at or below 10% for at least five minutes. Turning it on needs no reboot and causes no downtime. Set an upper limit in GiB that fits your budget. AWS recommends at least 26% above the current size:\n\n```bash\naws rds modify-db-instance \\\n  --db-instance-identifier <db-instance> \\\n  --max-allocated-storage <limit-gib>\n```\n\n- To turn autoscaling off, set `--max-allocated-storage` to the current allocated storage.\n- Autoscaling never shrinks storage, and it cannot always keep up with a large data load.",
+    "source": "internal",
+    "path": "data/internal/aws_rds_storage_and_snapshots.md",
+    "type": "internal",
+    "token_count": 178,
+    "metadata": {}
+  },
+  {
+    "chunk_id": "internal/aws_rds_storage_and_snapshots.md-c5",
+    "source_file": "aws_rds_storage_and_snapshots.md",
+    "section_title": "Back Up RDS with a Snapshot",
+    "content": "[AWS RDS Runbook: Increase Storage, Snapshots & Restore > Back Up RDS with a Snapshot]\nTake a manual snapshot before an upgrade or any risky change. The instance must be in the `available` state. On a Single-AZ instance, a snapshot briefly suspends I/O, from a few seconds to a few minutes.\n\n```bash\naws rds create-db-snapshot \\\n  --db-instance-identifier <db-instance> \\\n  --db-snapshot-identifier <snapshot-name>\n```\n\nManual snapshots do not expire, so delete the ones you no longer need.",
+    "source": "internal",
+    "path": "data/internal/aws_rds_storage_and_snapshots.md",
+    "type": "internal",
+    "token_count": 146,
+    "metadata": {}
+  },
+  {
+    "chunk_id": "internal/aws_rds_storage_and_snapshots.md-c6",
+    "source_file": "aws_rds_storage_and_snapshots.md",
+    "section_title": "Restore an RDS Snapshot",
+    "content": "[AWS RDS Runbook: Increase Storage, Snapshots & Restore > Restore an RDS Snapshot]\nA restore always creates a **new** DB instance. You cannot restore a snapshot into an existing one.\n\n```bash\naws rds restore-db-instance-from-db-snapshot \\\n  --db-instance-identifier <new-db-instance> \\\n  --db-snapshot-identifier <snapshot-name>\n```\n\nAfter the restore:\n1. Wait until the new instance is `available`. It keeps loading data in the background, so the first reads can be slow.\n2. Check its parameter group and security group. It gets the defaults unless you chose others.\n3. Point the application at the new endpoint.\n\nThe new instance cannot have less storage than the snapshot.",
+    "source": "internal",
+    "path": "data/internal/aws_rds_storage_and_snapshots.md",
+    "type": "internal",
+    "token_count": 182,
+    "metadata": {}
+  },
+  {
+    "chunk_id": "internal/aws_rds_storage_and_snapshots.md-c7",
+    "source_file": "aws_rds_storage_and_snapshots.md",
+    "section_title": "Restore RDS to a Point in Time",
+    "content": "[AWS RDS Runbook: Increase Storage, Snapshots & Restore > Restore RDS to a Point in Time]\nUse this to go back to just before a bad change, such as a deleted table. It works within the backup retention period and also creates a new instance:\n\n```bash\naws rds restore-db-instance-to-point-in-time \\\n  --source-db-instance-identifier <db-instance> \\\n  --target-db-instance-identifier <new-db-instance> \\\n  --restore-time <YYYY-MM-DDTHH:MM:SSZ>\n```\n\nThe `LatestRestorableTime` field in `describe-db-instances` shows the most recent time you can choose.",
+    "source": "internal",
+    "path": "data/internal/aws_rds_storage_and_snapshots.md",
+    "type": "internal",
+    "token_count": 169,
+    "metadata": {}
+  },
+  {
+    "chunk_id": "internal/aws_rds_storage_and_snapshots.md-c8",
+    "source_file": "aws_rds_storage_and_snapshots.md",
+    "section_title": "References",
+    "content": "[AWS RDS Runbook: Increase Storage, Snapshots & Restore > References]\nChecked against the Amazon RDS User Guide on 24 December 2026:\n- [Scaling up DB instance storage](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIOPS.ModifyingExisting.ScalingUp.html)\n- [Storage autoscaling](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIOPS.Autoscaling.html)\n- [Restoring from a DB snapshot](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_RestoreFromSnapshot.html)\n- [Point-in-time restore](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIT.html)",
+    "source": "internal",
+    "path": "data/internal/aws_rds_storage_and_snapshots.md",
+    "type": "internal",
+    "token_count": 203,
+    "metadata": {}
+  },
+  {
     "chunk_id": "internal/docker_daemon_out_of_space.md-c0",
     "source_file": "docker_daemon_out_of_space.md",
     "section_title": "Overview & Symptoms",

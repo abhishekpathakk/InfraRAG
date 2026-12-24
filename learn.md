@@ -1876,3 +1876,11 @@ GitHub Actions CI Run [40473494328](https://github.com/abhishekpathakk/InfraRAG/
 - MiniLM L-12 was dropped after nine questions: it was as sure as L-6 about questions the runbooks do not cover.
 - **Known limit:** the reranker scores topic, not whether a passage answers the question. "GitLab to GitHub" and "GitHub to GitLab" get the same passages at the same score, and the runbooks cover only the second.
 - **Conclusion:** small free model swaps have stopped helping. The next gain needs a model that reads the passages and judges whether they answer the question.
+
+### RDS runbook added after a hand-tested question
+
+- **Issue:** "How I can increase storage in RDS?" was refused. That was correct: no runbook covered RDS.
+- **Added:** `data/internal/aws_rds_storage_and_snapshots.md`, checked against the Amazon RDS User Guide. It covers increasing storage, autoscaling, snapshots and restores, not failover, RDS Proxy or Aurora. The index grew from 8,065 to 8,074 chunks.
+- **First draft problem:** a short "Prevention" section that only mentioned storage ranked above the steps. Its two lines moved into the sections they belong to. *Analogy:* a signpost that names the town outranked the town.
+- **Scores:** the published results were measured before this runbook was added. A re-run on the third blind set gave the same 169 results.
+- **Still wrong, before and after:** "how do I rotate the RDS master password" is answered as high confidence with GitLab's Rails password steps.

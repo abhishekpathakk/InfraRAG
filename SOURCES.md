@@ -35,6 +35,7 @@ Where the runbooks in `data/` come from, and their licences.
   - `istio_mtls_strict_failures.md` (PeerAuthentication STRICT vs DestinationRule ISTIO_MUTUAL)
   - `docker_daemon_out_of_space.md` (Docker overlay2 block/inode exhaustion, daemon.json rotation)
   - `aws_network_load_balancer_unhealthy_hosts.md` (Target.FailedHealthChecks, Security Group mismatches)
+  - `aws_rds_storage_and_snapshots.md` (increasing storage, autoscaling, snapshots, restores)
 
 ---
 
