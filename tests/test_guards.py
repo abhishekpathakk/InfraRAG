@@ -114,6 +114,8 @@ def test_split_text_repeats_the_last_paragraph_in_the_next_chunk():
     ("increase Cloud SQL storage", "aws rds modify-db-instance", {"cloud sql"}),
     ("postgresql is out of disk", "Postgres disk is full", set()),
     ("vault is sealed", "docs/vault.md Unseal the pods", set()),
+    ("upgrade an EKS control plane", "gcloud container clusters upgrade on GKE", {"eks"}),
+    ("EKS ingress returns 504", "Raise the nginx proxy timeout", set()),
     ("a pod keeps restarting", "kubectl describe pod", set()),
 ])
 def test_missing_products(question, passage, missing):

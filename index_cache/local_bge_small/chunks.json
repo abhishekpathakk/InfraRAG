@@ -311,11 +311,11 @@
     "chunk_id": "internal/infrarag_rag_pipeline.md-c4",
     "source_file": "infrarag_rag_pipeline.md",
     "section_title": "Add a Runbook to the RAG and Rebuild the Index",
-    "content": "[RAG Runbook: How the InfraRAG Pipeline Works and How to Fix It > Add a Runbook to the RAG and Rebuild the Index]\n1. Write one Markdown file per problem in `data/internal/`. Name the product in each heading, because sections are searched separately.\n2. Rebuild the index. This takes about 15 minutes on a laptop:\n\n```bash\npython cli.py ingest\n```\n\n3. Restart the app, because it keeps the old index in memory. In the Streamlit app, the **Re-index Runbooks** button rebuilds and reloads the index.\n4. Ask a question that the new runbook should answer.",
+    "content": "[RAG Runbook: How the InfraRAG Pipeline Works and How to Fix It > Add a Runbook to the RAG and Rebuild the Index]\n1. Write one Markdown file per problem in `data/internal/`. Name the product in each heading, because sections are searched separately.\n2. Rebuild the index. This can take 20 minutes or more on a laptop:\n\n```bash\npython cli.py ingest\n```\n\n3. Restart the app, because it keeps the old index in memory. In the Streamlit app, the **Re-index Runbooks** button rebuilds and reloads the index.\n4. Ask a question that the new runbook should answer.",
     "source": "internal",
     "path": "data/internal/infrarag_rag_pipeline.md",
     "type": "internal",
-    "token_count": 146,
+    "token_count": 148,
     "metadata": {}
   },
   {
@@ -597,11 +597,11 @@
     "chunk_id": "internal/kubernetes_node_disk_pressure.md-c0",
     "source_file": "kubernetes_node_disk_pressure.md",
     "section_title": "Overview & Symptoms",
-    "content": "[Kubernetes Runbook: NodeDiskPressure & Eviction Triage > Overview & Symptoms]\n`NodeDiskPressure` occurs when the Kubelet detects that available disk space or inodes on the root filesystem (or the image filesystem) falls below configured eviction thresholds (default: available disk < 15% or free inodes < 5%). When triggered:\n1. The node status updates to `DiskPressure=True`.\n2. The Kubelet immediately refuses to schedule new pods on the affected node.\n3. The Kubelet begins evicting active non-critical (BestEffort, then Burstable) pods to prevent kernel panic.\n4. Pods enter `Evicted` status with the reason `The node was low on resource: ephemeral-storage`.",
+    "content": "[Kubernetes Runbook: NodeDiskPressure & Eviction Triage > Overview & Symptoms]\n`NodeDiskPressure` occurs when the Kubelet detects that available disk space or inodes on the root filesystem (or the image filesystem) falls below configured eviction thresholds (default: available disk < 15% or free inodes < 5%). The 15% is for the image filesystem (`imagefs`). For the root filesystem (`nodefs`) the default is 10%. When triggered:\n1. The node status updates to `DiskPressure=True`.\n2. The Kubelet immediately refuses to schedule new pods on the affected node.\n3. The Kubelet begins evicting active non-critical (BestEffort, then Burstable) pods to prevent kernel panic.\n4. Pods enter `Evicted` status with the reason `The node was low on resource: ephemeral-storage`.",
     "source": "kubernetes",
     "path": "data/internal/kubernetes_node_disk_pressure.md",
     "type": "internal",
-    "token_count": 175,
+    "token_count": 210,
     "metadata": {}
   },
   {

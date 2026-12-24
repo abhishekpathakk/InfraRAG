@@ -1950,7 +1950,7 @@ A second run without the pages shows what they change:
 | 36 about the other documents, cites the right passage | 22 | 22 |
 | 34 unanswerable, answered wrongly | 7 | 9 |
 
-- **Decision:** the rule was written first, so it stands. The pages are on the branch `feat/kubernetes-pages`.
+- **Decision at this point:** the rule was written first, so it stands. Later overridden, see the end of this phase.
 - **The rule had a flaw:** it set a fixed refusal rate and did not ask what the current version scores. 7 of the 9 wrong answers happen without the pages too. *Analogy:* failing a new tyre because the engine is weak. The next rule should compare both versions.
 - **What still goes wrong:** seven of the 9 ask for a detail the documents leave out, such as a default value or a limit, and a page on the same topic scores high. The reranker cannot see that the detail is missing.
 
@@ -1963,7 +1963,37 @@ A second run without the pages shows what they change:
 - **UI:** the Streamlit app has a theme, clickable examples, a source filter and sources grouped by file.
 
 **Trade-offs:** a product list needs upkeep, but it blocked no good answer in 346. Five passages find more, but there is more to read.
+- **Keyword filter loosened after the v4 run:** a passage needed up to 3 words from the question to be quoted, and now needs 1. On 346 old answerable questions evidence shown went from 239 to 240, and wrong answers did not rise. The v4 results above were measured before this change.
 
-### Branch `feat/kubernetes-pages`
+### Final outside review
 
-- Loads the 381 Kubernetes pages described above. **They failed the ship rule** and wait for a decision. The index has 12,511 passages instead of 8,080.
+- **Score: 7.3 out of 10**, by a second new reviewer on commit `3ae05c0`. The weighted areas gave about 7.0, and the reviewer added 0.3 for reproducible numbers and candid reporting.
+- **Compare with care:** each score is one reviewer's judgement, on that reviewer's own questions.
+
+| Fixed after the review, so not part of the score | Cause |
+| :--- | :--- |
+| One malformed question ended the MCP server | It caught only two kinds of error |
+| The disk pressure runbook gave 15% as the default for every disk | The root filesystem default is 10% |
+| An EKS question could get GKE steps | Both names were treated as background |
+| Every question was written to the log | Incident questions can hold hostnames or secrets |
+| Terraform provider versions were not pinned | The lock file was ignored by git |
+
+- **Blind set v4, second run on the final code:** 22 of the 36 covered questions show the evidence (first run 19), 1 cites only wrong passages (first run 4), and 27 of 34 unanswerable ones are refused (no change).
+- **Still open:** "high" means the topic matches, not that the question is answered. The part with the fix can still be cut or ranked too low. Fixing either needs a model that reads the passage and judges it.
+
+### The Kubernetes pages ship after all, against the rule
+
+- **This overrides a rule written before the test.** The pages refused 25 of 34 unanswerable questions (73.5%), and the rule asked for 80%. A second run on the final code also gave 25.
+- **Why:** the version without the pages refused 27 of 34 (79.4%), so it fails the same limit. The pages answer 32 more of the 60 Kubernetes questions correctly and cause 2 more wrong answers.
+- **Who decided:** the owner left the choice to the AI assistant, which had recommended it.
+
+| Final code | Without the pages | With the pages |
+| :--- | :--- | :--- |
+| Third blind set: evidence shown, of 124 | 86 | 89 |
+| Third blind set: unanswerable refused, of 45 | 43 | 40 |
+| Fourth blind set: cites the right passage, of 96 | 32 | 66 |
+| Fourth blind set: unanswerable refused, of 34 | 27 | 25 |
+
+- **Stale labels:** some older "unanswerable" questions, such as restoring etcd from a snapshot, now have a real answer. The frozen labels are unchanged, so these count as wrong.
+- **The final review scored the version without these pages.**
+- **Lesson:** compare a change with the version it replaces, not only with a fixed limit.

@@ -57,22 +57,22 @@ is held to it too. `scripts/sync_readme_metrics.py` writes this section from the
 
 | Area | Metric | Target | Result | 95% interval | Verdict |
 |---|---|---|---|---|---|
-| Answers | **Answer text shows the evidence** | at least 75% | 69.4% (86/124) | 60.8% to 76.8% | **missed** |
-| Answers | Cites a passage holding the evidence ("correct") | at least 75% | 71.0% (88/124) | 62.4% to 78.2% | **missed** |
-| Answers | Precision when answering | at least 90% | 83.8% (88/105) | 75.6% to 89.6% | **missed** |
-| Refusal | Negative rejection | at least 90% | 95.6% (43/45) | 85.2% to 98.8% | met |
-| Overall | Truthfulness | at least 0.70 | 0.663 | - | **missed** |
-| Retrieval | Recall@5 | at least 85% | 86.3% (107/124) | 79.1% to 91.3% | met |
-| Retrieval | nDCG@10 | at least 0.75 | 0.783 | - | met |
-| Speed | p95 latency on a laptop | under 1000 ms | 335 ms | - | met |
+| Answers | **Answer text shows the evidence** | at least 75% | 71.8% (89/124) | 63.3% to 78.9% | **missed** |
+| Answers | Cites a passage holding the evidence ("correct") | at least 75% | 73.4% (91/124) | 65.0% to 80.4% | **missed** |
+| Answers | Precision when answering | at least 90% | 85.0% (91/107) | 77.1% to 90.6% | **missed** |
+| Refusal | Negative rejection | at least 90% | 88.9% (40/45) | 76.5% to 95.2% | **missed** |
+| Overall | Truthfulness | at least 0.70 | 0.651 | - | **missed** |
+| Retrieval | Recall@5 | at least 85% | 87.1% (108/124) | 80.1% to 91.9% | met |
+| Retrieval | nDCG@10 | at least 0.75 | 0.771 | - | met |
+| Speed | p95 latency on a laptop | under 1000 ms | 332 ms | - | met |
 
 | Confidence | Questions | Answered | Answer text shows the evidence | Cites the right passage |
 |---|---|---|---|---|
-| high | 76 | 76 | 64/76 | 65/76 |
-| medium | 31 | 31 | 22/31 | 23/31 |
-| low | 62 | 0 | 0/0 | 0/0 |
+| high | 79 | 79 | 65/79 | 66/79 |
+| medium | 33 | 33 | 24/33 | 25/33 |
+| low | 57 | 0 | 0/0 | 0/0 |
 
-Wrongly refused questions whose evidence was among the related passages: 13/19. Rightly refused questions that still showed related passages: 23/43.
+Wrongly refused questions whose evidence was among the related passages: 10/17. Rightly refused questions that still showed related passages: 25/40.
 
 ### `bench_blind.json`
 
@@ -98,7 +98,7 @@ Active sets:
 |---|---|---|
 | `bench_dev.json` | 25 answerable, 18 unanswerable | Tuning. |
 | `bench_test.json` | 37 answerable, 26 unanswerable | The CI gate. Written by the author of the pipeline changes, before those changes. |
-| `bench_blind_v4.json` | 96 answerable, 34 unanswerable | **Spent.** 60 of its answerable questions are about Kubernetes pages that are not loaded, so only the other 36 and the unanswerable ones are a fair test. Results: `evaluation/benchmark_report_blind_v4.json`. |
+| `bench_blind_v4.json` | 96 answerable, 34 unanswerable | **Spent.** Written with the Kubernetes pages in view. First run: `evaluation/benchmark_report_blind_v4.json`. |
 | `bench_blind_v3.json` | 124 answerable, 45 unanswerable | **Spent.** The headline result. Its author saw only `data/`. It later helped choose the number of passages shown, so its latest result is not a blind one. |
 | `bench_blind_v2.json` | 80 answerable, 40 unanswerable | **Spent**, now practice data. Its questions lean towards fixes. Results: `evaluation/benchmark_report_blind_v2.json`. |
 
@@ -138,5 +138,5 @@ Both cutoffs apply to the reranker score of the best passage and were chosen on 
 - An answer is refused when the question names a product (`src/products.py`) that no quoted passage names.
 - "High" confidence means at least 0.95, no such word, and more than one meaningful word in the question. Other answers are "medium".
 
-On the dev set "high" was right 21 times in 22. On the later blind sets it was right 33 times in 47 and 61 times in 77 (65 in 76 with the current settings), so
+On the dev set "high" was right 21 times in 22. On the later blind sets it was right 33 times in 47 and 61 times in 77 (66 in 79 with the current settings and pages), so
 the label separates better answers from worse ones but is not a guarantee.

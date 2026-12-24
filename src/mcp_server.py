@@ -240,7 +240,7 @@ def handle_jsonrpc_message(
                     "isError": False,
                 },
             }
-        except (ValueError, RuntimeError) as exc:
+        except Exception as exc:  # one bad request must not end the session
             return {
                 "jsonrpc": "2.0",
                 "id": msg_id,

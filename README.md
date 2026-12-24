@@ -22,22 +22,22 @@ Bedrock can write the answers instead, but that path has not been tested live.
 <!-- results:start -->
 | Metric | Earlier pipeline | Current pipeline |
 |---|---|---|
-| **Answer text shows the evidence** | 52/124 | 86/124 |
-| Answer cites a passage holding the evidence | 85/124 | 88/124 |
-| Answered, but cited only other passages | 28/124 | 17/124 |
-| Refused a question it could have answered | 11/124 | 19/124 |
-| Correctly refused unanswerable questions | 23/45 | 43/45 |
-| Right passage in the top 5 | 106/124 | 107/124 |
-| Truthfulness (-1 to +1) | 0.343 | 0.663 |
-| Median latency on a laptop | 10 ms | 233 ms |
+| **Answer text shows the evidence** | 52/124 | 89/124 |
+| Answer cites a passage holding the evidence | 85/124 | 91/124 |
+| Answered, but cited only other passages | 28/124 | 16/124 |
+| Refused a question it could have answered | 11/124 | 17/124 |
+| Correctly refused unanswerable questions | 23/45 | 40/45 |
+| Right passage in the top 5 | 106/124 | 108/124 |
+| Truthfulness (-1 to +1) | 0.343 | 0.651 |
+| Median latency on a laptop | 10 ms | 241 ms |
 <!-- results:end -->
 
-**These questions are no longer unseen:** they helped choose the latest settings. On the newest blind set, run
-once, results were lower: of the 36 questions its loaded documents cover, 19 answers showed the evidence and 4 cited only
-the wrong passages, and 27 of 34 unanswerable questions were refused.
+**These questions are no longer unseen:** they helped choose the latest settings. The first run on the newest blind
+set was weaker: 57 of 96 answers showed the evidence, 13 cited only the wrong passages, and 25 of 34 unanswerable
+questions were refused. After later changes to the answer step, a second run gave 61, 8 and 25.
 
 **Known weaknesses:** it misses its targets for correct answers, precision and truthfulness. "High"
-confidence was right in 65 of 76 answers above, so check the cited passage before acting. It often answers a
+confidence was right in 66 of 79 answers above, so check the cited passage before acting. It often answers a
 question about a missing detail, such as a default value, from a page on the same topic. The questions were
 written by an AI model that saw only the corpus. Method, targets and limits:
 [docs/RAG_BENCHMARK.md](docs/RAG_BENCHMARK.md).
@@ -62,7 +62,7 @@ python cli.py interactive
 ```
 
 The index is included. The first question downloads two small models (about 160 MB). After changing
-`data/`, rebuild the index with `python cli.py ingest`, which takes about 15 minutes on a laptop.
+`data/`, rebuild the index with `python cli.py ingest`, which can take 20 minutes or more on a laptop.
 
 ```bash
 pytest                                                # tests

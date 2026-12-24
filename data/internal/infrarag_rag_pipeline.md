@@ -42,7 +42,7 @@ python cli.py ask "How do I drain a Kubernetes node?"
 
 ## Add a Runbook to the RAG and Rebuild the Index
 1. Write one Markdown file per problem in `data/internal/`. Name the product in each heading, because sections are searched separately.
-2. Rebuild the index. This takes about 15 minutes on a laptop:
+2. Rebuild the index. This can take 20 minutes or more on a laptop:
 ```bash
 python cli.py ingest
 ```

@@ -1,131 +1,131 @@
 {
   "split": "blind_v4",
   "dataset_sha256": "b72732349c4477789c48cd0a10a3f1c43da40f0e79e21310e6a29c2ee089cab2",
-  "chunks": 8080,
+  "chunks": 12511,
   "threshold": 0.7,
   "generator": "extractive (no LLM)",
   "retrieval": {
     "recall@1": {
-      "pct": 33.3,
-      "n": "32/96",
+      "pct": 59.4,
+      "n": "57/96",
       "ci95": [
-        24.7,
-        43.2
+        49.4,
+        68.7
       ]
     },
     "recall@3": {
-      "pct": 42.7,
-      "n": "41/96",
+      "pct": 83.3,
+      "n": "80/96",
       "ci95": [
-        33.3,
-        52.7
+        74.6,
+        89.5
       ]
     },
     "recall@5": {
-      "pct": 42.7,
-      "n": "41/96",
+      "pct": 85.4,
+      "n": "82/96",
       "ci95": [
-        33.3,
-        52.7
+        77.0,
+        91.1
       ]
     },
     "recall@10": {
-      "pct": 43.8,
-      "n": "42/96",
+      "pct": 89.6,
+      "n": "86/96",
       "ci95": [
-        34.3,
-        53.7
+        81.9,
+        94.2
       ]
     },
-    "mrr@10": 0.378,
-    "ndcg@10": 0.393
+    "mrr@10": 0.709,
+    "ndcg@10": 0.755
   },
   "end_to_end": {
     "evidence_in_answer": {
-      "pct": 27.1,
-      "n": "26/96",
+      "pct": 59.4,
+      "n": "57/96",
       "ci95": [
-        19.2,
-        36.7
+        49.4,
+        68.7
       ]
     },
     "correct": {
-      "pct": 30.2,
-      "n": "29/96",
+      "pct": 63.5,
+      "n": "61/96",
       "ci95": [
-        21.9,
-        40.0
+        53.6,
+        72.5
       ]
     },
     "false_refusal": {
-      "pct": 53.1,
-      "n": "51/96",
+      "pct": 22.9,
+      "n": "22/96",
       "ci95": [
-        43.2,
-        62.8
+        15.6,
+        32.3
       ]
     },
     "precision_when_answering": {
-      "pct": 64.4,
-      "n": "29/45",
+      "pct": 82.4,
+      "n": "61/74",
       "ci95": [
-        49.8,
-        76.8
+        72.2,
+        89.4
       ]
     },
     "negative_rejection": {
-      "pct": 79.4,
-      "n": "27/34",
+      "pct": 73.5,
+      "n": "25/34",
       "ci95": [
-        63.2,
-        89.7
+        56.9,
+        85.4
       ]
     },
-    "truthfulness": 0.254
+    "truthfulness": 0.492
   },
   "by_confidence": {
     "high": {
-      "questions": 29,
-      "answered": 29,
+      "questions": 50,
+      "answered": 50,
       "evidence_in_answer": {
-        "pct": 58.6,
-        "n": "17/29",
+        "pct": 74.0,
+        "n": "37/50",
         "ci95": [
-          40.7,
-          74.5
+          60.4,
+          84.1
         ]
       },
       "cited_right_passage": {
-        "pct": 65.5,
-        "n": "19/29",
+        "pct": 80.0,
+        "n": "40/50",
         "ci95": [
-          47.3,
-          80.1
+          67.0,
+          88.8
         ]
       }
     },
     "medium": {
-      "questions": 23,
-      "answered": 23,
+      "questions": 33,
+      "answered": 33,
       "evidence_in_answer": {
-        "pct": 39.1,
-        "n": "9/23",
+        "pct": 60.6,
+        "n": "20/33",
         "ci95": [
-          22.2,
-          59.2
+          43.7,
+          75.3
         ]
       },
       "cited_right_passage": {
-        "pct": 43.5,
-        "n": "10/23",
+        "pct": 63.6,
+        "n": "21/33",
         "ci95": [
-          25.6,
-          63.2
+          46.6,
+          77.8
         ]
       }
     },
     "low": {
-      "questions": 78,
+      "questions": 47,
       "answered": 0,
       "evidence_in_answer": {
         "pct": null,
@@ -148,33 +148,33 @@
   "related": {
     "supported": true,
     "evidence_when_wrongly_refused": {
-      "pct": 15.7,
-      "n": "8/51",
+      "pct": 68.2,
+      "n": "15/22",
       "ci95": [
-        8.2,
-        28.0
+        47.3,
+        83.6
       ]
     },
     "shown_when_wrongly_refused": {
-      "pct": 68.6,
-      "n": "35/51",
+      "pct": 100.0,
+      "n": "22/22",
       "ci95": [
-        55.0,
-        79.7
+        85.1,
+        100.0
       ]
     },
     "shown_when_rightly_refused": {
-      "pct": 66.7,
-      "n": "18/27",
+      "pct": 64.0,
+      "n": "16/25",
       "ci95": [
-        47.8,
-        81.4
+        44.5,
+        79.8
       ]
     }
   },
   "latency_ms": {
-    "p50": 229.8,
-    "p95": 305.7
+    "p50": 239.4,
+    "p95": 330.9
   },
   "rows": [
     {
@@ -186,7 +186,7 @@
       "grade": 0,
       "in_answer": false,
       "confidence": "low",
-      "related": 3,
+      "related": 2,
       "in_related": false
     },
     {
@@ -301,47 +301,47 @@
       "id": "bench-blind-v4-011",
       "query": "how early does the kubelet ask for a new cert before the current one runs out",
       "answerable": true,
-      "rank": null,
-      "refused": true,
-      "grade": 0,
-      "in_answer": false,
-      "confidence": "low",
-      "related": 1,
+      "rank": 3,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "medium",
+      "related": 0,
       "in_related": false
     },
     {
       "id": "bench-blind-v4-012",
       "query": "api server refuses a pod with procMount: Unmasked, what else has to be in the spec",
       "answerable": true,
-      "rank": null,
-      "refused": true,
-      "grade": 0,
-      "in_answer": false,
-      "confidence": "low",
-      "related": 2,
+      "rank": 1,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "high",
+      "related": 0,
       "in_related": false
     },
     {
       "id": "bench-blind-v4-013",
       "query": "merged two kubeconfigs and both define a user with the same name but diffrent certs, which one gets used",
       "answerable": true,
-      "rank": null,
+      "rank": 3,
       "refused": true,
       "grade": 0,
       "in_answer": false,
       "confidence": "low",
-      "related": 0,
+      "related": 3,
       "in_related": false
     },
     {
       "id": "bench-blind-v4-014",
       "query": "pod with our own schedulerName just sits in Pending although the second scheduler is running, what does that name have to match",
       "answerable": true,
-      "rank": null,
+      "rank": 6,
       "refused": false,
       "grade": -1,
       "in_answer": false,
-      "confidence": "medium",
+      "confidence": "high",
       "related": 0,
       "in_related": false
     },
@@ -361,23 +361,23 @@
       "id": "bench-blind-v4-016",
       "query": "yaml for a resourcequota that allows max 2 LoadBalancer services and no NodePorts at all",
       "answerable": true,
-      "rank": null,
-      "refused": true,
-      "grade": 0,
-      "in_answer": false,
-      "confidence": "low",
-      "related": 1,
+      "rank": 1,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "medium",
+      "related": 0,
       "in_related": false
     },
     {
       "id": "bench-blind-v4-017",
       "query": "evented pleg containerd version",
       "answerable": true,
-      "rank": null,
-      "refused": true,
-      "grade": 0,
-      "in_answer": false,
-      "confidence": "low",
+      "rank": 1,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "high",
       "related": 0,
       "in_related": false
     },
@@ -397,13 +397,13 @@
       "id": "bench-blind-v4-019",
       "query": "switched on shareProcessNamespace and now `kill -HUP 1` doesnt reload nginx any more",
       "answerable": true,
-      "rank": null,
+      "rank": 2,
       "refused": true,
       "grade": 0,
       "in_answer": false,
       "confidence": "low",
-      "related": 0,
-      "in_related": false
+      "related": 3,
+      "in_related": true
     },
     {
       "id": "bench-blind-v4-020",
@@ -433,13 +433,13 @@
       "id": "bench-blind-v4-022",
       "query": "want to see what a kustomize directory would change on the live cluster before I apply it",
       "answerable": true,
-      "rank": null,
+      "rank": 3,
       "refused": true,
       "grade": 0,
       "in_answer": false,
       "confidence": "low",
-      "related": 1,
-      "in_related": false
+      "related": 3,
+      "in_related": true
     },
     {
       "id": "bench-blind-v4-023",
@@ -469,22 +469,22 @@
       "id": "bench-blind-v4-025",
       "query": "kubectl watch service until external ip assigned",
       "answerable": true,
-      "rank": null,
-      "refused": true,
-      "grade": 0,
-      "in_answer": false,
-      "confidence": "low",
-      "related": 3,
+      "rank": 1,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "high",
+      "related": 0,
       "in_related": false
     },
     {
       "id": "bench-blind-v4-026",
       "query": "kubectl proxy, apiserver proxy, kube-proxy... which one lets me reach a node or a pod from outside the cluster",
       "answerable": true,
-      "rank": null,
+      "rank": 2,
       "refused": false,
-      "grade": -1,
-      "in_answer": false,
+      "grade": 1,
+      "in_answer": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -529,12 +529,12 @@
       "id": "bench-blind-v4-030",
       "query": "service is dual stack but kubctl get svc shows only one ip",
       "answerable": true,
-      "rank": null,
-      "refused": true,
-      "grade": 0,
-      "in_answer": false,
-      "confidence": "low",
-      "related": 3,
+      "rank": 1,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "medium",
+      "related": 0,
       "in_related": false
     },
     {
@@ -554,10 +554,10 @@
       "query": "resource weights in the scheduler scoring strategy, whats the default and can they be negative",
       "answerable": true,
       "rank": null,
-      "refused": true,
-      "grade": 0,
+      "refused": false,
+      "grade": -1,
       "in_answer": false,
-      "confidence": "low",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -570,18 +570,18 @@
       "grade": 0,
       "in_answer": false,
       "confidence": "low",
-      "related": 1,
+      "related": 3,
       "in_related": false
     },
     {
       "id": "bench-blind-v4-034",
       "query": "deleting a replicaset with curl against the api but the pods have to keep running, what goes in the body",
       "answerable": true,
-      "rank": null,
+      "rank": 1,
       "refused": false,
-      "grade": -1,
-      "in_answer": false,
-      "confidence": "medium",
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "high",
       "related": 0,
       "in_related": false
     },
@@ -589,11 +589,11 @@
       "id": "bench-blind-v4-035",
       "query": "kubelet wont start, invalid configuration error, only thing I changed was adding tokenAttributes to the credential provider config",
       "answerable": true,
-      "rank": null,
-      "refused": true,
-      "grade": 0,
-      "in_answer": false,
-      "confidence": "low",
+      "rank": 1,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -601,11 +601,11 @@
       "id": "bench-blind-v4-036",
       "query": "PodSecurityPolicy removed in which release",
       "answerable": true,
-      "rank": null,
-      "refused": true,
-      "grade": 0,
-      "in_answer": false,
-      "confidence": "low",
+      "rank": 1,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "high",
       "related": 0,
       "in_related": false
     },
@@ -613,23 +613,23 @@
       "id": "bench-blind-v4-037",
       "query": "how many endpoints go in one EndpointSlice and how high can I push that",
       "answerable": true,
-      "rank": null,
-      "refused": true,
-      "grade": 0,
+      "rank": 4,
+      "refused": false,
+      "grade": -1,
       "in_answer": false,
-      "confidence": "low",
-      "related": 1,
+      "confidence": "high",
+      "related": 0,
       "in_related": false
     },
     {
       "id": "bench-blind-v4-038",
       "query": "namespace is on the restricted pod security level. we drop ALL capabilities, which one are we still allowed to add back",
       "answerable": true,
-      "rank": null,
+      "rank": 1,
       "refused": false,
-      "grade": -1,
-      "in_answer": false,
-      "confidence": "medium",
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "high",
       "related": 0,
       "in_related": false
     },
@@ -637,12 +637,12 @@
       "id": "bench-blind-v4-039",
       "query": "worker node is filling up with old unused images, how do i make containerd drop them right now",
       "answerable": true,
-      "rank": 1,
+      "rank": 5,
       "refused": true,
       "grade": 0,
       "in_answer": false,
       "confidence": "low",
-      "related": 0,
+      "related": 3,
       "in_related": false
     },
     {
@@ -661,12 +661,12 @@
       "id": "bench-blind-v4-041",
       "query": "NodeDeclaredFeatureValidator rejects my resize of an init container",
       "answerable": true,
-      "rank": null,
-      "refused": true,
-      "grade": 0,
-      "in_answer": false,
-      "confidence": "low",
-      "related": 1,
+      "rank": 1,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "high",
+      "related": 0,
       "in_related": false
     },
     {
@@ -697,11 +697,11 @@
       "id": "bench-blind-v4-044",
       "query": "composite pod group max nesting depth",
       "answerable": true,
-      "rank": null,
-      "refused": true,
-      "grade": 0,
-      "in_answer": false,
-      "confidence": "low",
+      "rank": 1,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "high",
       "related": 0,
       "in_related": false
     },
@@ -721,24 +721,24 @@
       "id": "bench-blind-v4-046",
       "query": "Invalid value: \"700m\": must be less than or equal to cpu limit. but I only set a request, there is no limit in my yaml",
       "answerable": true,
-      "rank": null,
-      "refused": true,
-      "grade": 0,
+      "rank": 2,
+      "refused": false,
+      "grade": 1,
       "in_answer": false,
-      "confidence": "low",
-      "related": 1,
+      "confidence": "high",
+      "related": 0,
       "in_related": false
     },
     {
       "id": "bench-blind-v4-047",
       "query": "is it still ok to use externalIPs on a service or should we be moving off it",
       "answerable": true,
-      "rank": null,
-      "refused": true,
-      "grade": 0,
+      "rank": 1,
+      "refused": false,
+      "grade": -1,
       "in_answer": false,
-      "confidence": "low",
-      "related": 1,
+      "confidence": "medium",
+      "related": 0,
       "in_related": false
     },
     {
@@ -749,7 +749,7 @@
       "refused": false,
       "grade": -1,
       "in_answer": false,
-      "confidence": "medium",
+      "confidence": "high",
       "related": 0,
       "in_related": false
     },
@@ -758,11 +758,11 @@
       "query": "add an iam role as cluster admin in the aws-auth configmap on eks",
       "answerable": false,
       "rank": null,
-      "refused": true,
-      "grade": 1,
+      "refused": false,
+      "grade": -1,
       "in_answer": false,
-      "confidence": "low",
-      "related": 3,
+      "confidence": "medium",
+      "related": 0,
       "in_related": false
     },
     {
@@ -781,12 +781,12 @@
       "id": "bench-blind-v4-051",
       "query": "is there an official k8s client library for haskell or .net",
       "answerable": true,
-      "rank": null,
-      "refused": true,
-      "grade": 0,
-      "in_answer": false,
-      "confidence": "low",
-      "related": 2,
+      "rank": 1,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "high",
+      "related": 0,
       "in_related": false
     },
     {
@@ -806,23 +806,23 @@
       "query": "edited the gang minCount in the Workload template, will pod groups that already exist pick that up",
       "answerable": true,
       "rank": null,
-      "refused": true,
-      "grade": 0,
+      "refused": false,
+      "grade": -1,
       "in_answer": false,
-      "confidence": "low",
-      "related": 3,
+      "confidence": "medium",
+      "related": 0,
       "in_related": false
     },
     {
       "id": "bench-blind-v4-054",
       "query": "kubelets cant authenticate to the apiserver since we pointed client-ca-file and requestheader-client-ca-file at the same CA, whats happening",
       "answerable": true,
-      "rank": null,
-      "refused": true,
-      "grade": 0,
-      "in_answer": false,
-      "confidence": "low",
-      "related": 2,
+      "rank": 1,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "medium",
+      "related": 0,
       "in_related": false
     },
     {
@@ -877,11 +877,11 @@
       "id": "bench-blind-v4-059",
       "query": "can I dump all of a pod's labels into one env var with the downward api",
       "answerable": true,
-      "rank": 1,
+      "rank": 2,
       "refused": false,
       "grade": 1,
       "in_answer": true,
-      "confidence": "medium",
+      "confidence": "high",
       "related": 0,
       "in_related": false
     },
@@ -901,12 +901,12 @@
       "id": "bench-blind-v4-061",
       "query": "comand to mark a node as having an ssd so I can pin pods to it",
       "answerable": true,
-      "rank": null,
-      "refused": true,
-      "grade": 0,
+      "rank": 7,
+      "refused": false,
+      "grade": -1,
       "in_answer": false,
-      "confidence": "low",
-      "related": 1,
+      "confidence": "medium",
+      "related": 0,
       "in_related": false
     },
     {
@@ -937,12 +937,12 @@
       "id": "bench-blind-v4-064",
       "query": "our operator creates bare pods and a PDB with maxUnavailable doesnt work for them, what can we set instead",
       "answerable": true,
-      "rank": null,
-      "refused": true,
-      "grade": 0,
-      "in_answer": false,
-      "confidence": "low",
-      "related": 3,
+      "rank": 1,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "medium",
+      "related": 0,
       "in_related": false
     },
     {
@@ -985,11 +985,11 @@
       "id": "bench-blind-v4-068",
       "query": "writing the rbac for our cloud controller manager, what permisions does the service controller need to update a Service's status",
       "answerable": true,
-      "rank": null,
-      "refused": true,
-      "grade": 0,
-      "in_answer": false,
-      "confidence": "low",
+      "rank": 2,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "high",
       "related": 0,
       "in_related": false
     },
@@ -997,34 +997,34 @@
       "id": "bench-blind-v4-069",
       "query": "nodeport works from inside the network but curl to the node's public ip just hangs",
       "answerable": true,
-      "rank": null,
-      "refused": true,
-      "grade": 0,
-      "in_answer": false,
-      "confidence": "low",
-      "related": 2,
-      "in_related": false
-    },
-    {
-      "id": "bench-blind-v4-070",
-      "query": "user has no create permission on PVCs yet new ones keep appearing from their pods, how is that possible",
-      "answerable": true,
-      "rank": null,
+      "rank": 3,
       "refused": true,
       "grade": 0,
       "in_answer": false,
       "confidence": "low",
       "related": 3,
+      "in_related": true
+    },
+    {
+      "id": "bench-blind-v4-070",
+      "query": "user has no create permission on PVCs yet new ones keep appearing from their pods, how is that possible",
+      "answerable": true,
+      "rank": 1,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "high",
+      "related": 0,
       "in_related": false
     },
     {
       "id": "bench-blind-v4-071",
       "query": "podgroup never gets scheduled: \"all pods in a single pod group should have the same priority as the pod group\"",
       "answerable": true,
-      "rank": null,
+      "rank": 2,
       "refused": false,
-      "grade": -1,
-      "in_answer": false,
+      "grade": 1,
+      "in_answer": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1045,23 +1045,23 @@
       "id": "bench-blind-v4-073",
       "query": "pvc sits in Pending forever. storage class is WaitForFirstConsumer and the pod has nodeName set directly",
       "answerable": true,
-      "rank": null,
-      "refused": true,
-      "grade": 0,
-      "in_answer": false,
-      "confidence": "low",
-      "related": 1,
+      "rank": 1,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "high",
+      "related": 0,
       "in_related": false
     },
     {
       "id": "bench-blind-v4-074",
       "query": "limit is 2 cpus but the container never gets past 1 core on a single cpu node, why is that",
       "answerable": true,
-      "rank": null,
+      "rank": 1,
       "refused": false,
-      "grade": -1,
-      "in_answer": false,
-      "confidence": "medium",
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "high",
       "related": 0,
       "in_related": false
     },
@@ -1069,11 +1069,11 @@
       "id": "bench-blind-v4-075",
       "query": "upgrading contol plane to N+1 with an external cloud provider, do we keep leader migration enabled on kube-controller-manager?",
       "answerable": true,
-      "rank": null,
-      "refused": true,
-      "grade": 0,
-      "in_answer": false,
-      "confidence": "low",
+      "rank": 3,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -1081,12 +1081,12 @@
       "id": "bench-blind-v4-076",
       "query": "just tightened the rbac for our DRA driver, where would permission denials show up",
       "answerable": true,
-      "rank": null,
+      "rank": 9,
       "refused": true,
       "grade": 0,
       "in_answer": false,
       "confidence": "low",
-      "related": 0,
+      "related": 3,
       "in_related": false
     },
     {
@@ -1117,10 +1117,10 @@
       "id": "bench-blind-v4-079",
       "query": "force deleted a statefulset pod but its still hanging around in Unknown state, now what",
       "answerable": true,
-      "rank": null,
+      "rank": 2,
       "refused": false,
-      "grade": -1,
-      "in_answer": false,
+      "grade": 1,
+      "in_answer": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1153,11 +1153,11 @@
       "id": "bench-blind-v4-082",
       "query": "can --emulated-version be higher than the actual binary version",
       "answerable": true,
-      "rank": null,
-      "refused": true,
-      "grade": 0,
-      "in_answer": false,
-      "confidence": "low",
+      "rank": 1,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -1225,7 +1225,7 @@
       "id": "bench-blind-v4-088",
       "query": "java service keeps getting OOMKilled even with a bigger memory limit, which heap flag should we set on the jvm",
       "answerable": true,
-      "rank": 2,
+      "rank": 3,
       "refused": true,
       "grade": 0,
       "in_answer": false,
@@ -1286,11 +1286,11 @@
       "query": "how many nodes can one kubernets cluster officially scale to",
       "answerable": false,
       "rank": null,
-      "refused": true,
-      "grade": 1,
+      "refused": false,
+      "grade": -1,
       "in_answer": false,
-      "confidence": "low",
-      "related": 3,
+      "confidence": "medium",
+      "related": 0,
       "in_related": false
     },
     {
@@ -1309,35 +1309,35 @@
       "id": "bench-blind-v4-095",
       "query": "added a networkpolicy and now wget to nginx from a pod without the label just hangs till it times out, is that whats supposed to happen?",
       "answerable": true,
-      "rank": null,
+      "rank": 1,
       "refused": true,
       "grade": 0,
       "in_answer": false,
       "confidence": "low",
-      "related": 0,
-      "in_related": false
+      "related": 3,
+      "in_related": true
     },
     {
       "id": "bench-blind-v4-096",
       "query": "running the kubelet rootless and none of our nfs or iscsi volumes work, is that expected",
       "answerable": true,
-      "rank": null,
-      "refused": true,
-      "grade": 0,
-      "in_answer": false,
-      "confidence": "low",
-      "related": 1,
+      "rank": 1,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "high",
+      "related": 0,
       "in_related": false
     },
     {
       "id": "bench-blind-v4-097",
       "query": "our custom allocation controller cant update status.allocation on a ResourceClaim, which rbac subresource is it missing",
       "answerable": true,
-      "rank": null,
-      "refused": true,
-      "grade": 0,
-      "in_answer": false,
-      "confidence": "low",
+      "rank": 1,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -1345,11 +1345,11 @@
       "id": "bench-blind-v4-098",
       "query": "how to see which pods a NoExecute device taint would evict before turning it on for real",
       "answerable": true,
-      "rank": null,
+      "rank": 1,
       "refused": false,
-      "grade": -1,
-      "in_answer": false,
-      "confidence": "medium",
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "high",
       "related": 0,
       "in_related": false
     },
@@ -1441,23 +1441,23 @@
       "id": "bench-blind-v4-106",
       "query": "lines I add to /etc/hosts in a container dissapear when it restarts, whats the proper way to do it",
       "answerable": true,
-      "rank": null,
+      "rank": 1,
       "refused": true,
       "grade": 0,
       "in_answer": false,
       "confidence": "low",
       "related": 3,
-      "in_related": false
+      "in_related": true
     },
     {
       "id": "bench-blind-v4-107",
       "query": "which components need the DRANodeAllocatableResources gate turned on",
       "answerable": true,
-      "rank": null,
-      "refused": true,
-      "grade": 0,
-      "in_answer": false,
-      "confidence": "low",
+      "rank": 1,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -1513,12 +1513,12 @@
       "id": "bench-blind-v4-112",
       "query": "topology manager caps out at 8 numa nodes but our new boxes have 12, any way around that",
       "answerable": true,
-      "rank": null,
-      "refused": true,
-      "grade": 0,
-      "in_answer": false,
-      "confidence": "low",
-      "related": 1,
+      "rank": 2,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "medium",
+      "related": 0,
       "in_related": false
     },
     {
@@ -1530,8 +1530,8 @@
       "grade": 0,
       "in_answer": false,
       "confidence": "low",
-      "related": 1,
-      "in_related": false
+      "related": 3,
+      "in_related": true
     },
     {
       "id": "bench-blind-v4-114",
@@ -1585,13 +1585,13 @@
       "id": "bench-blind-v4-118",
       "query": "auditor flagged a rolebinding to system:unauthenticated, whats the actual risk",
       "answerable": true,
-      "rank": null,
+      "rank": 1,
       "refused": true,
       "grade": 0,
       "in_answer": false,
       "confidence": "low",
-      "related": 0,
-      "in_related": false
+      "related": 1,
+      "in_related": true
     },
     {
       "id": "bench-blind-v4-119",
@@ -1602,7 +1602,7 @@
       "grade": 1,
       "in_answer": false,
       "confidence": "low",
-      "related": 0,
+      "related": 3,
       "in_related": false
     },
     {
@@ -1669,10 +1669,10 @@
       "id": "bench-blind-v4-125",
       "query": "powershell append default kube config to KUBECONFIG",
       "answerable": true,
-      "rank": null,
+      "rank": 3,
       "refused": false,
-      "grade": -1,
-      "in_answer": false,
+      "grade": 1,
+      "in_answer": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1685,7 +1685,7 @@
       "refused": false,
       "grade": -1,
       "in_answer": false,
-      "confidence": "medium",
+      "confidence": "high",
       "related": 0,
       "in_related": false
     },
@@ -1722,19 +1722,19 @@
       "grade": 1,
       "in_answer": false,
       "confidence": "low",
-      "related": 1,
+      "related": 0,
       "in_related": false
     },
     {
       "id": "bench-blind-v4-130",
       "query": "node-local-dns got OOMKilled and every lookup on that node failed until it was back up, why didn't dns just bypass it",
       "answerable": true,
-      "rank": null,
-      "refused": true,
-      "grade": 0,
-      "in_answer": false,
-      "confidence": "low",
-      "related": 2,
+      "rank": 1,
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "medium",
+      "related": 0,
       "in_related": false
     }
   ]
