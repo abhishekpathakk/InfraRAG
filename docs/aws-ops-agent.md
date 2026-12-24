@@ -1,6 +1,6 @@
 # AWS Ops Agent Integration (formerly AWS DevOps Agent)
 
-InfraRAG integrates with **AWS Ops Agent** in two ways while preserving our strict **$0.00 default cost** invariant:
+InfraRAG integrates with **AWS Ops Agent** in two ways. Both cost nothing by default:
 
 1. **Runbook MCP Server (`src/mcp_server.py`)**: Exposes `search_runbooks(question, type_filter)` over MCP stdio so AWS Ops Agent (or any local MCP client) can query InfraRAG's runbook corpus with verifiable `data/` citations.
 2. **Opt-in CloudWatch Alarm Hooks (`terraform/main.tf`)**: Provisions CloudWatch alarms (`infrarag-ask` Errors, Duration, and API Gateway `5xx`) routed to an SNS topic when `enable_ops_agent = true`. They do not start Ops Agent investigations on their own; see the limit in section 2.
@@ -24,7 +24,11 @@ By default (`INFRARAG_API_URL` unset), `src/mcp_server.py` runs in-process again
 
 To forward MCP queries to your deployed AWS Lambda endpoint instead, set:
 - `INFRARAG_API_URL=https://37laxodpza.execute-api.ap-south-1.amazonaws.com`
-- `INFRARAG_API_KEY=<optional-api-key>`
+- `INFRARAG_API_KEY=<key>`, needed when the endpoint requires a key, which is the default
+
+The `python` path is relative, so start the client from the repository root.
+
+A result has `confidence` `high`, `medium` (check the cited passages before acting) or `low` (no answer found). A `low` result may list `related` runbooks with the note "Closest runbooks (may not answer your question)". They are not an answer.
 
 ---
 

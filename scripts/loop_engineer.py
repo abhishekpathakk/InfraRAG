@@ -46,7 +46,7 @@ def check_free_tier_status():
     print("• S3 Free Tier: 5GB storage, 20,000 GET requests")
     print("• Lambda Free Tier: 1,000,000 requests / month")
     print("• API Gateway Free Tier: 1,000,000 requests / month")
-    print("✅ Cost safety guardrails verified: zero unexpected spend.")
+    print("These are reference limits. AWS was not contacted, so actual spend was not checked.")
 
 
 def main():

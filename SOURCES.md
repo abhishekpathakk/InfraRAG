@@ -1,6 +1,12 @@
 # InfraRAG Document Corpus & Attribution Sources
 
-This document provides a registry of all external public and internal incident runbook sources ingested into the **InfraRAG** vector knowledge base, including repository URLs, component scope, and open-source licenses.
+Where the runbooks in `data/` come from, and their licences.
+
+- The public licences below are as stated upstream. This repository does not include the licence texts.
+- The upstream commits were not recorded, so the exact versions are unknown.
+- Changes made to the copies: `scripts/fetch_sources.sh` keeps only Markdown files and replaces the
+  sample Slack webhook host in the GitLab files. Other edits, if any, were not recorded.
+- The internal runbooks are stated as Apache 2.0, but the repository has no LICENSE file yet.
 
 ---
 
@@ -19,7 +25,7 @@ This document provides a registry of all external public and internal incident r
 
 ### 1. Internal Incident Runbooks (`type=internal`)
 - **Directory:** `data/internal/`
-- **Description:** Curated, authored sample operational runbooks authored specifically for production incident response and automated remediation scenarios.
+- **Description:** Sample runbooks written for this project.
 - **Coverage:**
   - `kubernetes_oom_killed.md` (Exit Code 137, Cgroups, JVM flags)
   - `kubernetes_crashloopbackoff.md` (Exit Codes 1, 139, 143, Probe failures)
@@ -64,12 +70,13 @@ This document provides a registry of all external public and internal incident r
 Every chunk extracted across these sources is assigned structured metadata:
 ```json
 {
-  "chunk_id": "k8s_debug_pod-c1",
-  "source": "kubernetes",
-  "path": "data/public/kubernetes/debug-pod.md",
-  "section": "Determine the reason for Pod termination",
+  "chunk_id": "public/gitlab/DuoWorkflowSvcServiceLlmErrorSLOViolation.md-c4",
+  "source_file": "DuoWorkflowSvcServiceLlmErrorSLOViolation.md",
+  "section_title": "Severities",
+  "source": "gitlab",
+  "path": "data/public/gitlab/DuoWorkflowSvcServiceLlmErrorSLOViolation.md",
   "type": "public",
-  "token_count": 312
+  "token_count": 118
 }
 ```
-Query-time filtering (`type=internal` or `type=public`) is supported directly in retrieval APIs and UI toggles.
+Query-time filtering (`type=internal` or `type=public`) is available in the CLI, API, MCP server and web page.

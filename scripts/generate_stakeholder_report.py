@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import html
 import json
 import logging
 import os
@@ -296,9 +297,9 @@ def render_html_email(digest: dict[str, Any]) -> str:
         badge_color = "#38A169" if verdict == "PASS" else ("#DD6B20" if verdict in ("REVIEW", NOT_RUN) else "#E53E3E")
         scorecard_rows += f"""
         <tr style="border-bottom: 1px solid #E2E8F0;">
-            <td style="padding: 10px 12px; font-weight: 600; color: #2D3748;">{row['category']}</td>
-            <td style="padding: 10px 12px; color: #4A5568; font-family: monospace;">{row['value']}</td>
-            <td style="padding: 10px 12px; color: #718096; font-size: 0.9em;">{row['target']}</td>
+            <td style="padding: 10px 12px; font-weight: 600; color: #2D3748;">{html.escape(row['category'])}</td>
+            <td style="padding: 10px 12px; color: #4A5568; font-family: monospace;">{html.escape(row['value'])}</td>
+            <td style="padding: 10px 12px; color: #718096; font-size: 0.9em;">{html.escape(row['target'])}</td>
             <td style="padding: 10px 12px;">
                 <span style="background-color: {badge_color}; color: #FFFFFF; padding: 3px 8px; border-radius: 4px; font-size: 0.85em; font-weight: bold;">
                     {verdict}
@@ -311,7 +312,7 @@ def render_html_email(digest: dict[str, Any]) -> str:
     for item in digest["attention_items"]:
         attention_html += f"""
         <li style="margin-bottom: 8px; color: #4A5568; font-size: 0.95em; line-height: 1.5;">
-            {item}
+            {html.escape(item)}
         </li>
         """
 

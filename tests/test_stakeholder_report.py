@@ -172,3 +172,15 @@ def test_trivy_secrets_are_counted(tmp_path: Path):
     report = tmp_path / "trivy.json"
     report.write_text('{"Results": [{"Secrets": [{"RuleID": "aws-access-key-id"}]}]}')
     assert parse_trivy_report(report)["status"] == "FAILING"
+
+
+def test_html_email_escapes_scanner_text():
+    digest = build_stakeholder_digest(
+        commit_sha="abc",
+        retrieval={"status": "NOT RUN"},
+        coverage={"status": "NOT RUN"},
+        security={"status": "ATTENTION", "medium_count": 1, "advisories": [{"id": "CVE-1", "title": "<img src=x>"}]},
+        sbom={"status": "NOT RUN"},
+    )
+    html = render_html_email(digest)
+    assert "<img" not in html and "&lt;img src=x&gt;" in html

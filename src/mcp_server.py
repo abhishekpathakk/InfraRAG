@@ -23,6 +23,7 @@ from src.config import settings
 MAX_QUESTION_LENGTH = 1000
 ALLOWED_TYPES = {"internal", "public"}
 PROTOCOL_VERSION = "2024-11-05"
+RELATED_NOTE = "Closest runbooks (may not answer your question)"
 
 _CACHED_CHAIN: RAGChain | None = None
 
@@ -96,12 +97,23 @@ def _forward_remote(
     )
     try:
         with urllib.request.urlopen(req, timeout=25) as resp:  # nosec B310
-            return json.loads(resp.read().decode("utf-8"))
+            result = json.loads(resp.read().decode("utf-8"))
+            if not isinstance(result, dict):
+                raise ValueError("expected a JSON object")
+            return result
     except urllib.error.HTTPError as exc:
         body = exc.read().decode("utf-8", errors="replace")
         raise RuntimeError(f"Remote InfraRAG API error ({exc.code}): {body}") from exc
     except (OSError, ValueError) as exc:  # unreachable host, timeout or a non-JSON reply
         raise RuntimeError(f"Remote InfraRAG API unavailable: {exc}") from exc
+
+
+def _label_related(result: dict[str, Any]) -> dict[str, Any]:
+    """Tell the calling agent that related passages are not an answer."""
+    result["related"] = result.get("related") or []  # an older deployed API does not send it
+    if result["related"]:
+        result["related_note"] = RELATED_NOTE
+    return result
 
 
 def search_runbooks(
@@ -115,21 +127,19 @@ def search_runbooks(
     remote_url = os.environ.get("INFRARAG_API_URL", "").strip()
     if remote_url and chain is None:
         api_key = os.environ.get("INFRARAG_API_KEY", "").strip() or None
-        return _forward_remote(remote_url, question_str, normalized_filter, api_key=api_key)
+        return _label_related(_forward_remote(remote_url, question_str, normalized_filter, api_key=api_key))
 
     active_chain = chain or _get_local_chain()
     if not active_chain.vector_store.chunks:
         raise RuntimeError("Local vector index is not initialized.")
 
     response = active_chain.answer_question(question_str, type_filter=normalized_filter)
-    return {
+    return _label_related({
         "query": response.query,
         "answer": response.answer,
         "confidence": response.confidence,
-        "citations": [
-            c.model_dump() if hasattr(c, "model_dump") else dict(c.__dict__)
-            for c in response.citations
-        ],
+        "citations": [c.model_dump() for c in response.citations],
+        "related": [c.model_dump() for c in getattr(response, "related", None) or []],
         "metrics": {
             "latency_ms": response.latency_ms,
             "retrieval_latency_ms": response.retrieval_latency_ms,
@@ -138,15 +148,16 @@ def search_runbooks(
             "output_tokens": response.output_tokens,
             "estimated_cost_usd": response.estimated_cost_usd,
         },
-    }
+    })
 
 
 TOOL_DEFINITION: dict[str, Any] = {
     "name": "search_runbooks",
     "description": (
         "Search InfraRAG DevOps/SRE runbooks and return a grounded answer with "
-        "verifiable corpus-relative citations. Returns a deterministic refusal "
-        "when no runbook matches."
+        "verifiable corpus-relative citations. Confidence is high, medium (check the "
+        "cited passages before acting) or low (no answer found). A low result may list "
+        "'related' runbooks: the closest passages, which may not answer the question."
     ),
     "inputSchema": {
         "type": "object",

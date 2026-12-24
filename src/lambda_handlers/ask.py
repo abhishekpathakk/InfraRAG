@@ -65,7 +65,7 @@ def get_cached_chain() -> RAGChain:
         candidate_dirs.append(settings.CACHE_DIR / "local_bge_small")
         candidate_dirs.append(settings.CACHE_DIR)
 
-    tmp_path = Path("/tmp/faiss_index")  # nosec B108
+    tmp_path = Path("/tmp/infrarag_index")  # nosec B108
     candidate_dirs.append(tmp_path)
 
     loaded = False
@@ -87,6 +87,7 @@ def get_cached_chain() -> RAGChain:
             chain.vector_store.load_from_s3(
                 s3_client=s3,
                 bucket=bucket_name,
+                # FAISS is gone, but deployed buckets and the IAM policy still use this prefix
                 prefix="faiss_index",
                 expected_model_id=expected_model,
                 target_dir=tmp_path,
@@ -208,6 +209,8 @@ def handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
                 "answer": response.answer,
                 "confidence": response.confidence,
                 "citations": [c.model_dump() for c in response.citations],
+                # Closest runbooks on a refusal. They may not answer the question.
+                "related": [c.model_dump() for c in getattr(response, "related", None) or []],
                 "metrics": {
                     "latency_ms": response.latency_ms,
                     "retrieval_latency_ms": response.retrieval_latency_ms,

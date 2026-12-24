@@ -406,10 +406,41 @@
       color: var(--accent-green);
     }
 
+    .sev-medium,
     .sev-ungrounded {
       background: var(--accent-amber-bg);
       border: 1px solid var(--accent-amber-border);
       color: var(--accent-amber);
+    }
+
+    .sev-ungrounded {
+      background: var(--accent-red-bg);
+      border-color: var(--accent-red);
+      color: var(--accent-red);
+    }
+
+    #related-container .evidence-score {
+      background: none;
+      border-color: var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    .api-key-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 0.75rem;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .api-key-row input {
+      font-family: var(--font-console);
+      font-size: 12px;
+      padding: 5px 8px;
+      border: 1px solid var(--border-card);
+      border-radius: 5px;
+      width: 240px;
     }
 
     .card-content {
@@ -750,6 +781,12 @@
           </button>
         </div>
 
+        <div class="api-key-row">
+          <label for="api-key">API key</label>
+          <input type="password" id="api-key" autocomplete="off" spellcheck="false" placeholder="if the API needs one" />
+          <span>Kept in this page only. Reloading clears it.</span>
+        </div>
+
         <div class="input-row">
           <div class="cmd-prompt">
             <span class="cmd-prefix">&gt;</span>
@@ -851,6 +888,20 @@
           </div>
         </div>
 
+        <!-- Closest runbooks, shown only on a refusal that has some -->
+        <div class="incident-card" id="related-card" style="display: none;">
+          <div class="card-header-bar">
+            <div class="header-tag">
+              <span>Closest runbooks (may not answer your question)</span>
+            </div>
+          </div>
+          <div class="card-content">
+            <div class="evidence-ledger" id="related-container">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
         <!-- Evidence Ledger (Citations) -->
         <div class="incident-card">
           <div class="card-header-bar">
@@ -915,39 +966,30 @@
         <div class="registry-list">
           <div class="registry-row" style="background: var(--bg-surface); font-weight: 600;">
             <span class="registry-name">🔒 Internal Runbooks (8)</span>
-            <span class="registry-chunks">76 chunks</span>
           </div>
           <div class="registry-row">
             <span class="registry-name" title="kubernetes_oom_killed.md">📄 kubernetes_oom_killed.md</span>
-            <span class="registry-chunks">8 chunks</span>
           </div>
           <div class="registry-row">
             <span class="registry-name" title="kubernetes_crashloopbackoff.md">📄 kubernetes_crashloopbackoff.md</span>
-            <span class="registry-chunks">10 chunks</span>
           </div>
           <div class="registry-row">
             <span class="registry-name" title="kubernetes_node_disk_pressure.md">📄 kubernetes_node_disk_pressure.md</span>
-            <span class="registry-chunks">10 chunks</span>
           </div>
           <div class="registry-row">
             <span class="registry-name" title="kubernetes_ingress_504_gateway_timeout.md">📄 kubernetes_ingress_504_timeout.md</span>
-            <span class="registry-chunks">11 chunks</span>
           </div>
           <div class="registry-row">
             <span class="registry-name" title="istio_503_service_unavailable.md">📄 istio_503_service_unavailable.md</span>
-            <span class="registry-chunks">8 chunks</span>
           </div>
           <div class="registry-row">
             <span class="registry-name" title="istio_mtls_strict_failures.md">📄 istio_mtls_strict_failures.md</span>
-            <span class="registry-chunks">7 chunks</span>
           </div>
           <div class="registry-row">
             <span class="registry-name" title="docker_daemon_out_of_space.md">📄 docker_daemon_out_of_space.md</span>
-            <span class="registry-chunks">11 chunks</span>
           </div>
           <div class="registry-row">
             <span class="registry-name" title="aws_network_load_balancer_unhealthy_hosts.md">📄 aws_nlb_unhealthy_hosts.md</span>
-            <span class="registry-chunks">11 chunks</span>
           </div>
           <div class="registry-row" style="background: var(--bg-surface); font-weight: 600; margin-top: 6px;">
             <span class="registry-name">🌐 Public Corpora (811)</span>
@@ -984,6 +1026,8 @@
   <script>
     const LIVE_API_URL = "https://37laxodpza.execute-api.ap-south-1.amazonaws.com/ask";
 
+    // Never stored and never put in a URL: read from this field and sent only as a header
+    const apiKeyInput = document.getElementById("api-key");
     const queryInput = document.getElementById("incident-query");
     const runBtn = document.getElementById("run-triage-btn");
     const btnLabel = document.getElementById("btn-label");
@@ -992,6 +1036,9 @@
 
     const rcaOutputText = document.getElementById("rca-output-text");
     const confidenceBadge = document.getElementById("triage-confidence-badge");
+    const remediationBox = document.getElementById("remediation-box");
+    const relatedCard = document.getElementById("related-card");
+    const relatedContainer = document.getElementById("related-container");
     const remediationCmdBody = document.getElementById("remediation-cmd-body");
     const evidenceLedger = document.getElementById("evidence-ledger-container");
     const citationCountTag = document.getElementById("citation-count-tag");
@@ -1031,18 +1078,26 @@
       btnLabel.innerHTML = '<span class="spin"></span> Triaging...';
 
       try {
-        const payload = { query: query };
+        const payload = { question: query };
         if (currentScopeFilter) {
           payload.type_filter = currentScopeFilter;
-          payload.type = currentScopeFilter;
+        }
+
+        const headers = { "Content-Type": "application/json" };
+        const apiKey = apiKeyInput.value.trim();
+        if (apiKey) {
+          headers["x-api-key"] = apiKey;
         }
 
         const res = await fetch(LIVE_API_URL, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers,
           body: JSON.stringify(payload)
         });
 
+        if (res.status === 401) {
+          throw new Error("HTTP 401: enter a valid API key in the field above the question.");
+        }
         if (!res.ok) {
           throw new Error(`AWS API Gateway returned HTTP ${res.status}: ${res.statusText}`);
         }
@@ -1079,15 +1134,23 @@
       extractRemediationCommand(data.answer || "");
 
       // Confidence badge
-      const conf = (data.confidence || "high").toLowerCase();
+      const conf = String(data.confidence || "low").toLowerCase();
       confidenceBadge.className = "sev-badge";
       if (conf === "high") {
         confidenceBadge.classList.add("sev-high");
-        confidenceBadge.innerText = "STRICT GROUNDING: HIGH CONFIDENCE";
+        confidenceBadge.innerText = "HIGH CONFIDENCE";
+      } else if (conf === "medium") {
+        confidenceBadge.classList.add("sev-medium");
+        confidenceBadge.innerText = "MEDIUM CONFIDENCE: CHECK THE CITED PASSAGES";
       } else {
         confidenceBadge.classList.add("sev-ungrounded");
-        confidenceBadge.innerText = "UNGROUNDED / OUT-OF-DOMAIN";
+        confidenceBadge.innerText = "NO ANSWER FOUND";
       }
+      remediationBox.style.display = conf === "high" || conf === "medium" ? "" : "none";
+
+      const related = data.related || [];
+      relatedCard.style.display = related.length > 0 ? "" : "none";
+      relatedContainer.innerHTML = related.map(passageRow).join("");
 
       // Citations / Evidence ledger
       evidenceLedger.innerHTML = "";
@@ -1095,22 +1158,9 @@
       citationCountTag.innerText = `${citations.length} Source Chunks`;
 
       if (citations.length > 0) {
-        citations.forEach(c => {
-          const row = document.createElement("div");
-          row.className = "evidence-item";
-          const docTypeBadge = c.type ? `<span style="font-size:10px; font-weight:700; color:var(--aws-amber); text-transform:uppercase; margin-left:4px;">[${escapeHtml(c.type)}]</span>` : '';
-          const sourceBadge = c.source ? `<span style="font-size:10px; color:var(--k8s-blue); font-weight:600; margin-left:4px;">${escapeHtml(c.source)}</span>` : '';
-          row.innerHTML = `
-            <div>
-              <div class="evidence-file">📄 ${escapeHtml(c.source_file)}${docTypeBadge}${sourceBadge} &bull; <code>${escapeHtml(c.chunk_id)}</code></div>
-              <div class="evidence-section">Section: <strong>${escapeHtml(c.section_title || 'General')}</strong></div>
-            </div>
-            <div class="evidence-score">${(c.relevance_score * 100).toFixed(1)}% match</div>
-          `;
-          evidenceLedger.appendChild(row);
-        });
+        evidenceLedger.innerHTML = citations.map(passageRow).join("");
       } else {
-        evidenceLedger.innerHTML = `<div style="color: var(--text-muted); font-family: var(--font-console); font-size: 11px;">No runbook chunks met grounding similarity threshold. Refusal enforced.</div>`;
+        evidenceLedger.innerHTML = `<div style="color: var(--text-muted); font-family: var(--font-console); font-size: 11px;">No runbook passage was relevant enough to answer from.</div>`;
       }
 
       // SRE Telemetry
@@ -1121,16 +1171,25 @@
       costMetric.innerText = `$${(m.estimated_cost_usd || 0).toFixed(6)}`;
     }
 
-    function extractRemediationCommand(text) {
-      // Look for kubectl or istioctl or docker or aws diagnostic command
-      const cmdRegex = /`([^`]*(?:kubectl|istioctl|docker|aws|crictl|curl|grep|top|find|truncate)[^`]*)`/i;
-      const match = text.match(cmdRegex);
+    function passageRow(c) {
+      const docTypeBadge = c.type ? `<span style="font-size:10px; font-weight:700; color:var(--aws-amber); text-transform:uppercase; margin-left:4px;">[${escapeHtml(c.type)}]</span>` : '';
+      const sourceBadge = c.source ? `<span style="font-size:10px; color:var(--k8s-blue); font-weight:600; margin-left:4px;">${escapeHtml(c.source)}</span>` : '';
+      return `
+        <div class="evidence-item">
+          <div>
+            <div class="evidence-file">📄 ${escapeHtml(c.source_file)}${docTypeBadge}${sourceBadge} &bull; <code>${escapeHtml(c.chunk_id)}</code></div>
+            <div class="evidence-section">Section: <strong>${escapeHtml(c.section_title || 'General')}</strong></div>
+          </div>
+          <div class="evidence-score">${(Number(c.relevance_score || 0) * 100).toFixed(1)}% match</div>
+        </div>`;
+    }
 
-      if (match && match[1]) {
-        remediationCmdBody.innerText = match[1];
-      } else {
-        remediationCmdBody.innerText = "# No CLI command identified in runbook guidance.";
-      }
+    function extractRemediationCommand(text) {
+      // Read whole code spans, so prose between two of them is never offered as a command
+      const tools = /\b(kubectl|istioctl|docker|aws|crictl|curl|grep|top|find|truncate)\b/i;
+      const spans = [...text.matchAll(/```[^\n]*\n([\s\S]*?)```|`([^`\n]+)`/g)].map(m => m[1] || m[2] || "");
+      const command = spans.find(span => tools.test(span));
+      remediationCmdBody.innerText = command ? command.trim() : "# No CLI command identified in runbook guidance.";
     }
 
     function copyRemediation() {
@@ -1155,10 +1214,15 @@
       confidenceBadge.innerText = "API REQUEST FAILED";
       remediationCmdBody.innerText = "# Runbook query could not reach AWS endpoint.";
       evidenceLedger.innerHTML = "";
+      citationCountTag.innerText = "0 Source Chunks";
+      relatedCard.style.display = "none";
+      relatedContainer.innerHTML = "";
+      remediationBox.style.display = "none";
+      rawAuditJson.innerText = "// The request failed, so there is no response.";
     }
 
     function escapeHtml(str) {
-      return str.replace(/[&<>'"]/g, 
+      return String(str ?? "").replace(/[&<>'"]/g, 
         tag => ({
           '&': '&amp;',
           '<': '&lt;',

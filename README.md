@@ -63,7 +63,8 @@ python evaluation/benchmark.py --split test --check   # the quality gate CI runs
 Other ways to use it:
 
 - **MCP server**, for AI agents: `python -m src.mcp_server`. See [docs/aws-ops-agent.md](docs/aws-ops-agent.md).
-- **Web page**: `python -m http.server 8080 --directory ui`. It calls the deployed AWS endpoint.
+- **Web page**: `python -m http.server 8080 --directory ui`. It calls the deployed AWS endpoint. If that needs an
+  API key, type it into the page; it is kept in memory only.
 - **Streamlit app**: `pip install streamlit`, then `streamlit run ui/app.py`.
 - **HTTP API**: described in [docs/openapi.yaml](docs/openapi.yaml).
 
@@ -86,6 +87,8 @@ flowchart LR
     end
 ```
 
+A refusal can also list the closest runbooks, marked as possibly not answering the question.
+
 The CLI, API, MCP server and benchmark all build this chain with `create_chain()` in
 [src/chain.py](src/chain.py). An index records the model that built it, and loading it with a
 different model fails.
@@ -106,8 +109,8 @@ Read these first:
 
 - The new pipeline is **not deployed yet**. At 1024 MB, Lambda may be too slow for the reranker
   within the 30 second timeout. Measure it before switching traffic.
-- `/ask` requires an API key by default. The web page sends none, so a public demo needs
-  `require_api_key=false`.
+- `/ask` requires an API key by default, set with `infrarag_api_key`. The web page has a field for it.
+  A public demo without a key needs `require_api_key=false`.
 - Terraform requires an image digest, which CI prints in its job summary.
 
 ```bash
@@ -117,22 +120,40 @@ terraform plan -var="lambda_image_digest=sha256:<digest>" -out=tfplan
 terraform apply tfplan
 ```
 
+After deploying:
+
+- **State is local.** Back up `terraform/terraform.tfstate`. It is git-ignored, contains the API key,
+  and an apply without it tries to create everything again. [terraform/versions.tf](terraform/versions.tf)
+  has an example S3 backend.
+- **`infrarag-ingest` does not ingest.** It fails every request and changes nothing. To update the
+  index, run `python scripts/build_local_index.py`, commit the result and deploy the new image.
+- **Bedrock mode:** build the index with
+  `python scripts/build_live_index.py --upload-s3 --bucket <s3_bucket_name output>`, then apply with
+  `embedding_provider=bedrock`, `use_mock_bedrock=false` and `embedding_dimension=1024`. It is billed
+  per token and has not been tested live.
+- **Teardown:** `terraform destroy` stops if the bucket still holds files. To delete them too, first
+  apply with `-var="force_destroy_bucket=true"`.
+
 An idle deployment costs little: S3 and ECR storage are the only standing charges. Amazon Bedrock is
 optional and billed per token. This project's account has a Bedrock quota of zero, so that path is
 covered by code but not verified live.
 
 ## Data and licences
 
-Sources are pinned in [SOURCES.md](SOURCES.md):
+Sources are listed in [SOURCES.md](SOURCES.md). The upstream commits were not recorded.
 
-1. **`internal`** ([data/internal/](data/internal/)): 8 curated, authored sample SRE runbooks (OOMKilled, CrashLoopBackOff, NodeDiskPressure, 504 Timeout, Istio 503 UF/UC, STRICT mTLS bypass, Docker out-of-space, AWS NLB unhealthy hosts). Licensed under Apache 2.0.
-2. **`kubernetes`** ([data/public/kubernetes/](data/public/kubernetes/)): 69 Markdown docs from [kubernetes/website](https://github.com/kubernetes/website). Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+1. **`internal`** ([data/internal/](data/internal/)): 8 sample runbooks written for this project (OOMKilled, CrashLoopBackOff, NodeDiskPressure, 504 Timeout, Istio 503 UF/UC, STRICT mTLS bypass, Docker out-of-space, AWS NLB unhealthy hosts). Stated as Apache 2.0, but the repository has no LICENSE file yet.
+2. **`kubernetes`** ([data/public/kubernetes/](data/public/kubernetes/)): 69 Markdown files (37 distinct; the rest are copies in subfolders) from [kubernetes/website](https://github.com/kubernetes/website). Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 3. **`istio`** ([data/public/istio/](data/public/istio/)): 71 Markdown docs from [istio/istio.io](https://github.com/istio/istio.io). Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 4. **`gitlab`** ([data/public/gitlab/](data/public/gitlab/)): 671 Markdown production runbooks from [gitlab-com/runbooks](https://gitlab.com/gitlab-com/runbooks). Licensed under [MIT License](https://gitlab.com/gitlab-com/runbooks/-/blob/master/LICENSE).
 
-Runbooks are updated via shallow clone sparse checkout:
+The public licences are as stated upstream. Their licence texts are not included here.
+
+To fetch the current public sources, then rebuild the index:
+
 ```bash
 ./scripts/fetch_sources.sh
+python cli.py ingest
 ```
 
 Development notes are in [learn.md](learn.md).
