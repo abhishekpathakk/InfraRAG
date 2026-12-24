@@ -144,8 +144,16 @@ MIN_PASSAGE_SCORE = 0.5
 SHORTCODE_FENCE = re.compile(r"\{\{<\s*(/?)\s*(?:text|highlight)\b")
 
 
+# The reranker does not know this abbreviation, and scores the right passage near 0 when a question uses it
+K8S = re.compile(r"\bk8s\b", re.IGNORECASE)
+
+
+def spell_out(text: str) -> str:
+    return K8S.sub("kubernetes", text)
+
+
 def content_words(text: str) -> set[str]:
-    return set(re.findall(r"\w+", text.lower())) - STOPWORDS
+    return set(re.findall(r"\w+", spell_out(text).lower())) - STOPWORDS
 
 
 def split_breadcrumb(content: str) -> tuple[str, str]:

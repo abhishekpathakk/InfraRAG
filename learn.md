@@ -1854,3 +1854,13 @@ GitHub Actions CI Run [40473494328](https://github.com/abhishekpathakk/InfraRAG/
 - **Fix:** the scorer normalises both sides, with a regression test. The pipeline did not change, and both versions gave the same answers as before. Latency figures are from the first run, because the second shared the laptop with other work.
 - **Correct answers after the fix:** 71 to 82 of 124 for the current pipeline, 74 to 85 for the original. Truthfulness 0.438 to 0.568, and 0.213 to 0.343.
 - **Lesson:** check the ruler before blaming the thing it measures.
+
+### Found by hand testing in the UI
+
+| Issue | Cause | Fix |
+| :--- | :--- | :--- |
+| `k8s` alone was answered as high confidence with three unrelated passages | The reranker scores any passage about a bare topic near 1.0 | A one-word topic is never "high", and the app asks for a question |
+| "How do I drain a k8s node safely" was refused although the right passage was found | The reranker does not know the abbreviation: 0.17 against 1.00 for "kubernetes" | `k8s` is read as `kubernetes` in the question and when matching passages |
+
+- No benchmark question is one word or contains `k8s`, so 500 AI-written questions missed both. All 169 results on the third blind set are unchanged.
+- **Open:** about 1% of chunks start mid-sentence, because long blocks are split by line. Fixing it needs an index rebuild.

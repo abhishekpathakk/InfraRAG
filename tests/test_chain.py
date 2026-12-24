@@ -73,3 +73,22 @@ def test_one_word_topic_is_never_high_confidence():
     assert chain.answer_question("k8s").confidence == "medium"
     assert chain.answer_question("what is k8s?").confidence == "medium"
     assert chain.answer_question("drain k8s node").confidence == "high"
+
+
+def test_k8s_is_searched_as_kubernetes():
+    from src.reranker import BaseReranker
+
+    class Recorder(BaseReranker):
+        queries: list[str] = []
+
+        def score(self, query, passages):
+            self.queries.append(query)
+            return [1.0] * len(passages)
+
+    provider, store = MockEmbeddingProvider(), InMemoryVectorStore()
+    chunk = DocumentChunk(chunk_id="a-c0", source_file="a.md", content="Drain the kubernetes node, see k8s-ops.")
+    store.add_documents([chunk], provider.embed_batch([chunk.content]))
+    response = RAGChain(provider, store, MockLLMProvider(), reranker=Recorder()).answer_question("drain a K8s node")
+
+    assert Recorder.queries == ["drain a kubernetes node"]
+    assert response.query == "drain a K8s node"  # the reader's own words are reported back

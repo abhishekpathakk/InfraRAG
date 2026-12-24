@@ -15,7 +15,7 @@ from typing import Literal
 from src.chunker import MarkdownChunker, dedupe_chunks
 from src.config import settings
 from src.embeddings import BaseEmbeddingProvider, MockEmbeddingProvider, get_embedding_provider
-from src.generator import REFUSAL, BaseLLMProvider, get_llm_provider, is_topic
+from src.generator import REFUSAL, BaseLLMProvider, get_llm_provider, is_topic, spell_out
 from src.models import Citation, DocumentChunk, RAGResponse
 from src.reranker import BaseReranker, get_reranker
 from src.retriever import Retriever
@@ -140,7 +140,7 @@ class RAGChain:
         Executes end-to-end query answering with grounded citations, optional type filtering, and observability metrics.
         """
         total_start = time.perf_counter()
-        search_query = self.vector_store.fix_spelling(query)
+        search_query = self.vector_store.fix_spelling(spell_out(query))
 
         # 1. Retrieve relevant chunks with optional type filter
         matched_chunks, retrieval_latency_ms = self.retriever.retrieve(
