@@ -109,3 +109,8 @@ def test_import_replaces_the_folder_and_skips_empty_pages(site, tmp_path_factory
     (output / "old.md").write_text("old", encoding="utf-8")
     assert import_pages(site, output) == 1
     assert [path.relative_to(output).as_posix() for path in output.rglob("*.md")] == ["tasks/run/page.md"]
+
+
+def test_example_docker_logins_become_a_placeholder(site):
+    page = convert(site, "```yaml\ndata:\n  .dockerconfigjson: UmVhbGx5IHJlYWxseQ==\ntype: x\n```")
+    assert "  .dockerconfigjson: <base64-docker-config>\ntype: x" in page

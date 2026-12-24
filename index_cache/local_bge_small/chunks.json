@@ -125370,11 +125370,11 @@
     "chunk_id": "public/kubernetes/tasks/configure-pod-container/pull-image-private-registry.md-c3",
     "source_file": "pull-image-private-registry.md",
     "section_title": "Create a Secret based on existing credentials",
-    "content": "[Pull an Image from a Private Registry > Create a Secret based on existing credentials]\nA Kubernetes cluster uses the Secret of `kubernetes.io/dockerconfigjson` type to authenticate with\na container registry to pull a private image.\n\nIf you already ran `docker login`, you can copy\nthat credential into Kubernetes:\n\n```shell\nkubectl create secret generic regcred \\\n    --from-file=.dockerconfigjson=<path/to/.docker/config.json> \\\n    --type=kubernetes.io/dockerconfigjson\n```\n\nIf you need more control (for example, to set a namespace or a label on the new\nsecret) then you can customise the Secret before storing it.\nBe sure to:\n\n- set the name of the data item to `.dockerconfigjson`\n- base64 encode the Docker configuration file and then paste that string, unbroken\n  as the value for field `data[\".dockerconfigjson\"]`\n- set `type` to `kubernetes.io/dockerconfigjson`\n\nExample:\n\n```yaml\napiVersion: v1\nkind: Secret\nmetadata:\n  name: myregistrykey\n  namespace: awesomeapps\ndata:\n  .dockerconfigjson: UmVhbGx5IHJlYWxseSByZWVlZWVlZWVlZWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWxsbGxsbGxsbGxsbGxsbGxsbGxsbGxsbGxsbGxsbGx5eXl5eXl5eXl5eXl5eXl5eXl5eSBsbGxsbGxsbGxsbGxsbG9vb29vb29vb29vb29vb29vb29vb29vb29vb25ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubmdnZ2dnZ2dnZ2dnZ2dnZ2dnZ2cgYXV0aCBrZXlzCg==\ntype: kubernetes.io/dockerconfigjson\n```",
+    "content": "[Pull an Image from a Private Registry > Create a Secret based on existing credentials]\nA Kubernetes cluster uses the Secret of `kubernetes.io/dockerconfigjson` type to authenticate with\na container registry to pull a private image.\n\nIf you already ran `docker login`, you can copy\nthat credential into Kubernetes:\n\n```shell\nkubectl create secret generic regcred \\\n    --from-file=.dockerconfigjson=<path/to/.docker/config.json> \\\n    --type=kubernetes.io/dockerconfigjson\n```\n\nIf you need more control (for example, to set a namespace or a label on the new\nsecret) then you can customise the Secret before storing it.\nBe sure to:\n\n- set the name of the data item to `.dockerconfigjson`\n- base64 encode the Docker configuration file and then paste that string, unbroken\n  as the value for field `data[\".dockerconfigjson\"]`\n- set `type` to `kubernetes.io/dockerconfigjson`\n\nExample:\n\n```yaml\napiVersion: v1\nkind: Secret\nmetadata:\n  name: myregistrykey\n  namespace: awesomeapps\ndata:\n  .dockerconfigjson: <base64-docker-config>\ntype: kubernetes.io/dockerconfigjson\n```",
     "source": "kubernetes",
     "path": "data/public/kubernetes/tasks/configure-pod-container/pull-image-private-registry.md",
     "type": "public",
-    "token_count": 329,
+    "token_count": 337,
     "metadata": {}
   },
   {
@@ -125403,22 +125403,22 @@
     "chunk_id": "public/kubernetes/tasks/configure-pod-container/pull-image-private-registry.md-c6",
     "source_file": "pull-image-private-registry.md",
     "section_title": "Inspecting the Secret `regcred`",
-    "content": "[Pull an Image from a Private Registry > Inspecting the Secret `regcred`]\nTo understand the contents of the `regcred` Secret you created, start by viewing the Secret in YAML format:\n\n```shell\nkubectl get secret regcred --output=yaml\n```\n\nThe output is similar to this:\n\n```yaml\napiVersion: v1\nkind: Secret\nmetadata:\n  ...\n  name: regcred\n  ...\ndata:\n  .dockerconfigjson: eyJodHRwczovL2luZGV4L ... J0QUl6RTIifX0=\ntype: kubernetes.io/dockerconfigjson\n```\n\nThe value of the `.dockerconfigjson` field is a base64 representation of your Docker credentials.\n\nTo understand what is in the `.dockerconfigjson` field, convert the secret data to a\nreadable format:\n\n```shell\nkubectl get secret regcred --output=\"jsonpath={.data.\\.dockerconfigjson}\" | base64 --decode\n```\n\nThe output is similar to this:\n\n```json\n{\"auths\":{\"your.private.registry.example.com\":{\"username\":\"janedoe\",\"password\":\"xxxxxxxxxxx\",\"email\":\"jdoe@example.com\",\"auth\":\"c3R...zE2\"}}}\n```\n\nTo understand what is in the `auth` field, convert the base64-encoded data to a readable format:",
+    "content": "[Pull an Image from a Private Registry > Inspecting the Secret `regcred`]\nTo understand the contents of the `regcred` Secret you created, start by viewing the Secret in YAML format:\n\n```shell\nkubectl get secret regcred --output=yaml\n```\n\nThe output is similar to this:\n\n```yaml\napiVersion: v1\nkind: Secret\nmetadata:\n  ...\n  name: regcred\n  ...\ndata:\n  .dockerconfigjson: <base64-docker-config>\ntype: kubernetes.io/dockerconfigjson\n```\n\nThe value of the `.dockerconfigjson` field is a base64 representation of your Docker credentials.\n\nTo understand what is in the `.dockerconfigjson` field, convert the secret data to a\nreadable format:\n\n```shell\nkubectl get secret regcred --output=\"jsonpath={.data.\\.dockerconfigjson}\" | base64 --decode\n```\n\nThe output is similar to this:\n\n```json\n{\"auths\":{\"your.private.registry.example.com\":{\"username\":\"janedoe\",\"password\":\"xxxxxxxxxxx\",\"email\":\"jdoe@example.com\",\"auth\":\"c3R...zE2\"}}}\n```\n\nTo understand what is in the `auth` field, convert the base64-encoded data to a readable format:\n\n```shell\necho \"c3R...zE2\" | base64 --decode\n```",
     "source": "kubernetes",
     "path": "data/public/kubernetes/tasks/configure-pod-container/pull-image-private-registry.md",
     "type": "public",
-    "token_count": 375,
+    "token_count": 382,
     "metadata": {}
   },
   {
     "chunk_id": "public/kubernetes/tasks/configure-pod-container/pull-image-private-registry.md-c7",
     "source_file": "pull-image-private-registry.md",
     "section_title": "Inspecting the Secret `regcred`",
-    "content": "[Pull an Image from a Private Registry > Inspecting the Secret `regcred`]\nTo understand what is in the `auth` field, convert the base64-encoded data to a readable format:\n\n```shell\necho \"c3R...zE2\" | base64 --decode\n```\n\nThe output, username and password concatenated with a `:`, is similar to this:\n\n```none\njanedoe:xxxxxxxxxxx\n```\n\nNotice that the Secret data contains the authorization token similar to your local `~/.docker/config.json` file.\n\nYou have successfully set your Docker credentials as a Secret called `regcred` in the cluster.",
+    "content": "[Pull an Image from a Private Registry > Inspecting the Secret `regcred`]\n```shell\necho \"c3R...zE2\" | base64 --decode\n```\n\nThe output, username and password concatenated with a `:`, is similar to this:\n\n```none\njanedoe:xxxxxxxxxxx\n```\n\nNotice that the Secret data contains the authorization token similar to your local `~/.docker/config.json` file.\n\nYou have successfully set your Docker credentials as a Secret called `regcred` in the cluster.",
     "source": "kubernetes",
     "path": "data/public/kubernetes/tasks/configure-pod-container/pull-image-private-registry.md",
     "type": "public",
-    "token_count": 158,
+    "token_count": 133,
     "metadata": {}
   },
   {

@@ -59,6 +59,10 @@ LAYOUT_ONLY = {
 MIN_WORDS = 15
 
 
+# Made-up Docker logins in the examples look real to secret scanners
+EXAMPLE_LOGIN = re.compile(r"(\.dockerconfigjson: )\S[^\n]*")
+
+
 def front_matter(text: str, key: str) -> str:
     """One value from a page's front matter, or an empty string."""
     block = FRONT_MATTER.match(text)
@@ -116,6 +120,7 @@ class PageConverter:
         text = self._resolve(body(source), page, front_matter(source, "min-kubernetes-server-version"))
         text = outside_code(text, lambda part: ANCHOR.sub(r"\1", COMMENT.sub("", part)))
         text = re.sub(r"\n{3,}", "\n\n", drop_link_lists(text)).strip()
+        text = EXAMPLE_LOGIN.sub(r"\1<base64-docker-config>", text)
         if len(text.split()) < MIN_WORDS:
             return ""
         path = page.relative_to(self.content).with_suffix("")
