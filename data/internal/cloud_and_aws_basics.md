@@ -55,6 +55,24 @@ Prefer roles, because there is no long-lived key to leak. For example, give a La
 
 Source: https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html
 
+## Give an EKS Pod or Service Account Its Own IAM Role
+Use EKS Pod Identity, so that pods stop using the role of the node:
+1. Install the EKS Pod Identity Agent add-on once per cluster. EKS Auto Mode already includes it.
+2. Create an IAM role with the permissions the app needs. Its trust policy must allow `pods.eks.amazonaws.com` to use `sts:AssumeRole` and `sts:TagSession`.
+3. Link the role to the Kubernetes service account:
+```bash
+aws eks create-pod-identity-association \
+  --cluster-name <cluster> \
+  --namespace <namespace> \
+  --service-account <service-account> \
+  --role-arn <role-arn>
+```
+4. Restart the pods that use the service account, so they get the new credentials.
+
+IAM roles for service accounts (IRSA) is the other way to do this. It uses an OIDC provider.
+
+Source: https://docs.aws.amazon.com/eks/latest/userguide/pod-id-association.html
+
 ## What Is an AWS Region and an Availability Zone?
 - **Region:** a separate geographic area, such as Mumbai (`ap-south-1`). Regions are isolated from each other, and AWS does not copy your resources between them automatically.
 - **Availability Zone (AZ):** one of several isolated locations inside a Region.
@@ -79,9 +97,31 @@ Source: https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html
 ## What Is a Lambda Cold Start?
 A cold start is the extra wait when Lambda has to prepare a new environment before it runs your code. It happens on the first request after a quiet period, or when many requests arrive at once. AWS says it varies from under 100 ms to over 1 second. Loading large files, such as machine learning models, makes it longer.
 
-To reduce it, load less at startup or use Provisioned Concurrency, which keeps environments ready and costs extra.
+To reduce it, load less at startup or use provisioned concurrency, which keeps environments ready and costs extra.
 
 Source: https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html
+
+## Set Lambda Provisioned Concurrency to Avoid Cold Starts
+Provisioned concurrency works on a published version or an alias, not on `$LATEST`. This keeps 5 environments ready for the alias `live`:
+```bash
+aws lambda put-provisioned-concurrency-config \
+  --function-name <function> \
+  --qualifier live \
+  --provisioned-concurrent-executions 5
+```
+You pay for these environments even when nobody calls the function. If cold starts continue, check that callers use the alias and not `$LATEST`.
+
+Source: https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html
+
+## Lambda Function Times Out, Also Inside a VPC
+1. **Check the timeout.** The default is only 3 seconds, and the most you can set is 1,800 seconds (30 minutes):
+```bash
+aws lambda update-function-configuration --function-name <function> --timeout 30
+```
+2. **Is the function in a VPC, and does it call the internet?** A function in a VPC has no internet access by default, so the call hangs until the timeout. Put the function in private subnets and route them through a NAT gateway. A public subnet does not give it internet access.
+3. **Does it call something inside the VPC, such as a database?** The security groups must allow the traffic: outbound from the function, and inbound on the database port.
+
+Source: https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc-internet.html
 
 ## Amazon RDS vs DynamoDB
 | | Amazon RDS | Amazon DynamoDB |

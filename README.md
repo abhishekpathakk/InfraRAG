@@ -26,10 +26,10 @@ Bedrock can write the answers instead, but that path has not been tested live.
 | Answer cites a passage holding the evidence | 85/124 | 95/124 |
 | Answered, but cited only other passages | 28/124 | 17/124 |
 | Refused a question it could have answered | 11/124 | 12/124 |
-| Correctly refused unanswerable questions | 23/45 | 40/45 |
+| Correctly refused unanswerable questions | 23/45 | 39/45 |
 | Right passage in the top 5 | 106/124 | 108/124 |
-| Truthfulness (-1 to +1) | 0.343 | 0.669 |
-| Median latency on a laptop | 10 ms | 250 ms |
+| Truthfulness (-1 to +1) | 0.343 | 0.657 |
+| Median latency on a laptop | 10 ms | 231 ms |
 <!-- results:end -->
 
 **These questions are no longer unseen:** they helped choose the latest settings. The first run on the newest blind

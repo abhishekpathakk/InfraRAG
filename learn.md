@@ -2038,3 +2038,12 @@ A second run without the pages shows what they change:
 - **Checking facts paid off:** the AWS docs now give 30 minutes as the longest Lambda run. The well-known 15 minutes is out of date.
 - **No blind set was left for this change.** Every benchmark question had been seen before, so these numbers can look better than real use.
 - **Cost:** $0.00.
+
+### A faster first question (25 Dec 2026)
+
+- **Issue:** the first request after a deployment hit the 30-second limit and failed, because the Lambda was still loading the image and the models. **Fix:** the page calls `/health` when it opens, so the search loads while the visitor is typing. This does not count as one of their 5 questions.
+- **In plain words:** switch the oven on when the guest walks in, not when they order.
+- **Also added:** sourced answers for Lambda timeouts in a VPC, provisioned concurrency, and IAM roles for EKS service accounts.
+- **Rejected:** three stricter product checks. None fixed the Linkerd question that gets Istio steps, and each lost good answers.
+- **Benchmark on all seen questions:** the right text is shown for 307 of 442, no change. 166 of 203 unanswerable ones are refused, down from 172 before today. Several of the "unanswerable" ones, such as the longest Lambda timeout, now have a real answer in our pages. The frozen labels are unchanged, so these count as wrong.
+- **Trade-off:** opening the page starts the Lambda even if nobody asks anything. That uses some of the free compute time.

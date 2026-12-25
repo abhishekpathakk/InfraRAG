@@ -365,6 +365,17 @@
   {
     "chunk_id": "internal/cloud_and_aws_basics.md-c8",
     "source_file": "cloud_and_aws_basics.md",
+    "section_title": "Give an EKS Pod or Service Account Its Own IAM Role",
+    "content": "[Cloud and AWS Basics > Give an EKS Pod or Service Account Its Own IAM Role]\nUse EKS Pod Identity, so that pods stop using the role of the node:\n1. Install the EKS Pod Identity Agent add-on once per cluster. EKS Auto Mode already includes it.\n2. Create an IAM role with the permissions the app needs. Its trust policy must allow `pods.eks.amazonaws.com` to use `sts:AssumeRole` and `sts:TagSession`.\n3. Link the role to the Kubernetes service account:\n\n```bash\naws eks create-pod-identity-association \\\n  --cluster-name <cluster> \\\n  --namespace <namespace> \\\n  --service-account <service-account> \\\n  --role-arn <role-arn>\n```\n\n4. Restart the pods that use the service account, so they get the new credentials.\n\nIAM roles for service accounts (IRSA) is the other way to do this. It uses an OIDC provider.\n\nSource: https://docs.aws.amazon.com/eks/latest/userguide/pod-id-association.html",
+    "source": "internal",
+    "path": "data/internal/cloud_and_aws_basics.md",
+    "type": "internal",
+    "token_count": 263,
+    "metadata": {}
+  },
+  {
+    "chunk_id": "internal/cloud_and_aws_basics.md-c9",
+    "source_file": "cloud_and_aws_basics.md",
     "section_title": "What Is an AWS Region and an Availability Zone?",
     "content": "[Cloud and AWS Basics > What Is an AWS Region and an Availability Zone?]\n- **Region:** a separate geographic area, such as Mumbai (`ap-south-1`). Regions are isolated from each other, and AWS does not copy your resources between them automatically.\n- **Availability Zone (AZ):** one of several isolated locations inside a Region.\n\nWhy the number of AZs matters: if everything runs in one AZ and it fails, the app is down. Run an app in at least two Availability Zones, so it stays up if one fails. Choose a Region close to your users.\n\nSource: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-regions-availability-zones.html",
     "source": "internal",
@@ -374,7 +385,7 @@
     "metadata": {}
   },
   {
-    "chunk_id": "internal/cloud_and_aws_basics.md-c9",
+    "chunk_id": "internal/cloud_and_aws_basics.md-c10",
     "source_file": "cloud_and_aws_basics.md",
     "section_title": "What Is Serverless, and What Is AWS Lambda?",
     "content": "[Cloud and AWS Basics > What Is Serverless, and What Is AWS Lambda?]\nServerless means that you run code without managing servers. The servers still exist, but the cloud provider looks after them.\n\nAWS Lambda is a serverless service. It runs your code when something happens, such as a web request or a new file in S3, and you pay for the requests and the time the code runs.\n\nSource: https://docs.aws.amazon.com/lambda/latest/dg/welcome.html",
@@ -385,7 +396,7 @@
     "metadata": {}
   },
   {
-    "chunk_id": "internal/cloud_and_aws_basics.md-c10",
+    "chunk_id": "internal/cloud_and_aws_basics.md-c11",
     "source_file": "cloud_and_aws_basics.md",
     "section_title": "Lambda vs EC2: When Should I Use Each?",
     "content": "[Cloud and AWS Basics > Lambda vs EC2: When Should I Use Each?]\n- **Use Lambda** for short tasks that start on an event, or for traffic that comes and goes. A standard function call can run for up to 30 minutes.\n- **Use EC2** for long-running programs, steady heavy load, or when you need control of the operating system.\n\nSource: https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
@@ -396,10 +407,10 @@
     "metadata": {}
   },
   {
-    "chunk_id": "internal/cloud_and_aws_basics.md-c11",
+    "chunk_id": "internal/cloud_and_aws_basics.md-c12",
     "source_file": "cloud_and_aws_basics.md",
     "section_title": "What Is a Lambda Cold Start?",
-    "content": "[Cloud and AWS Basics > What Is a Lambda Cold Start?]\nA cold start is the extra wait when Lambda has to prepare a new environment before it runs your code. It happens on the first request after a quiet period, or when many requests arrive at once. AWS says it varies from under 100 ms to over 1 second. Loading large files, such as machine learning models, makes it longer.\n\nTo reduce it, load less at startup or use Provisioned Concurrency, which keeps environments ready and costs extra.\n\nSource: https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html",
+    "content": "[Cloud and AWS Basics > What Is a Lambda Cold Start?]\nA cold start is the extra wait when Lambda has to prepare a new environment before it runs your code. It happens on the first request after a quiet period, or when many requests arrive at once. AWS says it varies from under 100 ms to over 1 second. Loading large files, such as machine learning models, makes it longer.\n\nTo reduce it, load less at startup or use provisioned concurrency, which keeps environments ready and costs extra.\n\nSource: https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html",
     "source": "internal",
     "path": "data/internal/cloud_and_aws_basics.md",
     "type": "internal",
@@ -407,7 +418,29 @@
     "metadata": {}
   },
   {
-    "chunk_id": "internal/cloud_and_aws_basics.md-c12",
+    "chunk_id": "internal/cloud_and_aws_basics.md-c13",
+    "source_file": "cloud_and_aws_basics.md",
+    "section_title": "Set Lambda Provisioned Concurrency to Avoid Cold Starts",
+    "content": "[Cloud and AWS Basics > Set Lambda Provisioned Concurrency to Avoid Cold Starts]\nProvisioned concurrency works on a published version or an alias, not on `$LATEST`. This keeps 5 environments ready for the alias `live`:\n\n```bash\naws lambda put-provisioned-concurrency-config \\\n  --function-name <function> \\\n  --qualifier live \\\n  --provisioned-concurrent-executions 5\n```\n\nYou pay for these environments even when nobody calls the function. If cold starts continue, check that callers use the alias and not `$LATEST`.\n\nSource: https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html",
+    "source": "internal",
+    "path": "data/internal/cloud_and_aws_basics.md",
+    "type": "internal",
+    "token_count": 154,
+    "metadata": {}
+  },
+  {
+    "chunk_id": "internal/cloud_and_aws_basics.md-c14",
+    "source_file": "cloud_and_aws_basics.md",
+    "section_title": "Lambda Function Times Out, Also Inside a VPC",
+    "content": "[Cloud and AWS Basics > Lambda Function Times Out, Also Inside a VPC]\n1. **Check the timeout.** The default is only 3 seconds, and the most you can set is 1,800 seconds (30 minutes):\n\n```bash\naws lambda update-function-configuration --function-name <function> --timeout 30\n```\n\n2. **Is the function in a VPC, and does it call the internet?** A function in a VPC has no internet access by default, so the call hangs until the timeout. Put the function in private subnets and route them through a NAT gateway. A public subnet does not give it internet access.\n3. **Does it call something inside the VPC, such as a database?** The security groups must allow the traffic: outbound from the function, and inbound on the database port.\n\nSource: https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc-internet.html",
+    "source": "internal",
+    "path": "data/internal/cloud_and_aws_basics.md",
+    "type": "internal",
+    "token_count": 224,
+    "metadata": {}
+  },
+  {
+    "chunk_id": "internal/cloud_and_aws_basics.md-c15",
     "source_file": "cloud_and_aws_basics.md",
     "section_title": "Amazon RDS vs DynamoDB",
     "content": "[Cloud and AWS Basics > Amazon RDS vs DynamoDB]\n| | Amazon RDS | Amazon DynamoDB |\n| --- | --- | --- |\n| Type | Relational database (SQL) | NoSQL database |\n| Data | Tables with fixed columns and relations | Items found by a key; items can have different fields |\n| Good for | Joins, reports and complex queries | Very fast lookups by key at any scale |\n| Servers | You choose an instance size | Serverless |\n\nSource: https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html",
@@ -418,7 +451,7 @@
     "metadata": {}
   },
   {
-    "chunk_id": "internal/cloud_and_aws_basics.md-c13",
+    "chunk_id": "internal/cloud_and_aws_basics.md-c16",
     "source_file": "cloud_and_aws_basics.md",
     "section_title": "What Is Auto Scaling in AWS?",
     "content": "[Cloud and AWS Basics > What Is Auto Scaling in AWS?]\nAuto scaling adds servers when load goes up and removes them when it goes down. In AWS, an EC2 Auto Scaling group keeps the number of instances between a minimum and a maximum that you set.\n\nSource: https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html",
@@ -429,7 +462,7 @@
     "metadata": {}
   },
   {
-    "chunk_id": "internal/cloud_and_aws_basics.md-c14",
+    "chunk_id": "internal/cloud_and_aws_basics.md-c17",
     "source_file": "cloud_and_aws_basics.md",
     "section_title": "What Is a Load Balancer?",
     "content": "[Cloud and AWS Basics > What Is a Load Balancer?]\nA load balancer spreads incoming traffic across several servers, so no single one is overloaded. It checks their health and sends traffic only to the healthy ones. In AWS, this service is called Elastic Load Balancing.\n\nSource: https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html",
@@ -440,7 +473,7 @@
     "metadata": {}
   },
   {
-    "chunk_id": "internal/cloud_and_aws_basics.md-c15",
+    "chunk_id": "internal/cloud_and_aws_basics.md-c18",
     "source_file": "cloud_and_aws_basics.md",
     "section_title": "AWS Bill Too High: How Do I Reduce My Cloud Cost?",
     "content": "[Cloud and AWS Basics > AWS Bill Too High: How Do I Reduce My Cloud Cost?]\nIf your AWS bill is too high, check these in order:\n1. **Find what costs the most** in AWS Cost Explorer.\n2. **Remove what nobody uses,** such as stopped projects, unattached disks and old snapshots.\n3. **Use smaller sizes** for servers and databases that are mostly idle.\n4. **Commit to steady usage.** Savings Plans and Reserved Instances cost less in return for a 1 or 3 year commitment.\n5. **Use Spot Instances** for work that can be interrupted.\n6. **Set a budget alert** in AWS Budgets, so a surprise is noticed early.\n\nSource: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-purchasing-options.html",
@@ -451,7 +484,7 @@
     "metadata": {}
   },
   {
-    "chunk_id": "internal/cloud_and_aws_basics.md-c16",
+    "chunk_id": "internal/cloud_and_aws_basics.md-c19",
     "source_file": "cloud_and_aws_basics.md",
     "section_title": "High Availability vs Disaster Recovery",
     "content": "[Cloud and AWS Basics > High Availability vs Disaster Recovery]\n- **High availability** keeps a service running when one part fails, for example by running it in two Availability Zones.\n- **Disaster recovery** brings a service back after a large failure, such as the loss of a whole Region, for example from backups.\n\nTwo targets describe disaster recovery:\n- **RTO (Recovery Time Objective):** the longest acceptable time until the service is back.\n- **RPO (Recovery Point Objective):** the most data you can accept losing, measured in time. An RPO of one hour needs a backup at least every hour.\n\nSource: https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/disaster-recovery-dr-objectives.html",
@@ -462,7 +495,7 @@
     "metadata": {}
   },
   {
-    "chunk_id": "internal/cloud_and_aws_basics.md-c17",
+    "chunk_id": "internal/cloud_and_aws_basics.md-c20",
     "source_file": "cloud_and_aws_basics.md",
     "section_title": "Data Lake vs Data Warehouse",
     "content": "[Cloud and AWS Basics > Data Lake vs Data Warehouse]\n| | Data lake | Data warehouse |\n| --- | --- | --- |\n| Data | Raw, in any format | Cleaned and structured |\n| When it is processed | Later, when someone needs it | Before it is stored |\n| Mostly used for | Exploration and machine learning | Reports and business intelligence |\n| AWS example | Amazon S3 | Amazon Redshift |\n\nSource: https://aws.amazon.com/compare/the-difference-between-a-data-warehouse-data-lake-and-data-mart/",

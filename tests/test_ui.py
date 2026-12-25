@@ -189,6 +189,13 @@ def test_web_page_pigeon_leaves_when_the_search_ends(status):
     assert page["loading"]["style"]["display"] == "none"
 
 
+def test_web_page_wakes_the_search_without_using_up_a_question():
+    page = Path("ui/index.html").read_text(encoding="utf-8")
+    assert "\n    wake();\n" in page and "await fetch(`${API}/health`)" in page
+    request = _run_page(_api_body("high"))["request"]
+    assert request["url"].endswith("/ask") and json.loads(request["body"]) == {"question": "q"}
+
+
 def test_web_page_shows_the_visitor_limit():
     limited = _run_page({"error": "Try again in 24 hours."}, status=429)["elements"]["notice"]["innerHTML"]
     assert "Question limit reached" in limited and "Try again in 24 hours." in limited
