@@ -48,6 +48,13 @@ variable "unlimited_ips" {
   sensitive   = true
 }
 
+variable "gemini_api_key" {
+  description = "Google Gemini API key. When set, Gemini chooses which passages to quote, and questions are sent to Google. Keep it out of git"
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
 variable "use_mock_bedrock" {
   description = "Set to true for zero-cost free-tier mock execution, or false for live Amazon Bedrock models"
   type        = string

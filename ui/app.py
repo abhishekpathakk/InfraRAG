@@ -68,7 +68,7 @@ def readable(answer: str) -> str:
     return SITE_TAG.sub("", answer)
 
 
-def show_passages(passages: list[Citation]) -> None:
+def show_passages(passages: list[Citation], chosen_by: str = "search") -> None:
     """Lists the matching sections under the file they come from."""
     files: dict[str, list[Citation]] = {}
     for p in passages:
@@ -76,7 +76,8 @@ def show_passages(passages: list[Citation]) -> None:
     for path, sections in files.items():
         best = {s.section_title: s.relevance_score for s in sorted(sections, key=lambda s: s.relevance_score)}
         rows = "\n".join(
-            f"- {plain(title)} :gray[({'next section' if score < 0.5 else f'match {score:.2f}'})]" for title, score in reversed(best.items())
+            f"- {plain(title)} :gray[({'chosen by Gemini' if chosen_by == 'gemini' else 'next section' if score < 0.5 else f'match {score:.2f}'})]"
+            for title, score in reversed(best.items())
         )
         with st.container(border=True):
             st.markdown(f"**{plain(path)}**\n{rows}")
@@ -143,7 +144,7 @@ def show_response(query: str, response: RAGResponse) -> None:
             with st.expander(f"More passages ({len(others)})"):
                 st.markdown(readable("".join(others)))
         st.subheader("Sources")
-        show_passages(response.citations)
+        show_passages(response.citations, response.chosen_by)
     elif response.related:
         st.subheader("Closest runbooks (may not answer your question)")
         show_passages(response.related)
@@ -153,6 +154,7 @@ def show_response(query: str, response: RAGResponse) -> None:
     with st.expander("Technical details"):
         st.caption(
             f"Took {response.latency_ms:.0f} ms, of which search took {response.retrieval_latency_ms:.0f} ms. "
+            f"Passages chosen by {'Google Gemini' if response.chosen_by == 'gemini' else 'the built-in search'}. "
             f"Estimated cost: ${response.estimated_cost_usd:.4f}."
         )
         for chunk in response.retrieved_chunks:
@@ -171,6 +173,8 @@ def main() -> None:
 
     st.session_state.setdefault("question", "")
     query = st.text_input("Your question", key="question", placeholder="Paste an error or describe the problem").strip()
+    if settings.PASSAGE_CHOOSER == "gemini":
+        st.caption("Questions may be sent to Google Gemini. Do not type passwords or private details.")
     scope = st.segmented_control("Search in", list(SCOPES), default="All sources", required=True)
     if not query:
         st.pills("Or try one of these", EXAMPLES, key="example", on_change=use_example)

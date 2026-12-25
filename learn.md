@@ -2080,3 +2080,24 @@ A second run without the pages shows what they change:
 - **Benchmark:** no change, 300 of 442 on the first screen. These sets have few "what is X" questions, so they cannot confirm the gain.
 - **CI:** the first-screen number now has its own floor, 64% on the test set.
 - **Cost:** $0.00.
+
+### Gemini chooses the passages (25 Dec 2026)
+
+- **Why:** the outside score stayed at 6.5. The search often found the right passage but did not put it first, and it answered questions that it should have refused.
+- **What was done:** a hosted model now gets the question and the 10 passages found. It returns the numbers of up to 3 that answer it, or none. It writes nothing that a visitor reads.
+- **In plain words:** the search is the librarian who brings ten books. Gemini only points at the right page.
+- **Result on 130 seen questions (blind_v4):**
+
+| | Built-in choice | Gemini 3.1 Flash-Lite | Gemini 3.5 Flash-Lite |
+| :--- | :--- | :--- | :--- |
+| Right text on the first screen, of 96 | 70 | 86 | 86 |
+| Unanswerable questions refused, of 34 | 24 | 32 | 33 |
+| Failed on the first try, of 174 calls | - | 10 | 1 |
+
+- **Checked, because it looked too good:** both models got exactly 86. The search had found the evidence for only 86, and both picked it first every time. The rest are search misses.
+- **Decision:** 3.5 Flash-Lite, because it failed less. Amazon Nova Micro was not possible, because the account has no quota for it. Our own server would cost more than this project's budget.
+- **Trade-offs:** about 4 seconds slower, and visitors' questions go to Google, whose free tier may use them. Both screens say so. Requests are sent with `store=false`, because Google keeps them by default.
+- **Safety:** after 10 seconds, an error or a spent quota, the built-in choice answers, and Gemini is left alone for a minute. Clearly off-topic questions are never sent. It is off by default, so local use and CI stay offline and free.
+- **Issue:** the test script went over 15 requests a minute, because slow replies made waiting questions bunch up. No request was refused for it. **Fix:** the 11 failed calls were repeated one at a time.
+- **Not known yet:** how it does on new questions. Every set had been seen.
+- **Cost:** $0.00.

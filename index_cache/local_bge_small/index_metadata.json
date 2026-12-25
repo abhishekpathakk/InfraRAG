@@ -2,5 +2,5 @@
   "embedding_model_id": "fastembed:BAAI/bge-small-en-v1.5@51f1bd0addd6",
   "dimension": 384,
   "total_chunks": 12581,
-  "timestamp": "2026-12-25T07:07:38Z"
+  "timestamp": "2026-12-25T07:58:39Z"
 }

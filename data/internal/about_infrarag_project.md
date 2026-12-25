@@ -18,18 +18,19 @@ Ask about an error, a symptom, a how-to or a basic term. For example:
 1. **Split:** the documents are cut into short passages.
 2. **Search:** your question is matched by meaning and by keywords.
 3. **Rank:** a small model on the server reads the best 10 passages with your question and scores each one.
-4. **Answer or refuse:** if the best score is high enough, it quotes up to 5 passages with their sources. If not, it says that it found no answer.
+4. **Choose or refuse:** Google Gemini picks up to 3 of those passages that answer the question, or none. If Gemini is slow or unavailable, the scores decide instead.
+5. **Quote:** it shows the chosen passages word for word with their sources. If there are none, it says that it found no answer.
 
 ## Does This Project Use AI, an LLM or ChatGPT?
-No. The live site does not use ChatGPT or another large language model to write answers. It quotes passages word for word. Two small open models run inside the app: BGE-small finds passages by meaning, and a MiniLM cross-encoder ranks them.
+Yes, but not to write answers, and not ChatGPT. Two small open models run inside the app: BGE-small finds passages by meaning, and a MiniLM cross-encoder ranks them. Then a large language model, Google Gemini Flash-Lite, picks the passages that answer the question, or refuses. It replies only with passage numbers, and the site quotes those passages word for word.
 
-The code can also use Amazon Bedrock to write answers from the passages. That is switched off, which keeps the cost low.
+Questions may be sent to Google for this. On the free tier Google can use them to improve its products, so do not type passwords or private details.
 
 ## How Does This Project Avoid Hallucination?
 Three things stop the AI from hallucinating (making things up) here:
-- **It only quotes.** The live site does not write new sentences, so it cannot invent a command.
+- **It only quotes.** Gemini chooses passages by number and writes nothing that you read, so it cannot invent a command.
 - **It shows the source** of every passage.
-- **It refuses** when no passage matches well enough, or when the question names a product that the passages do not mention.
+- **It refuses** when no passage answers the question, or when the question names a product that the passages do not mention.
 
 It can still pick the wrong passage, so read the passage before you act on it.
 
@@ -38,6 +39,7 @@ It can still pick the wrong passage, so read the passage before you act on it.
 | --- | --- |
 | Language | Python 3.12 |
 | Search | BGE-small embeddings, BM25 keywords, Reciprocal Rank Fusion, MiniLM reranker |
+| Choice of passages | Google Gemini Flash-Lite, free tier |
 | Web page | HTML and JavaScript on AWS Amplify |
 | Search service | AWS Lambda container behind Amazon API Gateway |
 | Visitor limit | Amazon DynamoDB |
@@ -62,17 +64,17 @@ The whole index is about 12,500 passages. Searching all of them in memory takes 
 ## What Was the Hardest Problem in This Project?
 Telling "about the same topic" apart from "answers the question". A page about RDS restores looks close to a question about DynamoDB restores, but its steps are wrong for it. Similarity scores alone did not separate the two: nonsense text scored 0.64, while real questions started at 0.70.
 
-A second model now scores each passage against the question, and a product check refuses an answer about another product. This is better, but not solved: the tool still answers some questions that it should refuse.
+A second model now scores each passage against the question, and a product check refuses an answer about another product. Google Gemini now makes the final choice, which helped most. It is not solved: the tool still answers some questions that it should refuse.
 
 ## How Much Does This Project Cost to Run?
-It is built to stay in or near the AWS free tier. Lambda and API Gateway charge only when someone asks a question, no server runs all day, and no paid AI model is used. Each visitor can ask 5 questions in 24 hours, which protects the bill.
+It is built to stay in or near the AWS free tier. Lambda and API Gateway charge only when someone asks a question, no server runs all day, and Google Gemini is used within its free tier. Each visitor can ask 5 questions in 24 hours, which protects the bill.
 
 ## How Is This Project Tested, and How Accurate and Reliable Is It?
 A benchmark asks questions with known answers, and also questions that the documents cannot answer. It counts how often the right passage is shown, how often a wrong one is shown, and how often the tool correctly refuses. An automatic check runs on every change and stops it if the results fall below set limits. The current numbers, including missed targets, are in the README on GitHub.
 
 ## What Could Be Improved in This Project?
-- **Tell a page on the same topic from a real answer.** This is the biggest weakness.
-- **Give short, direct answers.** A language model could write them from the passages, but it costs money and can add mistakes.
+- **Find the right passage more often.** Gemini can only choose from the 10 passages that the search finds.
+- **Give short, direct answers.** A language model could write them from the passages, but it can add mistakes.
 - **Test with questions from real users.** The benchmark questions were written by an AI model.
 
 ## What Are the Limitations of This Project?

@@ -126,6 +126,9 @@ so that old results can be checked. Do not report new gains from them:
 - An answer citing a different passage that is also right is graded wrong, so correctness is
   slightly understated.
 - No language model writes the answers in offline mode, so this does not measure hallucination.
+- The tables use the built-in choice of passages. With Gemini choosing (the live site), blind_v4 gave 86 of 96 on the first
+  screen and 33 of 34 refused, against 70 and 24. This was measured on 25 Dec 2026 outside `benchmark.py`, on a seen set,
+  after 1 of 174 calls was repeated. The prompt was not changed after seeing results.
   Doing that needs a live model and claim-level checking.
 
 - Most unanswerable questions in `bench_blind_v3.json` name a product the runbooks barely mention, which

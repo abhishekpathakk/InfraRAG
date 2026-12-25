@@ -37,6 +37,7 @@
     .ask { display: flex; gap: 8px; }
     .ask button { padding: 0 18px; border-radius: 5px; background: var(--primary); border-color: var(--primary); color: var(--bg); font-weight: 600; }
     .ask button:disabled { opacity: .6; cursor: wait; }
+    .privacy { margin-top: 6px; font-size: 14px; }
     .scopes { display: inline-flex; }
     .scopes button { padding: 3px 16px; margin-left: -1px; }
     .scopes button:first-child { border-radius: 5px 0 0 5px; margin-left: 0; }
@@ -103,6 +104,7 @@
   <aside>
     <h2>About</h2>
     <p>InfraRAG answers from <strong>1,138 runbooks and docs</strong>: 15 of our own, and 1,123 public pages from Kubernetes, Istio and GitLab. It quotes them word for word.</p>
+    <p class="muted">Google Gemini helps to choose the passages. Your question may be sent to Google, which can use it to improve its products and may have people read it. Do not type passwords, names or company secrets.</p>
     <p class="muted">Built by Abhishek Pathak. <a href="https://github.com/abhishekpathakk/InfraRAG" target="_blank" rel="noopener">Code on GitHub</a></p>
   </aside>
 
@@ -117,6 +119,7 @@
           <input id="question" type="text" maxlength="1000" autocomplete="off" placeholder="Paste an error or describe the problem">
           <button id="submit" type="submit">Search</button>
         </div>
+        <div class="muted privacy">Questions may be sent to Google Gemini. Do not type passwords or private details.</div>
       </form>
 
       <span class="label" id="scope-label">Search in</span>
@@ -299,7 +302,7 @@
     }
 
     // Lists the matching sections under the file they come from
-    function passageCards(passages) {
+    function passageCards(passages, chosenBy) {
       const files = new Map();
       for (const p of passages) {
         const path = p.path || p.source_file;
@@ -308,7 +311,7 @@
         files.set(path, sections);
       }
       return [...files].map(([path, sections]) => `<div class="card"><strong>${escapeHtml(path)}</strong><ul>${
-        [...sections].map(([title, score]) => `<li>${escapeHtml(title)} <span class="muted">(${score < 0.5 ? "next section" : `match ${score.toFixed(2)}`})</span></li>`).join("")
+        [...sections].map(([title, score]) => `<li>${escapeHtml(title)} <span class="muted">(${chosenBy === "gemini" ? "chosen by Gemini" : score < 0.5 ? "next section" : `match ${score.toFixed(2)}`})</span></li>`).join("")
       }</ul></div>`).join("");
     }
 
@@ -337,12 +340,13 @@
       if (passages.length) {
         byId("passages-title").innerText = level === "low" ? "Closest runbooks (may not answer your question)" : "Sources";
         byId("passages-title").style.display = "";
-        byId("passages").innerHTML = passageCards(passages);
+        byId("passages").innerHTML = passageCards(passages, level === "low" ? "search" : data.chosen_by);
       } else if (level === "low") {
         byId("answer").innerHTML = "<p>Try the exact error text or the name of the tool. You can also ask <em>how does this project work?</em></p>";
       }
       const m = data.metrics || {};
       byId("timing").innerText = `Took ${Math.round(m.latency_ms || 0)} ms, of which search took ${Math.round(m.retrieval_latency_ms || 0)} ms. `
+        + `Passages chosen by ${data.chosen_by === "gemini" ? "Google Gemini" : "the built-in search"}. `
         + `Estimated model cost: $${(m.estimated_cost_usd || 0).toFixed(4)}.`;
       byId("details").style.display = "";
     }
@@ -371,7 +375,7 @@
       byId("loading-text").innerText = "The pigeon has gone to fetch your answer...";
       byId("loading").style.display = "";
       const slow = setTimeout(() => {
-        if (run === latest) byId("loading-text").innerText = "Still searching. The first question after a quiet time can take about 20 seconds.";
+        if (run === latest) byId("loading-text").innerText = "Still working. Choosing the best passages can take about 10 seconds, and the first question after a quiet time longer.";
       }, 6000);
       try {
         if (Date.now() - lastUsed > QUIET_MS) wake();

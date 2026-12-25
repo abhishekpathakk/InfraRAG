@@ -23,7 +23,7 @@ def _response(confidence: str) -> SimpleNamespace:
     passage = Citation(source_file="gitaly.md", section_title=HOSTILE, chunk_id="gitaly.md-c0", relevance_score=0.4)
     refused = confidence == "low"
     return SimpleNamespace(
-        query="q", answer=REFUSAL if refused else "Run `kubectl get pods`.", confidence=confidence,
+        query="q", answer=REFUSAL if refused else "Run `kubectl get pods`.", chosen_by="search", confidence=confidence,
         citations=[] if refused else [passage], related=[passage] if refused else [], retrieved_chunks=[],
         latency_ms=1.0, retrieval_latency_ms=1.0, generation_latency_ms=0.0,
         input_tokens=0, output_tokens=0, estimated_cost_usd=0.0,
