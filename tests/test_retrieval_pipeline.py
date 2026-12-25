@@ -116,6 +116,9 @@ def test_refusal_points_to_the_closest_passages_without_citing_them():
         ("restart pod", 0.6, "low"),
         ("restart frobnitz pod", 0.96, "medium"),  # a word the runbooks never use
         ("restart frobnitz pod", 0.8, "low"),
+        ("restrat the contaner pod", 0.8, "low"),  # no repair is known for "contaner", so it stays an unknown word
+        ("pod cant restart", 0.8, "medium"),  # a missing apostrophe is not an unknown word
+        ("restat the pod", 0.8, "medium"),  # a repaired typo is not one either
         ("restart nomad pod", 0.96, "low"),  # a product the passage does not mention
     ],
 )

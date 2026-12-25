@@ -23,7 +23,7 @@ PRODUCTS = frozenset(
     tailscale teamcity tekton terraform terragrunt traefik vagrant varnish vault velero victoriametrics
     vmware vsphere weave wireguard zabbix zookeeper
     """.split()
-) | {"app mesh", "cloud run", "cloud sql", "github actions", "sql server", "step functions"}
+) | {"app mesh", "argo rollouts", "cloud run", "cloud sql", "docker compose", "github actions", "sql server", "step functions"}
 MANAGED_KUBERNETES = {"eks", "gke", "aks"}
 ALIASES = {"postgresql": "postgres", "mongo": "mongodb", "cloudsql": "cloud sql"}
 

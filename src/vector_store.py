@@ -40,8 +40,8 @@ ENGLISH_STOPWORDS = {
 }
 
 
-# The tokenizer splits "didn't" at the apostrophe, which leaves "didn"
-CONTRACTION_STEMS = {word.split("'")[0] for word in ENGLISH_STOPWORDS if "'" in word}
+# The tokenizer splits "didn't" at the apostrophe, which leaves "didn". Many people type "didnt"
+CONTRACTION_STEMS = {form for word in ENGLISH_STOPWORDS if "'" in word for form in (word.split("'")[0], word.replace("'", ""))}
 
 FUSION_DEPTH = 50  # candidates taken from each ranking before fusion
 RRF_K = 60  # constant from Cormack et al., SIGIR 2009

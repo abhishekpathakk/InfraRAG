@@ -54,6 +54,9 @@
     .card { margin-bottom: 14px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 5px; overflow-wrap: anywhere; }
     .card ul { margin: 8px 0 0; padding-left: 22px; }
     #answer { overflow-wrap: anywhere; }
+    .table { overflow-x: auto; }
+    table { border-collapse: collapse; font-size: 15px; }
+    th, td { padding: 6px 10px; border: 1px solid var(--border); text-align: left; vertical-align: top; overflow-wrap: normal; }
     #answer li { margin: 4px 0; }
     pre { padding: 14px 16px; overflow-x: auto; background: var(--panel); border-radius: 5px; line-height: 1.5; }
     code, pre { font-family: "Source Code Pro", ui-monospace, monospace; font-size: 14px; }
@@ -99,7 +102,7 @@
 <body>
   <aside>
     <h2>About</h2>
-    <p>InfraRAG answers from <strong>1,133 runbooks and docs</strong>: 10 of our own, and 1,123 public pages from Kubernetes, Istio and GitLab. It quotes them word for word.</p>
+    <p>InfraRAG answers from <strong>1,137 runbooks and docs</strong>: 14 of our own, and 1,123 public pages from Kubernetes, Istio and GitLab. It quotes them word for word.</p>
     <p class="muted">Built by Abhishek Pathak</p>
   </aside>
 
@@ -153,7 +156,7 @@
   <script>
     const API_URL = "https://37laxodpza.execute-api.ap-south-1.amazonaws.com/ask";
     const MATCHES = {
-      high: ["Strong match", "Check that the passage answers your question before acting."],
+      high: ["Related passages found", "They match the topic, but may not answer your exact question. Read them before acting."],
       medium: ["Possible match", "It may be about a different problem. Read the passage first."],
       low: ["No answer found", "Nothing in the runbooks matches this question well enough."],
     };
@@ -191,6 +194,8 @@
         "##########", "#........#", "#.g.####.#", "#........#", "##########", ".#......#.",
       ],
     };
+    const RISKY = /\b(delete|destroy|drop|prune|purge|rm|reset|reboot|poweroff|shutdown|drain|truncate|restart|terminate)\b|--force\b/i;
+    const RISKY_NOTE = "Some of these commands can delete, restart or reset things. Check that they are meant for your system first.";
     const byId = id => document.getElementById(id);
     let scope = "";
     let latest = 0;
@@ -211,16 +216,34 @@
     const inline = text => escapeHtml(text).split(/(`[^`]+`)/).map((part, i) => i % 2
       ? `<code>${part.slice(1, -1)}</code>`
       : part.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-          .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
+          .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)|(^|\s)(https:\/\/[^\s<]+)/g, (_, label, url, space, bare) =>
+            `${space || ""}<a href="${url || bare}" target="_blank" rel="noopener noreferrer">${label || bare}</a>`)
+          .replace(/\[([^\]]+)\]\((?!https:)[^\s)]*\)/g, "$1") // a link inside the source repository leads nowhere here
     ).join("");
 
-    // The small part of Markdown that runbooks use: code blocks, headings, lists and paragraphs
+    // Cells are split at |, except inside inline code and where it is written as \|
+    const cells = row => (row.trim().replace(/^\||\|$/g, "").match(/(?:`[^`]*`|\\\||[^|])+/g) || [])
+      .map(cell => inline(cell.replaceAll("\\|", "|").trim()));
+
+    // The small part of Markdown that runbooks use: code blocks, tables, headings, lists and paragraphs
     function markdown(text) {
       const html = [];
-      let list = "", paragraph = [], code = null;
+      let list = "", paragraph = [], code = null, wrapped = false;
       const flush = () => { if (paragraph.length) html.push(`<p>${inline(paragraph.join(" "))}</p>`); paragraph = []; };
       const close = () => { flush(); if (list) html.push(`</${list}>`); list = ""; };
+      let rows = [];
+      const table = () => {
+        if (rows.length) html.push(`<div class="table"><table>${rows.map((row, i) =>
+          `<tr>${cells(row).map(cell => i ? `<td>${cell}</td>` : `<th>${cell}</th>`).join("")}</tr>`).join("")}</table></div>`);
+        rows = [];
+      };
       for (const line of text.split("\n")) {
+        if (!code && /^\s*\|.*\|\s*$/.test(line)) {
+          if (!rows.length) close();
+          if (!/^[\s|:-]+$/.test(line)) rows.push(line);
+          continue;
+        }
+        table();
         const fence = line.match(/^(\s*)(```|~~~)/);
         if (code) {
           if (fence) { html.push(`<pre><code>${escapeHtml(code.lines.join("\n"))}</code></pre>`); code = null; }
@@ -228,21 +251,25 @@
           continue;
         }
         const item = line.match(/^\s*(?:[-*+]|(\d+)[.)])\s+(.*)/);
+        if (fence || item || /^(#|SOURCE:)/.test(line)) wrapped = false;
         if (fence) { flush(); code = { indent: fence[1], lines: [] }; }
         else if (item) {
           const kind = item[1] ? "ol" : "ul";
           flush();
           if (list !== kind) { close(); list = kind; html.push(`<${kind}>`); }
           html.push(`<li${item[1] ? ` value="${item[1]}"` : ""}>${inline(item[2])}</li>`);
+          wrapped = true; // the next line may continue this item
         }
         else if (/^#{1,6}\s/.test(line)) { close(); html.push(`<p><strong>${inline(line.replace(/^#+\s+/, ""))}</strong></p>`); }
         else if (/^SOURCE:/.test(line)) { close(); html.push(`<p class="source">Source: ${escapeHtml(line.slice(7))}</p>`); }
-        else if (!line.trim()) flush();
+        else if (!line.trim()) { flush(); wrapped = false; }
+        else if (wrapped) html[html.length - 1] = html[html.length - 1].replace(/<\/li>$/, ` ${inline(line.trim())}</li>`);
         else {
           if (list && !/^\s/.test(line)) close();
           paragraph.push(line.trim());
         }
       }
+      table();
       if (code) html.push(`<pre><code>${escapeHtml(code.lines.join("\n"))}</code></pre>`);
       close();
       return html.join("");
@@ -256,6 +283,16 @@
       return answer
         .replace(/\{\{<\s*text[^>]*>\}\}/g, "```").replace(/\{\{<\s*\/text\s*>\}\}/g, "```")
         .replace(/\{\{[<%][\s\S]*?[%>]\}\}/g, "");
+    }
+
+    // Passages from the best matching page come first. The rest fold away, because they are often about something else
+    function answerHtml(answer) {
+      const passages = answer.match(/[\s\S]*?\n\nSOURCE:[^\n]*\n\n/g) || [answer];
+      const page = passage => (passage.match(/\n\nSOURCE:([^\n]*)/) || [])[1];
+      const best = passages.filter(passage => page(passage) === page(passages[0]));
+      const others = passages.filter(passage => !best.includes(passage));
+      return markdown(best.join("")) + (others.length
+        ? `<details><summary>More passages (${others.length})</summary>${markdown(others.join(""))}</details>` : "");
     }
 
     // Lists the matching sections under the file they come from
@@ -289,7 +326,11 @@
       const citations = level === "low" ? [] : data.citations || [];
       const passages = level === "low" ? data.related || [] : citations;
       show(level, ...MATCHES[level]);
-      if (level !== "low") byId("answer").innerHTML = markdown(readable(data.answer || "", citations));
+      if (level !== "low") {
+        const answer = readable(data.answer || "", citations);
+        const commands = (answer.match(/```[\s\S]*?```|`[^`\n]+`/g) || []).join("\n");
+        byId("answer").innerHTML = (RISKY.test(commands) ? `<p class="notice medium">${RISKY_NOTE}</p>` : "") + answerHtml(answer);
+      }
       if (passages.length) {
         byId("passages-title").innerText = level === "low" ? "Closest runbooks (may not answer your question)" : "Sources";
         byId("passages-title").style.display = "";
