@@ -6,15 +6,32 @@
 [![AWS Bedrock](https://img.shields.io/badge/AWS-Amazon%20Bedrock%20(Optional)-orange.svg)](https://aws.amazon.com/bedrock/)
 [![Terraform](https://img.shields.io/badge/IaC-Terraform-purple.svg)](https://www.terraform.io/)
 
-InfraRAG answers DevOps and SRE questions from 1,138 runbooks and pages (Kubernetes, Istio, GitLab and internal
-guides) and cites the passage it used. When the runbooks do not hold the answer, it says so. It runs
-locally at no cost and can be deployed to AWS Lambda.
+InfraRAG is a search tool for DevOps teams, built with retrieval-augmented generation (RAG). You ask about an error, a
+symptom or a how-to. It shows the exact part of the runbook that answers, with its source. If the answer is not in the
+documents, it says so.
 
-**How it works:** heading-aware chunks that keep code intact → BGE-small embeddings and BM25, merged
-with Reciprocal Rank Fusion → a MiniLM cross-encoder that reorders the results and decides whether to
-answer. The answer quotes the runbooks verbatim. By default no large language model is involved and nothing leaves
-your machine. Two optional extras: Google Gemini can choose which passages to quote (the live site does this, see
-below), and Amazon Bedrock can write the answers, but that path has not been tested live.
+### Why I built it
+
+When a server goes down, engineers search through hundreds of pages of documents. A general chatbot is faster, but it may
+make up a command, and in production that is dangerous. So here the AI does not write the answer. It only picks the right
+passages, and the text comes word for word from the documents.
+
+**What I learned:** in infrastructure, a wrong answer is worse than no answer.
+
+### How it works
+
+1. **Split:** 1,138 runbooks and pages (Kubernetes, Istio, GitLab and internal guides) become about 12,500 passages. Code
+   blocks stay whole.
+2. **Search:** BGE-small embeddings find passages by meaning, and BM25 finds exact words such as error codes. Reciprocal
+   Rank Fusion merges both lists.
+3. **Rank:** a MiniLM cross-encoder scores the best 10 against the question.
+4. **Pick or refuse:** on the live site, Google Gemini reads the first 25 and picks up to 3 that answer the question, or
+   none. It also says if they are incomplete or disagree.
+5. **Quote:** the picked passages are shown as written, with their sources.
+
+It runs locally at no cost, and serverless on AWS Lambda. By default no large language model is involved and nothing
+leaves your machine: the cross-encoder then decides whether to answer. Amazon Bedrock can also write the answers, but that
+path has not been tested live.
 
 ### Results
 
