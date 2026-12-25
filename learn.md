@@ -2119,7 +2119,7 @@ A second run without the pages shows what they change:
 
 - **In plain words:** the shop assistant now says "I am sure", "maybe" or "I do not know", and "I am sure" is no longer a guess.
 - **Result on 130 seen questions:** right text on the first screen 92 of 96 (was 86), unanswerable ones refused 34 of 34 (was 33). All 86 "strong" answers were right. No question that worked before was lost.
-- **Backup model:** gemini-3.1-flash-lite got 79 of 84 right and refused 25 of 28 before the run was stopped. 13 calls failed in the first 111, so it is only the backup.
+- **Backup model:** gemini-3.1-flash-lite got 80 of 85 right and refused 28 of 30, on the 115 questions it answered before the run was stopped. 13 calls failed on the way, so it is only the backup.
 - **Still wrong:** without Gemini, "the private IP of the production cluster" still gets a page about something else, now marked "Not checked". The missing Istio proxy question is still not answered well, but is no longer marked as certain.
 - **Trade-off:** Gemini reads about 5,000 tokens a question instead of 2,300. It is inside the free quota.
 - **Not known yet:** the score on new questions. 72 sealed questions are waiting for one single run.
