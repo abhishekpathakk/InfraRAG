@@ -1,8 +1,9 @@
 """InfraRAG configuration, read from environment variables or a local .env file."""
 
 from pathlib import Path
+from typing import Literal
 
-from pydantic import model_validator
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -23,6 +24,13 @@ class Settings(BaseSettings):
     EMBEDDING_DIMENSION: int = 384
     BEDROCK_EMBEDDING_MODEL_ID: str = "amazon.titan-embed-text-v2:0"
     BEDROCK_LLM_MODEL_ID: str = "amazon.nova-micro-v1:0"
+
+    # Optional: a hosted model picks which of the found passages to quote, or refuses. Questions then leave
+    # this machine. "none" keeps the pipeline offline, even if a key is present.
+    PASSAGE_CHOOSER: Literal["none", "gemini"] = "none"
+    GEMINI_API_KEY: str = Field(default="", repr=False)
+    GEMINI_MODEL_ID: str = "gemini-3.5-flash-lite"
+    CHOOSER_TIMEOUT_SECONDS: float = 10.0  # 169 of 174 test questions were faster; the API allows 30 in all
 
     # Chunk sizes are in embedding-model tokens; BGE-small truncates at 512
     CHUNK_SIZE: int = 400

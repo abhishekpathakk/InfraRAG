@@ -12,8 +12,9 @@ locally at no cost and can be deployed to AWS Lambda.
 
 **How it works:** heading-aware chunks that keep code intact → BGE-small embeddings and BM25, merged
 with Reciprocal Rank Fusion → a MiniLM cross-encoder that reorders the results and decides whether to
-answer. By default the answer quotes the runbooks verbatim and no language model is involved. Amazon
-Bedrock can write the answers instead, but that path has not been tested live.
+answer. The answer quotes the runbooks verbatim. By default no large language model is involved and nothing leaves
+your machine. Two optional extras: Google Gemini can choose which passages to quote (the live site does this, see
+below), and Amazon Bedrock can write the answers, but that path has not been tested live.
 
 ### Results
 
@@ -42,6 +43,23 @@ confidence, the first screen held the evidence in 65 of 86 answers above, so rea
 question about a missing detail, such as a default value, from a page on the same topic. The questions were
 written by an AI model that saw only the corpus. Method, targets and limits:
 [docs/RAG_BENCHMARK.md](docs/RAG_BENCHMARK.md).
+
+### With Gemini choosing the passages
+
+On the live site, `gemini-3.5-flash-lite` gets the question and the 10 passages found, and returns the numbers of up to
+3 that answer it, or none. It writes no text. The results on the 130 questions of the newest set, which had been seen before:
+
+| Metric | Built-in choice | Gemini chooses |
+|---|---|---|
+| Evidence visible on the first screen | 70/96 | 86/96 |
+| Refused a question it could have answered | 18/96 | 5/96 |
+| Correctly refused unanswerable questions | 24/34 | 33/34 |
+| Added time, median and 95th percentile | none | 3.9 s and 8.8 s |
+
+The search had found the evidence for only 86 of the 96, so the rest are search misses. If Gemini takes over 10 seconds,
+fails or reaches its free limit, the built-in choice answers. The question is sent to Google, whose
+[free-tier terms](https://ai.google.dev/gemini-api/terms) let it use the text to improve its products. To use it
+yourself, put `PASSAGE_CHOOSER=gemini` and `GEMINI_API_KEY=...` in `.env`, which git ignores.
 
 The live site is a web page on AWS Amplify that calls the search on AWS Lambda. Each visitor can ask 5 questions.
 

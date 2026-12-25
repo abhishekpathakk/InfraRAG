@@ -190,6 +190,7 @@ components:
         - citations
         - related
         - confidence
+        - chosen_by
         - metrics
       properties:
         query:
@@ -216,6 +217,10 @@ components:
             question was refused.
           type: string
           enum: [high, medium, low]
+        chosen_by:
+          description: What picked the passages, or refused. `gemini` means the question was sent to Google.
+          type: string
+          enum: [search, gemini]
         metrics:
           $ref: '#/components/schemas/TelemetryMetrics'
 

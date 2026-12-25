@@ -324,6 +324,8 @@ resource "aws_lambda_function" "ask" {
       REQUIRE_API_KEY            = tostring(var.require_api_key)
       VISITOR_LIMIT_TABLE        = aws_dynamodb_table.visitor_limit.name
       UNLIMITED_IPS              = var.unlimited_ips
+      PASSAGE_CHOOSER            = var.gemini_api_key == "" ? "none" : "gemini"
+      GEMINI_API_KEY             = var.gemini_api_key
       INDEX_CACHE_PATH           = "/var/task/index_cache/local_bge_small"
       FASTEMBED_CACHE_PATH       = "/var/task/.cache/fastembed"
     }

@@ -18,6 +18,7 @@ from src.embeddings import BaseEmbeddingProvider, MockEmbeddingProvider, get_emb
 from src.generator import REFUSAL, BaseLLMProvider, get_llm_provider, is_topic, spell_out
 from src.models import Citation, DocumentChunk, RAGResponse
 from src.about import ABOUT_FILE, ABOUT_PASSAGES, ABOUT_THRESHOLD, about_query
+from src.chooser import GeminiChooser, get_chooser
 from src.passages import select_passages
 from src.products import missing_products
 from src.reranker import BaseReranker, get_reranker
@@ -40,6 +41,7 @@ class RAGChain:
         top_k: int = settings.TOP_K,
         min_relevance_threshold: float | None = None,
         reranker: BaseReranker | None = None,
+        chooser: GeminiChooser | None = None,
     ):
         self.embedding_provider = embedding_provider or get_embedding_provider()
         self.vector_store = vector_store or InMemoryVectorStore(dimension=self.embedding_provider.dimension)
@@ -53,6 +55,7 @@ class RAGChain:
             min_relevance_threshold = settings.RERANK_THRESHOLD if reranker else settings.MIN_RELEVANCE_THRESHOLD
         self.min_relevance_threshold = min_relevance_threshold
         self.reranker = reranker
+        self.chooser = chooser
         self.retriever = Retriever(
             vector_store=self.vector_store,
             embedding_provider=self.embedding_provider,
@@ -176,7 +179,16 @@ class RAGChain:
         unknown_words = self.vector_store.unknown_words(self.vector_store.fix_spelling(query)) if self.reranker else []
         if unknown_words:
             min_threshold = max(min_threshold, settings.HIGH_CONFIDENCE_THRESHOLD)
-        if not matched_chunks or best_score < min_threshold:
+
+        # A hosted model may choose instead. Clearly off-topic questions are refused without asking it
+        choice = None
+        choice_start = time.perf_counter()
+        if self.chooser and self.reranker and not about and best_score >= settings.RELATED_THRESHOLD:
+            choice = self.chooser.choose(asked, [chunk.content for chunk, _ in candidates])
+        choice_latency_ms = (time.perf_counter() - choice_start) * 1000.0
+        chosen_by: Literal["search", "gemini"] = "gemini" if choice else "search"
+
+        if not (choice.picks if choice else matched_chunks and best_score >= min_threshold):
             total_latency_ms = (time.perf_counter() - total_start) * 1000.0
             return RAGResponse(
                 query=asked,
@@ -186,24 +198,32 @@ class RAGChain:
                 retrieved_chunks=[c for c, _ in matched_chunks],
                 latency_ms=round(total_latency_ms, 2),
                 retrieval_latency_ms=round(retrieval_latency_ms, 2),
-                generation_latency_ms=0.0,
-                input_tokens=0,
-                output_tokens=0,
+                chosen_by=chosen_by,
+                generation_latency_ms=round(choice_latency_ms, 2),
+                input_tokens=choice.input_tokens if choice else 0,
+                output_tokens=choice.output_tokens if choice else 0,
                 estimated_cost_usd=0.0,
             )
 
         # 3. Choose the passages, then quote them or let the LLM answer from them
         reranker = self.reranker
-        passages = select_passages(
-            search_query,
-            candidates,
-            keep=ABOUT_PASSAGES if about else top_k,
-            page_of=self.vector_store.page,
-            score=(lambda text: reranker.score(search_query, [text])[0]) if reranker and not about else None,
-        )
+        if choice:
+            passages = [candidates[i] for i in choice.picks]
+            best_score = passages[0][1]
+        else:
+            passages = select_passages(
+                search_query,
+                candidates,
+                keep=ABOUT_PASSAGES if about else top_k,
+                page_of=self.vector_store.page,
+                score=(lambda text: reranker.score(search_query, [text])[0]) if reranker and not about else None,
+            )
         answer_text, citations, in_tokens, out_tokens, gen_latency_ms = self.llm_provider.generate(
             query=search_query, chunks=passages
         )
+        gen_latency_ms += choice_latency_ms
+        if choice:
+            in_tokens, out_tokens = in_tokens + choice.input_tokens, out_tokens + choice.output_tokens
 
         confidence: Literal["high", "medium", "low"]
         # An answer that refuses, cites nothing that was retrieved, or is about another product than
@@ -255,6 +275,7 @@ class RAGChain:
             related=self._related(matched_chunks) if confidence == "low" else [],
             confidence=confidence,
             retrieved_chunks=[c for c, _ in passages],
+            chosen_by=chosen_by,
             latency_ms=round(total_latency_ms, 2),
             retrieval_latency_ms=round(retrieval_latency_ms, 2),
             generation_latency_ms=round(gen_latency_ms, 2),
@@ -271,4 +292,4 @@ def create_chain() -> RAGChain:
     """
     provider = get_embedding_provider()
     reranker = None if isinstance(provider, MockEmbeddingProvider) else get_reranker()
-    return RAGChain(embedding_provider=provider, reranker=reranker)
+    return RAGChain(embedding_provider=provider, reranker=reranker, chooser=get_chooser())

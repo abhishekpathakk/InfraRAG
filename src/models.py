@@ -45,6 +45,7 @@ class RAGResponse(BaseModel):
     related: list[Citation] = Field(default_factory=list)
     confidence: Literal["high", "medium", "low"] = "high"  # "low" always means refused
     retrieved_chunks: list[DocumentChunk] = Field(default_factory=list)
+    chosen_by: Literal["search", "gemini"] = "search"  # what picked the passages, or refused
     latency_ms: float = 0.0
     retrieval_latency_ms: float = 0.0
     generation_latency_ms: float = 0.0
