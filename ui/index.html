@@ -58,6 +58,36 @@
     pre { padding: 14px 16px; overflow-x: auto; background: var(--panel); border-radius: 5px; line-height: 1.5; }
     code, pre { font-family: "Source Code Pro", ui-monospace, monospace; font-size: 14px; }
     :not(pre) > code { padding: 1px 4px; color: var(--high); background: var(--panel); border-radius: 3px; }
+    /* The pigeon that flies out for the answer while a search runs */
+    #loading { margin: 24px 0; }
+    #loading p { margin: 10px 0 0; text-align: center; }
+    .sky { position: relative; height: 104px; overflow: hidden; border-bottom: 2px solid var(--muted); }
+    .sky svg { display: block; shape-rendering: crispEdges; }
+    .sky > * { position: absolute; }
+    .cloud { top: 6px; color: var(--border); animation: drift 14s linear infinite; }
+    .server { right: 0; bottom: 0; color: var(--muted); }
+    .server .g { animation: blink 1s steps(1) infinite; }
+    .pigeon { top: 22px; left: 0; width: 72px; color: var(--muted); animation: trip 4s linear infinite; }
+    .pigeon .down { position: absolute; top: 0; opacity: 0; animation: blink .3s steps(1) infinite reverse; }
+    .pigeon .up { animation: blink .3s steps(1) infinite; }
+    .pigeon .letter { position: absolute; top: 24px; left: 52px; opacity: 0; color: var(--primary); animation: carry 4s steps(1) infinite; }
+    .g { fill: var(--primary); }
+    .b { fill: #e08a2e; }
+    .w { fill: var(--text); }
+    @keyframes trip {
+      0% { left: 0; transform: scaleX(1); }
+      48% { left: calc(100% - 118px); transform: scaleX(1); }
+      50% { left: calc(100% - 118px); transform: scaleX(-1); }
+      98% { left: 0; transform: scaleX(-1); }
+      100% { left: 0; transform: scaleX(1); }
+    }
+    @keyframes carry { 0% { opacity: 0; } 49% { opacity: 1; } 99% { opacity: 0; } }
+    @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0; } }
+    @keyframes drift { from { left: 100%; } to { left: -60px; } }
+    @media (prefers-reduced-motion: reduce) {
+      .sky, .sky * { animation: none !important; }
+      .cloud { left: 60%; }
+    }
     @media (max-width: 760px) {
       body { flex-direction: column-reverse; }
       aside { width: auto; padding: 20px; border-right: 0; border-top: 1px solid var(--border); }
@@ -103,6 +133,10 @@
       </div>
 
       <div id="results" aria-live="polite">
+        <div id="loading" style="display: none;">
+          <div class="sky" id="sky" aria-hidden="true"></div>
+          <p class="muted" id="loading-text"></p>
+        </div>
         <div id="notice"></div>
         <div id="answer"></div>
         <h2 id="passages-title" style="display: none;"></h2>
@@ -122,9 +156,52 @@
       medium: ["Possible match", "It may be about a different problem. Read the passage first."],
       low: ["No answer found", "Nothing in the runbooks matches this question well enough."],
     };
+    // Pixel art, one character per pixel: # main colour, g green, w dark wing, b beak
+    const SPRITES = {
+      up: [
+        "....ww............",
+        "....www...........",
+        ".....wwww....###..",
+        "......wwww..##.##.",
+        "##....wwwww.g####b",
+        "####.##wwww#ggg...",
+        ".#####wwww##gg....",
+        "...##########.....",
+        ".....######.......",
+        ".......b.b........",
+      ],
+      down: [
+        "..................",
+        "..................",
+        ".............###..",
+        "............##.##.",
+        "##..........g####b",
+        "####.#######ggg...",
+        ".#####wwww##gg....",
+        "...##wwwww###.....",
+        "....wwwww##.......",
+        "....www..b........",
+        "....ww............",
+      ],
+      letter: ["########", "##....##", "#.#..#.#", "#..##..#", "#......#", "########"],
+      cloud: ["....####......", "..########.##.", "##############", ".############."],
+      server: [
+        "##########", "#........#", "#.g.####.#", "#........#", "##########", "#........#", "#.g.####.#", "#........#",
+        "##########", "#........#", "#.g.####.#", "#........#", "##########", ".#......#.",
+      ],
+    };
     const byId = id => document.getElementById(id);
     let scope = "";
     let latest = 0;
+
+    const sprite = name => {
+      const rows = SPRITES[name];
+      const pixels = rows.flatMap((row, y) => [...row].map((char, x) => char === "." ? ""
+        : `<rect x="${x}" y="${y}" width="1" height="1"${char === "#" ? "" : ` class="${char}"`}/>`));
+      const size = name === "letter" ? 3 : 4;
+      return `<svg class="${name}" viewBox="0 0 ${rows[0].length} ${rows.length}" width="${rows[0].length * size}"`
+        + ` height="${rows.length * size}" fill="currentColor">${pixels.join("")}</svg>`;
+    };
 
     const escapeHtml = text => String(text ?? "").replace(/[&<>'"]/g,
       char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[char]);
@@ -233,6 +310,11 @@
       byId("submit").disabled = true;
       byId("submit").innerText = "Searching...";
       clearResults();
+      byId("loading-text").innerText = "The pigeon has gone to fetch your answer...";
+      byId("loading").style.display = "";
+      const slow = setTimeout(() => {
+        if (run === latest) byId("loading-text").innerText = "Still searching. The first question after a quiet time can take about 20 seconds.";
+      }, 6000);
       try {
         const response = await fetch(API_URL, {
           method: "POST", headers: { "Content-Type": "application/json" },
@@ -249,10 +331,17 @@
       } catch (error) {
         if (run === latest) show("low", "The search service could not be reached", "Check your connection, then search again.");
       } finally {
-        if (run === latest) { byId("submit").disabled = false; byId("submit").innerText = "Search"; }
+        clearTimeout(slow);
+        if (run === latest) {
+          byId("loading").style.display = "none";
+          byId("submit").disabled = false;
+          byId("submit").innerText = "Search";
+        }
       }
     }
 
+    byId("sky").innerHTML = sprite("cloud") + sprite("server")
+      + `<div class="pigeon">${sprite("up")}${sprite("down")}${sprite("letter")}</div>`;
     byId("form").addEventListener("submit", event => { event.preventDefault(); ask(); });
     document.querySelectorAll("[data-example]").forEach(button => button.addEventListener("click", () => {
       byId("question").value = button.innerText;
