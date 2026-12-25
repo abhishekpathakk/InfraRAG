@@ -137,6 +137,14 @@ def test_web_page_explains_a_failed_request(status, text):
     assert text in _run_page({"message": "x"}, status=status)["elements"]["notice"]["innerHTML"]
 
 
+@pytest.mark.parametrize("status", [200, 500])
+def test_web_page_pigeon_leaves_when_the_search_ends(status):
+    page = _run_page(_api_body("high"), status=status)["elements"]
+    assert 'class="pigeon"' in page["sky"]["innerHTML"]
+    assert page["loading-text"]["innerText"]  # it was shown
+    assert page["loading"]["style"]["display"] == "none"
+
+
 def test_web_page_shows_the_visitor_limit():
     limited = _run_page({"error": "Try again in 24 hours."}, status=429)["elements"]["notice"]["innerHTML"]
     assert "Question limit reached" in limited and "Try again in 24 hours." in limited

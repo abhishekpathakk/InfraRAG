@@ -2015,3 +2015,8 @@ A second run without the pages shows what they change:
 - **Trade-off:** a limit by IP needs no password, but people who share one connection share the five questions, and someone with many addresses gets five for each. API Gateway still caps everyone at about 5 requests per second.
 - **Trade-off:** if the count cannot be saved, the question is not answered. That protects the bill first.
 - **Cost:** 5 read and 5 write units, inside the 25 of each that DynamoDB gives free.
+
+### A pigeon fetches the answer (25 Dec 2026)
+
+- **What was done:** while a search runs, the web page shows an 8-bit pigeon that flies to a server and carries a letter back, in a loop. After 6 seconds it explains why the first question is slow.
+- **Trade-off:** the pigeon is drawn from text grids in the page, so there is no image file or library to load. It never delays an answer, and it stays still for people who turn off motion.
