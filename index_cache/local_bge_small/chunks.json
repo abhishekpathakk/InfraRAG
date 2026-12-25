@@ -3,37 +3,48 @@
     "chunk_id": "internal/about_infrarag_project.md-c0",
     "source_file": "about_infrarag_project.md",
     "section_title": "What Is This Project, and Who Built It?",
-    "content": "[About the InfraRAG Project > What Is This Project, and Who Built It?]\nInfraRAG is a search tool for DevOps and cloud questions. You type an error, a symptom or a question, and it shows the matching parts of runbooks and official docs, with the source of each. It was built by Abhishek Pathak.\n\nIt covers Kubernetes, Docker, Istio, GitLab and AWS topics. A runbook is a page of steps for fixing a known problem.",
+    "content": "[About the InfraRAG Project > What Is This Project, and Who Built It?]\nInfraRAG is a search tool for DevOps and cloud questions. You type an error, a symptom or a question, and it shows the matching parts of runbooks and official docs, with the source of each. It was built by Abhishek Pathak. The code is on GitHub: https://github.com/abhishekpathakk/InfraRAG\n\nIt covers Kubernetes, Docker, Istio, GitLab and AWS topics. A runbook is a page of steps for fixing a known problem.",
     "source": "internal",
     "path": "data/internal/about_infrarag_project.md",
     "type": "internal",
-    "token_count": 114,
+    "token_count": 143,
     "metadata": {}
   },
   {
     "chunk_id": "internal/about_infrarag_project.md-c1",
     "source_file": "about_infrarag_project.md",
-    "section_title": "How Does This Project Work?",
-    "content": "[About the InfraRAG Project > How Does This Project Work?]\n1. **Split:** the documents are cut into short passages.\n2. **Search:** your question is matched by meaning and by keywords.\n3. **Rank:** a small model on the server reads the best 10 passages with your question and scores each one.\n4. **Answer or refuse:** if the best score is high enough, it quotes up to 5 passages with their sources. If not, it says that it found no answer.",
+    "section_title": "What Can I Ask InfraRAG? What Questions Can It Answer?",
+    "content": "[About the InfraRAG Project > What Can I Ask InfraRAG? What Questions Can It Answer?]\nAsk about an error, a symptom, a how-to or a basic term. For example:\n- **Kubernetes:** \"How do I roll back a deployment?\"\n- **AWS:** \"What is the difference between a security group and a network ACL?\"\n- **GitLab:** \"What is a GitLab runner?\"\n- **Docker:** \"Docker host has no space left on device\"\n- **Basics:** \"What is infrastructure as code?\"\n- **This project:** \"How does this project avoid hallucination?\"",
     "source": "internal",
     "path": "data/internal/about_infrarag_project.md",
     "type": "internal",
-    "token_count": 118,
+    "token_count": 163,
     "metadata": {}
   },
   {
     "chunk_id": "internal/about_infrarag_project.md-c2",
     "source_file": "about_infrarag_project.md",
-    "section_title": "Does This Project Use an LLM or ChatGPT?",
-    "content": "[About the InfraRAG Project > Does This Project Use an LLM or ChatGPT?]\nNo. The live site does not use ChatGPT or another large language model to write answers. It quotes passages word for word. Two small open models run inside the app: BGE-small finds passages by meaning, and a MiniLM cross-encoder ranks them.\n\nThe code can also use Amazon Bedrock to write answers from the passages. That is switched off, which keeps the cost low.",
+    "section_title": "Architecture of This Project: How Does It Work?",
+    "content": "[About the InfraRAG Project > Architecture of This Project: How Does It Work?]\n1. **Split:** the documents are cut into short passages.\n2. **Search:** your question is matched by meaning and by keywords.\n3. **Rank:** a small model on the server reads the best 10 passages with your question and scores each one.\n4. **Answer or refuse:** if the best score is high enough, it quotes up to 5 passages with their sources. If not, it says that it found no answer.",
     "source": "internal",
     "path": "data/internal/about_infrarag_project.md",
     "type": "internal",
-    "token_count": 105,
+    "token_count": 122,
     "metadata": {}
   },
   {
     "chunk_id": "internal/about_infrarag_project.md-c3",
+    "source_file": "about_infrarag_project.md",
+    "section_title": "Does This Project Use AI, an LLM or ChatGPT?",
+    "content": "[About the InfraRAG Project > Does This Project Use AI, an LLM or ChatGPT?]\nNo. The live site does not use ChatGPT or another large language model to write answers. It quotes passages word for word. Two small open models run inside the app: BGE-small finds passages by meaning, and a MiniLM cross-encoder ranks them.\n\nThe code can also use Amazon Bedrock to write answers from the passages. That is switched off, which keeps the cost low.",
+    "source": "internal",
+    "path": "data/internal/about_infrarag_project.md",
+    "type": "internal",
+    "token_count": 107,
+    "metadata": {}
+  },
+  {
+    "chunk_id": "internal/about_infrarag_project.md-c4",
     "source_file": "about_infrarag_project.md",
     "section_title": "How Does This Project Avoid Hallucination?",
     "content": "[About the InfraRAG Project > How Does This Project Avoid Hallucination?]\nThree things stop the AI from hallucinating (making things up) here:\n- **It only quotes.** The live site does not write new sentences, so it cannot invent a command.\n- **It shows the source** of every passage.\n- **It refuses** when no passage matches well enough, or when the question names a product that the passages do not mention.\n\nIt can still pick the wrong passage, so read the passage before you act on it.",
@@ -44,7 +55,7 @@
     "metadata": {}
   },
   {
-    "chunk_id": "internal/about_infrarag_project.md-c4",
+    "chunk_id": "internal/about_infrarag_project.md-c5",
     "source_file": "about_infrarag_project.md",
     "section_title": "What Tech Stack and AWS Services Does This Project Use?",
     "content": "[About the InfraRAG Project > What Tech Stack and AWS Services Does This Project Use?]\n| Part | Technology |\n| --- | --- |\n| Language | Python 3.12 |\n| Search | BGE-small embeddings, BM25 keywords, Reciprocal Rank Fusion, MiniLM reranker |\n| Web page | HTML and JavaScript on AWS Amplify |\n| Search service | AWS Lambda container behind Amazon API Gateway |\n| Visitor limit | Amazon DynamoDB |\n| Images | Amazon ECR |\n| Infrastructure as code | Terraform |\n| Tests and builds | GitHub Actions |",
@@ -55,7 +66,51 @@
     "metadata": {}
   },
   {
-    "chunk_id": "internal/about_infrarag_project.md-c5",
+    "chunk_id": "internal/about_infrarag_project.md-c6",
+    "source_file": "about_infrarag_project.md",
+    "section_title": "How Is This Project Deployed?",
+    "content": "[About the InfraRAG Project > How Is This Project Deployed?]\n1. GitHub Actions runs the tests and the quality check, then builds a container image with the models and the search index inside.\n2. The image is stored in Amazon ECR.\n3. An AWS Lambda function runs the image behind Amazon API Gateway.\n4. The web page is hosted on AWS Amplify and calls that API.\n\nThe Terraform code for the AWS parts is in the repository.",
+    "source": "internal",
+    "path": "data/internal/about_infrarag_project.md",
+    "type": "internal",
+    "token_count": 103,
+    "metadata": {}
+  },
+  {
+    "chunk_id": "internal/about_infrarag_project.md-c7",
+    "source_file": "about_infrarag_project.md",
+    "section_title": "Why Does This Project Use AWS Lambda?",
+    "content": "[About the InfraRAG Project > Why Does This Project Use AWS Lambda?]\nLambda scales to zero: when nobody asks a question, nothing runs and nothing is billed for it. The models and the search index are inside the container image, so no other server is needed. The price is a slow first question after a quiet time.",
+    "source": "internal",
+    "path": "data/internal/about_infrarag_project.md",
+    "type": "internal",
+    "token_count": 71,
+    "metadata": {}
+  },
+  {
+    "chunk_id": "internal/about_infrarag_project.md-c8",
+    "source_file": "about_infrarag_project.md",
+    "section_title": "Why Does This Project Not Use a Vector Database?",
+    "content": "[About the InfraRAG Project > Why Does This Project Not Use a Vector Database?]\nThe whole index is about 12,500 passages. Searching all of them in memory takes milliseconds, so a vector database would add cost and one more thing to run. A managed vector store has a monthly cost even when nobody uses it. With many more documents, a vector database would make sense.",
+    "source": "internal",
+    "path": "data/internal/about_infrarag_project.md",
+    "type": "internal",
+    "token_count": 83,
+    "metadata": {}
+  },
+  {
+    "chunk_id": "internal/about_infrarag_project.md-c9",
+    "source_file": "about_infrarag_project.md",
+    "section_title": "What Was the Hardest Problem in This Project?",
+    "content": "[About the InfraRAG Project > What Was the Hardest Problem in This Project?]\nTelling \"about the same topic\" apart from \"answers the question\". A page about RDS restores looks close to a question about DynamoDB restores, but its steps are wrong for it. Similarity scores alone did not separate the two: nonsense text scored 0.64, while real questions started at 0.70.\n\nA second model now scores each passage against the question, and a product check refuses an answer about another product. This is better, but not solved: the tool still answers some questions that it should refuse.",
+    "source": "internal",
+    "path": "data/internal/about_infrarag_project.md",
+    "type": "internal",
+    "token_count": 127,
+    "metadata": {}
+  },
+  {
+    "chunk_id": "internal/about_infrarag_project.md-c10",
     "source_file": "about_infrarag_project.md",
     "section_title": "How Much Does This Project Cost to Run?",
     "content": "[About the InfraRAG Project > How Much Does This Project Cost to Run?]\nIt is built to stay in or near the AWS free tier. Lambda and API Gateway charge only when someone asks a question, no server runs all day, and no paid AI model is used. Each visitor can ask 5 questions in 24 hours, which protects the bill.",
@@ -66,18 +121,29 @@
     "metadata": {}
   },
   {
-    "chunk_id": "internal/about_infrarag_project.md-c6",
+    "chunk_id": "internal/about_infrarag_project.md-c11",
     "source_file": "about_infrarag_project.md",
-    "section_title": "How Is the Quality of This Project Measured?",
-    "content": "[About the InfraRAG Project > How Is the Quality of This Project Measured?]\nA benchmark asks questions with known answers, and also questions that the documents cannot answer. It counts how often the right passage is shown, how often a wrong one is shown, and how often the tool correctly refuses. An automatic check runs on every change and stops it if the results fall below set limits. The current numbers, including missed targets, are in the README on GitHub.",
+    "section_title": "How Is This Project Tested, and How Accurate and Reliable Is It?",
+    "content": "[About the InfraRAG Project > How Is This Project Tested, and How Accurate and Reliable Is It?]\nA benchmark asks questions with known answers, and also questions that the documents cannot answer. It counts how often the right passage is shown, how often a wrong one is shown, and how often the tool correctly refuses. An automatic check runs on every change and stops it if the results fall below set limits. The current numbers, including missed targets, are in the README on GitHub.",
     "source": "internal",
     "path": "data/internal/about_infrarag_project.md",
     "type": "internal",
-    "token_count": 100,
+    "token_count": 105,
     "metadata": {}
   },
   {
-    "chunk_id": "internal/about_infrarag_project.md-c7",
+    "chunk_id": "internal/about_infrarag_project.md-c12",
+    "source_file": "about_infrarag_project.md",
+    "section_title": "What Could Be Improved in This Project?",
+    "content": "[About the InfraRAG Project > What Could Be Improved in This Project?]\n- **Tell a page on the same topic from a real answer.** This is the biggest weakness.\n- **Give short, direct answers.** A language model could write them from the passages, but it costs money and can add mistakes.\n- **Test with questions from real users.** The benchmark questions were written by an AI model.",
+    "source": "internal",
+    "path": "data/internal/about_infrarag_project.md",
+    "type": "internal",
+    "token_count": 95,
+    "metadata": {}
+  },
+  {
+    "chunk_id": "internal/about_infrarag_project.md-c13",
     "source_file": "about_infrarag_project.md",
     "section_title": "What Are the Limitations of This Project?",
     "content": "[About the InfraRAG Project > What Are the Limitations of This Project?]\n- **It finds passages, it does not think.** It cannot combine facts or judge your system.\n- **A match is about the topic.** The passage may still not answer your exact question.\n- **It knows only its documents.** Other topics are refused.\n- **The first question after a quiet time is slow,** about 20 seconds, because the search models have to load.",
@@ -354,6 +420,17 @@
   {
     "chunk_id": "internal/cloud_and_aws_basics.md-c7",
     "source_file": "cloud_and_aws_basics.md",
+    "section_title": "What Is IAM in AWS?",
+    "content": "[Cloud and AWS Basics > What Is IAM in AWS?]\nAWS Identity and Access Management (IAM) controls who can sign in to AWS and what they are allowed to do. Permissions are written in policies, which you attach to users, groups or roles.\n\nSource: https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html",
+    "source": "internal",
+    "path": "data/internal/cloud_and_aws_basics.md",
+    "type": "internal",
+    "token_count": 88,
+    "metadata": {}
+  },
+  {
+    "chunk_id": "internal/cloud_and_aws_basics.md-c8",
+    "source_file": "cloud_and_aws_basics.md",
     "section_title": "IAM User vs IAM Role",
     "content": "[Cloud and AWS Basics > IAM User vs IAM Role]\nIAM controls who can do what in an AWS account.\n\n- **IAM user:** an identity for one person or program, with its own password or access keys that last until you change them.\n- **IAM role:** an identity that a person, program or AWS service takes on for a short time. It has no password or access keys of its own and gives temporary credentials.\n\nPrefer roles, because there is no long-lived key to leak. For example, give a Lambda function a role instead of putting access keys in its code.\n\nSource: https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html",
     "source": "internal",
@@ -363,7 +440,7 @@
     "metadata": {}
   },
   {
-    "chunk_id": "internal/cloud_and_aws_basics.md-c8",
+    "chunk_id": "internal/cloud_and_aws_basics.md-c9",
     "source_file": "cloud_and_aws_basics.md",
     "section_title": "Give an EKS Pod or Service Account Its Own IAM Role",
     "content": "[Cloud and AWS Basics > Give an EKS Pod or Service Account Its Own IAM Role]\nUse EKS Pod Identity, so that pods stop using the role of the node:\n1. Install the EKS Pod Identity Agent add-on once per cluster. EKS Auto Mode already includes it.\n2. Create an IAM role with the permissions the app needs. Its trust policy must allow `pods.eks.amazonaws.com` to use `sts:AssumeRole` and `sts:TagSession`.\n3. Link the role to the Kubernetes service account:\n\n```bash\naws eks create-pod-identity-association \\\n  --cluster-name <cluster> \\\n  --namespace <namespace> \\\n  --service-account <service-account> \\\n  --role-arn <role-arn>\n```\n\n4. Restart the pods that use the service account, so they get the new credentials.\n\nIAM roles for service accounts (IRSA) is the other way to do this. It uses an OIDC provider.\n\nSource: https://docs.aws.amazon.com/eks/latest/userguide/pod-id-association.html",
@@ -374,7 +451,7 @@
     "metadata": {}
   },
   {
-    "chunk_id": "internal/cloud_and_aws_basics.md-c9",
+    "chunk_id": "internal/cloud_and_aws_basics.md-c10",
     "source_file": "cloud_and_aws_basics.md",
     "section_title": "What Is an AWS Region and an Availability Zone?",
     "content": "[Cloud and AWS Basics > What Is an AWS Region and an Availability Zone?]\n- **Region:** a separate geographic area, such as Mumbai (`ap-south-1`). Regions are isolated from each other, and AWS does not copy your resources between them automatically.\n- **Availability Zone (AZ):** one of several isolated locations inside a Region.\n\nWhy the number of AZs matters: if everything runs in one AZ and it fails, the app is down. Run an app in at least two Availability Zones, so it stays up if one fails. Choose a Region close to your users.\n\nSource: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-regions-availability-zones.html",
@@ -385,18 +462,18 @@
     "metadata": {}
   },
   {
-    "chunk_id": "internal/cloud_and_aws_basics.md-c10",
+    "chunk_id": "internal/cloud_and_aws_basics.md-c11",
     "source_file": "cloud_and_aws_basics.md",
-    "section_title": "What Is Serverless, and What Is AWS Lambda?",
-    "content": "[Cloud and AWS Basics > What Is Serverless, and What Is AWS Lambda?]\nServerless means that you run code without managing servers. The servers still exist, but the cloud provider looks after them.\n\nAWS Lambda is a serverless service. It runs your code when something happens, such as a web request or a new file in S3, and you pay for the requests and the time the code runs.\n\nSource: https://docs.aws.amazon.com/lambda/latest/dg/welcome.html",
+    "section_title": "What Is a Lambda Function? What Is Serverless?",
+    "content": "[Cloud and AWS Basics > What Is a Lambda Function? What Is Serverless?]\nServerless means that you run code without managing servers. The servers still exist, but the cloud provider looks after them.\n\nAWS Lambda is a serverless service. A Lambda function is your code, and Lambda runs it when something happens, such as a web request or a new file in S3, and you pay for the requests and the time the code runs.\n\nSource: https://docs.aws.amazon.com/lambda/latest/dg/welcome.html",
     "source": "internal",
     "path": "data/internal/cloud_and_aws_basics.md",
     "type": "internal",
-    "token_count": 115,
+    "token_count": 121,
     "metadata": {}
   },
   {
-    "chunk_id": "internal/cloud_and_aws_basics.md-c11",
+    "chunk_id": "internal/cloud_and_aws_basics.md-c12",
     "source_file": "cloud_and_aws_basics.md",
     "section_title": "Lambda vs EC2: When Should I Use Each?",
     "content": "[Cloud and AWS Basics > Lambda vs EC2: When Should I Use Each?]\n- **Use Lambda** for short tasks that start on an event, or for traffic that comes and goes. A standard function call can run for up to 30 minutes.\n- **Use EC2** for long-running programs, steady heavy load, or when you need control of the operating system.\n\nSource: https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html",
@@ -407,7 +484,7 @@
     "metadata": {}
   },
   {
-    "chunk_id": "internal/cloud_and_aws_basics.md-c12",
+    "chunk_id": "internal/cloud_and_aws_basics.md-c13",
     "source_file": "cloud_and_aws_basics.md",
     "section_title": "What Is a Lambda Cold Start?",
     "content": "[Cloud and AWS Basics > What Is a Lambda Cold Start?]\nA cold start is the extra wait when Lambda has to prepare a new environment before it runs your code. It happens on the first request after a quiet period, or when many requests arrive at once. AWS says it varies from under 100 ms to over 1 second. Loading large files, such as machine learning models, makes it longer.\n\nTo reduce it, load less at startup or use provisioned concurrency, which keeps environments ready and costs extra.\n\nSource: https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html",
@@ -418,7 +495,7 @@
     "metadata": {}
   },
   {
-    "chunk_id": "internal/cloud_and_aws_basics.md-c13",
+    "chunk_id": "internal/cloud_and_aws_basics.md-c14",
     "source_file": "cloud_and_aws_basics.md",
     "section_title": "Set Lambda Provisioned Concurrency to Avoid Cold Starts",
     "content": "[Cloud and AWS Basics > Set Lambda Provisioned Concurrency to Avoid Cold Starts]\nProvisioned concurrency works on a published version or an alias, not on `$LATEST`. This keeps 5 environments ready for the alias `live`:\n\n```bash\naws lambda put-provisioned-concurrency-config \\\n  --function-name <function> \\\n  --qualifier live \\\n  --provisioned-concurrent-executions 5\n```\n\nYou pay for these environments even when nobody calls the function. If cold starts continue, check that callers use the alias and not `$LATEST`.\n\nSource: https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html",
@@ -429,7 +506,7 @@
     "metadata": {}
   },
   {
-    "chunk_id": "internal/cloud_and_aws_basics.md-c14",
+    "chunk_id": "internal/cloud_and_aws_basics.md-c15",
     "source_file": "cloud_and_aws_basics.md",
     "section_title": "Lambda Function Times Out, Also Inside a VPC",
     "content": "[Cloud and AWS Basics > Lambda Function Times Out, Also Inside a VPC]\n1. **Check the timeout.** The default is only 3 seconds, and the most you can set is 1,800 seconds (30 minutes):\n\n```bash\naws lambda update-function-configuration --function-name <function> --timeout 30\n```\n\n2. **Is the function in a VPC, and does it call the internet?** A function in a VPC has no internet access by default, so the call hangs until the timeout. Put the function in private subnets and route them through a NAT gateway. A public subnet does not give it internet access.\n3. **Does it call something inside the VPC, such as a database?** The security groups must allow the traffic: outbound from the function, and inbound on the database port.\n\nSource: https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc-internet.html",
@@ -440,7 +517,7 @@
     "metadata": {}
   },
   {
-    "chunk_id": "internal/cloud_and_aws_basics.md-c15",
+    "chunk_id": "internal/cloud_and_aws_basics.md-c16",
     "source_file": "cloud_and_aws_basics.md",
     "section_title": "Amazon RDS vs DynamoDB",
     "content": "[Cloud and AWS Basics > Amazon RDS vs DynamoDB]\n| | Amazon RDS | Amazon DynamoDB |\n| --- | --- | --- |\n| Type | Relational database (SQL) | NoSQL database |\n| Data | Tables with fixed columns and relations | Items found by a key; items can have different fields |\n| Good for | Joins, reports and complex queries | Very fast lookups by key at any scale |\n| Servers | You choose an instance size | Serverless |\n\nSource: https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html",
@@ -451,7 +528,7 @@
     "metadata": {}
   },
   {
-    "chunk_id": "internal/cloud_and_aws_basics.md-c16",
+    "chunk_id": "internal/cloud_and_aws_basics.md-c17",
     "source_file": "cloud_and_aws_basics.md",
     "section_title": "What Is Auto Scaling in AWS?",
     "content": "[Cloud and AWS Basics > What Is Auto Scaling in AWS?]\nAuto scaling adds servers when load goes up and removes them when it goes down. In AWS, an EC2 Auto Scaling group keeps the number of instances between a minimum and a maximum that you set.\n\nSource: https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html",
@@ -462,7 +539,7 @@
     "metadata": {}
   },
   {
-    "chunk_id": "internal/cloud_and_aws_basics.md-c17",
+    "chunk_id": "internal/cloud_and_aws_basics.md-c18",
     "source_file": "cloud_and_aws_basics.md",
     "section_title": "What Is a Load Balancer?",
     "content": "[Cloud and AWS Basics > What Is a Load Balancer?]\nA load balancer spreads incoming traffic across several servers, so no single one is overloaded. It checks their health and sends traffic only to the healthy ones. In AWS, this service is called Elastic Load Balancing.\n\nSource: https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html",
@@ -473,7 +550,7 @@
     "metadata": {}
   },
   {
-    "chunk_id": "internal/cloud_and_aws_basics.md-c18",
+    "chunk_id": "internal/cloud_and_aws_basics.md-c19",
     "source_file": "cloud_and_aws_basics.md",
     "section_title": "AWS Bill Too High: How Do I Reduce My Cloud Cost?",
     "content": "[Cloud and AWS Basics > AWS Bill Too High: How Do I Reduce My Cloud Cost?]\nIf your AWS bill is too high, check these in order:\n1. **Find what costs the most** in AWS Cost Explorer.\n2. **Remove what nobody uses,** such as stopped projects, unattached disks and old snapshots.\n3. **Use smaller sizes** for servers and databases that are mostly idle.\n4. **Commit to steady usage.** Savings Plans and Reserved Instances cost less in return for a 1 or 3 year commitment.\n5. **Use Spot Instances** for work that can be interrupted.\n6. **Set a budget alert** in AWS Budgets, so a surprise is noticed early.\n\nSource: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-purchasing-options.html",
@@ -484,7 +561,7 @@
     "metadata": {}
   },
   {
-    "chunk_id": "internal/cloud_and_aws_basics.md-c19",
+    "chunk_id": "internal/cloud_and_aws_basics.md-c20",
     "source_file": "cloud_and_aws_basics.md",
     "section_title": "High Availability vs Disaster Recovery",
     "content": "[Cloud and AWS Basics > High Availability vs Disaster Recovery]\n- **High availability** keeps a service running when one part fails, for example by running it in two Availability Zones.\n- **Disaster recovery** brings a service back after a large failure, such as the loss of a whole Region, for example from backups.\n\nTwo targets describe disaster recovery:\n- **RTO (Recovery Time Objective):** the longest acceptable time until the service is back.\n- **RPO (Recovery Point Objective):** the most data you can accept losing, measured in time. An RPO of one hour needs a backup at least every hour.\n\nSource: https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/disaster-recovery-dr-objectives.html",
@@ -495,7 +572,29 @@
     "metadata": {}
   },
   {
-    "chunk_id": "internal/cloud_and_aws_basics.md-c20",
+    "chunk_id": "internal/cloud_and_aws_basics.md-c21",
+    "source_file": "cloud_and_aws_basics.md",
+    "section_title": "What Is an ETL Pipeline?",
+    "content": "[Cloud and AWS Basics > What Is an ETL Pipeline?]\nETL means extract, transform, load. It is how data teams bring data together:\n1. **Extract:** read data from sources such as databases, files or APIs.\n2. **Transform:** clean it and put it into one format.\n3. **Load:** write it to a data warehouse.\n\nIn ELT the last two steps swap: the raw data is loaded first and transformed there.\n\nSource: https://aws.amazon.com/what-is/etl/",
+    "source": "internal",
+    "path": "data/internal/cloud_and_aws_basics.md",
+    "type": "internal",
+    "token_count": 127,
+    "metadata": {}
+  },
+  {
+    "chunk_id": "internal/cloud_and_aws_basics.md-c22",
+    "source_file": "cloud_and_aws_basics.md",
+    "section_title": "What Is Apache Airflow?",
+    "content": "[Cloud and AWS Basics > What Is Apache Airflow?]\nApache Airflow is an open-source tool to build, schedule and monitor workflows, such as data pipelines. You describe a workflow in Python as a DAG, a set of tasks with an order. A web page shows which runs worked or failed.\n\nSource: https://airflow.apache.org/docs/apache-airflow/stable/index.html",
+    "source": "internal",
+    "path": "data/internal/cloud_and_aws_basics.md",
+    "type": "internal",
+    "token_count": 97,
+    "metadata": {}
+  },
+  {
+    "chunk_id": "internal/cloud_and_aws_basics.md-c23",
     "source_file": "cloud_and_aws_basics.md",
     "section_title": "Data Lake vs Data Warehouse",
     "content": "[Cloud and AWS Basics > Data Lake vs Data Warehouse]\n| | Data lake | Data warehouse |\n| --- | --- | --- |\n| Data | Raw, in any format | Cleaned and structured |\n| When it is processed | Later, when someone needs it | Before it is stored |\n| Mostly used for | Exploration and machine learning | Reports and business intelligence |\n| AWS example | Amazon S3 | Amazon Redshift |\n\nSource: https://aws.amazon.com/compare/the-difference-between-a-data-warehouse-data-lake-and-data-mart/",
@@ -541,6 +640,17 @@
   {
     "chunk_id": "internal/devops_basics.md-c3",
     "source_file": "devops_basics.md",
+    "section_title": "What Is Terraform?",
+    "content": "[DevOps Basics > What Is Terraform?]\nTerraform is an infrastructure as code tool from HashiCorp. You describe cloud resources in text files, `terraform plan` shows what would change, and `terraform apply` makes the change.\n\nSource: https://developer.hashicorp.com/terraform/intro",
+    "source": "internal",
+    "path": "data/internal/devops_basics.md",
+    "type": "internal",
+    "token_count": 72,
+    "metadata": {}
+  },
+  {
+    "chunk_id": "internal/devops_basics.md-c4",
+    "source_file": "devops_basics.md",
     "section_title": "What Is Terraform State?",
     "content": "[DevOps Basics > What Is Terraform State?]\nTerraform state is the record that links your Terraform code to the real resources it created. By default it is a local file named `terraform.tfstate`.\n\n- **Don't commit it to Git,** because it can contain secrets.\n- **Don't edit it by hand.** Use the `terraform state` command.\n- **For a team, keep it in a shared remote backend** with locking, so two people cannot change it at the same time.\n\nSource: https://developer.hashicorp.com/terraform/language/state",
     "source": "internal",
@@ -550,29 +660,73 @@
     "metadata": {}
   },
   {
-    "chunk_id": "internal/devops_basics.md-c4",
-    "source_file": "devops_basics.md",
-    "section_title": "Container vs Virtual Machine (VM)",
-    "content": "[DevOps Basics > Container vs Virtual Machine (VM)]\n| | Container | Virtual machine |\n| --- | --- | --- |\n| Contains | The app and the files it needs | A complete operating system and the app |\n| Kernel | Shares the host's kernel | Has its own kernel |\n| Start time | About a second | Longer, because it boots an operating system |\n| Isolation | Lighter | Stronger |\n\nSource: https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/",
-    "source": "internal",
-    "path": "data/internal/devops_basics.md",
-    "type": "internal",
-    "token_count": 129,
-    "metadata": {}
-  },
-  {
     "chunk_id": "internal/devops_basics.md-c5",
     "source_file": "devops_basics.md",
-    "section_title": "What Is a Docker Image?",
-    "content": "[DevOps Basics > What Is a Docker Image?]\nA Docker image is a read-only package with everything an app needs: code, libraries and settings. A container is a running copy of an image. In simple words, the image is the recipe and the container is the dish.\n\nImages are made of layers, usually built from a `Dockerfile`, and stored in a registry such as Docker Hub or Amazon ECR.\n\nSource: https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-an-image/",
+    "section_title": "Container vs Virtual Machine (VM)",
+    "content": "[DevOps Basics > Container vs Virtual Machine (VM)]\n| | Container | Virtual machine |\n| --- | --- | --- |\n| Contains | The app and the files it needs | A complete operating system and the app |\n| Kernel | Shares the host's kernel | Has its own kernel |\n| Start time | About a second | Longer, because it boots an operating system |\n| Isolation | Lighter | Stronger |\n\nSource: https://docs.docker.com/learn/content/what-is-a-container/",
     "source": "internal",
     "path": "data/internal/devops_basics.md",
     "type": "internal",
-    "token_count": 130,
+    "token_count": 120,
     "metadata": {}
   },
   {
     "chunk_id": "internal/devops_basics.md-c6",
+    "source_file": "devops_basics.md",
+    "section_title": "What Is Docker?",
+    "content": "[DevOps Basics > What Is Docker?]\nDocker packages an app with everything it needs into a container, so it runs the same way on every machine that has Docker. A container is an isolated process with its own files. It shares the kernel of the machine, so it starts faster than a virtual machine.\n\nSource: https://docs.docker.com/learn/content/what-is-a-container/",
+    "source": "internal",
+    "path": "data/internal/devops_basics.md",
+    "type": "internal",
+    "token_count": 94,
+    "metadata": {}
+  },
+  {
+    "chunk_id": "internal/devops_basics.md-c7",
+    "source_file": "devops_basics.md",
+    "section_title": "Docker vs Kubernetes: What Is the Difference?",
+    "content": "[DevOps Basics > Docker vs Kubernetes: What Is the Difference?]\nThey do different jobs and are often used together.\n- **Docker** builds container images and runs containers, usually on one machine.\n- **Kubernetes** runs and manages containers across many machines. It restarts containers that fail, scales them and spreads traffic between them.\n\nImages built with Docker also run on Kubernetes.\n\nSource: https://docs.docker.com/learn/content/what-is-a-container/ and https://kubernetes.io/docs/concepts/overview/",
+    "source": "internal",
+    "path": "data/internal/devops_basics.md",
+    "type": "internal",
+    "token_count": 140,
+    "metadata": {}
+  },
+  {
+    "chunk_id": "internal/devops_basics.md-c8",
+    "source_file": "devops_basics.md",
+    "section_title": "What Is a Container Registry?",
+    "content": "[DevOps Basics > What Is a Container Registry?]\nA container registry is a central place to store and share container images. You push an image after the build, and servers pull it from there. Examples are Docker Hub, Amazon ECR and GitHub Container Registry.\n\nSource: https://docs.docker.com/learn/content/what-is-a-container/",
+    "source": "internal",
+    "path": "data/internal/devops_basics.md",
+    "type": "internal",
+    "token_count": 85,
+    "metadata": {}
+  },
+  {
+    "chunk_id": "internal/devops_basics.md-c9",
+    "source_file": "devops_basics.md",
+    "section_title": "What Is Git?",
+    "content": "[DevOps Basics > What Is Git?]\nGit is a version control system. It records changes to files over time, so you can see who changed what and go back to an earlier version. Each commit saves a snapshot of the project, and everyone has the full history on their own computer. GitHub and GitLab are services that host Git repositories.\n\nSource: https://git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F",
+    "source": "internal",
+    "path": "data/internal/devops_basics.md",
+    "type": "internal",
+    "token_count": 117,
+    "metadata": {}
+  },
+  {
+    "chunk_id": "internal/devops_basics.md-c10",
+    "source_file": "devops_basics.md",
+    "section_title": "What Is a Docker Image?",
+    "content": "[DevOps Basics > What Is a Docker Image?]\nA Docker image is a read-only package with everything an app needs: code, libraries and settings. A container is a running copy of an image. In simple words, the image is the recipe and the container is the dish.\n\nImages are made of layers, usually built from a `Dockerfile`, and stored in a registry such as Docker Hub or Amazon ECR.\n\nSource: https://docs.docker.com/learn/content/what-is-a-container/",
+    "source": "internal",
+    "path": "data/internal/devops_basics.md",
+    "type": "internal",
+    "token_count": 121,
+    "metadata": {}
+  },
+  {
+    "chunk_id": "internal/devops_basics.md-c11",
     "source_file": "devops_basics.md",
     "section_title": "What Is Helm?",
     "content": "[DevOps Basics > What Is Helm?]\nHelm is a package manager for Kubernetes. A chart is a package of the files that describe an app. Installing a chart creates a release, which you can later upgrade or roll back:\n\n```bash\nhelm install <release> <chart>\nhelm upgrade <release> <chart>\nhelm rollback <release> <revision>\n```\n\nSource: https://helm.sh/docs/intro/using_helm/",
@@ -583,7 +737,7 @@
     "metadata": {}
   },
   {
-    "chunk_id": "internal/devops_basics.md-c7",
+    "chunk_id": "internal/devops_basics.md-c12",
     "source_file": "devops_basics.md",
     "section_title": "Blue-Green vs Canary Deployment",
     "content": "[DevOps Basics > Blue-Green vs Canary Deployment]\nBoth release a new version with less risk.\n\n- **Blue-green:** run the old version (blue) and the new one (green) side by side, then switch all traffic to green. To go back, switch to blue. For a while you run two full copies.\n- **Canary:** send a small share of traffic to the new version, watch for errors, then raise the share step by step. Fewer users are affected if it fails.\n\nSource: https://docs.aws.amazon.com/whitepapers/latest/overview-deployment-options/canary-deployments.html",
@@ -594,7 +748,7 @@
     "metadata": {}
   },
   {
-    "chunk_id": "internal/devops_basics.md-c8",
+    "chunk_id": "internal/devops_basics.md-c13",
     "source_file": "devops_basics.md",
     "section_title": "Monitoring vs Observability",
     "content": "[DevOps Basics > Monitoring vs Observability]\n- **Monitoring** collects metrics and tells you that something is wrong, for example that errors went above 5%.\n- **Observability** helps you find out why, by following a problem through logs, metrics and traces across services.\n\nSource: https://aws.amazon.com/compare/the-difference-between-monitoring-and-observability/",
@@ -605,7 +759,7 @@
     "metadata": {}
   },
   {
-    "chunk_id": "internal/devops_basics.md-c9",
+    "chunk_id": "internal/devops_basics.md-c14",
     "source_file": "devops_basics.md",
     "section_title": "SLI vs SLO vs SLA",
     "content": "[DevOps Basics > SLI vs SLO vs SLA]\n- **SLI (Service Level Indicator):** what you measure, such as the share of requests that succeed.\n- **SLO (Service Level Objective):** the target for it, such as 99.9% in a month.\n- **SLA (Service Level Agreement):** the contract with customers, including what happens if a target is missed.\n\nSource: https://sre.google/sre-book/service-level-objectives/",
@@ -616,7 +770,7 @@
     "metadata": {}
   },
   {
-    "chunk_id": "internal/devops_basics.md-c10",
+    "chunk_id": "internal/devops_basics.md-c15",
     "source_file": "devops_basics.md",
     "section_title": "What Is an Incident Postmortem?",
     "content": "[DevOps Basics > What Is an Incident Postmortem?]\nA postmortem is a written record of an incident: its impact, what was done to fix it, the root cause, and the follow-up actions that stop it from happening again. Teams write postmortems to learn from failures. A good one is blameless. It looks for weak points in the system, not for a person to blame.\n\nSource: https://sre.google/sre-book/postmortem-culture/",
@@ -630,11 +784,11 @@
     "chunk_id": "internal/docker_daemon_out_of_space.md-c0",
     "source_file": "docker_daemon_out_of_space.md",
     "section_title": "Overview & Symptoms",
-    "content": "[Docker & Containerd Runbook: \"No Space Left on Device\" Incident Triage > Overview & Symptoms]\nWhen building container images, pulling base layers, or launching CI/CD runner jobs, Docker or containerd fails with:\n\n```text\nfailed to register layer: write /var/lib/docker/overlay2/...: no space left on device\nError response from daemon: mkdir /var/lib/docker/tmp: no space left on device\n```\n\n- **Scope:** CI/CD Build agents (GitHub Actions runners, Jenkins nodes), local developer workstations, and Docker hosts.\n- **Impact:** Failed continuous integration builds, blocked deployments, and hung pipeline jobs.",
+    "content": "[Docker & Containerd Runbook: \"No Space Left on Device\" Incident Triage > Overview & Symptoms]\nWhen building container images, pulling base layers, or launching CI/CD runner jobs, Docker or containerd fails with:\n\n```text\nfailed to register layer: write /var/lib/docker/overlay2/...: no space left on device\nError response from daemon: mkdir /var/lib/docker/tmp: no space left on device\n```\n\n- **Scope:** CI/CD Build agents (GitHub Actions runners, Jenkins nodes), local developer workstations, and Docker hosts.\n- **Impact:** Failed continuous integration builds, blocked deployments, and hung pipeline jobs.\n- **Fastest fix:** `docker system prune` removes stopped containers, unused networks, dangling images and unused build cache. Check what uses the space first with `docker system df`.",
     "source": "internal",
     "path": "data/internal/docker_daemon_out_of_space.md",
     "type": "internal",
-    "token_count": 166,
+    "token_count": 210,
     "metadata": {}
   },
   {
@@ -794,6 +948,17 @@
   {
     "chunk_id": "internal/gitlab_ci_cd_basics.md-c8",
     "source_file": "gitlab_ci_cd_basics.md",
+    "section_title": "What Is a Merge Request (MR) in GitLab?",
+    "content": "[GitLab CI/CD Basics > What Is a Merge Request (MR) in GitLab?]\nA merge request asks to merge the changes of one branch into another. It is the place where the team reviews the code, discusses it and sees the pipeline result before the merge. GitHub calls the same thing a pull request.\n- **Assignee:** owns the merge request, usually its author.\n- **Reviewer:** checks the changes, and can approve them or ask for more work.\n\nTo create one, open **Code > Merge requests > New merge request**, then select the source and target branch.\n\nSource: https://docs.gitlab.com/user/project/merge_requests/",
+    "source": "gitlab",
+    "path": "data/internal/gitlab_ci_cd_basics.md",
+    "type": "internal",
+    "token_count": 159,
+    "metadata": {}
+  },
+  {
+    "chunk_id": "internal/gitlab_ci_cd_basics.md-c9",
+    "source_file": "gitlab_ci_cd_basics.md",
     "section_title": "Ask for a Manual Approval Before a GitLab Deploy",
     "content": "[GitLab CI/CD Basics > Ask for a Manual Approval Before a GitLab Deploy]\nAdd `when: manual`, so the job waits until someone presses the play button in the pipeline:\n\n```yaml\ndeploy-production:\n  stage: deploy\n  script:\n    - ./deploy.sh\n  environment: production\n  rules:\n    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH\n      when: manual\n```\n\nSource: https://docs.gitlab.com/ci/jobs/job_control/",
     "source": "gitlab",
@@ -803,7 +968,7 @@
     "metadata": {}
   },
   {
-    "chunk_id": "internal/gitlab_ci_cd_basics.md-c9",
+    "chunk_id": "internal/gitlab_ci_cd_basics.md-c10",
     "source_file": "gitlab_ci_cd_basics.md",
     "section_title": "GitLab Error: yaml invalid",
     "content": "[GitLab CI/CD Basics > GitLab Error: yaml invalid]\nA pipeline with a `yaml invalid` label did not start, because `.gitlab-ci.yml` has a mistake. Open **Build > Pipeline editor** in the project, which checks the file as you type. The CI Lint tool can check a pasted file too. Wrong indentation is a common cause.\n\nSource: https://docs.gitlab.com/ci/debugging/",
@@ -814,7 +979,18 @@
     "metadata": {}
   },
   {
-    "chunk_id": "internal/gitlab_ci_cd_basics.md-c10",
+    "chunk_id": "internal/gitlab_ci_cd_basics.md-c11",
+    "source_file": "gitlab_ci_cd_basics.md",
+    "section_title": "GitLab CI/CD vs Jenkins",
+    "content": "[GitLab CI/CD Basics > GitLab CI/CD vs Jenkins]\nBoth run pipelines made of stages, and both support container-based builds. The main differences:\n\n| | GitLab CI/CD | Jenkins |\n| --- | --- | --- |\n| Pipeline file | `.gitlab-ci.yml`, in YAML | `Jenkinsfile`, in Groovy |\n| Hosting | GitLab.com, or your own server | Your own server only |\n| Source code | Built in | Needs a separate tool |\n| Container registry | Built in | Needs a separate tool |\n\nSource: https://docs.gitlab.com/ci/migration/jenkins/",
+    "source": "gitlab",
+    "path": "data/internal/gitlab_ci_cd_basics.md",
+    "type": "internal",
+    "token_count": 159,
+    "metadata": {}
+  },
+  {
+    "chunk_id": "internal/gitlab_ci_cd_basics.md-c12",
     "source_file": "gitlab_ci_cd_basics.md",
     "section_title": "GitLab CI/CD vs GitHub Actions",
     "content": "[GitLab CI/CD Basics > GitLab CI/CD vs GitHub Actions]\nBoth run automatic jobs when code changes. The main ideas match:\n\n| | GitLab CI/CD | GitHub Actions |\n| --- | --- | --- |\n| File | `.gitlab-ci.yml` in the root | YAML files in `.github/workflows/` |\n| Order of jobs | `stages` | `needs` between jobs |\n| Commands | `script` | `run` inside `steps` |\n| Where it runs | Runner, chosen with `tags` | Runner, chosen with `runs-on` |\n\nSource: https://docs.gitlab.com/ci/migration/github_actions/",
@@ -1284,6 +1460,28 @@
     "path": "data/internal/kubernetes_oom_killed.md",
     "type": "internal",
     "token_count": 136,
+    "metadata": {}
+  },
+  {
+    "chunk_id": "internal/kubernetes_stuck_resources.md-c0",
+    "source_file": "kubernetes_stuck_resources.md",
+    "section_title": "Namespace Stuck in Terminating: Find What Blocks the Delete",
+    "content": "[Kubernetes: Namespace Stuck Terminating and PVC Pending > Namespace Stuck in Terminating: Find What Blocks the Delete]\nA namespace stays in `Terminating` while something inside it still has a finalizer. A finalizer is a key that tells Kubernetes to wait until a controller has cleaned up. Running the delete again does not help.\n\nFirst read the conditions. `NamespaceContentRemaining` and `NamespaceFinalizersRemaining` name what is left:\n\n```bash\nkubectl get namespace <namespace> -o yaml\n```\n\nThen list everything still in the namespace:\n\n```bash\nkubectl api-resources --verbs=list --namespaced -o name \\\n  | xargs -n 1 kubectl get --show-kind --ignore-not-found -n <namespace>\n```\n\nFix or restart the controller that owns the finalizer. The namespace goes away by itself once the finalizers are gone.\n\n**Remove a finalizer by hand only as a last resort.** It skips the clean-up, so do that clean-up yourself first.\n\nSource: https://kubernetes.io/docs/concepts/overview/working-with-objects/finalizers/",
+    "source": "kubernetes",
+    "path": "data/internal/kubernetes_stuck_resources.md",
+    "type": "internal",
+    "token_count": 286,
+    "metadata": {}
+  },
+  {
+    "chunk_id": "internal/kubernetes_stuck_resources.md-c1",
+    "source_file": "kubernetes_stuck_resources.md",
+    "section_title": "PVC Stuck in Pending: Find Out Why",
+    "content": "[Kubernetes: Namespace Stuck Terminating and PVC Pending > PVC Stuck in Pending: Find Out Why]\nA PersistentVolumeClaim (PVC) stays `Pending` until a matching volume exists. The events at the end of `describe` usually give the reason:\n\n```bash\nkubectl describe pvc <pvc-name> -n <namespace>\nkubectl get storageclass\nkubectl get pv\n```\n\n- **No matching volume:** a 100Gi claim cannot use a 50Gi volume. Add a volume that fits, or let a StorageClass create one.\n- **No StorageClass:** the claim names none and the cluster has no default one, or the name is wrong.\n- **`WaitForFirstConsumer`:** this is normal. The volume is created only when a Pod uses the claim.\n\nSource: https://kubernetes.io/docs/concepts/storage/persistent-volumes/ and https://kubernetes.io/docs/concepts/storage/storage-classes/",
+    "source": "kubernetes",
+    "path": "data/internal/kubernetes_stuck_resources.md",
+    "type": "internal",
+    "token_count": 240,
     "metadata": {}
   },
   {

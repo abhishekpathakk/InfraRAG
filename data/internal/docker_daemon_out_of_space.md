@@ -8,6 +8,7 @@ Error response from daemon: mkdir /var/lib/docker/tmp: no space left on device
 ```
 - **Scope:** CI/CD Build agents (GitHub Actions runners, Jenkins nodes), local developer workstations, and Docker hosts.
 - **Impact:** Failed continuous integration builds, blocked deployments, and hung pipeline jobs.
+- **Fastest fix:** `docker system prune` removes stopped containers, unused networks, dangling images and unused build cache. Check what uses the space first with `docker system df`.
 
 ## Immediate Diagnostic Checklist
 

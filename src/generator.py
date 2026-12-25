@@ -13,7 +13,6 @@ import time
 from abc import ABC, abstractmethod
 from typing import Any
 
-from src.chunker import split_blocks
 from src.config import settings
 from src.models import Citation, DocumentChunk
 
@@ -135,14 +134,6 @@ STOPWORDS = frozenset(
     "a an and are as at be been by can do does during for from had has have how i in is it its me my of on "
     "or our should that the their them these they this those to was we were what when which who why with you your".split()
 )
-# Quoted text shared by all passages. Each still gets one whole unit, so commands are never cut
-ANSWER_CHAR_BUDGET = 2000
-OMITTED = "[...]"
-# The reranker's even odds: below this a passage is more likely irrelevant. The best one is always kept.
-MIN_PASSAGE_SCORE = 0.5
-# Istio pages fence their code with shortcodes instead of backticks
-SHORTCODE_FENCE = re.compile(r"\{\{<\s*(/?)\s*(?:text|highlight)\b")
-
 
 # The reranker does not know this abbreviation, and scores the right passage near 0 when a question uses it
 K8S = re.compile(r"\bk8s\b", re.IGNORECASE)
@@ -164,33 +155,13 @@ def split_breadcrumb(content: str) -> tuple[str, str]:
     return "", content
 
 
-def text_lines(text: str) -> set[str]:
-    return {" ".join(line.split()) for line in text.splitlines() if line.strip()}
-
-
-def quotable_units(text: str) -> list[str]:
-    """Groups blocks that must be quoted together: shortcode-fenced code, and a "Run this:" line with its command."""
-    units: list[str] = []
-    in_code = joined = False
-    for block in split_blocks(text):
-        if units and (in_code or joined):
-            units[-1] += f"\n\n{block}"
-        else:
-            units.append(block)
-        fences = SHORTCODE_FENCE.findall(block)
-        if fences:
-            in_code = fences[-1] == ""
-        joined = block.rstrip(" *_").endswith(":")
-    return units
-
-
 def is_topic(query: str) -> bool:
     """True when a query is one bare word, such as `k8s`, which does not say what the reader wants to know."""
     return len(content_words(query)) < 2
 
 
 class ExtractiveProvider(BaseLLMProvider):
-    """Offline mode: quotes the best passages verbatim. No language model is involved.
+    """Offline mode: quotes the passages it is given, whole and in order. No language model is involved.
 
     Quoting keeps commands and YAML exactly as written in the runbook.
     """
@@ -199,51 +170,15 @@ class ExtractiveProvider(BaseLLMProvider):
         self, query: str, chunks: list[tuple[DocumentChunk, float]]
     ) -> tuple[str, list[Citation], int, int, float]:
         start = time.perf_counter()
-        answer = "\n\n".join(self._passages(content_words(query), chunks)) or REFUSAL
+        answer = "\n\n".join(self._quote(chunk) for chunk, _ in chunks) or REFUSAL
         latency = (time.perf_counter() - start) * 1000.0
         # No model runs, so no tokens are consumed
         return answer, parse_citations_from_answer(answer, chunks), 0, 0, latency
 
-    def _passages(self, words: set[str], chunks: list[tuple[DocumentChunk, float]]) -> list[str]:
-        """Quotes passages best first. They share one length budget, so the best is trimmed last."""
-        relevant = [(c, score) for c, score in chunks if words & content_words(c.content)]
-        best_score = max((score for _, score in relevant), default=0.0)
-        cutoff = min(best_score, MIN_PASSAGE_SCORE)
-
-        passages: list[str] = []
-        shown: set[str] = set()
-        budget = ANSWER_CHAR_BUDGET
-        for chunk, score in sorted(relevant, key=lambda pair: pair[1], reverse=True):
-            heading, body = split_breadcrumb(chunk.content)
-            # Only line-for-line repeats are dropped: `/var/log/x` and `/host/var/log/x` are different answers
-            if score < cutoff or text_lines(body) <= shown:
-                continue
-            excerpt = self._excerpt(body, words, budget)
-            budget -= len(excerpt)
-            shown |= text_lines(excerpt)
-            citation = f"[{chunk.source_file}#{chunk.chunk_id}]"
-            passages.append(f"**{heading or chunk.section_title}**\n\n{excerpt}\n{citation}")
-        return passages
-
     @staticmethod
-    def _excerpt(body: str, words: set[str], budget: int) -> str:
-        """Returns whole consecutive units around the best match. OMITTED marks text left out."""
-        units = quotable_units(body)
-        if not units:
-            return body
-        best = max(range(len(units)), key=lambda i: len(words & content_words(units[i])))
-        first, last = best, best
-        size = len(units[best])
-        # Grow forwards first: the fix usually follows the sentence that names the problem
-        while last + 1 < len(units) and size + len(units[last + 1]) <= budget:
-            last += 1
-            size += len(units[last])
-        while first > 0 and size + len(units[first - 1]) <= budget:
-            first -= 1
-            size += len(units[first])
-        before = [OMITTED] if first > 0 else []
-        after = [OMITTED] if last + 1 < len(units) else []
-        return "\n\n".join([*before, *units[first : last + 1], *after])
+    def _quote(chunk: DocumentChunk) -> str:
+        heading, body = split_breadcrumb(chunk.content)
+        return f"**{heading or chunk.section_title}**\n\n{body}\n[{chunk.source_file}#{chunk.chunk_id}]"
 
 
 # Earlier name, still imported by scripts and tests

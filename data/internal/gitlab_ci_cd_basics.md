@@ -96,6 +96,15 @@ deploy-job:
 
 Source: https://docs.gitlab.com/ci/jobs/job_rules/
 
+## What Is a Merge Request (MR) in GitLab?
+A merge request asks to merge the changes of one branch into another. It is the place where the team reviews the code, discusses it and sees the pipeline result before the merge. GitHub calls the same thing a pull request.
+- **Assignee:** owns the merge request, usually its author.
+- **Reviewer:** checks the changes, and can approve them or ask for more work.
+
+To create one, open **Code > Merge requests > New merge request**, then select the source and target branch.
+
+Source: https://docs.gitlab.com/user/project/merge_requests/
+
 ## Ask for a Manual Approval Before a GitLab Deploy
 Add `when: manual`, so the job waits until someone presses the play button in the pipeline:
 ```yaml
@@ -115,6 +124,18 @@ Source: https://docs.gitlab.com/ci/jobs/job_control/
 A pipeline with a `yaml invalid` label did not start, because `.gitlab-ci.yml` has a mistake. Open **Build > Pipeline editor** in the project, which checks the file as you type. The CI Lint tool can check a pasted file too. Wrong indentation is a common cause.
 
 Source: https://docs.gitlab.com/ci/debugging/
+
+## GitLab CI/CD vs Jenkins
+Both run pipelines made of stages, and both support container-based builds. The main differences:
+
+| | GitLab CI/CD | Jenkins |
+| --- | --- | --- |
+| Pipeline file | `.gitlab-ci.yml`, in YAML | `Jenkinsfile`, in Groovy |
+| Hosting | GitLab.com, or your own server | Your own server only |
+| Source code | Built in | Needs a separate tool |
+| Container registry | Built in | Needs a separate tool |
+
+Source: https://docs.gitlab.com/ci/migration/jenkins/
 
 ## GitLab CI/CD vs GitHub Actions
 Both run automatic jobs when code changes. The main ideas match:

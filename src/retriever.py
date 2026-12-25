@@ -51,6 +51,18 @@ class Retriever:
         """
         start_time = time.perf_counter()
         k = top_k or self.top_k
+        matches = self.candidates(query, k, type_filter, hybrid)
+        if self.reranker:
+            matches = sorted(matches, key=lambda pair: pair[1], reverse=True)[:k]
+        latency_ms = (time.perf_counter() - start_time) * 1000.0
+        logger.info(f"Retrieved {len(matches)} chunks in {latency_ms:.2f}ms (filter: {type_filter})")
+
+        return matches, latency_ms
+
+    def candidates(
+        self, query: str, k: int, type_filter: str | None = None, hybrid: bool = True
+    ) -> list[tuple[DocumentChunk, float]]:
+        """Returns at least the top k candidates in the order of the first search, scored by the reranker if there is one."""
 
         # 1. Embed query
         query_vector = self.embedding_provider.embed_text(query)
@@ -68,10 +80,5 @@ class Retriever:
         # 3. Rescore each candidate together with the query
         if self.reranker and matches:
             scores = self.reranker.score(query, [chunk.content for chunk, _ in matches])
-            rescored = zip((chunk for chunk, _ in matches), scores, strict=True)
-            matches = sorted(rescored, key=lambda pair: pair[1], reverse=True)[:k]
-
-        latency_ms = (time.perf_counter() - start_time) * 1000.0
-        logger.info(f"Retrieved {len(matches)} chunks in {latency_ms:.2f}ms (filter: {type_filter})")
-
-        return matches, latency_ms
+            matches = list(zip((chunk for chunk, _ in matches), scores, strict=True))
+        return matches

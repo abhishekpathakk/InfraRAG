@@ -70,7 +70,7 @@ def grade(item: dict[str, Any], refused: bool, cited_text: str) -> int:
     """CRAG-style three-way grade: +1 correct, 0 missing, -1 wrong.
 
     An answer is correct when a chunk it cites contains the evidence, even if the answer text does
-    not show it: "evidence_in_answer" is the stricter, user-visible measure. For an unanswerable
+    not show it: "evidence_on_first_page" is the strict, user-visible measure. For an unanswerable
     question the only correct behaviour is to refuse (RGB "negative rejection").
     """
     if not item["answerable"]:
@@ -78,6 +78,17 @@ def grade(item: dict[str, Any], refused: bool, cited_text: str) -> int:
     if refused:
         return 0
     return 1 if item["evidence"] in cited_text else -1
+
+
+def first_page(answer: str, citations: list[Any]) -> str:
+    """The part of the answer both screens show at once. Passages of other pages are folded away."""
+    kept, best = "", None
+    for c in sorted(citations, key=lambda c: answer.find(f"[{c.source_file}#{c.chunk_id}]")):
+        passage, marker, rest = answer.partition(f"[{c.source_file}#{c.chunk_id}]")
+        if marker:
+            answer, best = rest, best or c.path
+            kept += passage if c.path == best else ""
+    return kept + answer
 
 
 def by_confidence(rows: list[dict[str, Any]]) -> dict[str, Any]:
@@ -89,6 +100,7 @@ def by_confidence(rows: list[dict[str, Any]]) -> dict[str, Any]:
         bands[band] = {
             "questions": len(members),
             "answered": len(answered),
+            "evidence_on_first_page": rate([row["on_first_page"] for row in answered]),
             "evidence_in_answer": rate([row["in_answer"] for row in answered]),
             "cited_right_passage": rate([row["grade"] == 1 for row in answered]),
         }
@@ -113,6 +125,7 @@ def run(chain: Any, items: list[dict[str, Any]]) -> dict[str, Any]:
     grades: dict[bool, list[int]] = {True: [], False: []}
     latencies: list[float] = []
     verbatim: list[bool] = []
+    on_first: list[bool] = []
     rows = []
     # Related passages are citations without text, so their content is looked up in the index
     store = getattr(chain, "vector_store", None)
@@ -130,6 +143,7 @@ def run(chain: Any, items: list[dict[str, Any]]) -> dict[str, Any]:
         cited = " ".join(
             normalize(c.content) for c in response.retrieved_chunks if (c.path, c.chunk_id) in cited_ids
         )
+        opening = first_page(response.answer, response.citations)
         score = grade(item, refused, cited)
         grades[item["answerable"]].append(score)
 
@@ -139,7 +153,7 @@ def run(chain: Any, items: list[dict[str, Any]]) -> dict[str, Any]:
         related_text = " ".join(normalize(known.get((c.path, c.chunk_id), "")) for c in related)
 
         rank = None
-        in_answer = False
+        in_answer = on_first_page = False
         if item["answerable"]:
             matches, _ = chain.retriever.retrieve(item["query"], top_k=RANK_DEPTH)
             for position, (chunk, _) in enumerate(matches, start=1):
@@ -148,7 +162,9 @@ def run(chain: Any, items: list[dict[str, Any]]) -> dict[str, Any]:
                     break
             ranks.append(rank)
             in_answer = not refused and item["evidence"] in normalize(response.answer)
+            on_first_page = not refused and item["evidence"] in normalize(opening)
             verbatim.append(in_answer)
+            on_first.append(on_first_page)
         rows.append(
             {
                 "id": item["id"],
@@ -158,6 +174,7 @@ def run(chain: Any, items: list[dict[str, Any]]) -> dict[str, Any]:
                 "refused": refused,
                 "grade": score,
                 "in_answer": in_answer,
+                "on_first_page": on_first_page,
                 "confidence": getattr(response, "confidence", None) or "unlabelled",
                 "related": len(related),
                 "in_related": item["answerable"] and item["evidence"] in related_text,
@@ -174,6 +191,7 @@ def run(chain: Any, items: list[dict[str, Any]]) -> dict[str, Any]:
             "ndcg@10": round(statistics.mean(1 / math.log2(r + 1) if r else 0 for r in ranks), 3),
         },
         "end_to_end": {
+            "evidence_on_first_page": rate(on_first),
             "evidence_in_answer": rate(verbatim),
             "correct": rate([g == 1 for g in answerable]),
             "false_refusal": rate([g == 0 for g in answerable]),
@@ -234,7 +252,9 @@ def main() -> None:
         **run(chain, items),
     }
     print(json.dumps({k: v for k, v in report.items() if k != "rows"}, indent=2))
+    first = report["end_to_end"]["evidence_on_first_page"]
     shown, cited = report["end_to_end"]["evidence_in_answer"], report["end_to_end"]["correct"]
+    print(f"Evidence visible without opening anything: {first['n']} ({first['pct']}%)")
     print(f"Answer text shows the evidence: {shown['n']} ({shown['pct']}%)")
     print(f"Answer cites a passage with the evidence: {cited['n']} ({cited['pct']}%)")
     if args.output:

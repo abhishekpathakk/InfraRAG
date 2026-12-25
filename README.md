@@ -6,7 +6,7 @@
 [![AWS Bedrock](https://img.shields.io/badge/AWS-Amazon%20Bedrock%20(Optional)-orange.svg)](https://aws.amazon.com/bedrock/)
 [![Terraform](https://img.shields.io/badge/IaC-Terraform-purple.svg)](https://www.terraform.io/)
 
-InfraRAG answers DevOps and SRE questions from 1,137 runbooks and pages (Kubernetes, Istio, GitLab and internal
+InfraRAG answers DevOps and SRE questions from 1,138 runbooks and pages (Kubernetes, Istio, GitLab and internal
 guides) and cites the passage it used. When the runbooks do not hold the answer, it says so. It runs
 locally at no cost and can be deployed to AWS Lambda.
 
@@ -17,33 +17,33 @@ Bedrock can write the answers instead, but that path has not been tested live.
 
 ### Results
 
-169 blind questions (124 answerable, 45 not), scored end to end at the default settings:
+169 questions (124 answerable, 45 not), scored end to end at the default settings. **They are no longer
+unseen:** they helped choose the current settings, so real use can be weaker.
 
 <!-- results:start -->
 | Metric | Earlier pipeline | Current pipeline |
 |---|---|---|
-| **Answer text shows the evidence** | 52/124 | 93/124 |
-| Answer cites a passage holding the evidence | 85/124 | 95/124 |
-| Answered, but cited only other passages | 28/124 | 17/124 |
+| **Evidence visible on the first screen** | not measured | 88/124 |
+| Evidence anywhere in the answer, folded passages included | 52/124 | 96/124 |
+| Answer cites a passage holding the evidence | 85/124 | 96/124 |
+| Answered, but cited only other passages | 28/124 | 16/124 |
 | Refused a question it could have answered | 11/124 | 12/124 |
 | Correctly refused unanswerable questions | 23/45 | 39/45 |
 | Right passage in the top 5 | 106/124 | 108/124 |
-| Truthfulness (-1 to +1) | 0.343 | 0.657 |
-| Median latency on a laptop | 10 ms | 231 ms |
+| Truthfulness (-1 to +1) | 0.343 | 0.669 |
+| Median latency on a laptop | 10 ms | 253 ms |
 <!-- results:end -->
 
-**These questions are no longer unseen:** they helped choose the latest settings. The first run on the newest blind
-set was weaker: 57 of 96 answers showed the evidence, 13 cited only the wrong passages, and 25 of 34 unanswerable
-questions were refused. After later changes to the answer step, a second run gave 61, 8 and 25.
+The first run on the newest blind set, before the latest changes, was weaker: 57 of 96 answers showed the evidence, 13 cited only the wrong passages, and 25 of 34 unanswerable
+questions were refused. That set has been seen since then too.
 
-**Known weaknesses:** it misses its targets for correct answers, precision and truthfulness. "High"
-confidence was right in 66 of 79 answers above, so check the cited passage before acting. It often answers a
+**Known weaknesses:** it misses its targets for the first screen, precision, refusals and truthfulness. With "high"
+confidence, the first screen held the evidence in 65 of 86 answers above, so read the passage before acting. It often answers a
 question about a missing detail, such as a default value, from a page on the same topic. The questions were
 written by an AI model that saw only the corpus. Method, targets and limits:
 [docs/RAG_BENCHMARK.md](docs/RAG_BENCHMARK.md).
 
-The AWS endpoint is down. An old ECR cleanup rule deleted the container image it ran. The rule is fixed in
-[terraform/main.tf](terraform/main.tf), but not applied yet.
+The live site is a web page on AWS Amplify that calls the search on AWS Lambda. Each visitor can ask 5 questions.
 
 ## Quick start
 
@@ -83,7 +83,7 @@ Other ways to use it:
 ```mermaid
 flowchart LR
     subgraph Index
-        D[1,137 Markdown files] --> C[Chunker<br/>whole blocks, max 400 tokens]
+        D[1,138 Markdown files] --> C[Chunker<br/>whole blocks, max 400 tokens]
         C --> E[BGE-small vectors + BM25]
     end
     subgraph Query
@@ -110,6 +110,7 @@ different model fails.
 | Exact in-memory search, no vector database | Searching about 12,500 vectors takes milliseconds. A managed vector store has a monthly cost even when idle. |
 | Cross-encoder decides when to refuse | Cosine scores do not separate the cases: nonsense text scored 0.64 and real questions started at 0.70. |
 | Chunks capped at 400 tokens | BGE-small ignores text after 512 tokens. |
+| The first page is chosen by all its passages and its place in the first search | A reranker gives many passages on one topic nearly the same score. This put the right text on the first screen for 300 of 442 benchmark questions, up from 276. |
 | Quoting instead of generating by default | It is free, and commands reach the reader exactly as written. The cost is longer, less direct answers. |
 | Lambda in a container | It scales to zero, and the models and index ship inside the image. |
 
@@ -156,7 +157,7 @@ The code and the internal runbooks are licensed under [Apache 2.0](LICENSE). The
 
 Sources are listed in [SOURCES.md](SOURCES.md). The upstream commits were not recorded.
 
-1. **`internal`** ([data/internal/](data/internal/)): 10 sample runbooks written for this project (OOMKilled, CrashLoopBackOff, NodeDiskPressure, 504 Timeout, Istio 503 UF/UC, STRICT mTLS bypass, Docker out-of-space, AWS NLB unhealthy hosts, AWS RDS storage and snapshots, and this RAG pipeline). Licensed under [Apache 2.0](LICENSE).
+1. **`internal`** ([data/internal/](data/internal/)): 15 pages written for this project: 11 runbooks (OOMKilled, CrashLoopBackOff, NodeDiskPressure, 504 Timeout, Istio 503 UF/UC, STRICT mTLS bypass, Docker out-of-space, AWS NLB unhealthy hosts, AWS RDS storage and snapshots, stuck Kubernetes namespaces and volumes, and this RAG pipeline), and 4 pages on cloud, DevOps and GitLab basics and on the project itself. Licensed under [Apache 2.0](LICENSE).
 2. **`kubernetes`** ([data/public/kubernetes/](data/public/kubernetes/)): 381 pages (the Tasks and Concepts sections, converted to plain Markdown by `scripts/fetch_kubernetes_docs.py`) from [kubernetes/website](https://github.com/kubernetes/website). Licensed under [CC BY 4.0](licenses/kubernetes-website-CC-BY-4.0.txt).
 3. **`istio`** ([data/public/istio/](data/public/istio/)): 71 Markdown docs from [istio/istio.io](https://github.com/istio/istio.io). Licensed under [Apache 2.0](licenses/istio-io-Apache-2.0.txt).
 4. **`gitlab`** ([data/public/gitlab/](data/public/gitlab/)): 671 Markdown production runbooks from [gitlab-com/runbooks](https://gitlab.com/gitlab-com/runbooks). Licensed under the [MIT License](licenses/gitlab-runbooks-MIT.txt).

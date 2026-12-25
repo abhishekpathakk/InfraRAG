@@ -17,6 +17,8 @@ from src.config import settings
 from src.embeddings import BaseEmbeddingProvider, MockEmbeddingProvider, get_embedding_provider
 from src.generator import REFUSAL, BaseLLMProvider, get_llm_provider, is_topic, spell_out
 from src.models import Citation, DocumentChunk, RAGResponse
+from src.about import ABOUT_FILE, ABOUT_PASSAGES, about_query
+from src.passages import select_passages
 from src.products import missing_products
 from src.reranker import BaseReranker, get_reranker
 from src.retriever import Retriever
@@ -114,6 +116,16 @@ class RAGChain:
 
         return len(all_chunks)
 
+    def _about_project(self, query: str, type_filter: str | None) -> tuple[str, list[tuple[DocumentChunk, float]]] | None:
+        """The reworded question and the scored About page, when the question is about this project and the page fits."""
+        reworded = about_query(query) if self.reranker and type_filter != "public" else None
+        page = [c for c in self.vector_store.chunks if c.source_file == ABOUT_FILE] if reworded else []
+        if not reworded or not page or not self.reranker:
+            return None
+        scores = self.reranker.score(reworded, [chunk.content for chunk in page])
+        ranked = sorted(zip(page, scores, strict=True), key=lambda pair: pair[1], reverse=True)
+        return (reworded, ranked) if ranked[0][1] >= self.min_relevance_threshold else None
+
     def _related(self, matches: list[tuple[DocumentChunk, float]]) -> list[Citation]:
         """The closest passages to show with a refusal, best first."""
         floor = settings.RELATED_THRESHOLD if self.reranker else self.min_relevance_threshold
@@ -141,14 +153,19 @@ class RAGChain:
         Executes end-to-end query answering with grounded citations, optional type filtering, and observability metrics.
         """
         total_start = time.perf_counter()
+        asked = query
         search_query = self.vector_store.fix_spelling(spell_out(query))
 
         # 1. Retrieve relevant chunks with optional type filter
-        matched_chunks, retrieval_latency_ms = self.retriever.retrieve(
-            query=search_query,
-            type_filter=type_filter,
-            hybrid=hybrid,
-        )
+        top_k = self.retriever.top_k
+        about = self._about_project(query, type_filter)
+        if about:
+            query, candidates = about
+            search_query = query
+        else:
+            candidates = self.retriever.candidates(search_query, top_k, type_filter, hybrid)
+        matched_chunks = sorted(candidates, key=lambda pair: pair[1], reverse=True)[:top_k]
+        retrieval_latency_ms = (time.perf_counter() - total_start) * 1000.0
 
         # 2. Check relevance threshold: short-circuit before LLM generation if below threshold
         min_threshold = self.min_relevance_threshold
@@ -162,7 +179,7 @@ class RAGChain:
         if not matched_chunks or best_score < min_threshold:
             total_latency_ms = (time.perf_counter() - total_start) * 1000.0
             return RAGResponse(
-                query=query,
+                query=asked,
                 answer=REFUSAL,
                 related=self._related(matched_chunks),
                 confidence="low",
@@ -175,16 +192,24 @@ class RAGChain:
                 estimated_cost_usd=0.0,
             )
 
-        # 3. Generate grounded answer via LLM
+        # 3. Choose the passages, then quote them or let the LLM answer from them
+        reranker = self.reranker
+        passages = select_passages(
+            search_query,
+            candidates,
+            keep=ABOUT_PASSAGES if about else top_k,
+            following=self.vector_store.following,
+            score=(lambda text: reranker.score(search_query, [text])[0]) if reranker and not about else None,
+        )
         answer_text, citations, in_tokens, out_tokens, gen_latency_ms = self.llm_provider.generate(
-            query=search_query, chunks=matched_chunks
+            query=search_query, chunks=passages
         )
 
         confidence: Literal["high", "medium", "low"]
         # An answer that refuses, cites nothing that was retrieved, or is about another product than
         # the question names, is returned as a plain refusal. This also drops any advice a model appends after "I don't know".
         cited = {(c.path, c.chunk_id) for c in citations}
-        quoted = [f"{c.path} {c.content}" for c, _ in matched_chunks if (c.path, c.chunk_id) in cited]
+        quoted = [f"{c.path} {c.content}" for c, _ in passages if (c.path, c.chunk_id) in cited]
         if (
             REFUSAL.rstrip(".") in answer_text
             or not citations
@@ -224,12 +249,12 @@ class RAGChain:
             estimated_cost = embed_cost + gen_cost
 
         return RAGResponse(
-            query=query,
+            query=asked,
             answer=answer_text,
             citations=citations,
             related=self._related(matched_chunks) if confidence == "low" else [],
             confidence=confidence,
-            retrieved_chunks=[c for c, _ in matched_chunks],
+            retrieved_chunks=[c for c, _ in passages],
             latency_ms=round(total_latency_ms, 2),
             retrieval_latency_ms=round(retrieval_latency_ms, 2),
             generation_latency_ms=round(gen_latency_ms, 2),

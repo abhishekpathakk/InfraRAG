@@ -21,6 +21,9 @@ EXAMPLES = [
     "How do I increase storage in RDS?",
     "Docker host has no space left on device",
     "What does the UF flag mean in an Istio 503?",
+    "What is a GitLab pipeline?",
+    "How does this project work?",
+    "How does this project avoid hallucination?",
 ]
 SCOPES = {"All sources": None, "Our runbooks": "internal", "Public docs": "public"}
 MATCHES = {
@@ -73,7 +76,7 @@ def show_passages(passages: list[Citation]) -> None:
     for path, sections in files.items():
         best = {s.section_title: s.relevance_score for s in sorted(sections, key=lambda s: s.relevance_score)}
         rows = "\n".join(
-            f"- {plain(title)} :gray[(match {score:.2f})]" for title, score in reversed(best.items())
+            f"- {plain(title)} :gray[({'next section' if score < 0.5 else f'match {score:.2f}'})]" for title, score in reversed(best.items())
         )
         with st.container(border=True):
             st.markdown(f"**{plain(path)}**\n{rows}")
@@ -145,7 +148,7 @@ def show_response(query: str, response: RAGResponse) -> None:
         st.subheader("Closest runbooks (may not answer your question)")
         show_passages(response.related)
     else:
-        st.markdown("Try the exact error text or the name of the tool.")
+        st.markdown("Try the exact error text or the name of the tool. You can also ask *how does this project work?*")
 
     with st.expander("Technical details"):
         st.caption(

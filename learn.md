@@ -2047,3 +2047,25 @@ A second run without the pages shows what they change:
 - **Rejected:** three stricter product checks. None fixed the Linkerd question that gets Istio steps, and each lost good answers.
 - **Benchmark on all seen questions:** the right text is shown for 307 of 442, no change. 166 of 203 unanswerable ones are refused, down from 172 before today. Several of the "unanswerable" ones, such as the longest Lambda timeout, now have a real answer in our pages. The frozen labels are unchanged, so these count as wrong.
 - **Trade-off:** opening the page starts the Lambda even if nobody asks anything. That uses some of the free compute time.
+
+### The first screen shows the answer (25 Dec 2026)
+
+- **Why:** an outside RAG expert scored the pipeline 6.5 out of 10. The main faults: the key command was cut off, the wrong page came first, and the headline number counted text that the screen folds away. A product review added that "tell me about this project" found no answer, although interviewers are likely to ask that.
+- **What was done:**
+
+| Change | Right text on the first screen, of 442 |
+| :--- | :--- |
+| Before | 276 |
+| Passages are quoted whole, nothing is cut | 284 |
+| The first page is chosen by all its good passages and its place in the first search | 295 |
+| The next two sections of that page are added when they are related | 300 |
+
+- **In plain words:** hand over the whole page of the manual, open at the right place, not five torn-off corners.
+- **Questions about the project** ("who built this", "how is it deployed") now try the About page first, and go to the normal search if it does not fit. No benchmark question is taken for one of these. Of 16 such questions, 7 got a useful answer before. Now all 16, and 16 new wordings, open on a fitting section. The wording rules and the page were adjusted after seeing both sets, so neither is a fair test any more.
+- **New sourced answers:** stuck namespaces, pending volumes, merge requests, GitLab vs Jenkins, Docker, Git, registries, Terraform, IAM, ETL and Airflow.
+- **Honest numbers:** the benchmark now counts only what is visible without opening anything. The headline on the main set is 88 of 124 (71%), which misses the 75% target. The old way of counting gives 96.
+- **Issue:** Docker moved its docs, and four source links led to another page. **Fix:** the facts were checked against the new page and the links changed.
+- **Trade-off:** the first screen is longer, about 2,300 characters instead of 1,500 at the median.
+- **Rejected:** showing every page with a nearly equal score. It found more, but the first screen filled up with other topics.
+- **Still wrong:** "gitaly is down on one node" opens a page about memory. A special rule for one question would not help others.
+- **Cost:** $0.00.

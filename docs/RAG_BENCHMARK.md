@@ -28,9 +28,10 @@ python scripts/sync_readme_metrics.py                 # rebuilds the tables here
 - **Evidence, not filenames.** Each answerable question has a verbatim evidence string from the
   corpus. A chunk counts as relevant only if it contains that string, so finding the right file but
   the wrong passage is a miss. This also makes different chunkers comparable.
-- **What the reader sees comes first.** "Answer text shows the evidence" (`evidence_in_answer`)
-  requires the evidence string in the answer itself. "Correct" is more lenient: it only requires that
-  a cited passage contains the evidence, even if the answer does not show that part.
+- **What the reader sees comes first.** "Evidence visible on the first screen" (`evidence_on_first_page`)
+  requires the evidence in the passages of the first page. Both screens fold passages of other pages under
+  "More passages", and `evidence_in_answer` counts those too. "Correct" only requires that a cited
+  passage contains the evidence. Runs before 25 December 2026 did not measure the first screen.
 - **Refusals are never hits.** Retrieval is reported separately from the end-to-end result.
 - **Shipped configuration.** The benchmark builds the chain with the same function as the CLI,
   API and MCP server.
@@ -57,19 +58,20 @@ is held to it too. `scripts/sync_readme_metrics.py` writes this section from the
 
 | Area | Metric | Target | Result | 95% interval | Verdict |
 |---|---|---|---|---|---|
-| Answers | **Answer text shows the evidence** | at least 75% | 75.0% (93/124) | 66.7% to 81.8% | met |
-| Answers | Cites a passage holding the evidence ("correct") | at least 75% | 76.6% (95/124) | 68.4% to 83.2% | met |
-| Answers | Precision when answering | at least 90% | 84.8% (95/112) | 77.0% to 90.3% | **missed** |
+| Answers | **Evidence visible on the first screen** | at least 75% | 71.0% (88/124) | 62.4% to 78.2% | **missed** |
+| Answers | Evidence anywhere in the answer, folded passages included | at least 75% | 77.4% (96/124) | 69.3% to 83.9% | met |
+| Answers | Cites a passage holding the evidence ("correct") | at least 75% | 77.4% (96/124) | 69.3% to 83.9% | met |
+| Answers | Precision when answering | at least 90% | 85.7% (96/112) | 78.0% to 91.0% | **missed** |
 | Refusal | Negative rejection | at least 90% | 86.7% (39/45) | 73.8% to 93.7% | **missed** |
-| Overall | Truthfulness | at least 0.70 | 0.657 | - | **missed** |
+| Overall | Truthfulness | at least 0.70 | 0.669 | - | **missed** |
 | Retrieval | Recall@5 | at least 85% | 87.1% (108/124) | 80.1% to 91.9% | met |
 | Retrieval | nDCG@10 | at least 0.75 | 0.771 | - | met |
-| Speed | p95 latency on a laptop | under 1000 ms | 324 ms | - | met |
+| Speed | p95 latency on a laptop | under 1000 ms | 384 ms | - | met |
 
-| Confidence | Questions | Answered | Answer text shows the evidence | Cites the right passage |
+| Confidence | Questions | Answered | First screen shows the evidence | Cites the right passage |
 |---|---|---|---|---|
-| high | 86 | 86 | 70/86 | 72/86 |
-| medium | 32 | 32 | 23/32 | 23/32 |
+| high | 86 | 86 | 65/86 | 72/86 |
+| medium | 32 | 32 | 23/32 | 24/32 |
 | low | 51 | 0 | 0/0 | 0/0 |
 
 Wrongly refused questions whose evidence was among the related passages: 6/12. Rightly refused questions that still showed related passages: 25/39.
@@ -78,7 +80,7 @@ Wrongly refused questions whose evidence was among the related passages: 6/12. R
 
 | Area | Metric | Target | Result | 95% interval | Verdict |
 |---|---|---|---|---|---|
-| Answers | **Answer text shows the evidence** | at least 75% | 62.5% (50/80) | 51.5% to 72.3% | **missed** |
+| Answers | Evidence anywhere in the answer, folded passages included | at least 75% | 62.5% (50/80) | 51.5% to 72.3% | **missed** |
 | Answers | Cites a passage holding the evidence ("correct") | at least 75% | 63.8% (51/80) | 52.8% to 73.4% | **missed** |
 | Answers | Precision when answering | at least 90% | 83.6% (51/61) | 72.4% to 90.8% | **missed** |
 | Refusal | Negative rejection | at least 90% | 90.0% (36/40) | 76.9% to 96.0% | met |
@@ -129,6 +131,21 @@ so that old results can be checked. Do not report new gains from them:
 - Most unanswerable questions in `bench_blind_v3.json` name a product the runbooks barely mention, which
   makes them easier to refuse than a missing setting would be.
 
+## Which passages are shown
+
+`src/passages.py` chooses them. The weights were chosen on the 442 answerable questions of all six sets, all
+seen before. Each step was measured on those questions:
+
+| Step | Evidence on the first screen |
+|---|---|
+| Before: up to 5 passages share 2,000 characters | 276 |
+| Quote passages whole | 284 |
+| Choose the first page by all its good passages and its place in the first search | 295 |
+| Add the next two sections of the first page when they are related | 300 |
+
+Answers that cite only other passages fell from 56 to 51. Refusals did not change. The first screen got longer:
+its median went from about 1,500 to about 2,300 characters. Reranking 20 candidates instead of 10 was tried and rejected.
+
 ## Refusal and confidence rules
 
 Both cutoffs apply to the reranker score of the best passage and were chosen on questions already seen.
@@ -138,5 +155,5 @@ Both cutoffs apply to the reranker score of the best passage and were chosen on 
 - An answer is refused when the question names a product (`src/products.py`) that no quoted passage names.
 - "High" confidence means at least 0.95, no such word, and more than one meaningful word in the question. Other answers are "medium".
 
-On the dev set "high" was right 21 times in 22. On the later blind sets it was right 33 times in 47 and 61 times in 77 (66 in 79 with the current settings and pages), so
+On the dev set "high" was right 21 times in 22. On the later blind sets it was right 33 times in 47 and 61 times in 77 (72 in 86 with the current settings and pages), so
 the label separates better answers from worse ones but is not a guarantee.
