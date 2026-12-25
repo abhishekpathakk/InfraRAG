@@ -37,7 +37,7 @@ def _chain(confidence: str) -> SimpleNamespace:
     )
 
 
-SHOWN = {"high": "Strong match", "medium": "Possible match", "low": "No answer found"}
+SHOWN = {"high": "Related passages found", "medium": "Possible match", "low": "No answer found"}
 
 
 @pytest.mark.parametrize("confidence", ["high", "medium", "low"])
@@ -137,6 +137,50 @@ def test_web_page_explains_a_failed_request(status, text):
     assert text in _run_page({"message": "x"}, status=status)["elements"]["notice"]["innerHTML"]
 
 
+TWO_PAGES = [
+    Citation(source_file=name, section_title="T", chunk_id=chunk, relevance_score=1.0, source="s", path=name, type="public")
+    for name, chunk in (("a.md", "1"), ("b.md", "2"), ("a.md", "3"))
+]
+TWO_PAGES_ANSWER = "Best\n[a.md#1]\n\nOther page\n[b.md#2]\n\nSame page\n[a.md#3]"
+
+
+def test_web_page_folds_away_passages_from_other_pages():
+    body = {**_api_body("high"), "answer": TWO_PAGES_ANSWER, "citations": [c.model_dump() for c in TWO_PAGES]}
+    first, more = _run_page(body)["elements"]["answer"]["innerHTML"].split("<details>")
+    assert "Best" in first and "Same page" in first and "Other page" not in first
+    assert "More passages (1)" in more and "Other page" in more
+
+
+def test_streamlit_folds_away_passages_from_other_pages():
+    response = _response("high")
+    response.answer, response.citations = TWO_PAGES_ANSWER, TWO_PAGES
+    app = _run_app(lambda *args, **kwargs: response)
+    app.text_input[0].set_value("q").run()
+    assert not app.exception
+    more = next(e for e in app.expander if e.label == "More passages (1)")
+    assert "Other page" in more.markdown[0].value
+    first = next(m.value for m in app.markdown if "Best" in m.value)
+    assert "Same page" in first and "Other page" not in first
+
+
+def test_web_page_joins_wrapped_list_items_and_links_sources():
+    answer = "- first line\n  second line\n\nSource: https://example.com/x\n\nSee [Scale](../README.md#scale)."
+    shown = _run_page({**_api_body("high"), "answer": answer})["elements"]["answer"]["innerHTML"]
+    assert "<li>first line second line</li>" in shown
+    assert '<a href="https://example.com/x"' in shown and "See Scale." in shown
+
+
+def test_web_page_shows_tables_and_warns_about_risky_commands():
+    table = "| Symptom | Fix |\n| --- | --- |\n| `a|b` <img src=x> | restart |\n\nThen wait."
+    shown = _run_page({**_api_body("high"), "answer": table})["elements"]["answer"]["innerHTML"]
+    assert "<th>Symptom</th><th>Fix</th>" in shown and "---" not in shown
+    assert "<td><code>a|b</code> &lt;img src=x&gt;</td><td>restart</td>" in shown
+    assert "can delete" not in shown  # only commands count, not prose
+
+    risky = _run_page({**_api_body("high"), "answer": "Run `kubectl delete pod x`."})["elements"]["answer"]["innerHTML"]
+    assert "can delete, restart or reset" in risky
+
+
 @pytest.mark.parametrize("status", [200, 500])
 def test_web_page_pigeon_leaves_when_the_search_ends(status):
     page = _run_page(_api_body("high"), status=status)["elements"]
@@ -182,6 +226,15 @@ def test_streamlit_example_and_source_filter_reach_the_search():
     app.segmented_control[0].set_value("Our runbooks").run()
     assert not app.exception
     assert asked == [("How do I increase storage in RDS?", None), ("How do I increase storage in RDS?", "internal")]
+
+
+def test_both_apps_use_the_same_words_and_risky_commands():
+    page = Path("ui/index.html").read_text(encoding="utf-8")
+    app = Path("ui/app.py").read_text(encoding="utf-8")
+    pattern = r"\\b\(delete\|[a-z|]+\)\\b\|--force\\b"
+    assert re.findall(pattern, page) == re.findall(pattern, app) != []
+    for words in ("Related passages found", "may not answer your exact question", "can delete, restart or reset things"):
+        assert words in page and words in app
 
 
 def test_streamlit_turns_istio_site_markup_into_code_blocks():

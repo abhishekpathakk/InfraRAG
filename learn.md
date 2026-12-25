@@ -2020,3 +2020,21 @@ A second run without the pages shows what they change:
 
 - **What was done:** while a search runs, the web page shows an 8-bit pigeon that flies to a server and carries a letter back, in a loop. After 6 seconds it explains why the first question is slow.
 - **Trade-off:** the pigeon is drawn from text grids in the page, so there is no image file or library to load. It never delays an answer, and it stays still for people who turn off motion.
+
+### Messy questions and basic questions (25 Dec 2026)
+
+- **What was done:** a separate tester asked 40 messy questions. 10 of the 30 answerable ones got a full answer, 7 a partial one and 13 none. That led to these fixes:
+
+| Change | Result |
+| :--- | :--- |
+| A repaired typo or a missing apostrophe ("cant") no longer makes the search stricter | On 442 answerable benchmark questions, the right text is shown for 307, up from 299 |
+| Hide passages that score 0.25 below the best | **Rejected.** The right text was shown for 292, down from 299 |
+| Hide GitLab pages unless the best match is one | **Rejected.** No gain |
+| Four new pages: cloud and AWS, DevOps, GitLab CI/CD, and this project | "What is a VPC" or "how does this project work" now gets its own answer |
+
+- **Second set of basic questions,** written before any was run: 32 of 38 were answered and 7 of 8 off-topic ones refused. The 6 refused ones were then added to the pages in everyday words, so that set is no longer a fair test.
+- **What got worse:** 166 of 203 unanswerable questions were refused, down from 172. At least one is now really answered by the new pages. The product check then gained "Argo Rollouts" and "Docker Compose".
+- **On both screens:** "Strong match" is now "Related passages found", risky commands show a warning, and passages from other pages fold away under "More passages". The benchmark still counts folded passages as shown.
+- **Checking facts paid off:** the AWS docs now give 30 minutes as the longest Lambda run. The well-known 15 minutes is out of date.
+- **No blind set was left for this change.** Every benchmark question had been seen before, so these numbers can look better than real use.
+- **Cost:** $0.00.

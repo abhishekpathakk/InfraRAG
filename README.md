@@ -6,7 +6,7 @@
 [![AWS Bedrock](https://img.shields.io/badge/AWS-Amazon%20Bedrock%20(Optional)-orange.svg)](https://aws.amazon.com/bedrock/)
 [![Terraform](https://img.shields.io/badge/IaC-Terraform-purple.svg)](https://www.terraform.io/)
 
-InfraRAG answers DevOps and SRE questions from 1,133 runbooks and pages (Kubernetes, Istio, GitLab and internal
+InfraRAG answers DevOps and SRE questions from 1,137 runbooks and pages (Kubernetes, Istio, GitLab and internal
 guides) and cites the passage it used. When the runbooks do not hold the answer, it says so. It runs
 locally at no cost and can be deployed to AWS Lambda.
 
@@ -22,14 +22,14 @@ Bedrock can write the answers instead, but that path has not been tested live.
 <!-- results:start -->
 | Metric | Earlier pipeline | Current pipeline |
 |---|---|---|
-| **Answer text shows the evidence** | 52/124 | 89/124 |
-| Answer cites a passage holding the evidence | 85/124 | 91/124 |
-| Answered, but cited only other passages | 28/124 | 16/124 |
-| Refused a question it could have answered | 11/124 | 17/124 |
+| **Answer text shows the evidence** | 52/124 | 93/124 |
+| Answer cites a passage holding the evidence | 85/124 | 95/124 |
+| Answered, but cited only other passages | 28/124 | 17/124 |
+| Refused a question it could have answered | 11/124 | 12/124 |
 | Correctly refused unanswerable questions | 23/45 | 40/45 |
 | Right passage in the top 5 | 106/124 | 108/124 |
-| Truthfulness (-1 to +1) | 0.343 | 0.651 |
-| Median latency on a laptop | 10 ms | 241 ms |
+| Truthfulness (-1 to +1) | 0.343 | 0.669 |
+| Median latency on a laptop | 10 ms | 250 ms |
 <!-- results:end -->
 
 **These questions are no longer unseen:** they helped choose the latest settings. The first run on the newest blind
@@ -83,7 +83,7 @@ Other ways to use it:
 ```mermaid
 flowchart LR
     subgraph Index
-        D[1,133 Markdown files] --> C[Chunker<br/>whole blocks, max 400 tokens]
+        D[1,137 Markdown files] --> C[Chunker<br/>whole blocks, max 400 tokens]
         C --> E[BGE-small vectors + BM25]
     end
     subgraph Query

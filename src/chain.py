@@ -155,7 +155,8 @@ class RAGChain:
         best_score = max((score for _, score in matched_chunks), default=0.0)
         # A word no runbook uses, often a product they do not cover, asks for stronger evidence.
         # Cosine scores are not calibrated for this, so it needs the reranker.
-        unknown_words = self.vector_store.unknown_words(query) if self.reranker else []
+        # A repaired typo is not unknown.
+        unknown_words = self.vector_store.unknown_words(self.vector_store.fix_spelling(query)) if self.reranker else []
         if unknown_words:
             min_threshold = max(min_threshold, settings.HIGH_CONFIDENCE_THRESHOLD)
         if not matched_chunks or best_score < min_threshold:

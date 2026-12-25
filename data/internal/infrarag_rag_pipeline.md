@@ -30,7 +30,7 @@ No passage matched the question well enough. The usual causes are:
 Look at the "Closest runbooks" list under the refusal, because the right passage is sometimes there.
 
 ## The RAG Gives a Wrong or Incomplete Answer
-"Strong match" means that a passage fits the topic, not that it answers the question. Read the cited passage, then check:
+"Related passages found" means that a passage fits the topic, not that it answers the question. Read the cited passage, then check:
 1. **Wrong runbook:** ask again with the exact error text or the name of the tool.
 2. **Right runbook, but the fix is missing:** open the file and read the sections after the cited one.
 3. **Runbook out of date:** correct it and rebuild the index.

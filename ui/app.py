@@ -24,10 +24,15 @@ EXAMPLES = [
 ]
 SCOPES = {"All sources": None, "Our runbooks": "internal", "Public docs": "public"}
 MATCHES = {
-    "high": (st.success, "Strong match", "Check that the passage answers your question before acting."),
+    "high": (st.success, "Related passages found", "They match the topic, but may not answer your exact question. Read them before acting."),
     "medium": (st.warning, "Possible match", "It may be about a different problem. Read the passage first."),
     "low": (st.error, "No answer found", "Nothing in the runbooks matches this question well enough."),
 }
+RISKY = re.compile(
+    r"\b(delete|destroy|drop|prune|purge|rm|reset|reboot|poweroff|shutdown|drain|truncate|restart|terminate)\b|--force\b",
+    re.IGNORECASE,
+)
+CODE = re.compile(r"```.*?```|`[^`\n]+`", re.DOTALL)
 CODE_TAG = re.compile(r"\{\{<\s*(?:text\s+(\w+)[^>]*|(/text))\s*>\}\}")
 SITE_TAG = re.compile(r"\{\{[<%].*?[%>]\}\}", re.DOTALL)
 
@@ -37,10 +42,25 @@ def plain(text: str) -> str:
     return re.sub(r"([\\`*_{}\[\]()<>#+!|~$:-])", r"\\\1", text.replace("\n", " "))
 
 
-def readable(answer: str, citations: list[Citation]) -> str:
-    """Replace chunk references with file names, and website markup from the Istio pages with Markdown."""
-    for c in citations:
-        answer = answer.replace(f"[{c.source_file}#{c.chunk_id}]", f"\n:gray[Source: {plain(c.path or c.source_file)}]\n")
+def split_passages(answer: str, citations: list[Citation]) -> tuple[str, list[str]]:
+    """Separates the passages of the best matching page from the others, which are often about something else."""
+    first, others, best_path = "", [], None
+    for c in sorted(citations, key=lambda c: answer.find(f"[{c.source_file}#{c.chunk_id}]")):
+        passage, marker, rest = answer.partition(f"[{c.source_file}#{c.chunk_id}]")
+        if not marker:
+            continue
+        path, answer = c.path or c.source_file, rest
+        best_path = best_path or path
+        text = f"{passage}\n:gray[Source: {plain(path)}]\n"
+        if path == best_path:
+            first += text
+        else:
+            others.append(text)
+    return first + answer, others
+
+
+def readable(answer: str) -> str:
+    """Replaces website markup from the Istio pages with Markdown."""
     answer = CODE_TAG.sub(lambda tag: "```" if tag.group(2) else f"```{tag.group(1)}", answer)
     return SITE_TAG.sub("", answer)
 
@@ -112,7 +132,13 @@ def show_response(query: str, response: RAGResponse) -> None:
         )
 
     if response.citations:
-        st.markdown(readable(response.answer, response.citations))
+        if RISKY.search("\n".join(CODE.findall(response.answer))):
+            st.warning("Some of these commands can delete, restart or reset things. Check that they are meant for your system first.")
+        first, others = split_passages(response.answer, response.citations)
+        st.markdown(readable(first))
+        if others:
+            with st.expander(f"More passages ({len(others)})"):
+                st.markdown(readable("".join(others)))
         st.subheader("Sources")
         show_passages(response.citations)
     elif response.related:

@@ -1,7 +1,7 @@
 {
   "split": "blind_v3",
   "dataset_sha256": "a01fd6520579f14f66c883a5ed603701b57a5db280ffe7bc4f9bcc9d29c9589b",
-  "chunks": 12511,
+  "chunks": 12559,
   "threshold": 0.7,
   "generator": "extractive (no LLM)",
   "retrieval": {
@@ -42,35 +42,35 @@
   },
   "end_to_end": {
     "evidence_in_answer": {
-      "pct": 71.8,
-      "n": "89/124",
+      "pct": 75.0,
+      "n": "93/124",
       "ci95": [
-        63.3,
-        78.9
+        66.7,
+        81.8
       ]
     },
     "correct": {
-      "pct": 73.4,
-      "n": "91/124",
+      "pct": 76.6,
+      "n": "95/124",
       "ci95": [
-        65.0,
-        80.4
+        68.4,
+        83.2
       ]
     },
     "false_refusal": {
-      "pct": 13.7,
-      "n": "17/124",
+      "pct": 9.7,
+      "n": "12/124",
       "ci95": [
-        8.7,
-        20.9
+        5.6,
+        16.2
       ]
     },
     "precision_when_answering": {
-      "pct": 85.0,
-      "n": "91/107",
+      "pct": 84.8,
+      "n": "95/112",
       "ci95": [
-        77.1,
-        90.6
+        77.0,
+        90.3
       ]
     },
     "negative_rejection": {
@@ -81,51 +81,51 @@
         95.2
       ]
     },
-    "truthfulness": 0.651
+    "truthfulness": 0.669
   },
   "by_confidence": {
     "high": {
-      "questions": 79,
-      "answered": 79,
+      "questions": 86,
+      "answered": 86,
       "evidence_in_answer": {
-        "pct": 82.3,
-        "n": "65/79",
+        "pct": 81.4,
+        "n": "70/86",
         "ci95": [
-          72.4,
-          89.1
+          71.9,
+          88.2
         ]
       },
       "cited_right_passage": {
-        "pct": 83.5,
-        "n": "66/79",
+        "pct": 83.7,
+        "n": "72/86",
         "ci95": [
-          73.9,
-          90.1
+          74.5,
+          90.0
         ]
       }
     },
     "medium": {
-      "questions": 33,
-      "answered": 33,
+      "questions": 31,
+      "answered": 31,
       "evidence_in_answer": {
-        "pct": 72.7,
-        "n": "24/33",
+        "pct": 74.2,
+        "n": "23/31",
         "ci95": [
-          55.8,
-          84.9
+          56.8,
+          86.3
         ]
       },
       "cited_right_passage": {
-        "pct": 75.8,
-        "n": "25/33",
+        "pct": 74.2,
+        "n": "23/31",
         "ci95": [
-          59.0,
-          87.2
+          56.8,
+          86.3
         ]
       }
     },
     "low": {
-      "questions": 57,
+      "questions": 52,
       "answered": 0,
       "evidence_in_answer": {
         "pct": null,
@@ -148,33 +148,33 @@
   "related": {
     "supported": true,
     "evidence_when_wrongly_refused": {
-      "pct": 58.8,
-      "n": "10/17",
+      "pct": 50.0,
+      "n": "6/12",
       "ci95": [
-        36.0,
-        78.4
+        25.4,
+        74.6
       ]
     },
     "shown_when_wrongly_refused": {
-      "pct": 94.1,
-      "n": "16/17",
+      "pct": 91.7,
+      "n": "11/12",
       "ci95": [
-        73.0,
-        99.0
+        64.6,
+        98.5
       ]
     },
     "shown_when_rightly_refused": {
-      "pct": 62.5,
-      "n": "25/40",
+      "pct": 65.0,
+      "n": "26/40",
       "ci95": [
-        47.0,
-        75.8
+        49.5,
+        77.9
       ]
     }
   },
   "latency_ms": {
-    "p50": 240.7,
-    "p95": 331.5
+    "p50": 249.7,
+    "p95": 350.8
   },
   "rows": [
     {
@@ -390,7 +390,7 @@
       "grade": 1,
       "in_answer": false,
       "confidence": "low",
-      "related": 0,
+      "related": 1,
       "in_related": false
     },
     {
@@ -605,7 +605,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
-      "confidence": "medium",
+      "confidence": "high",
       "related": 0,
       "in_related": false
     },
@@ -761,7 +761,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": false,
-      "confidence": "medium",
+      "confidence": "high",
       "related": 0,
       "in_related": false
     },
@@ -782,12 +782,12 @@
       "query": "ztunnel cpu and memory usage at 1000 rps, for capacity planing",
       "answerable": true,
       "rank": 1,
-      "refused": true,
-      "grade": 0,
-      "in_answer": false,
-      "confidence": "low",
-      "related": 2,
-      "in_related": true
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "medium",
+      "related": 0,
+      "in_related": false
     },
     {
       "id": "bench-blind-v3-065",
@@ -929,7 +929,7 @@
       "refused": false,
       "grade": -1,
       "in_answer": false,
-      "confidence": "medium",
+      "confidence": "high",
       "related": 0,
       "in_related": false
     },
@@ -974,12 +974,12 @@
       "query": "we added a readinessGate but no controller sets the condition yet, what value does kubernetes assume?",
       "answerable": true,
       "rank": 1,
-      "refused": true,
-      "grade": 0,
-      "in_answer": false,
-      "confidence": "low",
-      "related": 3,
-      "in_related": true
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "medium",
+      "related": 0,
+      "in_related": false
     },
     {
       "id": "bench-blind-v3-082",
@@ -1265,7 +1265,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
-      "confidence": "medium",
+      "confidence": "high",
       "related": 0,
       "in_related": false
     },
@@ -1346,11 +1346,11 @@
       "query": "why cant we give back an AWS mac dedicated host right after launching it",
       "answerable": true,
       "rank": null,
-      "refused": true,
-      "grade": 0,
+      "refused": false,
+      "grade": -1,
       "in_answer": false,
-      "confidence": "low",
-      "related": 3,
+      "confidence": "medium",
+      "related": 0,
       "in_related": false
     },
     {
@@ -1373,7 +1373,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
-      "confidence": "medium",
+      "confidence": "high",
       "related": 0,
       "in_related": false
     },
@@ -1457,7 +1457,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
-      "confidence": "medium",
+      "confidence": "high",
       "related": 0,
       "in_related": false
     },
@@ -1610,12 +1610,12 @@
       "query": "upstream_rq_total doesnt exist for one of the clusters in the envoy stats, others are fine. why?",
       "answerable": true,
       "rank": 1,
-      "refused": true,
-      "grade": 0,
-      "in_answer": false,
-      "confidence": "low",
-      "related": 2,
-      "in_related": true
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "medium",
+      "related": 0,
+      "in_related": false
     },
     {
       "id": "bench-blind-v3-144",
@@ -1682,12 +1682,12 @@
       "query": "Will a Job hang forever if I put a log shipper as a restartable init container next to the main one?",
       "answerable": true,
       "rank": 1,
-      "refused": true,
-      "grade": 0,
-      "in_answer": false,
-      "confidence": "low",
-      "related": 3,
-      "in_related": true
+      "refused": false,
+      "grade": 1,
+      "in_answer": true,
+      "confidence": "medium",
+      "related": 0,
+      "in_related": false
     },
     {
       "id": "bench-blind-v3-150",
@@ -2117,7 +2117,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
-      "confidence": "medium",
+      "confidence": "high",
       "related": 0,
       "in_related": false
     },

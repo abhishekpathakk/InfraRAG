@@ -23,7 +23,7 @@ console = Console()
 
 # confidence -> (panel title, colour)
 CONFIDENCE_STYLES = {
-    "high": ("Strong match: check the passage before acting", "green"),
+    "high": ("Related passages found: they may not answer your exact question", "green"),
     "medium": ("Possible match: read the passage first", "yellow"),
     "low": ("No answer found", "red"),
 }
