@@ -31,7 +31,7 @@ unseen:** they helped choose the current settings, so real use can be weaker.
 | Correctly refused unanswerable questions | 23/45 | 39/45 |
 | Right passage in the top 5 | 106/124 | 108/124 |
 | Truthfulness (-1 to +1) | 0.343 | 0.669 |
-| Median latency on a laptop | 10 ms | 253 ms |
+| Median latency on a laptop | 10 ms | 240 ms |
 <!-- results:end -->
 
 The first run on the newest blind set, before the latest changes, was weaker: 57 of 96 answers showed the evidence, 13 cited only the wrong passages, and 25 of 34 unanswerable

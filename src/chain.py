@@ -17,7 +17,7 @@ from src.config import settings
 from src.embeddings import BaseEmbeddingProvider, MockEmbeddingProvider, get_embedding_provider
 from src.generator import REFUSAL, BaseLLMProvider, get_llm_provider, is_topic, spell_out
 from src.models import Citation, DocumentChunk, RAGResponse
-from src.about import ABOUT_FILE, ABOUT_PASSAGES, about_query
+from src.about import ABOUT_FILE, ABOUT_PASSAGES, ABOUT_THRESHOLD, about_query
 from src.passages import select_passages
 from src.products import missing_products
 from src.reranker import BaseReranker, get_reranker
@@ -124,7 +124,7 @@ class RAGChain:
             return None
         scores = self.reranker.score(reworded, [chunk.content for chunk in page])
         ranked = sorted(zip(page, scores, strict=True), key=lambda pair: pair[1], reverse=True)
-        return (reworded, ranked) if ranked[0][1] >= self.min_relevance_threshold else None
+        return (reworded, ranked) if ranked[0][1] >= ABOUT_THRESHOLD else None
 
     def _related(self, matches: list[tuple[DocumentChunk, float]]) -> list[Citation]:
         """The closest passages to show with a refusal, best first."""
@@ -198,7 +198,7 @@ class RAGChain:
             search_query,
             candidates,
             keep=ABOUT_PASSAGES if about else top_k,
-            following=self.vector_store.following,
+            page_of=self.vector_store.page,
             score=(lambda text: reranker.score(search_query, [text])[0]) if reranker and not about else None,
         )
         answer_text, citations, in_tokens, out_tokens, gen_latency_ms = self.llm_provider.generate(

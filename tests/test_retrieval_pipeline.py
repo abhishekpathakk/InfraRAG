@@ -168,7 +168,7 @@ def test_benchmark_gate_flags_only_metrics_below_their_floor():
 
     report = {
         "retrieval": {"recall@5": {"pct": 86.5}},
-        "end_to_end": {"correct": {"pct": 75.7}, "evidence_in_answer": {"pct": 75.7}, "negative_rejection": {"pct": 92.3}, "truthfulness": 0.683},
+        "end_to_end": {"correct": {"pct": 75.7}, "evidence_on_first_page": {"pct": 73.0}, "evidence_in_answer": {"pct": 75.7}, "negative_rejection": {"pct": 92.3}, "truthfulness": 0.683},
     }
     assert failures(report) == []
     report["end_to_end"]["truthfulness"] = 0.41

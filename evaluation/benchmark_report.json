@@ -1,7 +1,7 @@
 {
   "split": "blind_v3",
   "dataset_sha256": "a01fd6520579f14f66c883a5ed603701b57a5db280ffe7bc4f9bcc9d29c9589b",
-  "chunks": 12580,
+  "chunks": 12581,
   "threshold": 0.7,
   "generator": "extractive (no LLM)",
   "retrieval": {
@@ -205,8 +205,8 @@
     }
   },
   "latency_ms": {
-    "p50": 253.2,
-    "p95": 383.8
+    "p50": 240.5,
+    "p95": 340.9
   },
   "rows": [
     {

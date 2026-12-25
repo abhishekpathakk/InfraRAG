@@ -684,6 +684,17 @@
   {
     "chunk_id": "internal/devops_basics.md-c7",
     "source_file": "devops_basics.md",
+    "section_title": "What Is Kubernetes?",
+    "content": "[DevOps Basics > What Is Kubernetes?]\nKubernetes is an open source platform that runs and manages containers across many machines. You describe the state you want, such as \"three copies of this app\", and Kubernetes keeps it that way: it restarts containers that fail, scales them, and spreads traffic between them.\n\nSource: https://kubernetes.io/docs/concepts/overview/",
+    "source": "internal",
+    "path": "data/internal/devops_basics.md",
+    "type": "internal",
+    "token_count": 96,
+    "metadata": {}
+  },
+  {
+    "chunk_id": "internal/devops_basics.md-c8",
+    "source_file": "devops_basics.md",
     "section_title": "Docker vs Kubernetes: What Is the Difference?",
     "content": "[DevOps Basics > Docker vs Kubernetes: What Is the Difference?]\nThey do different jobs and are often used together.\n- **Docker** builds container images and runs containers, usually on one machine.\n- **Kubernetes** runs and manages containers across many machines. It restarts containers that fail, scales them and spreads traffic between them.\n\nImages built with Docker also run on Kubernetes.\n\nSource: https://docs.docker.com/learn/content/what-is-a-container/ and https://kubernetes.io/docs/concepts/overview/",
     "source": "internal",
@@ -693,7 +704,7 @@
     "metadata": {}
   },
   {
-    "chunk_id": "internal/devops_basics.md-c8",
+    "chunk_id": "internal/devops_basics.md-c9",
     "source_file": "devops_basics.md",
     "section_title": "What Is a Container Registry?",
     "content": "[DevOps Basics > What Is a Container Registry?]\nA container registry is a central place to store and share container images. You push an image after the build, and servers pull it from there. Examples are Docker Hub, Amazon ECR and GitHub Container Registry.\n\nSource: https://docs.docker.com/learn/content/what-is-a-container/",
@@ -704,7 +715,7 @@
     "metadata": {}
   },
   {
-    "chunk_id": "internal/devops_basics.md-c9",
+    "chunk_id": "internal/devops_basics.md-c10",
     "source_file": "devops_basics.md",
     "section_title": "What Is Git?",
     "content": "[DevOps Basics > What Is Git?]\nGit is a version control system. It records changes to files over time, so you can see who changed what and go back to an earlier version. Each commit saves a snapshot of the project, and everyone has the full history on their own computer. GitHub and GitLab are services that host Git repositories.\n\nSource: https://git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F",
@@ -715,7 +726,7 @@
     "metadata": {}
   },
   {
-    "chunk_id": "internal/devops_basics.md-c10",
+    "chunk_id": "internal/devops_basics.md-c11",
     "source_file": "devops_basics.md",
     "section_title": "What Is a Docker Image?",
     "content": "[DevOps Basics > What Is a Docker Image?]\nA Docker image is a read-only package with everything an app needs: code, libraries and settings. A container is a running copy of an image. In simple words, the image is the recipe and the container is the dish.\n\nImages are made of layers, usually built from a `Dockerfile`, and stored in a registry such as Docker Hub or Amazon ECR.\n\nSource: https://docs.docker.com/learn/content/what-is-a-container/",
@@ -726,7 +737,7 @@
     "metadata": {}
   },
   {
-    "chunk_id": "internal/devops_basics.md-c11",
+    "chunk_id": "internal/devops_basics.md-c12",
     "source_file": "devops_basics.md",
     "section_title": "What Is Helm?",
     "content": "[DevOps Basics > What Is Helm?]\nHelm is a package manager for Kubernetes. A chart is a package of the files that describe an app. Installing a chart creates a release, which you can later upgrade or roll back:\n\n```bash\nhelm install <release> <chart>\nhelm upgrade <release> <chart>\nhelm rollback <release> <revision>\n```\n\nSource: https://helm.sh/docs/intro/using_helm/",
@@ -737,7 +748,7 @@
     "metadata": {}
   },
   {
-    "chunk_id": "internal/devops_basics.md-c12",
+    "chunk_id": "internal/devops_basics.md-c13",
     "source_file": "devops_basics.md",
     "section_title": "Blue-Green vs Canary Deployment",
     "content": "[DevOps Basics > Blue-Green vs Canary Deployment]\nBoth release a new version with less risk.\n\n- **Blue-green:** run the old version (blue) and the new one (green) side by side, then switch all traffic to green. To go back, switch to blue. For a while you run two full copies.\n- **Canary:** send a small share of traffic to the new version, watch for errors, then raise the share step by step. Fewer users are affected if it fails.\n\nSource: https://docs.aws.amazon.com/whitepapers/latest/overview-deployment-options/canary-deployments.html",
@@ -748,7 +759,7 @@
     "metadata": {}
   },
   {
-    "chunk_id": "internal/devops_basics.md-c13",
+    "chunk_id": "internal/devops_basics.md-c14",
     "source_file": "devops_basics.md",
     "section_title": "Monitoring vs Observability",
     "content": "[DevOps Basics > Monitoring vs Observability]\n- **Monitoring** collects metrics and tells you that something is wrong, for example that errors went above 5%.\n- **Observability** helps you find out why, by following a problem through logs, metrics and traces across services.\n\nSource: https://aws.amazon.com/compare/the-difference-between-monitoring-and-observability/",
@@ -759,18 +770,18 @@
     "metadata": {}
   },
   {
-    "chunk_id": "internal/devops_basics.md-c14",
+    "chunk_id": "internal/devops_basics.md-c15",
     "source_file": "devops_basics.md",
-    "section_title": "SLI vs SLO vs SLA",
-    "content": "[DevOps Basics > SLI vs SLO vs SLA]\n- **SLI (Service Level Indicator):** what you measure, such as the share of requests that succeed.\n- **SLO (Service Level Objective):** the target for it, such as 99.9% in a month.\n- **SLA (Service Level Agreement):** the contract with customers, including what happens if a target is missed.\n\nSource: https://sre.google/sre-book/service-level-objectives/",
+    "section_title": "SLI vs SLO vs SLA, and What Is an Error Budget?",
+    "content": "[DevOps Basics > SLI vs SLO vs SLA, and What Is an Error Budget?]\n- **SLI (Service Level Indicator):** what you measure, such as the share of requests that succeed.\n- **SLO (Service Level Objective):** the target for it, such as 99.9% in a month.\n- **SLA (Service Level Agreement):** the contract with customers, including what happens if a target is missed.\n- **Error budget:** how much failure the SLO allows. With a 99.9% target, 0.1% of requests in the period may fail.\n\nSource: https://sre.google/sre-book/service-level-objectives/",
     "source": "internal",
     "path": "data/internal/devops_basics.md",
     "type": "internal",
-    "token_count": 119,
+    "token_count": 163,
     "metadata": {}
   },
   {
-    "chunk_id": "internal/devops_basics.md-c15",
+    "chunk_id": "internal/devops_basics.md-c16",
     "source_file": "devops_basics.md",
     "section_title": "What Is an Incident Postmortem?",
     "content": "[DevOps Basics > What Is an Incident Postmortem?]\nA postmortem is a written record of an incident: its impact, what was done to fix it, the root cause, and the follow-up actions that stop it from happening again. Teams write postmortems to learn from failures. A good one is blameless. It looks for weak points in the system, not for a person to blame.\n\nSource: https://sre.google/sre-book/postmortem-culture/",

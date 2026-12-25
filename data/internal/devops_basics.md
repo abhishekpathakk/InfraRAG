@@ -48,6 +48,11 @@ Docker packages an app with everything it needs into a container, so it runs the
 
 Source: https://docs.docker.com/learn/content/what-is-a-container/
 
+## What Is Kubernetes?
+Kubernetes is an open source platform that runs and manages containers across many machines. You describe the state you want, such as "three copies of this app", and Kubernetes keeps it that way: it restarts containers that fail, scales them, and spreads traffic between them.
+
+Source: https://kubernetes.io/docs/concepts/overview/
+
 ## Docker vs Kubernetes: What Is the Difference?
 They do different jobs and are often used together.
 - **Docker** builds container images and runs containers, usually on one machine.
@@ -98,10 +103,11 @@ Source: https://docs.aws.amazon.com/whitepapers/latest/overview-deployment-optio
 
 Source: https://aws.amazon.com/compare/the-difference-between-monitoring-and-observability/
 
-## SLI vs SLO vs SLA
+## SLI vs SLO vs SLA, and What Is an Error Budget?
 - **SLI (Service Level Indicator):** what you measure, such as the share of requests that succeed.
 - **SLO (Service Level Objective):** the target for it, such as 99.9% in a month.
 - **SLA (Service Level Agreement):** the contract with customers, including what happens if a target is missed.
+- **Error budget:** how much failure the SLO allows. With a 99.9% target, 0.1% of requests in the period may fail.
 
 Source: https://sre.google/sre-book/service-level-objectives/
 
