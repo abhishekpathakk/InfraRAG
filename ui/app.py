@@ -27,9 +27,9 @@ EXAMPLES = [
 ]
 SCOPES = {"All sources": None, "Our runbooks": "internal", "Public docs": "public"}
 MATCHES = {
-    "high": (st.success, "Related passages found", "They match the topic, but may not answer your exact question. Read them before acting."),
-    "medium": (st.warning, "Possible match", "It may be about a different problem. Read the passage first."),
-    "low": (st.error, "No answer found", "Nothing in the runbooks matches this question well enough."),
+    "high": (st.success, "Strong document match", "Gemini found that these passages answer the question. Check that they fit your system before acting."),
+    "medium": (st.warning, "Possible document match", "They may not answer everything you asked. Read them before acting."),
+    "low": (st.error, "Not enough evidence", "Nothing in the runbooks answers this question well enough."),
 }
 RISKY = re.compile(
     r"\b(delete|destroy|drop|prune|purge|rm|reset|reboot|poweroff|shutdown|drain|truncate|restart|terminate)\b|--force\b",
@@ -128,6 +128,8 @@ def show_sidebar(chain: RAGChain) -> None:
 
 def show_response(query: str, response: RAGResponse) -> None:
     box, title, advice = MATCHES[response.confidence]
+    if response.confidence == "medium" and response.chosen_by != "gemini":
+        title, advice = "Not checked", "Found by search only. These passages match the topic, but may not answer your question."
     box(f"**{title}.** {advice}")
     if is_topic(query):
         st.info(
@@ -136,6 +138,8 @@ def show_response(query: str, response: RAGResponse) -> None:
         )
 
     if response.citations:
+        if response.conflict:
+            st.error("**These documents disagree.** Find out which one is current before you act.")
         if RISKY.search("\n".join(CODE.findall(response.answer))):
             st.warning("Some of these commands can delete, restart or reset things. Check that they are meant for your system first.")
         first, others = split_passages(response.answer, response.citations)

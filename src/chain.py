@@ -18,7 +18,7 @@ from src.embeddings import BaseEmbeddingProvider, MockEmbeddingProvider, get_emb
 from src.generator import REFUSAL, BaseLLMProvider, get_llm_provider, is_topic, spell_out
 from src.models import Citation, DocumentChunk, RAGResponse
 from src.about import ABOUT_FILE, ABOUT_PASSAGES, ABOUT_THRESHOLD, about_query
-from src.chooser import GeminiChooser, get_chooser
+from src.chooser import ChooserChain, GeminiChooser, get_chooser
 from src.passages import select_passages
 from src.products import missing_products
 from src.reranker import BaseReranker, get_reranker
@@ -41,7 +41,7 @@ class RAGChain:
         top_k: int = settings.TOP_K,
         min_relevance_threshold: float | None = None,
         reranker: BaseReranker | None = None,
-        chooser: GeminiChooser | None = None,
+        chooser: ChooserChain | GeminiChooser | None = None,
     ):
         self.embedding_provider = embedding_provider or get_embedding_provider()
         self.vector_store = vector_store or InMemoryVectorStore(dimension=self.embedding_provider.dimension)
@@ -164,9 +164,13 @@ class RAGChain:
         about = self._about_project(query, type_filter)
         if about:
             query, candidates = about
-            search_query = query
+            search_query, further = query, []
         else:
-            candidates = self.retriever.candidates(search_query, top_k, type_filter, hybrid)
+            extra = settings.CHOOSER_CANDIDATES - settings.RERANK_CANDIDATES if self.chooser else 0
+            candidates = self.retriever.candidates(search_query, top_k, type_filter, hybrid, further=extra)
+            # Only the hosted model reads these, because the reranker did not score them
+            scored = max(top_k, settings.RERANK_CANDIDATES) if self.reranker else top_k
+            candidates, further = candidates[:scored], candidates[scored:]
         matched_chunks = sorted(candidates, key=lambda pair: pair[1], reverse=True)[:top_k]
         retrieval_latency_ms = (time.perf_counter() - total_start) * 1000.0
 
@@ -178,13 +182,13 @@ class RAGChain:
         # A repaired typo is not unknown.
         unknown_words = self.vector_store.unknown_words(self.vector_store.fix_spelling(query)) if self.reranker else []
         if unknown_words:
-            min_threshold = max(min_threshold, settings.HIGH_CONFIDENCE_THRESHOLD)
+            min_threshold = max(min_threshold, settings.UNKNOWN_WORD_THRESHOLD)
 
         # A hosted model may choose instead. Clearly off-topic questions are refused without asking it
         choice = None
         choice_start = time.perf_counter()
-        if self.chooser and self.reranker and not about and best_score >= settings.RELATED_THRESHOLD:
-            choice = self.chooser.choose(asked, [chunk.content for chunk, _ in candidates])
+        if self.chooser and self.reranker and best_score >= settings.RELATED_THRESHOLD:
+            choice = self.chooser.choose(query if about else asked, [chunk.content for chunk, _ in candidates + further])
         choice_latency_ms = (time.perf_counter() - choice_start) * 1000.0
         chosen_by: Literal["search", "gemini"] = "gemini" if choice else "search"
 
@@ -208,8 +212,7 @@ class RAGChain:
         # 3. Choose the passages, then quote them or let the LLM answer from them
         reranker = self.reranker
         if choice:
-            passages = [candidates[i] for i in choice.picks]
-            best_score = passages[0][1]
+            passages = [(candidates + further)[i] for i in choice.picks]
         else:
             passages = select_passages(
                 search_query,
@@ -236,13 +239,9 @@ class RAGChain:
             or (self.reranker and missing_products(search_query, quoted))
         ):
             answer_text, citations, confidence = REFUSAL, [], "low"
-        # The reranker gives any passage about a bare topic nearly full marks, so that is not confidence
-        elif (
-            self.reranker
-            and best_score >= settings.HIGH_CONFIDENCE_THRESHOLD
-            and not unknown_words
-            and not is_topic(query)
-        ):
+        # The reranker scores the topic, not the answer: at any cutoff, about a quarter of its passages
+        # missed the point. So only a model that read the passages can call an answer complete
+        elif choice and choice.complete and not choice.conflict and not is_topic(query):
             confidence = "high"
         else:
             confidence = "medium"
@@ -275,6 +274,7 @@ class RAGChain:
             related=self._related(matched_chunks) if confidence == "low" else [],
             confidence=confidence,
             retrieved_chunks=[c for c, _ in passages],
+            conflict=bool(choice and choice.conflict and len(citations) > 1),
             chosen_by=chosen_by,
             latency_ms=round(total_latency_ms, 2),
             retrieval_latency_ms=round(retrieval_latency_ms, 2),

@@ -30,6 +30,8 @@ class Settings(BaseSettings):
     PASSAGE_CHOOSER: Literal["none", "gemini"] = "none"
     GEMINI_API_KEY: str = Field(default="", repr=False)
     GEMINI_MODEL_ID: str = "gemini-3.5-flash-lite"
+    GEMINI_BACKUP_MODEL_ID: str = "gemini-3.1-flash-lite"  # has its own free quota; empty turns it off
+    CHOOSER_CANDIDATES: int = 25  # the reranker scores only the first RERANK_CANDIDATES of them
     CHOOSER_TIMEOUT_SECONDS: float = 10.0  # 169 of 174 test questions were faster; the API allows 30 in all
 
     # Chunk sizes are in embedding-model tokens; BGE-small truncates at 512
@@ -45,9 +47,9 @@ class Settings(BaseSettings):
     RERANK_CANDIDATES: int = 10
     RERANKER_THREADS: int | None = None  # None lets ONNX Runtime decide. Set 1 below one vCPU (Lambda)
     RERANK_THRESHOLD: float = 0.7  # chosen on seen data only, see docs/RAG_BENCHMARK.md
-    # At or above this an answer is "high" confidence. A question using a word the runbooks never
-    # use must reach it to be answered at all. Chosen on bench_dev.json.
-    HIGH_CONFIDENCE_THRESHOLD: float = 0.95
+    # A question using a word the runbooks never use must reach this to be answered at all, unless a
+    # hosted model chooses. Chosen on bench_dev.json.
+    UNKNOWN_WORD_THRESHOLD: float = 0.95
     RELATED_THRESHOLD: float = 0.05  # refusals point to passages above this; off-topic ones score near 0
 
     BASE_DIR: Path = ROOT_DIR

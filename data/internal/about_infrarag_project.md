@@ -18,7 +18,7 @@ Ask about an error, a symptom, a how-to or a basic term. For example:
 1. **Split:** the documents are cut into short passages.
 2. **Search:** your question is matched by meaning and by keywords.
 3. **Rank:** a small model on the server reads the best 10 passages with your question and scores each one.
-4. **Choose or refuse:** Google Gemini picks up to 3 of those passages that answer the question, or none. If Gemini is slow or unavailable, the scores decide instead.
+4. **Choose or refuse:** Google Gemini reads the best 25 passages and picks up to 3 that answer the question, or none. It also says if they are a complete answer and if they disagree. If Gemini is slow or unavailable, a second Gemini model is asked. If that fails too, the scores decide, and the page says that the answer was not checked.
 5. **Quote:** it shows the chosen passages word for word with their sources. If there are none, it says that it found no answer.
 
 ## Does This Project Use AI, an LLM or ChatGPT?
@@ -73,12 +73,12 @@ It is built to stay in or near the AWS free tier. Lambda and API Gateway charge 
 A benchmark asks questions with known answers, and also questions that the documents cannot answer. It counts how often the right passage is shown, how often a wrong one is shown, and how often the tool correctly refuses. An automatic check runs on every change and stops it if the results fall below set limits. The current numbers, including missed targets, are in the README on GitHub.
 
 ## What Could Be Improved in This Project?
-- **Find the right passage more often.** Gemini can only choose from the 10 passages that the search finds.
+- **Find the right passage more often.** Gemini can only choose from the 25 passages that the search finds.
 - **Give short, direct answers.** A language model could write them from the passages, but it can add mistakes.
 - **Test with questions from real users.** The benchmark questions were written by an AI model.
 
 ## What Are the Limitations of This Project?
 - **It finds passages, it does not think.** It cannot combine facts or judge your system.
-- **A match is about the topic.** The passage may still not answer your exact question.
+- **A match is about the topic.** The passage may still not answer your exact question. "Strong document match" means that Gemini judged it a complete answer, and Gemini can be wrong.
 - **It knows only its documents.** Other topics are refused.
 - **The first question after a quiet time is slow,** about 20 seconds, because the search models have to load.

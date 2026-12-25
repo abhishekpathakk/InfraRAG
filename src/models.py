@@ -43,8 +43,9 @@ class RAGResponse(BaseModel):
     citations: list[Citation] = Field(default_factory=list)
     # Closest passages on a refusal, best first. Pointers for the reader, never an answer.
     related: list[Citation] = Field(default_factory=list)
-    confidence: Literal["high", "medium", "low"] = "high"  # "low" always means refused
+    confidence: Literal["high", "medium", "low"] = "high"  # "high": a model found the answer complete; "low": refused
     retrieved_chunks: list[DocumentChunk] = Field(default_factory=list)
+    conflict: bool = False  # the quoted passages give different answers to the question
     chosen_by: Literal["search", "gemini"] = "search"  # what picked the passages, or refused
     latency_ms: float = 0.0
     retrieval_latency_ms: float = 0.0

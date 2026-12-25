@@ -8,7 +8,7 @@ import pytest
 
 from src import chooser as chooser_module
 from src.chain import RAGChain
-from src.chooser import Choice, GeminiChooser, get_chooser
+from src.chooser import Choice, ChooserChain, GeminiChooser, get_chooser
 from src.config import Settings, settings
 from src.embeddings import MockEmbeddingProvider
 from src.generator import REFUSAL, MockLLMProvider
@@ -53,7 +53,7 @@ def google(monkeypatch):
 def test_reads_the_chosen_numbers(google, text, picks):
     google.answer = text
     choice = GeminiChooser("key").choose("why", ["a", "b", "c", "d"])
-    assert choice == Choice(picks, 20, 3)
+    assert choice == Choice(picks, input_tokens=20, output_tokens=3)
 
 
 def test_request_is_not_stored_and_keeps_the_key_out_of_the_body(google):
@@ -89,7 +89,7 @@ def test_a_failure_returns_none_then_pauses(google, monkeypatch, caplog, failure
     assert gemini.choose("why", ["a"]) is None  # paused, so nothing is sent
     assert len(google.requests) == 1
     now += chooser_module.PAUSE_SECONDS
-    assert gemini.choose("why", ["a"]) == Choice([0], 20, 3)
+    assert gemini.choose("why", ["a"]) == Choice([0], input_tokens=20, output_tokens=3)
 
 
 def test_off_by_default_even_with_a_key(monkeypatch):
@@ -98,7 +98,7 @@ def test_off_by_default_even_with_a_key(monkeypatch):
     monkeypatch.setattr(settings, "PASSAGE_CHOOSER", "none")
     assert get_chooser() is None
     monkeypatch.setattr(settings, "PASSAGE_CHOOSER", "gemini")
-    assert isinstance(get_chooser(), GeminiChooser)
+    assert [c._model_id for c in get_chooser().choosers] == [settings.GEMINI_MODEL_ID, settings.GEMINI_BACKUP_MODEL_ID]
     monkeypatch.setattr(settings, "GEMINI_API_KEY", "")
     assert get_chooser() is None
 
@@ -135,8 +135,8 @@ def ask(scores, choose, question="restart the pod"):
     return RAGChain(provider, store, MockLLMProvider(), reranker=Reranker(scores), chooser=chooser).answer_question(question), chooser
 
 
-def pick(word):
-    return lambda passages: Choice([i for i, text in enumerate(passages) if word in text], 20, 3)
+def pick(word, **judgement):
+    return lambda passages: Choice([i for i, text in enumerate(passages) if word in text], input_tokens=20, output_tokens=3, **judgement)
 
 
 def test_the_choice_replaces_the_ranking_and_is_quoted_word_for_word():
@@ -144,7 +144,9 @@ def test_the_choice_replaces_the_ranking_and_is_quoted_word_for_word():
     assert [c.source_file for c in response.citations] == ["beta.md"]
     assert "restart the pod beta" in response.answer and "alpha" not in response.answer
     assert (response.chosen_by, response.confidence, response.input_tokens) == ("gemini", "medium", 20)
-    assert ask({"alpha": 0.99, "beta": 0.3}, pick("alpha"))[0].confidence == "high"
+    # A complete answer is "high" even if the reranker rated it low, and an incomplete one never is
+    assert ask({"alpha": 0.99, "beta": 0.3}, pick("beta", complete=True))[0].confidence == "high"
+    assert ask({"alpha": 0.99, "beta": 0.3}, pick("alpha"))[0].confidence == "medium"
 
 
 def test_it_can_answer_below_the_threshold_and_refuse_above_it():
@@ -163,3 +165,44 @@ def test_without_an_answer_from_the_model_the_ranking_decides():
 def test_off_topic_questions_are_not_sent():
     response, chooser = ask({"alpha": 0.01}, pick("alpha"))
     assert response.answer == REFUSAL and not chooser.asked
+
+
+def test_judgements_are_read_and_a_conflict_needs_two_passages(google):
+    google.answer = '{"passages": [1, 2], "complete": true, "conflict": true}'
+    assert GeminiChooser("key").choose("why", ["a", "b"]) == Choice([0, 1], True, True, 20, 3)
+    google.answer = '{"passages": [1], "complete": "yes", "conflict": true}'
+    assert GeminiChooser("key").choose("why", ["a", "b"]) == Choice([0], False, False, 20, 3)
+
+
+def test_conflicting_passages_are_both_shown_and_never_high():
+    response, _ = ask({"alpha": 0.9, "beta": 0.9}, pick("restart", complete=True, conflict=True))
+    assert len(response.citations) == 2 and response.conflict and response.confidence == "medium"
+
+
+def test_the_backup_model_is_asked_when_the_first_one_fails():
+    asked = []
+
+    class Model:
+        def __init__(self, name, choice):
+            self.name, self.choice = name, choice
+
+        def choose(self, question, passages):
+            asked.append(self.name)
+            return self.choice
+
+    empty = Choice([])
+    assert ChooserChain([Model("first", None), Model("second", empty)]).choose("q", []) is empty
+    assert asked == ["first", "second"]
+    asked.clear()
+    assert ChooserChain([Model("first", empty), Model("second", None)]).choose("q", []) is empty  # a refusal is an answer
+    assert asked == ["first"]
+
+
+def test_the_model_reads_more_passages_than_the_reranker_scores():
+    names = {f"n{i:02}": 0.5 for i in range(30)}
+    response, chooser = ask(names, lambda passages: Choice([24], complete=True))
+    assert len(chooser.asked[0][1]) == settings.CHOOSER_CANDIDATES
+    assert len(response.citations) == 1
+    assert response.citations[0].relevance_score == 0.0  # not scored
+    fallback, _ = ask(names, None)
+    assert all(c.relevance_score == 0.5 for c in fallback.citations)

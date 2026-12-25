@@ -2101,3 +2101,26 @@ A second run without the pages shows what they change:
 - **Issue:** the test script went over 15 requests a minute, because slow replies made waiting questions bunch up. No request was refused for it. **Fix:** the 11 failed calls were repeated one at a time.
 - **Not known yet:** how it does on new questions. Every set had been seen.
 - **Cost:** $0.00.
+
+### Trust first (25 Dec 2026)
+
+- **Why:** two independent reviewers scored the Gemini version 7.0 out of 10 and 5.5 against a production system, each with new questions. 20 of 30 and 20 of 28 answerable questions were fully right. A further audit asked 35 questions, with and without Gemini.
+- **What the audit found:**
+
+| Finding | Fix |
+| :--- | :--- |
+| Without Gemini, 7 questions that need a refusal were answered, for example staging steps for a production question | A second Gemini model is asked first. After that the answer is marked "Not checked" |
+| "High" came from a topic score. On 645 seen questions 74% of the "high" answers were right, and 70% of the "medium" ones | "Strong document match" now needs Gemini to call the answer complete |
+| No stricter score cutoff helps: at 0.99, 15 of 203 unanswerable questions still get an answer and 140 of 300 right answers are lost | The cutoff stays at 0.7 |
+| When two documents disagreed, sometimes only one was shown | Gemini reports a conflict, and the page shows both with a warning |
+| The right passage was often just outside the first 10. Search finds 87.6% in 10 and 93.2% in 25 | Gemini reads 25. The reranker still scores only 10, to save time |
+| "linkerd" was "corrected" to "linkers", so the product check missed it | Known products are never treated as typing slips |
+| Questions about the project could not be refused | They go through Gemini too |
+
+- **In plain words:** the shop assistant now says "I am sure", "maybe" or "I do not know", and "I am sure" is no longer a guess.
+- **Result on 130 seen questions:** right text on the first screen 92 of 96 (was 86), unanswerable ones refused 34 of 34 (was 33). All 86 "strong" answers were right. No question that worked before was lost.
+- **Backup model:** gemini-3.1-flash-lite got 80 of 85 right and refused 28 of 30, on the 115 questions it answered before the run was stopped. 13 calls failed on the way, so it is only the backup.
+- **Still wrong:** without Gemini, "the private IP of the production cluster" still gets a page about something else, now marked "Not checked". The missing Istio proxy question is still not answered well, but is no longer marked as certain.
+- **Trade-off:** Gemini reads about 5,000 tokens a question instead of 2,300. It is inside the free quota.
+- **Not known yet:** the score on new questions. 72 sealed questions are waiting for one single run.
+- **Cost:** $0.00.

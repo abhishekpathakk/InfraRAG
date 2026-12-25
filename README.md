@@ -38,26 +38,30 @@ unseen:** they helped choose the current settings, so real use can be weaker.
 The first run on the newest blind set, before the latest changes, was weaker: 57 of 96 answers showed the evidence, 13 cited only the wrong passages, and 25 of 34 unanswerable
 questions were refused. That set has been seen since then too.
 
-**Known weaknesses:** it misses its targets for the first screen, precision, refusals and truthfulness. With "high"
-confidence, the first screen held the evidence in 65 of 86 answers above, so read the passage before acting. It often answers a
+**Known weaknesses:** it misses its targets for the first screen, precision, refusals and truthfulness. Without Gemini, answers are
+marked "Not checked", so read the passage before acting. It often answers a
 question about a missing detail, such as a default value, from a page on the same topic. The questions were
 written by an AI model that saw only the corpus. Method, targets and limits:
 [docs/RAG_BENCHMARK.md](docs/RAG_BENCHMARK.md).
 
 ### With Gemini choosing the passages
 
-On the live site, `gemini-3.5-flash-lite` gets the question and the 10 passages found, and returns the numbers of up to
-3 that answer it, or none. It writes no text. The results on the 130 questions of the newest set, which had been seen before:
+On the live site, `gemini-3.5-flash-lite` gets the question and the first 25 passages of the search. It returns the
+numbers of up to 3 that answer it, or none, and says if they are complete and if they disagree. It writes no text. The
+results on the 130 questions of the newest set, which had been seen before:
 
 | Metric | Built-in choice | Gemini chooses |
 |---|---|---|
-| Evidence visible on the first screen | 70/96 | 86/96 |
-| Refused a question it could have answered | 18/96 | 5/96 |
-| Correctly refused unanswerable questions | 24/34 | 33/34 |
-| Added time, median and 95th percentile | none | 3.9 s and 8.8 s |
+| Evidence visible on the first screen | 70/96 | 92/96 |
+| Refused a question it could have answered | 18/96 | 1/96 |
+| Correctly refused unanswerable questions | 24/34 | 34/34 |
+| "Strong document match" was right | not given | 86/86 |
 
-The search had found the evidence for only 86 of the 96, so the rest are search misses. If Gemini takes over 10 seconds,
-fails or reaches its free limit, the built-in choice answers. The question is sent to Google, whose
+Every row is in [evaluation/gemini_report.json](evaluation/gemini_report.json). **New questions score lower:** with an
+earlier version that read 10 passages, two independent reviews found 20 of 28 and 20 of 30 answers fully right.
+
+If Gemini takes over 10 seconds, fails or reaches its free limit, a second Gemini model is asked. If that
+fails too, the built-in choice answers and the page says "Not checked". The question is sent to Google, whose
 [free-tier terms](https://ai.google.dev/gemini-api/terms) let it use the text to improve its products. To use it
 yourself, put `PASSAGE_CHOOSER=gemini` and `GEMINI_API_KEY=...` in `.env`, which git ignores.
 
@@ -109,8 +113,12 @@ flowchart LR
         E --> S
         S --> F[Reciprocal Rank Fusion<br/>top 10]
         F --> R[Cross-encoder reranker]
-        R -->|best score below 0.7| N[I don't know]
-        R -->|top 5| G[Quote passages<br/>or call Bedrock]
+        F -->|top 25| L[Gemini picks up to 3 or none<br/>optional, on in the live site]
+        L -->|none| N[I don't know]
+        L -->|up to 3| G[Quote passages<br/>or call Bedrock]
+        L -.->|off or failing| R
+        R -->|best score below 0.7| N
+        R -->|top 5, marked Not checked| G
         G --> V[Answer with citations]
     end
 ```
@@ -126,7 +134,8 @@ different model fails.
 | Decision | Why |
 |---|---|
 | Exact in-memory search, no vector database | Searching about 12,500 vectors takes milliseconds. A managed vector store has a monthly cost even when idle. |
-| Cross-encoder decides when to refuse | Cosine scores do not separate the cases: nonsense text scored 0.64 and real questions started at 0.70. |
+| Without Gemini, the cross-encoder decides when to refuse | Cosine scores do not separate the cases: nonsense text scored 0.64 and real questions started at 0.70. |
+| Only Gemini can mark an answer as a strong match | A topic score is not a chance of being right. On 645 seen questions about a quarter of the answers missed the point at every cutoff we tried. |
 | Chunks capped at 400 tokens | BGE-small ignores text after 512 tokens. |
 | The first page is chosen by all its passages and its place in the first search | A reranker gives many passages on one topic nearly the same score. This put the right text on the first screen for 300 of 442 benchmark questions, up from 276. |
 | Quoting instead of generating by default | It is free, and commands reach the reader exactly as written. The cost is longer, less direct answers. |
@@ -136,8 +145,8 @@ different model fails.
 
 Read these first:
 
-- On the live Lambda (1024 MB), a question takes about 1.3 to 5 seconds, and 11 to 21 seconds after a quiet
-  period. These are a few manual tests from 25 December 2026, not a benchmark.
+- On the live Lambda (1024 MB), a question takes about 2 to 10 seconds with Gemini on (median 3 to 4), and 11 to 21 seconds after a quiet
+  period. These are 84 test questions and a few manual tests from 25 December 2026.
 - Each visitor's IP address can ask 5 questions. A sixth blocks it for 24 hours. Addresses in
   `unlimited_ips` have no limit.
 - Terraform also requires an API key by default. The web page does not send one, so set

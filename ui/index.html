@@ -162,9 +162,10 @@
   <script>
     const API = "https://37laxodpza.execute-api.ap-south-1.amazonaws.com";
     const MATCHES = {
-      high: ["Related passages found", "They match the topic, but may not answer your exact question. Read them before acting."],
-      medium: ["Possible match", "It may be about a different problem. Read the passage first."],
-      low: ["No answer found", "Nothing in the runbooks matches this question well enough."],
+      high: ["Strong document match", "Gemini found that these passages answer the question. Check that they fit your system before acting."],
+      medium: ["Possible document match", "They may not answer everything you asked. Read them before acting."],
+      low: ["Not enough evidence", "Nothing in the runbooks answers this question well enough."],
+      unchecked: ["Not checked", "Found by search only. These passages match the topic, but may not answer your question."],
     };
     // Pixel art, one character per pixel: # main colour, g green, w dark wing, b beak
     const SPRITES = {
@@ -331,11 +332,12 @@
       const level = MATCHES[data.confidence] ? data.confidence : "low";
       const citations = level === "low" ? [] : data.citations || [];
       const passages = level === "low" ? data.related || [] : citations;
-      show(level, ...MATCHES[level]);
+      show(level, ...MATCHES[level === "medium" && data.chosen_by !== "gemini" ? "unchecked" : level]);
       if (level !== "low") {
         const answer = readable(data.answer || "", citations);
         const commands = (answer.match(/```[\s\S]*?```|`[^`\n]+`/g) || []).join("\n");
-        byId("answer").innerHTML = (RISKY.test(commands) ? `<p class="notice medium">${RISKY_NOTE}</p>` : "") + answerHtml(answer);
+        const conflict = data.conflict ? `<p class="notice low"><strong>These documents disagree.</strong> Find out which one is current before you act.</p>` : "";
+        byId("answer").innerHTML = conflict + (RISKY.test(commands) ? `<p class="notice medium">${RISKY_NOTE}</p>` : "") + answerHtml(answer);
       }
       if (passages.length) {
         byId("passages-title").innerText = level === "low" ? "Closest runbooks (may not answer your question)" : "Sources";

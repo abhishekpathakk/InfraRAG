@@ -1,6 +1,7 @@
 """Unit tests for RAG Chain orchestrator, citations, and groundedness."""
 
 from src.chain import RAGChain
+from src.chooser import Choice
 from src.embeddings import MockEmbeddingProvider
 from src.generator import MockLLMProvider
 from src.models import DocumentChunk
@@ -65,10 +66,14 @@ def test_one_word_topic_is_never_high_confidence():
         def score(self, query, passages):
             return [1.0] * len(passages)
 
+    class AlwaysComplete:
+        def choose(self, question, passages):
+            return Choice([0], complete=True)
+
     provider, store = MockEmbeddingProvider(), InMemoryVectorStore()
     chunk = DocumentChunk(chunk_id="a-c0", source_file="a.md", content="Drain the k8s node before an upgrade.")
     store.add_documents([chunk], provider.embed_batch([chunk.content]))
-    chain = RAGChain(provider, store, MockLLMProvider(), reranker=Certain())
+    chain = RAGChain(provider, store, MockLLMProvider(), reranker=Certain(), chooser=AlwaysComplete())
 
     assert chain.answer_question("k8s").confidence == "medium"
     assert chain.answer_question("what is k8s?").confidence == "medium"

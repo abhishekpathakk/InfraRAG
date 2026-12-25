@@ -60,18 +60,22 @@ class Retriever:
         return matches, latency_ms
 
     def candidates(
-        self, query: str, k: int, type_filter: str | None = None, hybrid: bool = True
+        self, query: str, k: int, type_filter: str | None = None, hybrid: bool = True, further: int = 0
     ) -> list[tuple[DocumentChunk, float]]:
-        """Returns at least the top k candidates in the order of the first search, scored by the reranker if there is one."""
+        """Returns at least the top k candidates in the order of the first search, scored by the reranker if there is one.
+
+        With a reranker, up to `further` more follow. They are not scored, to save time, and carry 0.0.
+        """
 
         # 1. Embed query
         query_vector = self.embedding_provider.embed_text(query)
 
         # 2. Fused dense + keyword candidates. The reranker, when present, owns the relevance
         # decision, so candidates are only gated on cosine when there is no reranker.
+        scored = max(k, self.rerank_candidates) if self.reranker else k
         matches = self.vector_store.similarity_search(
             query_embedding=query_vector,
-            top_k=max(k, self.rerank_candidates) if self.reranker else k,
+            top_k=scored + further if self.reranker else k,
             type_filter=type_filter,
             query_text=query if hybrid else None,
             dense_threshold=self.min_relevance_threshold if hybrid and not self.reranker else None,
@@ -79,6 +83,7 @@ class Retriever:
 
         # 3. Rescore each candidate together with the query
         if self.reranker and matches:
-            scores = self.reranker.score(query, [chunk.content for chunk, _ in matches])
-            matches = list(zip((chunk for chunk, _ in matches), scores, strict=True))
+            chunks = [chunk for chunk, _ in matches]
+            scores = self.reranker.score(query, [chunk.content for chunk in chunks[:scored]])
+            matches = list(zip(chunks, scores + [0.0] * (len(chunks) - len(scores)), strict=True))
         return matches

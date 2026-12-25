@@ -225,6 +225,7 @@ def handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
                 "citations": [c.model_dump() for c in response.citations],
                 # Closest runbooks on a refusal. They may not answer the question.
                 "related": [c.model_dump() for c in getattr(response, "related", None) or []],
+                "conflict": getattr(response, "conflict", False),
                 "chosen_by": getattr(response, "chosen_by", "search"),
                 "metrics": {
                     "latency_ms": response.latency_ms,
