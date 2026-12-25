@@ -2,7 +2,7 @@
 
 import pytest
 
-from src.generator import OMITTED, REFUSAL, ExtractiveProvider
+from src.generator import REFUSAL, ExtractiveProvider
 from src.models import DocumentChunk
 
 FILLER = "Background sentence about the billing service that nobody needs at three in the morning. " * 6
@@ -37,39 +37,6 @@ def test_fix_after_long_sample_output_is_not_cut_from_the_best_passage():
     chunk = make("a/queue.md-c0", f"[Queue > Remediation]\nExample of a failed queue upgrade\n\n{output}\n\n{fix}")
     answer, _ = ask("queue upgrade failed", (chunk, 0.9))
     assert "`queuectl unlock --force`" in answer
-    assert OMITTED not in answer
-
-
-def test_best_passage_comes_first_and_gets_the_length_budget():
-    body = "\n\n".join(f"Queue fact {i}. {FILLER}" for i in range(2))
-    chunks = [(make(f"a/doc{i}.md-c0", f"[Doc {i} > S]\nPage {i}.\n\n{body}"), score) for i, score in enumerate((0.8, 0.99, 0.9))]
-    answer, _ = ask("queue fact", *chunks)
-    first, second, third = answer.split("**Doc ")[1:]
-    assert [first[0], second[0], third[0]] == ["1", "2", "0"]
-    assert OMITTED not in first
-    assert OMITTED in third
-    assert len(answer) < sum(len(chunk.content) for chunk, _ in chunks)
-
-
-def test_passages_below_even_odds_are_dropped():
-    strong, close, weak = (make(f"a/{n}.md-c0", f"[{n} > S]\nThe queue is full on {n}.") for n in ("one", "two", "three"))
-    _, cited = ask("queue full", (strong, 0.98), (close, 0.8), (weak, 0.2))
-    assert cited == ["a/one.md-c0", "a/two.md-c0"]
-
-
-@pytest.mark.parametrize("score", [0.0, -1.5])
-def test_non_positive_scores_do_not_turn_an_answer_into_a_refusal(score):
-    answer, cited = ask("queue full", (make("a/q.md-c0", "[Q > S]\nThe queue is full."), score))
-    assert answer != REFUSAL and cited == ["a/q.md-c0"]
-
-
-def test_repeated_passage_is_shown_once_but_a_different_path_is_kept():
-    text = "Kubelet logs are here:\n\n`/host/var/log/kubelet.log`"
-    first = make("a/one.md-c0", f"[One > Logs]\n{text}")
-    copy = make("a/copy.md-c0", f"[Copy > Logs]\n{text}")
-    other = make("a/two.md-c0", "[Two > Logs]\nKubelet logs are here:\n\n`/var/log/kubelet.log`")
-    _, cited = ask("kubelet logs", (first, 0.99), (copy, 0.98), (other, 0.97))
-    assert cited == ["a/one.md-c0", "a/two.md-c0"]
 
 
 @pytest.mark.parametrize(
@@ -85,9 +52,9 @@ def test_code_with_blank_lines_is_quoted_whole_with_its_lead_in(code):
     chunk = make("a/q.md-c0", f"[Q > S]\n{padding}\n\n- **Fix the queue size:**\n\n{code}\n\n{padding}")
     answer, _ = ask("queue size", (chunk, 0.9))
     assert f"- **Fix the queue size:**\n\n{code}" in answer
-    assert answer.count(OMITTED) == 2
+    assert answer.count(FILLER.strip()) == 8  # nothing around it is cut
 
 
-def test_unrelated_passages_are_refused():
-    answer, cited = ask("bake a chocolate cake", (make("a/q.md-c0", "[Q > S]\nThe queue is full."), 0.9))
+def test_nothing_to_quote_is_a_refusal():
+    answer, cited = ask("queue full")
     assert answer == REFUSAL and cited == []

@@ -216,6 +216,10 @@ class BaseVectorStore(ABC):
         """Repairs typing slips against the indexed vocabulary, when the store keeps one."""
         return text
 
+    def following(self, chunk: DocumentChunk, count: int) -> list[DocumentChunk]:
+        """The next sections of the same page. Empty when the store does not keep the page order."""
+        return []
+
     @abstractmethod
     def save_local(self, directory: str | Path, embedding_model_id: str = "mock") -> None:
         """Persist index and metadata to local disk."""
@@ -303,6 +307,11 @@ class InMemoryVectorStore(BaseVectorStore):
 
     def fix_spelling(self, text: str) -> str:
         return self.bm25.fix_spelling(text)
+
+    def following(self, chunk: DocumentChunk, count: int) -> list[DocumentChunk]:
+        page = [c for c in self.chunks if c.path == chunk.path]  # pages are indexed in reading order
+        place = next(i for i, c in enumerate(page) if c.chunk_id == chunk.chunk_id)
+        return page[place + 1 : place + 1 + count]
 
     def _dense_scores(self, query_embedding: list[float]) -> Any:
         """Cosine similarity of the query to every chunk (vectors are unit length).

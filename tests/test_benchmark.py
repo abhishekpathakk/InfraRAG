@@ -13,8 +13,8 @@ from scripts import sync_readme_metrics as sync
 
 EVIDENCE = "restart the widget"
 CHUNKS = {
-    "right": SimpleNamespace(path="data/a.md", chunk_id="right", content="To fix it,\n restart the  widget."),
-    "wrong": SimpleNamespace(path="data/b.md", chunk_id="wrong", content="Something else."),
+    "right": SimpleNamespace(source_file="a.md", path="data/a.md", chunk_id="right", content="To fix it,\n restart the  widget."),
+    "wrong": SimpleNamespace(source_file="b.md", path="data/b.md", chunk_id="wrong", content="Something else."),
 }
 
 
@@ -70,7 +70,17 @@ def test_scores_what_the_user_sees_apart_from_what_is_cited():
     assert result["truthfulness"] == round((1 + 1 - 1 + 0 + 1 - 1) / 6, 3)
     assert report["retrieval"]["recall@1"]["n"] == "0/4"
     assert report["retrieval"]["recall@3"]["n"] == "4/4"
-    assert list(result)[0] == "evidence_in_answer"
+    assert list(result)[0] == "evidence_on_first_page"
+
+
+def test_folded_passages_do_not_count_as_visible():
+    answer = {
+        "first": "restart the widget [a.md#right] Something else. [b.md#wrong]",
+        "folded": "Something else. [b.md#wrong] restart the widget [a.md#right]",
+    }
+    report = score({q: response(text, ["right", "wrong"], ["right", "wrong"]) for q, text in answer.items()}, {})
+    assert [row["on_first_page"] for row in report["rows"]] == [True, False]
+    assert report["end_to_end"]["evidence_in_answer"]["n"] == "2/2"
 
 
 def test_evidence_that_spans_lines_can_be_scored_correct():
@@ -137,6 +147,7 @@ def headline_report(**changes: Any) -> dict[str, Any]:
         "dataset_sha256": "first",
         "retrieval": {"recall@5": benchmark.rate(flags), "ndcg@10": 0.8},
         "end_to_end": {
+            "evidence_on_first_page": benchmark.rate([True] * 6 + [False] * 4),
             "evidence_in_answer": benchmark.rate([True] * 7 + [False] * 3),
             "correct": benchmark.rate([True] * 8 + [False] * 2),
             "false_refusal": benchmark.rate([True] + [False] * 9),
@@ -154,7 +165,8 @@ def test_target_table_marks_each_target_met_or_missed():
     verdicts = {line.split(" | ")[1].strip("*"): line.rsplit(" | ", 1)[1] for line in table.splitlines()[2:]}
     missed = {name for name, verdict in verdicts.items() if "missed" in verdict}
     assert missed == {
-        "Answer text shows the evidence",
+        "Evidence visible on the first screen",
+        "Evidence anywhere in the answer, folded passages included",
         "Precision when answering",
         "Truthfulness",
         "p95 latency on a laptop",
@@ -172,7 +184,7 @@ def test_target_table_judges_the_unrounded_rate():
 def test_readme_leads_with_what_the_user_sees():
     table = sync.generate_current_results(headline_report(), headline_report())
     assert table.splitlines()[0] == "| Metric | Earlier pipeline | Current pipeline |"
-    assert "Answer text shows the evidence" in table.splitlines()[2]
+    assert "Evidence visible on the first screen" in table.splitlines()[2]
     assert "| Answered, but cited only other passages | 1/10 | 1/10 |" in table
 
 

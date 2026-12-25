@@ -45,6 +45,11 @@ Both are firewalls in a VPC. Use security groups as the main control, and networ
 
 Source: https://docs.aws.amazon.com/vpc/latest/userguide/infrastructure-security.html
 
+## What Is IAM in AWS?
+AWS Identity and Access Management (IAM) controls who can sign in to AWS and what they are allowed to do. Permissions are written in policies, which you attach to users, groups or roles.
+
+Source: https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html
+
 ## IAM User vs IAM Role
 IAM controls who can do what in an AWS account.
 
@@ -81,10 +86,10 @@ Why the number of AZs matters: if everything runs in one AZ and it fails, the ap
 
 Source: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-regions-availability-zones.html
 
-## What Is Serverless, and What Is AWS Lambda?
+## What Is a Lambda Function? What Is Serverless?
 Serverless means that you run code without managing servers. The servers still exist, but the cloud provider looks after them.
 
-AWS Lambda is a serverless service. It runs your code when something happens, such as a web request or a new file in S3, and you pay for the requests and the time the code runs.
+AWS Lambda is a serverless service. A Lambda function is your code, and Lambda runs it when something happens, such as a web request or a new file in S3, and you pay for the requests and the time the code runs.
 
 Source: https://docs.aws.amazon.com/lambda/latest/dg/welcome.html
 
@@ -163,6 +168,21 @@ Two targets describe disaster recovery:
 - **RPO (Recovery Point Objective):** the most data you can accept losing, measured in time. An RPO of one hour needs a backup at least every hour.
 
 Source: https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/disaster-recovery-dr-objectives.html
+
+## What Is an ETL Pipeline?
+ETL means extract, transform, load. It is how data teams bring data together:
+1. **Extract:** read data from sources such as databases, files or APIs.
+2. **Transform:** clean it and put it into one format.
+3. **Load:** write it to a data warehouse.
+
+In ELT the last two steps swap: the raw data is loaded first and transformed there.
+
+Source: https://aws.amazon.com/what-is/etl/
+
+## What Is Apache Airflow?
+Apache Airflow is an open-source tool to build, schedule and monitor workflows, such as data pipelines. You describe a workflow in Python as a DAG, a set of tasks with an order. A web page shows which runs worked or failed.
+
+Source: https://airflow.apache.org/docs/apache-airflow/stable/index.html
 
 ## Data Lake vs Data Warehouse
 | | Data lake | Data warehouse |

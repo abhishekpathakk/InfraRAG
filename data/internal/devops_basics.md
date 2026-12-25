@@ -19,6 +19,11 @@ Infrastructure as code means that servers, networks and databases are described 
 
 Source: https://docs.aws.amazon.com/whitepapers/latest/introduction-devops-aws/infrastructure-as-code.html
 
+## What Is Terraform?
+Terraform is an infrastructure as code tool from HashiCorp. You describe cloud resources in text files, `terraform plan` shows what would change, and `terraform apply` makes the change.
+
+Source: https://developer.hashicorp.com/terraform/intro
+
 ## What Is Terraform State?
 Terraform state is the record that links your Terraform code to the real resources it created. By default it is a local file named `terraform.tfstate`.
 
@@ -36,14 +41,38 @@ Source: https://developer.hashicorp.com/terraform/language/state
 | Start time | About a second | Longer, because it boots an operating system |
 | Isolation | Lighter | Stronger |
 
-Source: https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/
+Source: https://docs.docker.com/learn/content/what-is-a-container/
+
+## What Is Docker?
+Docker packages an app with everything it needs into a container, so it runs the same way on every machine that has Docker. A container is an isolated process with its own files. It shares the kernel of the machine, so it starts faster than a virtual machine.
+
+Source: https://docs.docker.com/learn/content/what-is-a-container/
+
+## Docker vs Kubernetes: What Is the Difference?
+They do different jobs and are often used together.
+- **Docker** builds container images and runs containers, usually on one machine.
+- **Kubernetes** runs and manages containers across many machines. It restarts containers that fail, scales them and spreads traffic between them.
+
+Images built with Docker also run on Kubernetes.
+
+Source: https://docs.docker.com/learn/content/what-is-a-container/ and https://kubernetes.io/docs/concepts/overview/
+
+## What Is a Container Registry?
+A container registry is a central place to store and share container images. You push an image after the build, and servers pull it from there. Examples are Docker Hub, Amazon ECR and GitHub Container Registry.
+
+Source: https://docs.docker.com/learn/content/what-is-a-container/
+
+## What Is Git?
+Git is a version control system. It records changes to files over time, so you can see who changed what and go back to an earlier version. Each commit saves a snapshot of the project, and everyone has the full history on their own computer. GitHub and GitLab are services that host Git repositories.
+
+Source: https://git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F
 
 ## What Is a Docker Image?
 A Docker image is a read-only package with everything an app needs: code, libraries and settings. A container is a running copy of an image. In simple words, the image is the recipe and the container is the dish.
 
 Images are made of layers, usually built from a `Dockerfile`, and stored in a registry such as Docker Hub or Amazon ECR.
 
-Source: https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-an-image/
+Source: https://docs.docker.com/learn/content/what-is-a-container/
 
 ## What Is Helm?
 Helm is a package manager for Kubernetes. A chart is a package of the files that describe an app. Installing a chart creates a release, which you can later upgrade or roll back:

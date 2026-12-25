@@ -102,8 +102,8 @@
 <body>
   <aside>
     <h2>About</h2>
-    <p>InfraRAG answers from <strong>1,137 runbooks and docs</strong>: 14 of our own, and 1,123 public pages from Kubernetes, Istio and GitLab. It quotes them word for word.</p>
-    <p class="muted">Built by Abhishek Pathak</p>
+    <p>InfraRAG answers from <strong>1,138 runbooks and docs</strong>: 15 of our own, and 1,123 public pages from Kubernetes, Istio and GitLab. It quotes them word for word.</p>
+    <p class="muted">Built by Abhishek Pathak. <a href="https://github.com/abhishekpathakk/InfraRAG" target="_blank" rel="noopener">Code on GitHub</a></p>
   </aside>
 
   <main>
@@ -133,6 +133,9 @@
           <button type="button" data-example>How do I increase storage in RDS?</button>
           <button type="button" data-example>Docker host has no space left on device</button>
           <button type="button" data-example>What does the UF flag mean in an Istio 503?</button>
+          <button type="button" data-example>What is a GitLab pipeline?</button>
+          <button type="button" data-example>How does this project work?</button>
+          <button type="button" data-example>How does this project avoid hallucination?</button>
         </div>
       </div>
 
@@ -305,7 +308,7 @@
         files.set(path, sections);
       }
       return [...files].map(([path, sections]) => `<div class="card"><strong>${escapeHtml(path)}</strong><ul>${
-        [...sections].map(([title, score]) => `<li>${escapeHtml(title)} <span class="muted">(match ${score.toFixed(2)})</span></li>`).join("")
+        [...sections].map(([title, score]) => `<li>${escapeHtml(title)} <span class="muted">(${score < 0.5 ? "next section" : `match ${score.toFixed(2)}`})</span></li>`).join("")
       }</ul></div>`).join("");
     }
 
@@ -336,7 +339,7 @@
         byId("passages-title").style.display = "";
         byId("passages").innerHTML = passageCards(passages);
       } else if (level === "low") {
-        byId("answer").innerHTML = "<p>Try the exact error text or the name of the tool.</p>";
+        byId("answer").innerHTML = "<p>Try the exact error text or the name of the tool. You can also ask <em>how does this project work?</em></p>";
       }
       const m = data.metrics || {};
       byId("timing").innerText = `Took ${Math.round(m.latency_ms || 0)} ms, of which search took ${Math.round(m.retrieval_latency_ms || 0)} ms. `

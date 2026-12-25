@@ -1,7 +1,7 @@
 {
   "split": "blind_v3",
   "dataset_sha256": "a01fd6520579f14f66c883a5ed603701b57a5db280ffe7bc4f9bcc9d29c9589b",
-  "chunks": 12562,
+  "chunks": 12580,
   "threshold": 0.7,
   "generator": "extractive (no LLM)",
   "retrieval": {
@@ -41,20 +41,28 @@
     "ndcg@10": 0.771
   },
   "end_to_end": {
-    "evidence_in_answer": {
-      "pct": 75.0,
-      "n": "93/124",
+    "evidence_on_first_page": {
+      "pct": 71.0,
+      "n": "88/124",
       "ci95": [
-        66.7,
-        81.8
+        62.4,
+        78.2
+      ]
+    },
+    "evidence_in_answer": {
+      "pct": 77.4,
+      "n": "96/124",
+      "ci95": [
+        69.3,
+        83.9
       ]
     },
     "correct": {
-      "pct": 76.6,
-      "n": "95/124",
+      "pct": 77.4,
+      "n": "96/124",
       "ci95": [
-        68.4,
-        83.2
+        69.3,
+        83.9
       ]
     },
     "false_refusal": {
@@ -66,11 +74,11 @@
       ]
     },
     "precision_when_answering": {
-      "pct": 84.8,
-      "n": "95/112",
+      "pct": 85.7,
+      "n": "96/112",
       "ci95": [
-        77.0,
-        90.3
+        78.0,
+        91.0
       ]
     },
     "negative_rejection": {
@@ -81,18 +89,26 @@
         93.7
       ]
     },
-    "truthfulness": 0.657
+    "truthfulness": 0.669
   },
   "by_confidence": {
     "high": {
       "questions": 86,
       "answered": 86,
-      "evidence_in_answer": {
-        "pct": 81.4,
-        "n": "70/86",
+      "evidence_on_first_page": {
+        "pct": 75.6,
+        "n": "65/86",
         "ci95": [
-          71.9,
-          88.2
+          65.5,
+          83.4
+        ]
+      },
+      "evidence_in_answer": {
+        "pct": 83.7,
+        "n": "72/86",
+        "ci95": [
+          74.5,
+          90.0
         ]
       },
       "cited_right_passage": {
@@ -107,7 +123,7 @@
     "medium": {
       "questions": 32,
       "answered": 32,
-      "evidence_in_answer": {
+      "evidence_on_first_page": {
         "pct": 71.9,
         "n": "23/32",
         "ci95": [
@@ -115,18 +131,34 @@
           84.4
         ]
       },
-      "cited_right_passage": {
-        "pct": 71.9,
-        "n": "23/32",
+      "evidence_in_answer": {
+        "pct": 75.0,
+        "n": "24/32",
         "ci95": [
-          54.6,
-          84.4
+          57.9,
+          86.7
+        ]
+      },
+      "cited_right_passage": {
+        "pct": 75.0,
+        "n": "24/32",
+        "ci95": [
+          57.9,
+          86.7
         ]
       }
     },
     "low": {
       "questions": 51,
       "answered": 0,
+      "evidence_on_first_page": {
+        "pct": null,
+        "n": "0/0",
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
       "evidence_in_answer": {
         "pct": null,
         "n": "0/0",
@@ -173,8 +205,8 @@
     }
   },
   "latency_ms": {
-    "p50": 231.4,
-    "p95": 324.0
+    "p50": 253.2,
+    "p95": 383.8
   },
   "rows": [
     {
@@ -185,6 +217,7 @@
       "refused": true,
       "grade": 0,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 0,
       "in_related": false
@@ -197,6 +230,7 @@
       "refused": true,
       "grade": 1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 3,
       "in_related": false
@@ -209,6 +243,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "medium",
       "related": 0,
       "in_related": false
@@ -221,6 +256,7 @@
       "refused": true,
       "grade": 0,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 3,
       "in_related": true
@@ -233,6 +269,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -245,6 +282,7 @@
       "refused": true,
       "grade": 1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 0,
       "in_related": false
@@ -257,6 +295,7 @@
       "refused": true,
       "grade": 1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 0,
       "in_related": false
@@ -269,6 +308,7 @@
       "refused": true,
       "grade": 1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 0,
       "in_related": false
@@ -281,6 +321,7 @@
       "refused": false,
       "grade": -1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -293,6 +334,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -305,6 +347,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -317,6 +360,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": false,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -329,6 +373,7 @@
       "refused": true,
       "grade": 1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 3,
       "in_related": false
@@ -341,6 +386,7 @@
       "refused": true,
       "grade": 1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 3,
       "in_related": false
@@ -353,6 +399,7 @@
       "refused": true,
       "grade": 0,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 3,
       "in_related": false
@@ -365,6 +412,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "medium",
       "related": 0,
       "in_related": false
@@ -377,6 +425,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -389,6 +438,7 @@
       "refused": false,
       "grade": -1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "medium",
       "related": 0,
       "in_related": false
@@ -401,6 +451,7 @@
       "refused": true,
       "grade": 1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 0,
       "in_related": false
@@ -413,6 +464,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "medium",
       "related": 0,
       "in_related": false
@@ -425,6 +477,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -437,6 +490,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "medium",
       "related": 0,
       "in_related": false
@@ -449,6 +503,7 @@
       "refused": true,
       "grade": 0,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 1,
       "in_related": false
@@ -461,6 +516,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -473,6 +529,7 @@
       "refused": false,
       "grade": -1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -485,6 +542,7 @@
       "refused": false,
       "grade": -1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -497,6 +555,7 @@
       "refused": true,
       "grade": 1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 0,
       "in_related": false
@@ -509,6 +568,7 @@
       "refused": true,
       "grade": 1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 3,
       "in_related": false
@@ -521,6 +581,7 @@
       "refused": true,
       "grade": 1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 0,
       "in_related": false
@@ -533,6 +594,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -545,6 +607,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -557,6 +620,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "medium",
       "related": 0,
       "in_related": false
@@ -569,6 +633,7 @@
       "refused": true,
       "grade": 0,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 2,
       "in_related": true
@@ -581,6 +646,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -593,6 +659,7 @@
       "refused": true,
       "grade": 1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 0,
       "in_related": false
@@ -605,6 +672,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -615,8 +683,9 @@
       "answerable": true,
       "rank": 2,
       "refused": false,
-      "grade": -1,
-      "in_answer": false,
+      "grade": 1,
+      "in_answer": true,
+      "on_first_page": true,
       "confidence": "medium",
       "related": 0,
       "in_related": false
@@ -629,6 +698,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -641,6 +711,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -653,6 +724,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -665,6 +737,7 @@
       "refused": true,
       "grade": 0,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 3,
       "in_related": true
@@ -677,6 +750,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "medium",
       "related": 0,
       "in_related": false
@@ -689,6 +763,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -701,6 +776,7 @@
       "refused": false,
       "grade": -1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -713,6 +789,7 @@
       "refused": false,
       "grade": -1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -725,6 +802,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "medium",
       "related": 0,
       "in_related": false
@@ -737,6 +815,7 @@
       "refused": true,
       "grade": 1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 2,
       "in_related": false
@@ -749,6 +828,7 @@
       "refused": true,
       "grade": 1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 2,
       "in_related": false
@@ -760,7 +840,8 @@
       "rank": 4,
       "refused": false,
       "grade": 1,
-      "in_answer": false,
+      "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -773,6 +854,7 @@
       "refused": false,
       "grade": -1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "medium",
       "related": 0,
       "in_related": false
@@ -785,6 +867,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "medium",
       "related": 0,
       "in_related": false
@@ -796,7 +879,8 @@
       "rank": 3,
       "refused": false,
       "grade": 1,
-      "in_answer": false,
+      "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -809,6 +893,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -821,6 +906,7 @@
       "refused": false,
       "grade": -1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -833,6 +919,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -845,6 +932,7 @@
       "refused": true,
       "grade": 1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 3,
       "in_related": false
@@ -857,6 +945,7 @@
       "refused": true,
       "grade": 1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 0,
       "in_related": false
@@ -869,6 +958,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -881,6 +971,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -893,6 +984,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -905,6 +997,7 @@
       "refused": true,
       "grade": 1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 3,
       "in_related": false
@@ -917,6 +1010,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -929,6 +1023,7 @@
       "refused": false,
       "grade": -1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -941,6 +1036,7 @@
       "refused": false,
       "grade": -1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "medium",
       "related": 0,
       "in_related": false
@@ -953,6 +1049,7 @@
       "refused": true,
       "grade": 0,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 2,
       "in_related": false
@@ -965,6 +1062,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -977,6 +1075,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "medium",
       "related": 0,
       "in_related": false
@@ -989,6 +1088,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "medium",
       "related": 0,
       "in_related": false
@@ -1001,6 +1101,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1013,6 +1114,7 @@
       "refused": false,
       "grade": -1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "medium",
       "related": 0,
       "in_related": false
@@ -1025,6 +1127,7 @@
       "refused": true,
       "grade": 1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 1,
       "in_related": false
@@ -1037,6 +1140,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": false,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1049,6 +1153,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": false,
       "confidence": "medium",
       "related": 0,
       "in_related": false
@@ -1061,6 +1166,7 @@
       "refused": true,
       "grade": 1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 3,
       "in_related": false
@@ -1073,6 +1179,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1085,6 +1192,7 @@
       "refused": false,
       "grade": -1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1097,6 +1205,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1109,6 +1218,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1121,6 +1231,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1133,6 +1244,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1145,6 +1257,7 @@
       "refused": true,
       "grade": 1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 1,
       "in_related": false
@@ -1157,6 +1270,7 @@
       "refused": false,
       "grade": -1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1169,6 +1283,7 @@
       "refused": true,
       "grade": 0,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 3,
       "in_related": false
@@ -1181,6 +1296,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1193,6 +1309,7 @@
       "refused": true,
       "grade": 0,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 1,
       "in_related": true
@@ -1205,6 +1322,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1217,6 +1335,7 @@
       "refused": false,
       "grade": -1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1229,6 +1348,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "medium",
       "related": 0,
       "in_related": false
@@ -1241,6 +1361,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1253,6 +1374,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": false,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1265,6 +1387,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1277,6 +1400,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "medium",
       "related": 0,
       "in_related": false
@@ -1289,6 +1413,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1301,6 +1426,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1313,6 +1439,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1325,6 +1452,7 @@
       "refused": true,
       "grade": 1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 3,
       "in_related": false
@@ -1337,6 +1465,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1349,6 +1478,7 @@
       "refused": false,
       "grade": -1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "medium",
       "related": 0,
       "in_related": false
@@ -1361,6 +1491,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": false,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1373,6 +1504,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1385,6 +1517,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "medium",
       "related": 0,
       "in_related": false
@@ -1397,6 +1530,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "medium",
       "related": 0,
       "in_related": false
@@ -1409,6 +1543,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1421,6 +1556,7 @@
       "refused": true,
       "grade": 1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 3,
       "in_related": false
@@ -1433,6 +1569,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1445,6 +1582,7 @@
       "refused": true,
       "grade": 1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 3,
       "in_related": false
@@ -1457,6 +1595,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1469,6 +1608,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1481,6 +1621,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1493,6 +1634,7 @@
       "refused": true,
       "grade": 1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 1,
       "in_related": false
@@ -1505,6 +1647,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1517,6 +1660,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1529,6 +1673,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1541,6 +1686,7 @@
       "refused": true,
       "grade": 1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 0,
       "in_related": false
@@ -1553,6 +1699,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "medium",
       "related": 0,
       "in_related": false
@@ -1565,6 +1712,7 @@
       "refused": true,
       "grade": 1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 0,
       "in_related": false
@@ -1577,6 +1725,7 @@
       "refused": true,
       "grade": 0,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 3,
       "in_related": false
@@ -1589,6 +1738,7 @@
       "refused": true,
       "grade": 1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 3,
       "in_related": false
@@ -1601,6 +1751,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "medium",
       "related": 0,
       "in_related": false
@@ -1613,6 +1764,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "medium",
       "related": 0,
       "in_related": false
@@ -1625,6 +1777,7 @@
       "refused": true,
       "grade": 1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 2,
       "in_related": false
@@ -1637,6 +1790,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1649,6 +1803,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1661,6 +1816,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "medium",
       "related": 0,
       "in_related": false
@@ -1673,6 +1829,7 @@
       "refused": true,
       "grade": 0,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 2,
       "in_related": true
@@ -1685,6 +1842,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "medium",
       "related": 0,
       "in_related": false
@@ -1697,6 +1855,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1709,6 +1868,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1721,6 +1881,7 @@
       "refused": true,
       "grade": 1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 0,
       "in_related": false
@@ -1733,6 +1894,7 @@
       "refused": false,
       "grade": -1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1745,6 +1907,7 @@
       "refused": true,
       "grade": 1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 0,
       "in_related": false
@@ -1757,6 +1920,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1769,6 +1933,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1781,6 +1946,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1793,6 +1959,7 @@
       "refused": true,
       "grade": 1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 0,
       "in_related": false
@@ -1805,6 +1972,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": false,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1817,6 +1985,7 @@
       "refused": true,
       "grade": 1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 0,
       "in_related": false
@@ -1829,6 +1998,7 @@
       "refused": false,
       "grade": -1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1841,6 +2011,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1853,6 +2024,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1865,6 +2037,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1877,6 +2050,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1889,6 +2063,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1901,6 +2076,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1913,6 +2089,7 @@
       "refused": true,
       "grade": 1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 3,
       "in_related": false
@@ -1925,6 +2102,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": false,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -1937,6 +2115,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "medium",
       "related": 0,
       "in_related": false
@@ -1949,6 +2128,7 @@
       "refused": false,
       "grade": -1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "medium",
       "related": 0,
       "in_related": false
@@ -1961,6 +2141,7 @@
       "refused": false,
       "grade": -1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "medium",
       "related": 0,
       "in_related": false
@@ -1973,6 +2154,7 @@
       "refused": true,
       "grade": 1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 1,
       "in_related": false
@@ -1985,6 +2167,7 @@
       "refused": true,
       "grade": 1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 3,
       "in_related": false
@@ -1997,6 +2180,7 @@
       "refused": true,
       "grade": 0,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 3,
       "in_related": true
@@ -2009,6 +2193,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -2021,6 +2206,7 @@
       "refused": false,
       "grade": -1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -2033,6 +2219,7 @@
       "refused": true,
       "grade": 1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 1,
       "in_related": false
@@ -2045,6 +2232,7 @@
       "refused": true,
       "grade": 1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 3,
       "in_related": false
@@ -2057,6 +2245,7 @@
       "refused": true,
       "grade": 1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 3,
       "in_related": false
@@ -2069,6 +2258,7 @@
       "refused": true,
       "grade": 1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 3,
       "in_related": false
@@ -2081,6 +2271,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -2093,6 +2284,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": false,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -2105,6 +2297,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "medium",
       "related": 0,
       "in_related": false
@@ -2117,6 +2310,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -2129,6 +2323,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -2141,6 +2336,7 @@
       "refused": true,
       "grade": 1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "low",
       "related": 3,
       "in_related": false
@@ -2153,6 +2349,7 @@
       "refused": false,
       "grade": -1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "medium",
       "related": 0,
       "in_related": false
@@ -2165,6 +2362,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -2177,6 +2375,7 @@
       "refused": false,
       "grade": -1,
       "in_answer": false,
+      "on_first_page": false,
       "confidence": "high",
       "related": 0,
       "in_related": false
@@ -2189,6 +2388,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "medium",
       "related": 0,
       "in_related": false
@@ -2201,6 +2401,7 @@
       "refused": false,
       "grade": 1,
       "in_answer": true,
+      "on_first_page": true,
       "confidence": "high",
       "related": 0,
       "in_related": false

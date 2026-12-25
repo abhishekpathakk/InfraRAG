@@ -19,7 +19,8 @@ EVALUATION_DIR = ROOT_DIR / "evaluation"
 
 # (area, metric, section, key, target, unit). Latency is an upper limit, the rest are minimums.
 TARGETS: list[tuple[str, str, str, str, float, str]] = [
-    ("Answers", "**Answer text shows the evidence**", "end_to_end", "evidence_in_answer", 75, "%"),
+    ("Answers", "**Evidence visible on the first screen**", "end_to_end", "evidence_on_first_page", 75, "%"),
+    ("Answers", "Evidence anywhere in the answer, folded passages included", "end_to_end", "evidence_in_answer", 75, "%"),
     ("Answers", "Cites a passage holding the evidence (\"correct\")", "end_to_end", "correct", 75, "%"),
     ("Answers", "Precision when answering", "end_to_end", "precision_when_answering", 90, "%"),
     ("Refusal", "Negative rejection", "end_to_end", "negative_rejection", 90, "%"),
@@ -47,14 +48,15 @@ def generate_current_results(current: dict, earlier: dict) -> str:
     """Builds the README table. Reports are compared only when they used the same questions."""
 
     def rate(section: str, key: str) -> Callable[[dict], str]:
-        return lambda r: str(r[section][key]["n"])
+        return lambda r: str(r[section][key]["n"]) if key in r[section] else "not measured"
 
     def wrong(report: dict) -> str:
         right, answered = counts(report["end_to_end"]["precision_when_answering"])
         return f"{answered - right}/{counts(report['end_to_end']['correct'])[1]}"
 
     metrics: list[tuple[str, Callable[[dict], str]]] = [
-        ("**Answer text shows the evidence**", rate("end_to_end", "evidence_in_answer")),
+        ("**Evidence visible on the first screen**", rate("end_to_end", "evidence_on_first_page")),
+        ("Evidence anywhere in the answer, folded passages included", rate("end_to_end", "evidence_in_answer")),
         ("Answer cites a passage holding the evidence", rate("end_to_end", "correct")),
         ("Answered, but cited only other passages", wrong),
         ("Refused a question it could have answered", rate("end_to_end", "false_refusal")),
@@ -75,6 +77,8 @@ def generate_target_results(report: dict) -> str:
     """Builds the target, result and verdict table for one report."""
     lines = [row(["Area", "Metric", "Target", "Result", "95% interval", "Verdict"]), "|" + "---|" * 6]
     for area, metric, section, key, target, unit in TARGETS:
+        if key not in report[section]:
+            continue  # reports from before this metric existed
         value = report[section][key]
         interval = "-"
         if isinstance(value, dict):
@@ -96,7 +100,7 @@ def generate_band_results(report: dict) -> str:
     if "by_confidence" not in report:
         return "This run did not record confidence bands or related passages."
     lines = [
-        row(["Confidence", "Questions", "Answered", "Answer text shows the evidence", "Cites the right passage"]),
+        row(["Confidence", "Questions", "Answered", "First screen shows the evidence", "Cites the right passage"]),
         "|" + "---|" * 5,
     ]
     for band, result in report["by_confidence"].items():
@@ -106,7 +110,7 @@ def generate_band_results(report: dict) -> str:
                     band,
                     str(result["questions"]),
                     str(result["answered"]),
-                    result["evidence_in_answer"]["n"],
+                    result.get("evidence_on_first_page", {"n": "not measured"})["n"],
                     result["cited_right_passage"]["n"],
                 ]
             )
