@@ -87,8 +87,8 @@ console.error = () => {};
 (async () => {
   await new Function("document", "fetch", input.script + `
     document.getElementById("api-key").value = ${JSON.stringify(input.key)};
-    document.getElementById("incident-query").value = "q";
-    return executeTriage();`)(document, fetch);
+    document.getElementById("question").value = "q";
+    return ask();`)(document, fetch);
   console.log(JSON.stringify({ request, elements }));
 })();
 """
@@ -110,37 +110,27 @@ def _api_body(confidence: str) -> dict:
             "related": [c.model_dump() for c in response["related"]]}
 
 
-def test_web_page_shows_related_on_a_refusal_and_escapes_it():
-    page = _run_page(_api_body("low"))["elements"]
-    assert page["related-card"]["style"]["display"] == ""
-    assert "gitaly.md" in page["related-container"]["innerHTML"]
-    assert "<img" not in page["related-container"]["innerHTML"]
-    assert page["triage-confidence-badge"]["innerText"] == "NO ANSWER FOUND"
-    assert LABEL in Path("ui/index.html").read_text(encoding="utf-8")
+@pytest.mark.parametrize("confidence", ["high", "medium", "low"])
+def test_web_page_shows_match_strength_and_escapes_passages(confidence):
+    page = _run_page(_api_body(confidence))["elements"]
+    assert SHOWN[confidence] in page["notice"]["innerHTML"]
+    assert (page["passages-title"]["innerText"] == LABEL) == (confidence == "low")
+    assert "gitaly.md" in page["passages"]["innerHTML"]
+    assert "<img" not in page["passages"]["innerHTML"]
 
 
-def test_web_page_shows_possible_match_without_related():
-    page = _run_page(_api_body("medium"))["elements"]
-    assert page["related-card"]["style"]["display"] == "none"
-    assert page["triage-confidence-badge"]["innerText"].startswith("POSSIBLE MATCH")
-    assert "<img" not in page["evidence-ledger-container"]["innerHTML"]
-    assert page["remediation-cmd-body"]["innerText"] == "kubectl get pods"
-
-
-def test_web_page_never_offers_prose_as_a_command():
-    body = {**_api_body("high"), "answer": "Set `memory` at the top of `limits`."}
-    assert _run_page(body)["elements"]["remediation-cmd-body"]["innerText"].startswith("# No safe command")
-
-
-@pytest.mark.parametrize("snippet", [
-    "kubectl delete pvc data-0",
-    "kubectl delete statefulset db --cascade=orphan",
-    "docker system prune -f --volumes",
-    "failed to register layer: docker write /usr/lib: no space left on device",
-])
-def test_web_page_never_offers_data_loss_or_error_text_as_a_command(snippet):
-    body = {**_api_body("high"), "answer": f"```bash\n{snippet}\n```\nThen run `kubectl get pvc`."}
-    assert _run_page(body)["elements"]["remediation-cmd-body"]["innerText"] == "kubectl get pvc"
+def test_web_page_renders_runbook_markdown_without_its_html():
+    answer = (
+        "**Fix**\n\n1. Check `df -h` <script>alert(1)</script>\n\n   ```bash\n   kubectl get pods <name>\n   ```\n\n"
+        "{{< text bash >}}\n$ istioctl proxy-status\n{{< /text >}}\n\n"
+        "[bad](javascript:alert) [docs](https://example.com/a)\n[gitaly.md#gitaly.md-c0]"
+    )
+    shown = _run_page({**_api_body("high"), "answer": answer})["elements"]["answer"]["innerHTML"]
+    assert '<li value="1">Check <code>df -h</code> &lt;script&gt;' in shown
+    assert "<pre><code>kubectl get pods &lt;name&gt;</code></pre>" in shown
+    assert "<pre><code>$ istioctl proxy-status</code></pre>" in shown
+    assert 'href="https://example.com/a"' in shown and 'href="javascript' not in shown
+    assert "Source: gitaly.md" in shown and "gitaly.md-c0" not in shown
 
 
 def test_web_page_sends_the_typed_key_only_as_a_header():
@@ -151,9 +141,18 @@ def test_web_page_sends_the_typed_key_only_as_a_header():
     assert not re.search(r"localStorage|document\.cookie", Path("ui/index.html").read_text(encoding="utf-8"))
 
 
-def test_web_page_explains_a_rejected_key():
-    page = _run_page({"error": "Unauthorized"}, status=401)["elements"]
-    assert "enter a valid API key" in page["rca-output-text"]["innerHTML"]
+@pytest.mark.parametrize(("status", "text"), [(401, "API key needed"), (429, "Too many requests"), (500, "not working")])
+def test_web_page_explains_a_failed_request(status, text):
+    assert text in _run_page({"message": "x"}, status=status)["elements"]["notice"]["innerHTML"]
+
+
+def test_web_page_and_app_share_examples_and_document_counts():
+    page = Path("ui/index.html").read_text(encoding="utf-8")
+    app = Path("ui/app.py").read_text(encoding="utf-8")
+    examples = re.findall(r"data-example>(.*?)</button>", page)
+    assert examples and all(f'"{example}"' in app for example in examples)
+    internal, public = (len(list(Path("data", kind).rglob("*.md"))) for kind in ("internal", "public"))
+    assert f"{internal + public:,} runbooks" in page and f"{internal} of our own" in page and f"{public:,} public" in page
 
 
 def _run_app(answer_question) -> "AppTest":  # noqa: F821
