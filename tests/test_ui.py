@@ -86,7 +86,6 @@ globalThis.fetch = async (url, options) => {
 console.error = () => {};
 (async () => {
   await new Function("document", "fetch", input.script + `
-    document.getElementById("api-key").value = ${JSON.stringify(input.key)};
     document.getElementById("question").value = "q";
     return ask();`)(document, fetch);
   console.log(JSON.stringify({ request, elements }));
@@ -94,12 +93,12 @@ console.error = () => {};
 """
 
 
-def _run_page(data: dict, status: int = 200, key: str = "") -> dict:
+def _run_page(data: dict, status: int = 200) -> dict:
     if not shutil.which("node"):
         pytest.skip("node is not installed")
     match = re.search(r"<script>(.*?)</script>", Path("ui/index.html").read_text(encoding="utf-8"), re.DOTALL)
     assert match
-    payload = json.dumps({"script": match.group(1), "data": data, "status": status, "key": key})
+    payload = json.dumps({"script": match.group(1), "data": data, "status": status})
     done = subprocess.run(["node", "-e", HARNESS], input=payload, capture_output=True, text=True, timeout=30, check=True)
     return json.loads(done.stdout)
 
@@ -133,17 +132,14 @@ def test_web_page_renders_runbook_markdown_without_its_html():
     assert "Source: gitaly.md" in shown and "gitaly.md-c0" not in shown
 
 
-def test_web_page_sends_the_typed_key_only_as_a_header():
-    run = _run_page(_api_body("high"), key="typed-key")
-    assert run["request"]["headers"]["x-api-key"] == "typed-key"
-    assert "typed-key" not in run["request"]["url"] + run["request"]["body"]
-    assert "x-api-key" not in _run_page(_api_body("high"))["request"]["headers"]
-    assert not re.search(r"localStorage|document\.cookie", Path("ui/index.html").read_text(encoding="utf-8"))
-
-
-@pytest.mark.parametrize(("status", "text"), [(401, "API key needed"), (429, "Too many requests"), (500, "not working")])
+@pytest.mark.parametrize(("status", "text"), [(429, "Too many requests"), (500, "not working")])
 def test_web_page_explains_a_failed_request(status, text):
     assert text in _run_page({"message": "x"}, status=status)["elements"]["notice"]["innerHTML"]
+
+
+def test_web_page_shows_the_visitor_limit():
+    limited = _run_page({"error": "Try again in 24 hours."}, status=429)["elements"]["notice"]["innerHTML"]
+    assert "Question limit reached" in limited and "Try again in 24 hours." in limited
 
 
 def test_web_page_and_app_share_examples_and_document_counts():

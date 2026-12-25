@@ -41,6 +41,13 @@ variable "require_api_key" {
   default     = true
 }
 
+variable "unlimited_ips" {
+  description = "Comma-separated IPv4 addresses with no question limit. Every other address gets 5 questions, then is blocked for 24 hours. Keep real addresses out of git"
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
 variable "use_mock_bedrock" {
   description = "Set to true for zero-cost free-tier mock execution, or false for live Amazon Bedrock models"
   type        = string
