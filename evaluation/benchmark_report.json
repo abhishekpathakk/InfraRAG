@@ -1,7 +1,7 @@
 {
   "split": "blind_v3",
   "dataset_sha256": "a01fd6520579f14f66c883a5ed603701b57a5db280ffe7bc4f9bcc9d29c9589b",
-  "chunks": 12559,
+  "chunks": 12562,
   "threshold": 0.7,
   "generator": "extractive (no LLM)",
   "retrieval": {
@@ -74,14 +74,14 @@
       ]
     },
     "negative_rejection": {
-      "pct": 88.9,
-      "n": "40/45",
+      "pct": 86.7,
+      "n": "39/45",
       "ci95": [
-        76.5,
-        95.2
+        73.8,
+        93.7
       ]
     },
-    "truthfulness": 0.669
+    "truthfulness": 0.657
   },
   "by_confidence": {
     "high": {
@@ -105,27 +105,27 @@
       }
     },
     "medium": {
-      "questions": 31,
-      "answered": 31,
+      "questions": 32,
+      "answered": 32,
       "evidence_in_answer": {
-        "pct": 74.2,
-        "n": "23/31",
+        "pct": 71.9,
+        "n": "23/32",
         "ci95": [
-          56.8,
-          86.3
+          54.6,
+          84.4
         ]
       },
       "cited_right_passage": {
-        "pct": 74.2,
-        "n": "23/31",
+        "pct": 71.9,
+        "n": "23/32",
         "ci95": [
-          56.8,
-          86.3
+          54.6,
+          84.4
         ]
       }
     },
     "low": {
-      "questions": 52,
+      "questions": 51,
       "answered": 0,
       "evidence_in_answer": {
         "pct": null,
@@ -164,17 +164,17 @@
       ]
     },
     "shown_when_rightly_refused": {
-      "pct": 65.0,
-      "n": "26/40",
+      "pct": 64.1,
+      "n": "25/39",
       "ci95": [
-        49.5,
-        77.9
+        48.4,
+        77.3
       ]
     }
   },
   "latency_ms": {
-    "p50": 249.7,
-    "p95": 350.8
+    "p50": 231.4,
+    "p95": 324.0
   },
   "rows": [
     {
@@ -386,11 +386,11 @@
       "query": "lambda function timing out at 15 minutes, can that limit be raised",
       "answerable": false,
       "rank": null,
-      "refused": true,
-      "grade": 1,
+      "refused": false,
+      "grade": -1,
       "in_answer": false,
-      "confidence": "low",
-      "related": 1,
+      "confidence": "medium",
+      "related": 0,
       "in_related": false
     },
     {

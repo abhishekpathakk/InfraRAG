@@ -154,7 +154,7 @@
   </main>
 
   <script>
-    const API_URL = "https://37laxodpza.execute-api.ap-south-1.amazonaws.com/ask";
+    const API = "https://37laxodpza.execute-api.ap-south-1.amazonaws.com";
     const MATCHES = {
       high: ["Related passages found", "They match the topic, but may not answer your exact question. Read them before acting."],
       medium: ["Possible match", "It may be about a different problem. Read the passage first."],
@@ -344,6 +344,19 @@
       byId("details").style.display = "";
     }
 
+    // After a quiet time the search needs up to 30 seconds to load. This starts it while the visitor is
+    // still typing. The health check does not count as one of their questions. A second try covers a timeout.
+    const QUIET_MS = 5 * 60 * 1000;
+    let awake, lastUsed;
+    function wake() {
+      lastUsed = Date.now();
+      awake = (async () => {
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try { if ((await fetch(`${API}/health`)).ok) return; } catch { return; } // the question itself reports a broken connection
+        }
+      })();
+    }
+
     async function ask() {
       const question = byId("question").value.trim();
       if (!question) return;
@@ -358,7 +371,10 @@
         if (run === latest) byId("loading-text").innerText = "Still searching. The first question after a quiet time can take about 20 seconds.";
       }, 6000);
       try {
-        const response = await fetch(API_URL, {
+        if (Date.now() - lastUsed > QUIET_MS) wake();
+        await awake;
+        lastUsed = Date.now();
+        const response = await fetch(`${API}/ask`, {
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify(scope ? { question, type_filter: scope } : { question }),
         });
@@ -382,6 +398,7 @@
       }
     }
 
+    wake();
     byId("sky").innerHTML = sprite("cloud") + sprite("server")
       + `<div class="pigeon">${sprite("up")}${sprite("down")}${sprite("letter")}</div>`;
     byId("form").addEventListener("submit", event => { event.preventDefault(); ask(); });

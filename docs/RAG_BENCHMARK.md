@@ -60,19 +60,19 @@ is held to it too. `scripts/sync_readme_metrics.py` writes this section from the
 | Answers | **Answer text shows the evidence** | at least 75% | 75.0% (93/124) | 66.7% to 81.8% | met |
 | Answers | Cites a passage holding the evidence ("correct") | at least 75% | 76.6% (95/124) | 68.4% to 83.2% | met |
 | Answers | Precision when answering | at least 90% | 84.8% (95/112) | 77.0% to 90.3% | **missed** |
-| Refusal | Negative rejection | at least 90% | 88.9% (40/45) | 76.5% to 95.2% | **missed** |
-| Overall | Truthfulness | at least 0.70 | 0.669 | - | **missed** |
+| Refusal | Negative rejection | at least 90% | 86.7% (39/45) | 73.8% to 93.7% | **missed** |
+| Overall | Truthfulness | at least 0.70 | 0.657 | - | **missed** |
 | Retrieval | Recall@5 | at least 85% | 87.1% (108/124) | 80.1% to 91.9% | met |
 | Retrieval | nDCG@10 | at least 0.75 | 0.771 | - | met |
-| Speed | p95 latency on a laptop | under 1000 ms | 351 ms | - | met |
+| Speed | p95 latency on a laptop | under 1000 ms | 324 ms | - | met |
 
 | Confidence | Questions | Answered | Answer text shows the evidence | Cites the right passage |
 |---|---|---|---|---|
 | high | 86 | 86 | 70/86 | 72/86 |
-| medium | 31 | 31 | 23/31 | 23/31 |
-| low | 52 | 0 | 0/0 | 0/0 |
+| medium | 32 | 32 | 23/32 | 23/32 |
+| low | 51 | 0 | 0/0 | 0/0 |
 
-Wrongly refused questions whose evidence was among the related passages: 6/12. Rightly refused questions that still showed related passages: 26/40.
+Wrongly refused questions whose evidence was among the related passages: 6/12. Rightly refused questions that still showed related passages: 25/39.
 
 ### `bench_blind.json`
 
