@@ -23,9 +23,9 @@ console = Console()
 
 # confidence -> (panel title, colour)
 CONFIDENCE_STYLES = {
-    "high": ("Related passages found: they may not answer your exact question", "green"),
-    "medium": ("Possible match: read the passage first", "yellow"),
-    "low": ("No answer found", "red"),
+    "high": ("Strong document match: check that it fits your system", "green"),
+    "medium": ("Possible document match: read it before acting", "yellow"),
+    "low": ("Not enough evidence", "red"),
 }
 
 
@@ -98,6 +98,9 @@ def do_ask(question: str, type_filter: str | None = None):
             border_style=colour,
         )
     )
+
+    if getattr(response, "conflict", False):
+        console.print("[bold red]These documents disagree. Find out which one is current before you act.[/bold red]")
 
     # Render Citations Table
     if response.citations:

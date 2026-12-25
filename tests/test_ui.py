@@ -23,7 +23,7 @@ def _response(confidence: str) -> SimpleNamespace:
     passage = Citation(source_file="gitaly.md", section_title=HOSTILE, chunk_id="gitaly.md-c0", relevance_score=0.4)
     refused = confidence == "low"
     return SimpleNamespace(
-        query="q", answer=REFUSAL if refused else "Run `kubectl get pods`.", chosen_by="search", confidence=confidence,
+        query="q", answer=REFUSAL if refused else "Run `kubectl get pods`.", chosen_by="gemini", conflict=False, confidence=confidence,
         citations=[] if refused else [passage], related=[passage] if refused else [], retrieved_chunks=[],
         latency_ms=1.0, retrieval_latency_ms=1.0, generation_latency_ms=0.0,
         input_tokens=0, output_tokens=0, estimated_cost_usd=0.0,
@@ -37,7 +37,7 @@ def _chain(confidence: str) -> SimpleNamespace:
     )
 
 
-SHOWN = {"high": "Related passages found", "medium": "Possible match", "low": "No answer found"}
+SHOWN = {"high": "Strong document match", "medium": "Possible document match", "low": "Not enough evidence"}
 
 
 @pytest.mark.parametrize("confidence", ["high", "medium", "low"])
@@ -240,7 +240,7 @@ def test_both_apps_use_the_same_words_and_risky_commands():
     app = Path("ui/app.py").read_text(encoding="utf-8")
     pattern = r"\\b\(delete\|[a-z|]+\)\\b\|--force\\b"
     assert re.findall(pattern, page) == re.findall(pattern, app) != []
-    for words in ("Related passages found", "may not answer your exact question", "can delete, restart or reset things"):
+    for words in ("Strong document match", "Possible document match", "Not enough evidence", "Not checked", "These documents disagree", "can delete, restart or reset things"):
         assert words in page and words in app
 
 
@@ -252,3 +252,18 @@ def test_streamlit_turns_istio_site_markup_into_code_blocks():
     shown = next(m.value for m in app.markdown if "proxy-status" in m.value)
     assert "```bash\n$ istioctl proxy-status\n```" in shown
     assert "{{<" not in shown and "Source: gitaly" in shown
+
+
+def test_both_screens_say_when_an_answer_was_not_checked_or_sources_disagree():
+    body = {**_api_body("medium"), "chosen_by": "search", "conflict": True}
+    page = _run_page(body)["elements"]
+    assert "Not checked" in page["notice"]["innerHTML"]
+    assert "These documents disagree" in page["answer"]["innerHTML"]
+    assert "disagree" not in _run_page(_api_body("medium"))["elements"]["answer"]["innerHTML"]
+
+    response = _response("medium")
+    response.chosen_by, response.conflict = "search", True
+    app = _run_app(lambda *args, **kwargs: response)
+    app.text_input[0].set_value("q").run()
+    assert "Not checked" in app.warning[0].value
+    assert "These documents disagree" in app.error[0].value

@@ -138,6 +138,8 @@ def search_runbooks(
         "query": response.query,
         "answer": response.answer,
         "confidence": response.confidence,
+        "conflict": response.conflict,
+        "chosen_by": response.chosen_by,
         "citations": [c.model_dump() for c in response.citations],
         "related": [c.model_dump() for c in getattr(response, "related", None) or []],
         "metrics": {
@@ -155,8 +157,9 @@ TOOL_DEFINITION: dict[str, Any] = {
     "name": "search_runbooks",
     "description": (
         "Search InfraRAG DevOps/SRE runbooks and return a grounded answer with "
-        "verifiable corpus-relative citations. Confidence is high, medium (check the "
-        "cited passages before acting) or low (no answer found). A low result may list "
+        "verifiable corpus-relative citations. Confidence is high (a model judged the answer "
+        "complete), medium (check the cited passages before acting) or low (no answer found). "
+        "When 'conflict' is true, the cited passages disagree. A low result may list "
         "'related' runbooks: the closest passages, which may not answer the question."
     ),
     "inputSchema": {

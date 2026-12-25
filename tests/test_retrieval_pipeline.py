@@ -111,7 +111,7 @@ def test_refusal_points_to_the_closest_passages_without_citing_them():
 @pytest.mark.parametrize(
     ("query", "score", "confidence"),
     [
-        ("restart pod", 0.96, "high"),
+        ("restart pod", 0.96, "medium"),  # a score alone never earns "high"
         ("restart pod", 0.8, "medium"),
         ("restart pod", 0.6, "low"),
         ("restart frobnitz pod", 0.96, "medium"),  # a word the runbooks never use
@@ -120,10 +120,11 @@ def test_refusal_points_to_the_closest_passages_without_citing_them():
         ("pod cant restart", 0.8, "medium"),  # a missing apostrophe is not an unknown word
         ("restat the pod", 0.8, "medium"),  # a repaired typo is not one either
         ("restart nomad pod", 0.96, "low"),  # a product the passage does not mention
+        ("restart linkerd pod", 0.96, "low"),  # a product that is one letter away from an indexed word
     ],
 )
 def test_confidence_bands_and_unknown_words(query, score, confidence):
-    response = build_chain([make_chunk("a", "restart the pod")], reranker=FixedReranker(score)).answer_question(query)
+    response = build_chain([make_chunk("a", "restart the pod"), make_chunk("b", "linkers")], reranker=FixedReranker(score, 0.0)).answer_question(query)
     assert response.confidence == confidence
     assert bool(response.citations) == (confidence != "low")
     assert bool(response.related) == (confidence == "low")

@@ -19,6 +19,7 @@ from typing import Any
 
 import numpy as np
 
+from src.products import is_product
 from src.models import DocumentChunk
 
 logger = logging.getLogger(__name__)
@@ -108,7 +109,8 @@ class BM25Index:
     def fix_spelling(self, text: str) -> str:
         """Replaces unknown words by the most common indexed word one typing slip away, if there is one."""
         for word in set(self.unknown_words(text)):
-            if len(word) >= MIN_SPELLING_LENGTH:
+            # A product the runbooks do not cover, such as Linkerd, is not a typing slip
+            if len(word) >= MIN_SPELLING_LENGTH and not is_product(word):
                 known = [w for w in one_slip_away(word) if w in self.doc_freqs]
                 if known:
                     best = max(known, key=lambda w: (self.doc_freqs[w], w))

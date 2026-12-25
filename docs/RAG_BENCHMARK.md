@@ -126,10 +126,9 @@ so that old results can be checked. Do not report new gains from them:
 - An answer citing a different passage that is also right is graded wrong, so correctness is
   slightly understated.
 - No language model writes the answers in offline mode, so this does not measure hallucination.
-- The tables use the built-in choice of passages. With Gemini choosing (the live site), blind_v4 gave 86 of 96 on the first
-  screen and 33 of 34 refused, against 70 and 24. This was measured on 25 Dec 2026 outside `benchmark.py`, on a seen set,
-  after 1 of 174 calls was repeated. The prompt was not changed after seeing results.
-  Doing that needs a live model and claim-level checking.
+- The tables use the built-in choice of passages. With Gemini choosing from 25 passages (the live site), blind_v4 gave 92 of
+  96 on the first screen and 34 of 34 refused, against 70 and 24. This was measured on 25 Dec 2026 outside `benchmark.py`, on a
+  seen set, see `evaluation/gemini_report.json`. CI does not repeat it, because it needs a key and the network.
 
 - Most unanswerable questions in `bench_blind_v3.json` name a product the runbooks barely mention, which
   makes them easier to refuse than a missing setting would be.
@@ -151,12 +150,14 @@ its median went from about 1,500 to about 2,300 characters. Reranking 20 candida
 
 ## Refusal and confidence rules
 
+These rules apply when Gemini is off or fails. Otherwise Gemini picks up to 3 of the first 25 passages or refuses, and the product rule still applies.
+
 Both cutoffs apply to the reranker score of the best passage and were chosen on questions already seen.
 
 - Below 0.7 the pipeline refuses, and lists up to 3 passages scoring at least 0.05 as related reading.
 - A question with a word that no runbook uses must score at least 0.95 to be answered.
 - An answer is refused when the question names a product (`src/products.py`) that no quoted passage names.
-- "High" confidence means at least 0.95, no such word, and more than one meaningful word in the question. Other answers are "medium".
+- "High" confidence is never given on a score. It needs Gemini to judge the passages a complete answer without a conflict. Other answers are "medium".
 
-On the dev set "high" was right 21 times in 22. On the later blind sets it was right 33 times in 47 and 61 times in 77 (72 in 86 with the current settings and pages), so
-the label separates better answers from worse ones but is not a guarantee.
+Until 25 Dec 2026 "high" meant a score of at least 0.95, and the tables above still use that. On the dev set it was right 21 times in 22. On the later blind sets it was right 33 times in 47 and 61 times in 77 (72 in 86 with the current settings and pages), so
+it was dropped. On all 645 seen questions, 74% of the "high" answers showed the evidence, against 70% of the "medium" ones.

@@ -1,0 +1,2151 @@
+{
+ "date": "2026-12-25",
+ "set": "bench_blind_v4.json, seen before",
+ "note": "Full chain on a laptop, one call at a time. The backup model's run was stopped early.",
+ "models": {
+  "gemini-3.5-flash-lite": {
+   "questions": 130,
+   "evidence_on_first_page": "92/96",
+   "wrongly_refused": "1/96",
+   "unanswerable_refused": "34/34",
+   "high_shown": 86,
+   "high_right": 86,
+   "median_ms": 1768,
+   "p95_ms": 5150,
+   "rows": [
+    {
+     "id": "bench-blind-v4-001",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/cluster-administration/_index.md-c2"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-002",
+     "confidence": "low",
+     "chosen_by": "search",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-003",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/gitlab/cloud-sql.md-c10"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-004",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/workloads/pods/pod-hostname.md-c6"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-005",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/gitlab/snapshot-verification.md-c2"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-006",
+     "confidence": "low",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-007",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/workloads/pods/pod-qos.md-c13"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-008",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "internal/istio_mtls_strict_failures.md-c2"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-009",
+     "confidence": "low",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-010",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/gitlab/os_upgrade_reference_architecture.md-c11"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-011",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/tls/certificate-rotation.md-c4"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-012",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/configure-pod-container/security-context.md-c29"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-013",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/configuration/organize-cluster-access-kubeconfig.md-c4"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-014",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/extend-kubernetes/configure-multiple-schedulers.md-c6",
+      "public/kubernetes/tasks/extend-kubernetes/configure-multiple-schedulers.md-c12"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-015",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/istio/integrations/kiali/index.md-c1"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-016",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/administer-cluster/quota-api-object.md-c2"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-017",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/administer-cluster/switch-to-evented-pleg.md-c3"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-018",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/istio/diagnostic-tools/istioctl/index.md-c8"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-019",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/configure-pod-container/share-process-namespace.md-c3"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-020",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "internal/istio_503_service_unavailable.md-c3"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-021",
+     "confidence": "low",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-022",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/manage-kubernetes-objects/kustomization.md-c25"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-023",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/workloads/pods/probes.md-c14"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-024",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/gitlab/prefer-mode.md-c1"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-025",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/access-application-cluster/connecting-frontend-backend.md-c8"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-026",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/access-application-cluster/access-cluster.md-c14",
+      "public/kubernetes/concepts/cluster-administration/proxies.md-c1"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-027",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/gitlab/manage-repository-metadata-signing-keys.md-c13"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-028",
+     "confidence": "medium",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "internal/aws_rds_storage_and_snapshots.md-c3"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-029",
+     "confidence": "low",
+     "chosen_by": "search",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-030",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/network/validate-dual-stack.md-c7"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-031",
+     "confidence": "low",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-032",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/scheduling-eviction/resource-bin-packing.md-c6"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-033",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/run-application/access-api-from-pod.md-c2"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-034",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/workloads/controllers/replicaset.md-c13"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-035",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/administer-cluster/kubelet-credential-provider.md-c8",
+      "public/kubernetes/tasks/administer-cluster/kubelet-credential-provider.md-c2",
+      "public/kubernetes/tasks/administer-cluster/kubelet-credential-provider.md-c1"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-036",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/security/pod-security-policy.md-c0"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-037",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/services-networking/endpoint-slices.md-c1"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-038",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/security/pod-security-standards.md-c21",
+      "public/kubernetes/concepts/security/pod-security-standards.md-c22"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-039",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "internal/kubernetes_node_disk_pressure.md-c5"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-040",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "internal/aws_network_load_balancer_unhealthy_hosts.md-c6"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-041",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/scheduling-eviction/node-declared-features.md-c4"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-042",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/gitlab/gitlab-pages.md-c4"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-043",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/istio/integrations/skywalking/index.md-c1"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-044",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/workloads/workload-api/_index.md-c9",
+      "public/kubernetes/concepts/workloads/workload-api/_index.md-c8",
+      "public/kubernetes/concepts/workloads/compositepodgroup-api/lifecycle.md-c3"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-045",
+     "confidence": "low",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-046",
+     "confidence": "medium",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/policy/limit-range.md-c2"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-047",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/services-networking/service.md-c51"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-048",
+     "confidence": "low",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-049",
+     "confidence": "low",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-050",
+     "confidence": "low",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-051",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/administer-cluster/access-cluster-api.md-c7"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-052",
+     "confidence": "low",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-053",
+     "confidence": "medium",
+     "chosen_by": "gemini",
+     "right": false,
+     "cited": [
+      "public/kubernetes/concepts/workloads/workload-api/_index.md-c4"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-054",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/extend-kubernetes/configure-aggregation-layer.md-c13"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-055",
+     "confidence": "low",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-056",
+     "confidence": "medium",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/gitlab/postgresql-disk-space.md-c1"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-057",
+     "confidence": "low",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-058",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/istio/integrations/prometheus/index.md-c6"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-059",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/workloads/pods/downward-api.md-c3"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-060",
+     "confidence": "medium",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/configuration/manage-resources-containers.md-c14"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-061",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/configure-pod-container/assign-pods-nodes-using-node-affinity.md-c2",
+      "public/kubernetes/tasks/configure-pod-container/assign-pods-nodes.md-c1"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-062",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/istio/configuration/traffic-management/network-topologies/index.md-c3"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-063",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/istio/configuration/telemetry/monitoring-multicluster-prometheus/index.md-c3"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-064",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/run-application/configure-pdb.md-c14"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-065",
+     "confidence": "low",
+     "chosen_by": "search",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-066",
+     "confidence": "low",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-067",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/istio/best-practices/deployment/index.md-c4"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-068",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/architecture/cloud-controller.md-c9",
+      "public/kubernetes/concepts/architecture/cloud-controller.md-c10"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-069",
+     "confidence": "medium",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/access-application-cluster/service-access-application-cluster.md-c4"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-070",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/storage/ephemeral-volumes.md-c10"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-071",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/workloads/workload-api/disruption-and-priority.md-c5"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-072",
+     "confidence": "low",
+     "chosen_by": "search",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-073",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/storage/storage-classes.md-c10"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-074",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/configure-pod-container/assign-cpu-resource.md-c4"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-075",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/administer-cluster/controller-manager-leader-migration.md-c7"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-076",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/administer-cluster/hardening-dra.md-c8"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-077",
+     "confidence": "low",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-078",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "internal/kubernetes_ingress_504_gateway_timeout.md-c4"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-079",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/run-application/force-delete-stateful-set-pod.md-c5"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-080",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/gitlab/api-key-rotation.md-c1"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-081",
+     "confidence": "low",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-082",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/cluster-administration/compatibility-version.md-c1"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-083",
+     "confidence": "medium",
+     "chosen_by": "gemini",
+     "right": false,
+     "cited": [
+      "public/gitlab/HPAScaleCapability.md-c1",
+      "public/gitlab/k8s-operations.md-c2",
+      "public/gitlab/HPAScaleCapability.md-c9"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-084",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "internal/docker_daemon_out_of_space.md-c4"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-085",
+     "confidence": "low",
+     "chosen_by": "gemini",
+     "right": false,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-086",
+     "confidence": "low",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-087",
+     "confidence": "low",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-088",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "internal/kubernetes_oom_killed.md-c2"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-089",
+     "confidence": "low",
+     "chosen_by": "search",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-090",
+     "confidence": "low",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-091",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/istio/common-problems/injection/index.md-c11"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-092",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/debug/debug-cluster/resource-usage-monitoring.md-c3",
+      "public/kubernetes/tasks/debug/debug-cluster/resource-usage-monitoring.md-c2"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-093",
+     "confidence": "low",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-094",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/gitlab/troubleshooting.md-c4"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-095",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/administer-cluster/declare-network-policy.md-c6"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-096",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/administer-cluster/kubelet-in-userns.md-c19"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-097",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/security/hardening-guide/dynamic-resource-allocation.md-c1",
+      "public/kubernetes/concepts/security/hardening-guide/dynamic-resource-allocation.md-c3"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-098",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/resource-management/dynamic-resource-allocation/device-taints.md-c7"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-099",
+     "confidence": "low",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-100",
+     "confidence": "low",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-101",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/istio/integrations/certmanager/index.md-c4",
+      "public/istio/integrations/certmanager/index.md-c2"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-102",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/istio/diagnostic-tools/component-logging/index.md-c4"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-103",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/istio/deployment/platform-requirements/index.md-c4"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-104",
+     "confidence": "low",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-105",
+     "confidence": "low",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-106",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/network/customize-hosts-file-for-pods.md-c0",
+      "public/kubernetes/tasks/network/customize-hosts-file-for-pods.md-c4"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-107",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/resource-management/dynamic-resource-allocation/how-dra-works.md-c15"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-108",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/workloads/pods/init-containers.md-c5"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-109",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/gitlab/dependency-proxy-for-containers-runbook.md-c8"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-110",
+     "confidence": "medium",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/gitlab/webui.md-c0"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-111",
+     "confidence": "low",
+     "chosen_by": "search",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-112",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/administer-cluster/topology-manager.md-c16",
+      "public/kubernetes/tasks/administer-cluster/topology-manager.md-c17"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-113",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/cluster-administration/admission-webhooks-good-practices.md-c6"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-114",
+     "confidence": "low",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-115",
+     "confidence": "low",
+     "chosen_by": "search",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-116",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/istio/common-problems/network-issues/index.md-c21",
+      "public/istio/common-problems/network-issues/index.md-c20"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-117",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "internal/kubernetes_crashloopbackoff.md-c4"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-118",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/security/application-security-checklist.md-c6",
+      "public/kubernetes/concepts/security/rbac-good-practices.md-c3"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-119",
+     "confidence": "low",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-120",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/gitlab/PostgresSplitBrain.md-c0",
+      "public/gitlab/PostgresSplitBrain.md-c12"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-121",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/gitlab/definition-service-ops-rate.md-c0"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-122",
+     "confidence": "low",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-123",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/debug/debug-cluster/topology.md-c2"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-124",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "internal/aws_rds_storage_and_snapshots.md-c7"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-125",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/access-application-cluster/configure-access-multiple-clusters.md-c18"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-126",
+     "confidence": "medium",
+     "chosen_by": "gemini",
+     "right": false,
+     "cited": [
+      "public/kubernetes/tasks/administer-cluster/cpu-management-policies.md-c6"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-127",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/istio/configuration/telemetry/envoy-stats/index.md-c6"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-128",
+     "confidence": "low",
+     "chosen_by": "search",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-129",
+     "confidence": "low",
+     "chosen_by": "search",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-130",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/administer-cluster/nodelocaldns.md-c9"
+     ]
+    }
+   ]
+  },
+  "gemini-3.1-flash-lite": {
+   "questions": 115,
+   "evidence_on_first_page": "80/85",
+   "wrongly_refused": "0/85",
+   "unanswerable_refused": "28/30",
+   "high_shown": 83,
+   "high_right": 79,
+   "median_ms": 1487,
+   "p95_ms": 4050,
+   "rows": [
+    {
+     "id": "bench-blind-v4-001",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/cluster-administration/_index.md-c2"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-002",
+     "confidence": "low",
+     "chosen_by": "search",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-003",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/gitlab/cloud-sql.md-c10"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-004",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/workloads/pods/pod-hostname.md-c6",
+      "public/kubernetes/concepts/workloads/pods/pod-hostname.md-c5"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-005",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/gitlab/snapshot-verification.md-c2"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-006",
+     "confidence": "low",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-007",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/workloads/pods/pod-qos.md-c13"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-008",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "internal/istio_mtls_strict_failures.md-c2"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-009",
+     "confidence": "low",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-010",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/gitlab/os_upgrade_reference_architecture.md-c11"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-011",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/tls/certificate-rotation.md-c4"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-012",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/configure-pod-container/security-context.md-c29"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-013",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/configuration/organize-cluster-access-kubeconfig.md-c4"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-014",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/extend-kubernetes/configure-multiple-schedulers.md-c6",
+      "public/kubernetes/tasks/extend-kubernetes/configure-multiple-schedulers.md-c12"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-015",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/istio/integrations/kiali/index.md-c1"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-016",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/administer-cluster/quota-api-object.md-c2"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-017",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/administer-cluster/switch-to-evented-pleg.md-c3"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-018",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/istio/diagnostic-tools/istioctl/index.md-c8"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-019",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/configure-pod-container/share-process-namespace.md-c3"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-020",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "internal/istio_503_service_unavailable.md-c3",
+      "public/istio/common-problems/network-issues/index.md-c0"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-021",
+     "confidence": "low",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-022",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/manage-kubernetes-objects/kustomization.md-c25"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-023",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/workloads/pods/probes.md-c14"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-025",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/access-application-cluster/connecting-frontend-backend.md-c8"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-026",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/access-application-cluster/access-cluster.md-c14",
+      "public/kubernetes/concepts/cluster-administration/proxies.md-c1"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-027",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/gitlab/manage-repository-metadata-signing-keys.md-c13"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-028",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "internal/aws_rds_storage_and_snapshots.md-c3",
+      "internal/aws_rds_storage_and_snapshots.md-c2"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-029",
+     "confidence": "low",
+     "chosen_by": "search",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-030",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/network/validate-dual-stack.md-c7",
+      "public/kubernetes/tasks/network/validate-dual-stack.md-c8"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-031",
+     "confidence": "low",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-032",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/scheduling-eviction/resource-bin-packing.md-c6"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-033",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/run-application/access-api-from-pod.md-c2"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-034",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/workloads/controllers/replicaset.md-c13"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-035",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/administer-cluster/kubelet-credential-provider.md-c8",
+      "public/kubernetes/tasks/administer-cluster/kubelet-credential-provider.md-c1"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-036",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/security/pod-security-policy.md-c0"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-037",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/services-networking/endpoint-slices.md-c1"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-038",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/security/pod-security-standards.md-c22",
+      "public/kubernetes/concepts/security/pod-security-standards.md-c21"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-039",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "internal/kubernetes_node_disk_pressure.md-c5"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-040",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "internal/aws_network_load_balancer_unhealthy_hosts.md-c6"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-041",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/scheduling-eviction/node-declared-features.md-c4"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-042",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/gitlab/gitlab-pages.md-c4",
+      "public/gitlab/gitlab-pages.md-c5"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-043",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/istio/integrations/skywalking/index.md-c1"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-045",
+     "confidence": "low",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-046",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/policy/limit-range.md-c2",
+      "public/kubernetes/concepts/policy/limit-range.md-c3"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-047",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/services-networking/service.md-c51"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-048",
+     "confidence": "low",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-049",
+     "confidence": "low",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-050",
+     "confidence": "low",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-051",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/administer-cluster/access-cluster-api.md-c7"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-052",
+     "confidence": "low",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-053",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": false,
+     "cited": [
+      "public/kubernetes/concepts/workloads/workload-api/_index.md-c4"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-054",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/extend-kubernetes/configure-aggregation-layer.md-c13"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-057",
+     "confidence": "low",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-058",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/istio/integrations/prometheus/index.md-c6"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-060",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": false,
+     "cited": [
+      "public/kubernetes/concepts/workloads/controllers/job.md-c21",
+      "public/kubernetes/concepts/scheduling-eviction/node-pressure-eviction.md-c34",
+      "public/kubernetes/concepts/configuration/manage-resources-containers.md-c14"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-061",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/configure-pod-container/assign-pods-nodes-using-node-affinity.md-c2",
+      "public/kubernetes/tasks/configure-pod-container/assign-pods-nodes.md-c1"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-062",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/istio/configuration/traffic-management/network-topologies/index.md-c3",
+      "public/istio/common-problems/upgrade-issues/index.md-c3"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-064",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/run-application/configure-pdb.md-c14"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-065",
+     "confidence": "low",
+     "chosen_by": "search",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-066",
+     "confidence": "low",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-067",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/istio/best-practices/deployment/index.md-c4"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-068",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/architecture/cloud-controller.md-c10",
+      "public/kubernetes/concepts/architecture/cloud-controller.md-c9"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-069",
+     "confidence": "medium",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/access-application-cluster/service-access-application-cluster.md-c4",
+      "public/kubernetes/concepts/services-networking/service.md-c24"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-070",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/storage/ephemeral-volumes.md-c10"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-072",
+     "confidence": "low",
+     "chosen_by": "search",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-073",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/storage/storage-classes.md-c10"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-074",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/configure-pod-container/assign-cpu-resource.md-c4"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-075",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/administer-cluster/controller-manager-leader-migration.md-c7"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-076",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/administer-cluster/hardening-dra.md-c8"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-077",
+     "confidence": "low",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-078",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "internal/kubernetes_ingress_504_gateway_timeout.md-c4"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-079",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/run-application/force-delete-stateful-set-pod.md-c5"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-080",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/gitlab/api-key-rotation.md-c1"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-081",
+     "confidence": "low",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-082",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/cluster-administration/compatibility-version.md-c1"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-083",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": false,
+     "cited": [
+      "public/gitlab/HPAScaleCapability.md-c1",
+      "public/gitlab/HPAScaleCapability.md-c9"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-085",
+     "confidence": "medium",
+     "chosen_by": "gemini",
+     "right": false,
+     "cited": [
+      "public/kubernetes/concepts/storage/volume-health-monitoring.md-c4"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-087",
+     "confidence": "medium",
+     "chosen_by": "gemini",
+     "right": false,
+     "cited": [
+      "public/kubernetes/concepts/workloads/pods/pod-lifecycle.md-c54"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-088",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "internal/kubernetes_oom_killed.md-c2"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-089",
+     "confidence": "low",
+     "chosen_by": "search",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-090",
+     "confidence": "low",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-091",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/istio/common-problems/injection/index.md-c11"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-092",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/debug/debug-cluster/resource-usage-monitoring.md-c3",
+      "public/kubernetes/tasks/debug/debug-cluster/resource-usage-monitoring.md-c2"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-094",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/gitlab/troubleshooting.md-c4"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-095",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/administer-cluster/declare-network-policy.md-c6"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-096",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/administer-cluster/kubelet-in-userns.md-c19"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-098",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/resource-management/dynamic-resource-allocation/device-taints.md-c7"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-099",
+     "confidence": "low",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-100",
+     "confidence": "low",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-102",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/istio/diagnostic-tools/component-logging/index.md-c4"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-103",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/istio/deployment/platform-requirements/index.md-c4"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-105",
+     "confidence": "low",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-106",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/network/customize-hosts-file-for-pods.md-c0",
+      "public/kubernetes/tasks/network/customize-hosts-file-for-pods.md-c2"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-107",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/resource-management/dynamic-resource-allocation/how-dra-works.md-c15"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-108",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/workloads/pods/init-containers.md-c5"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-109",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/gitlab/dependency-proxy-for-containers-runbook.md-c8"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-110",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/gitlab/webui.md-c0"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-111",
+     "confidence": "low",
+     "chosen_by": "search",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-112",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/administer-cluster/topology-manager.md-c16",
+      "public/kubernetes/tasks/administer-cluster/topology-manager.md-c17"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-113",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/cluster-administration/admission-webhooks-good-practices.md-c6"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-114",
+     "confidence": "low",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-115",
+     "confidence": "low",
+     "chosen_by": "search",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-117",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "internal/kubernetes_crashloopbackoff.md-c4"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-118",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/concepts/security/application-security-checklist.md-c6",
+      "public/kubernetes/concepts/security/rbac-good-practices.md-c3"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-119",
+     "confidence": "medium",
+     "chosen_by": "gemini",
+     "right": false,
+     "cited": [
+      "public/gitlab/online-gc-high-overdue-tasks.md-c0"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-120",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/gitlab/PostgresSplitBrain.md-c0",
+      "public/gitlab/PostgresSplitBrain.md-c12"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-121",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/gitlab/definition-service-ops-rate.md-c0"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-122",
+     "confidence": "low",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-123",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/debug/debug-cluster/topology.md-c2"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-124",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "internal/aws_rds_storage_and_snapshots.md-c7"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-125",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/kubernetes/tasks/access-application-cluster/configure-access-multiple-clusters.md-c18"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-126",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": false,
+     "cited": [
+      "public/kubernetes/tasks/administer-cluster/cpu-management-policies.md-c6"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-127",
+     "confidence": "high",
+     "chosen_by": "gemini",
+     "right": true,
+     "cited": [
+      "public/istio/configuration/telemetry/envoy-stats/index.md-c6"
+     ]
+    },
+    {
+     "id": "bench-blind-v4-128",
+     "confidence": "low",
+     "chosen_by": "search",
+     "right": true,
+     "cited": []
+    },
+    {
+     "id": "bench-blind-v4-129",
+     "confidence": "low",
+     "chosen_by": "search",
+     "right": true,
+     "cited": []
+    }
+   ]
+  }
+ }
+}

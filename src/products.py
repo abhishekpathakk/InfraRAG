@@ -28,6 +28,10 @@ MANAGED_KUBERNETES = {"eks", "gke", "aks"}
 ALIASES = {"postgresql": "postgres", "mongo": "mongodb", "cloudsql": "cloud sql"}
 
 
+def is_product(word: str) -> bool:
+    return word in PRODUCTS or word in ALIASES or word in MANAGED_KUBERNETES
+
+
 def named_products(text: str) -> set[str]:
     words = re.findall(r"[a-z0-9]+", text.lower())
     names = {ALIASES.get(word, word) for word in words}

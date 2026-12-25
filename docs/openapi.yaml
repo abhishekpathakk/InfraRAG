@@ -135,6 +135,7 @@ components:
           type: string
           example: "internal/kubernetes_oom_killed.md-c1"
         relevance_score:
+          description: Topic match from 0 to 1, not a chance of being right. 0 when a passage was not scored.
           type: number
           format: float
           example: 0.892
@@ -190,6 +191,7 @@ components:
         - citations
         - related
         - confidence
+        - conflict
         - chosen_by
         - metrics
       properties:
@@ -213,10 +215,13 @@ components:
             $ref: '#/components/schemas/Citation'
         confidence:
           description: >-
-            `medium` means the cited passages should be checked before acting. `low` always means the
-            question was refused.
+            `high` means that Gemini judged the cited passages a complete answer. `medium` means that they
+            should be checked before acting. `low` always means the question was refused.
           type: string
           enum: [high, medium, low]
+        conflict:
+          description: True when the cited passages give different answers to the question.
+          type: boolean
         chosen_by:
           description: What picked the passages, or refused. `gemini` means the question was sent to Google.
           type: string
