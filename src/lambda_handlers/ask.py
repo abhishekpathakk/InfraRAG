@@ -15,6 +15,7 @@ import uuid
 
 from src.chain import RAGChain, create_chain
 from src.config import settings
+from src.lambda_handlers.visitor_limit import FREE_QUESTIONS, blocked_seconds
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
@@ -192,6 +193,18 @@ def handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
                         "error": f"Invalid 'type_filter'. Allowed values: {sorted(list(ALLOWED_TYPES))}, or omit for all."
                     }),
                 }
+
+        # Before the search, so a blocked visitor costs almost nothing
+        wait = blocked_seconds(event)
+        if wait:
+            return {
+                "statusCode": 429,
+                "headers": {"Content-Type": "application/json", "Retry-After": str(wait)},
+                "body": json.dumps({
+                    "error": f"Visitors can ask {FREE_QUESTIONS} questions in 24 hours. "
+                             f"Try again in {-(-wait // 3600)} hours."
+                }),
+            }
 
         chain = get_cached_chain()
         if not chain.vector_store.chunks:

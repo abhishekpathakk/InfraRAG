@@ -2006,3 +2006,12 @@ A second run without the pages shows what they change:
 - **Trade-off:** the page renders only the Markdown that runbooks use (code blocks, lists, headings, bold, links) with its own small parser. That avoids a third-party script, but tables show as plain text.
 - **Trade-off:** the "copy command" box is gone, as in the local app. It guessed a command from the text, and the reader should see the command in its passage first.
 - **Cost:** $0.00 for the change and its tests.
+
+### Visitors get 5 questions (25 Dec 2026)
+
+- **What was done:** the live search counts questions per IP address in a DynamoDB table. The sixth question blocks that address for 24 hours. The owner's address has no limit.
+- **In plain words:** a doorman with a list. Guests get five questions, then wait a day.
+- **Issue:** the live API key was empty, so anyone could search without a limit. The setting existed, and nobody had checked its value. A test request without a key showed it.
+- **Trade-off:** a limit by IP needs no password, but people who share one connection share the five questions, and someone with many addresses gets five for each. API Gateway still caps everyone at about 5 requests per second.
+- **Trade-off:** if the count cannot be saved, the question is not answered. That protects the bill first.
+- **Cost:** 5 read and 5 write units, inside the 25 of each that DynamoDB gives free.

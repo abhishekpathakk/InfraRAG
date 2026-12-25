@@ -73,8 +73,8 @@ python evaluation/benchmark.py --split test --check   # the quality gate CI runs
 Other ways to use it:
 
 - **MCP server**, for AI agents: `python -m src.mcp_server`. See [docs/aws-ops-agent.md](docs/aws-ops-agent.md).
-- **Web page**: `python -m http.server 8080 --directory ui`. It calls the AWS endpoint, which is down for now. If that needs an
-  API key, type it into the page; it is kept in memory only.
+- **Web page**: `python -m http.server 8080 --directory ui`. It calls the live AWS endpoint, where
+  visitors get 5 questions.
 - **Streamlit app**: `pip install streamlit`, then `streamlit run ui/app.py`.
 - **HTTP API**: described in [docs/openapi.yaml](docs/openapi.yaml).
 
@@ -117,11 +117,12 @@ different model fails.
 
 Read these first:
 
-- The new pipeline is **not deployed yet**. In a container limited to 0.58 CPU, about what Lambda gives
-  1024 MB, reranking took about 3 seconds per question. That is a simulation on an ARM laptop and
-  excludes cold starts, so measure it on Lambda before switching traffic.
-- `/ask` requires an API key by default, set with `infrarag_api_key`. The web page has a field for it.
-  A public demo without a key needs `require_api_key=false`.
+- On the live Lambda (1024 MB), a question takes about 1.3 to 5 seconds, and 11 to 21 seconds after a quiet
+  period. These are a few manual tests from 25 December 2026, not a benchmark.
+- Each visitor's IP address can ask 5 questions. A sixth blocks it for 24 hours. Addresses in
+  `unlimited_ips` have no limit.
+- Terraform also requires an API key by default. The web page does not send one, so set
+  `require_api_key=false` to use the page.
 - Terraform requires an image digest, which CI prints in its job summary.
 
 ```bash

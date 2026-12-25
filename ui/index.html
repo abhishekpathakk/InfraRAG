@@ -102,12 +102,6 @@
         </div>
       </div>
 
-      <details id="access">
-        <summary>API key</summary>
-        <label class="label" for="api-key">The search service asks for a key. It stays on this page and is gone when you reload.</label>
-        <input id="api-key" type="password" autocomplete="off">
-      </details>
-
       <div id="results" aria-live="polite">
         <div id="notice"></div>
         <div id="answer"></div>
@@ -240,20 +234,17 @@
       byId("submit").innerText = "Searching...";
       clearResults();
       try {
-        const headers = { "Content-Type": "application/json" };
-        const key = byId("api-key").value.trim();
-        if (key) headers["x-api-key"] = key; // sent only as a header, never stored or put in a URL
         const response = await fetch(API_URL, {
-          method: "POST", headers, body: JSON.stringify(scope ? { question, type_filter: scope } : { question }),
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(scope ? { question, type_filter: scope } : { question }),
         });
         const data = response.ok ? await response.json() : null;
         if (run !== latest) return;
         if (data) render(data);
-        else if (response.status === 401) {
-          byId("access").open = true;
-          show("medium", "API key needed", "Enter a valid API key above, then search again.");
+        else if (response.status === 429) {
+          const { error } = await response.json().catch(() => ({})); // API Gateway's own limit sends no "error"
+          show("medium", error ? "Question limit reached" : "Too many requests", error || "Wait a few seconds, then search again.");
         }
-        else if (response.status === 429) show("medium", "Too many requests", "Wait a few seconds, then search again.");
         else show("low", "The search service is not working", `It returned error ${response.status}. This is not about your question.`);
       } catch (error) {
         if (run === latest) show("low", "The search service could not be reached", "Check your connection, then search again.");

@@ -262,6 +262,42 @@ resource "aws_ecr_lifecycle_policy" "ask_repo_lifecycle" {
   })
 }
 
+# Counts questions per visitor IP address. 5 read and 5 write units fit the 25 that are always free
+resource "aws_dynamodb_table" "visitor_limit" {
+  name           = "${var.project_name}-visitor-limit"
+  billing_mode   = "PROVISIONED"
+  read_capacity  = 5
+  write_capacity = 5
+  hash_key       = "source_ip"
+
+  attribute {
+    name = "source_ip"
+    type = "S"
+  }
+
+  # Deletes an address after its 24 hours are over
+  ttl {
+    attribute_name = "expires_at"
+    enabled        = true
+  }
+}
+
+resource "aws_iam_role_policy" "ask_visitor_limit" {
+  name = "${var.project_name}-visitor-limit"
+  role = aws_iam_role.lambda_ask_exec.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = ["dynamodb:UpdateItem", "dynamodb:PutItem"]
+        Resource = aws_dynamodb_table.visitor_limit.arn
+      }
+    ]
+  })
+}
+
 resource "aws_lambda_function" "ask" {
   function_name = "${var.project_name}-ask"
   role          = aws_iam_role.lambda_ask_exec.arn
@@ -286,6 +322,8 @@ resource "aws_lambda_function" "ask" {
       USE_MOCK_BEDROCK           = var.use_mock_bedrock
       INFRARAG_API_KEY           = var.infrarag_api_key
       REQUIRE_API_KEY            = tostring(var.require_api_key)
+      VISITOR_LIMIT_TABLE        = aws_dynamodb_table.visitor_limit.name
+      UNLIMITED_IPS              = var.unlimited_ips
       INDEX_CACHE_PATH           = "/var/task/index_cache/local_bge_small"
       FASTEMBED_CACHE_PATH       = "/var/task/.cache/fastembed"
     }
