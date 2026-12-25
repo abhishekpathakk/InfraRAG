@@ -2069,3 +2069,14 @@ A second run without the pages shows what they change:
 - **Rejected:** showing every page with a nearly equal score. It found more, but the first screen filled up with other topics.
 - **Still wrong:** "gitaly is down on one node" opens a page about memory. A special rule for one question would not help others.
 - **Cost:** $0.00.
+
+### The outside score did not move (25 Dec 2026)
+
+- **What happened:** the same RAG expert scored the change above with 44 new questions. The result was 6.5 out of 10 again. 14 of 30 answerable questions were fully right, against 12 on the version before.
+- **Lesson:** the old questions went from 18 to 26 right, but some of those gains came from pages written after reading that report. Only new questions show a real gain.
+- **Issue:** "this project" is also everyday GitLab wording, so "how do I add a runner to this project" opened our About page. And 4 of 5 new project questions were refused, because the rule was a list of fixed sentences.
+- **Fix:** a question now goes to the About page only if it points at something ("this", "it", "you"), names no infrastructure, does not ask how to do a task, and scores at least 0.9 against that page. Of 34 project wordings 30 reach it. None of 20 look-alikes and none of the 645 benchmark questions do.
+- **Fix:** for "what is X", a heading that names exactly X now counts, and the page opens with its first section. "What is a namespace" no longer opens on user namespaces.
+- **Benchmark:** no change, 300 of 442 on the first screen. These sets have few "what is X" questions, so they cannot confirm the gain.
+- **CI:** the first-screen number now has its own floor, 64% on the test set.
+- **Cost:** $0.00.

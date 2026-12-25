@@ -12,11 +12,7 @@ def make(page: str, content: str, number: int = 0) -> DocumentChunk:
 
 
 def select(query, *candidates, page=(), score=None):
-    def following(chunk, count):
-        place = [c.chunk_id for c in page].index(chunk.chunk_id)
-        return list(page[place + 1 : place + 1 + count])
-
-    chosen = select_passages(query, list(candidates), keep=5, following=following, score=score)
+    chosen = select_passages(query, list(candidates), keep=5, page_of=lambda chunk: list(page) or [chunk], score=score)
     return [chunk.chunk_id for chunk, _ in chosen]
 
 
@@ -68,9 +64,25 @@ def test_next_section_is_not_added_to_an_already_long_page():
     assert select("queue full", (page[0], 0.99), page=page, score=lambda _: 0.9) == ["a-c0", "a-c2"]
 
 
-def test_following_sections_stop_at_the_end_of_the_page():
+def titled(path: str, heading: str, number: int = 0) -> DocumentChunk:
+    content = f"[{heading}]\nAbout the queue and the user queue."
+    return DocumentChunk(chunk_id=f"{path}-c{number}", source_file=path, content=content, path=path)
+
+
+def test_definition_prefers_the_page_named_exactly_like_the_question():
+    user, plain = titled("user", "User Queues > General Overview"), titled("plain", "Queues > General Overview")
+    assert select("what is a queue", (user, 0.995), (plain, 0.99))[0] == "plain-c0"
+    assert select("queue is slow", (user, 0.995), (plain, 0.99))[0] == "user-c0"  # only for definitions
+
+
+def test_definition_opens_with_the_first_section_of_the_page():
+    page = [titled("q", "Queues > General Overview"), titled("q", "Queues > Limits", 1)]
+    assert select("what is a queue", (page[1], 0.99), page=page, score=lambda _: 0.9) == ["q-c0", "q-c1"]
+    assert select("queue limits", (page[1], 0.99), page=page, score=lambda _: 0.9) == ["q-c1"]
+
+
+def test_store_returns_a_page_in_reading_order():
     store = InMemoryVectorStore(dimension=1)
     chunks = [make("a", "one"), make("a", "two", 1), make("b", "three")]
     store.add_documents(chunks, [[1.0]] * 3)
-    assert [c.chunk_id for c in store.following(chunks[0], 2)] == ["a-c1"]
-    assert store.following(chunks[1], 2) == []
+    assert [c.chunk_id for c in store.page(chunks[1])] == ["a-c0", "a-c1"]

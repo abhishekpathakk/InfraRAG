@@ -36,6 +36,7 @@ BANDS = ("high", "medium", "low")
 FLOORS = {
     ("retrieval", "recall@5"): 80.0,
     ("end_to_end", "correct"): 70.0,
+    ("end_to_end", "evidence_on_first_page"): 64.0,  # 27/37 when the floor was set
     ("end_to_end", "evidence_in_answer"): 67.0,  # the headline: 28/37 when the floor was set
     ("end_to_end", "negative_rejection"): 84.0,
     ("end_to_end", "truthfulness"): 0.60,
