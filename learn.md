@@ -1997,3 +1997,12 @@ A second run without the pages shows what they change:
 - **Stale labels:** some older "unanswerable" questions, such as restoring etcd from a snapshot, now have a real answer. The frozen labels are unchanged, so these count as wrong.
 - **The final review scored the version without these pages.**
 - **Lesson:** compare a change with the version it replaces, not only with a fixed limit.
+
+### The web page now matches the local app (25 Dec 2026)
+
+- **What was done:** rewrote `ui/index.html`, the static page that AWS Amplify serves, with the same wording, colours, examples and source filter as the Streamlit app.
+- **In plain words:** there were two front doors to the same building, and only one had been repainted.
+- **Issue:** the page still said "Public corpus (811)" after the Kubernetes pages raised the public count to 1,123. **Fix:** a test now compares the page's counts with the files in `data/`, and its examples with the ones in `ui/app.py`.
+- **Trade-off:** the page renders only the Markdown that runbooks use (code blocks, lists, headings, bold, links) with its own small parser. That avoids a third-party script, but tables show as plain text.
+- **Trade-off:** the "copy command" box is gone, as in the local app. It guessed a command from the text, and the reader should see the command in its passage first.
+- **Cost:** $0.00 for the change and its tests.

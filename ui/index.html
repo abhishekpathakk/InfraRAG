@@ -3,1244 +3,275 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>InfraRAG // SRE Incident Operations Console</title>
-  <meta name="description" content="Production SRE Incident Copilot for Kubernetes, Istio, Docker, and AWS runbooks with strict source citations.">
+  <title>InfraRAG</title>
+  <meta name="description" content="Search DevOps runbooks for an error, a symptom or a how-to.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
+    /* Same colours as .streamlit/config.toml, so both apps look alike */
     :root {
-      /* Warm White Cream & Ivory Palette */
-      --bg-root: #faf8f5;
-      --bg-panel: #ffffff;
-      --bg-panel-header: #f4efea;
-      --bg-subtle: #f7f3ee;
-      --bg-hover: #ede7df;
-      --bg-code-box: #151921;
-      
-      --border-subtle: #e5dfd4;
-      --border-card: #e2dbce;
-      --border-focus: #2563eb;
-      
-      --text-primary: #1c2128;
-      --text-secondary: #57606a;
-      --text-muted: #768390;
-      
-      --k8s-blue: #0969da;
-      --istio-navy: #1f3a60;
-      --accent-green: #1a7f37;
-      --accent-green-bg: #dafbe1;
-      --accent-green-border: #4ac26b;
-      
-      --accent-amber: #9a6700;
-      --accent-amber-bg: #fff8c5;
-      --accent-amber-border: #d4a72c;
-      
-      --accent-red: #cf222e;
-      --accent-red-bg: #ffebe9;
-      
-      --accent-cyan: #0969da;
-      
-      --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      --font-console: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
-      
-      --shadow-sm: 0 1px 3px rgba(45, 35, 20, 0.05);
-      --shadow-md: 0 4px 14px rgba(45, 35, 20, 0.07);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      background-color: var(--bg-root);
-      color: var(--text-primary);
-      font-family: var(--font-ui);
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      font-size: 13px;
-      line-height: 1.5;
-    }
-
-    /* Top Ops Bar */
-    header {
-      background: var(--bg-panel);
-      border-bottom: 1px solid var(--border-subtle);
-      padding: 0 1.5rem;
-      height: 52px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-shrink: 0;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .header-left {
-      display: flex;
-      align-items: center;
-      gap: 1.25rem;
-    }
-
-    .brand-mark {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      font-weight: 700;
-      font-size: 15px;
-      letter-spacing: -0.02em;
-      color: var(--text-primary);
-    }
-
-    .brand-badge {
-      background: var(--k8s-blue);
-      color: #ffffff;
-      font-family: var(--font-console);
-      font-size: 10px;
-      padding: 2px 7px;
-      border-radius: 4px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .cluster-context {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      font-family: var(--font-console);
-      font-size: 11px;
-      color: var(--text-secondary);
-      padding-left: 1.25rem;
-      border-left: 1px solid var(--border-subtle);
-    }
-
-    .cluster-pill {
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-subtle);
-      padding: 2px 8px;
-      border-radius: 4px;
-      color: var(--text-primary);
-      font-weight: 500;
-    }
-
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      font-family: var(--font-console);
-      font-size: 11px;
-    }
-
-    .telemetry-pill {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--accent-green-bg);
-      border: 1px solid var(--accent-green-border);
-      color: var(--accent-green);
-      padding: 4px 10px;
-      border-radius: 14px;
-      font-weight: 600;
-    }
-
-    .pulse-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--accent-green);
-      animation: pulse 2s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.85); }
-    }
-
-    /* Main Console Workspace */
-    .app-workspace {
-      flex: 1;
-      display: grid;
-      grid-template-columns: 1fr 360px;
-      overflow: hidden;
-    }
-
-    /* Left Investigation Deck */
-    .investigation-deck {
-      display: flex;
-      flex-direction: column;
-      overflow-y: auto;
-      border-right: 1px solid var(--border-subtle);
-      padding: 1.5rem 2rem;
-      gap: 1.25rem;
-      background: var(--bg-root);
-    }
-
-    /* Search & Incident Triage Command Input */
-    .triage-input-panel {
-      background: var(--bg-panel);
-      border: 1px solid var(--border-card);
-      border-radius: 10px;
-      padding: 1.15rem;
-      box-shadow: var(--shadow-md);
-    }
-
-    .triage-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 0.75rem;
-    }
-
-    .triage-label {
-      font-family: var(--font-console);
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-secondary);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .input-row {
-      display: flex;
-      gap: 0.6rem;
-    }
-
-    .cmd-prompt {
-      position: relative;
-      flex: 1;
-    }
-
-    .cmd-prefix {
-      position: absolute;
-      left: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      font-family: var(--font-console);
-      color: var(--k8s-blue);
-      font-weight: 700;
-      font-size: 14px;
-      pointer-events: none;
-    }
-
-    input#incident-query {
-      width: 100%;
-      background: #ffffff;
-      border: 1px solid var(--border-subtle);
-      border-radius: 6px;
-      padding: 10px 12px 10px 32px;
-      font-family: var(--font-console);
-      font-size: 13px;
-      color: var(--text-primary);
-      outline: none;
-      transition: all 0.15s ease;
-    }
-
-    input#incident-query:focus {
-      border-color: var(--border-focus);
-      box-shadow: 0 0 0 3px rgba(9, 105, 218, 0.15);
-      background: #ffffff;
-    }
-
-    input#incident-query::placeholder {
-      color: var(--text-muted);
-      font-family: var(--font-ui);
-      font-size: 12px;
-    }
-
-    button#run-triage-btn {
-      background: var(--k8s-blue);
-      border: 1px solid rgba(0, 0, 0, 0.1);
-      border-radius: 6px;
-      color: #ffffff;
-      padding: 0 1.35rem;
-      font-weight: 600;
-      font-size: 12px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-      transition: background 0.15s, box-shadow 0.15s;
-      white-space: nowrap;
-      box-shadow: var(--shadow-sm);
-    }
-
-    button#run-triage-btn:hover:not(:disabled) {
-      background: #085bc4;
-      box-shadow: 0 2px 6px rgba(9, 105, 218, 0.25);
-    }
-
-    button#run-triage-btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    /* Preset Incident Scenario Filters */
-    .incident-presets {
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-      margin-top: 0.85rem;
-      flex-wrap: wrap;
-    }
-
-    .preset-label {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-right: 0.25rem;
-    }
-
-    .preset-btn {
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-secondary);
-      border-radius: 4px;
-      padding: 3px 8px;
-      font-size: 11px;
-      font-family: var(--font-console);
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-
-    .preset-btn:hover {
-      background: var(--bg-hover);
-      color: var(--text-primary);
-      border-color: #cbbead;
-    }
-
-    /* Corpus Scope Filter Pills */
-    .scope-bar {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      margin-bottom: 0.75rem;
-      flex-wrap: wrap;
-    }
-
-    .scope-pill {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: 4px;
-      font-size: 11px;
-      font-family: var(--font-console);
-      font-weight: 600;
-      color: var(--text-secondary);
-      padding: 4px 10px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      transition: all 0.15s ease;
-    }
-
-    .scope-pill:hover {
-      background: var(--bg-hover);
-      color: var(--text-primary);
-      border-color: #cbbead;
-    }
-
-    .scope-pill.active {
-      background: var(--text-primary);
-      color: #FAF8F5;
-      border-color: var(--text-primary);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
-    }
-
-    /* Response / Triage Results */
-    #triage-results-view {
-      display: none;
-      flex-direction: column;
-      gap: 1.25rem;
-      animation: fadeIn 0.25s ease-out;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .incident-card {
-      background: var(--bg-panel);
-      border: 1px solid var(--border-card);
-      border-radius: 10px;
-      overflow: hidden;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .card-header-bar {
-      background: var(--bg-panel-header);
-      padding: 9px 16px;
-      border-bottom: 1px solid var(--border-subtle);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-    .header-tag {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      color: var(--text-primary);
-    }
-
-    .sev-badge {
-      font-family: var(--font-console);
-      font-size: 10.5px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 4px;
-    }
-
-    .sev-high {
-      background: var(--accent-green-bg);
-      border: 1px solid var(--accent-green-border);
-      color: var(--accent-green);
-    }
-
-    .sev-medium,
-    .sev-ungrounded {
-      background: var(--accent-amber-bg);
-      border: 1px solid var(--accent-amber-border);
-      color: var(--accent-amber);
-    }
-
-    .sev-ungrounded {
-      background: var(--accent-red-bg);
-      border-color: var(--accent-red);
-      color: var(--accent-red);
-    }
-
-    #related-container .evidence-score {
-      background: none;
-      border-color: var(--border-subtle);
-      color: var(--text-secondary);
-    }
-
-    .api-key-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 0.75rem;
-      font-size: 12px;
-      color: var(--text-secondary);
-    }
-
-    .api-key-row input {
-      font-family: var(--font-console);
-      font-size: 12px;
-      padding: 5px 8px;
-      border: 1px solid var(--border-card);
-      border-radius: 5px;
-      width: 240px;
-    }
-
-    .card-content {
-      padding: 1.5rem;
-    }
-
-    .rca-text {
-      color: var(--text-primary);
-      font-size: 13.5px;
-      line-height: 1.75;
-      white-space: pre-wrap;
-    }
-
-    .rca-text strong {
-      color: #000000;
-      font-weight: 600;
-    }
-
-    .rca-text code {
-      font-family: var(--font-console);
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-subtle);
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-size: 12px;
-      color: var(--k8s-blue);
-      font-weight: 600;
-    }
-
-    /* Remediation CLI Snippet Container (Sharp Slate Contrast) */
-    .remediation-box {
-      margin-top: 1.25rem;
-      background: var(--bg-code-box);
-      border: 1px solid #2d333b;
-      border-radius: 8px;
-      overflow: hidden;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    }
-
-    .snippet-top {
-      background: #1c2128;
-      padding: 7px 12px;
-      border-bottom: 1px solid #2d333b;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-family: var(--font-console);
-      font-size: 11px;
-      color: #8b949e;
-      font-weight: 600;
-    }
-
-    .copy-btn {
-      background: #21262d;
-      border: 1px solid #30363d;
-      border-radius: 4px;
-      color: #c9d1d9;
-      font-size: 11px;
-      font-family: var(--font-console);
-      padding: 3px 8px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      transition: all 0.15s;
-    }
-
-    .copy-btn:hover {
-      background: #30363d;
-      color: #ffffff;
-      border-color: #8b949e;
-    }
-
-    .snippet-body {
-      padding: 12px 14px;
-      font-family: var(--font-console);
-      font-size: 12.5px;
-      color: #56d364;
-      overflow-x: auto;
-      white-space: pre-wrap;
-      line-height: 1.6;
-    }
-
-    /* Evidence Ledger (Vector Citations) */
-    .evidence-ledger {
-      display: flex;
-      flex-direction: column;
-      gap: 0.6rem;
-      margin-top: 0.5rem;
-    }
-
-    .evidence-item {
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-subtle);
-      border-radius: 6px;
-      padding: 10px 14px;
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 0.75rem;
-      align-items: center;
-      transition: border-color 0.15s;
-    }
-
-    .evidence-item:hover {
-      border-color: #b5a895;
-    }
-
-    .evidence-file {
-      font-family: var(--font-console);
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--k8s-blue);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .evidence-section {
-      font-size: 12px;
-      color: var(--text-secondary);
-      margin-top: 2px;
-    }
-
-    .evidence-score {
-      font-family: var(--font-console);
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--accent-green);
-      background: var(--accent-green-bg);
-      border: 1px solid var(--accent-green-border);
-      padding: 3px 8px;
-      border-radius: 4px;
-      text-align: right;
-    }
-
-    /* Right Sidebar: Telemetry & Cluster Runbook Registry */
-    .sidebar-deck {
-      background: var(--bg-panel);
-      display: flex;
-      flex-direction: column;
-      overflow-y: auto;
-      font-size: 12px;
-      border-left: 1px solid var(--border-subtle);
-    }
-
-    .sidebar-section {
-      padding: 1.25rem 1.5rem;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-
-    .sidebar-heading {
-      font-family: var(--font-console);
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-secondary);
-      margin-bottom: 0.85rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .metric-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.65rem;
-    }
-
-    .sre-metric-tile {
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-subtle);
-      border-radius: 6px;
-      padding: 8px 10px;
-    }
-
-    .sre-metric-label {
-      font-size: 10px;
-      font-family: var(--font-console);
-      color: var(--text-muted);
-      text-transform: uppercase;
-      font-weight: 600;
-    }
-
-    .sre-metric-val {
-      font-family: var(--font-console);
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--text-primary);
-      margin-top: 2px;
-    }
-
-    /* Runbook Registry List */
-    .registry-list {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      max-height: 250px;
-      overflow-y: auto;
-    }
-
-    .registry-row {
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-subtle);
-      border-radius: 5px;
-      padding: 7px 10px;
-      font-family: var(--font-console);
-      font-size: 11px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .registry-name {
-      color: var(--text-primary);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      max-width: 210px;
-      font-weight: 500;
-    }
-
-    .registry-chunks {
-      color: var(--text-muted);
-      font-size: 10px;
-      font-weight: 600;
-    }
-
-    /* Audit Log JSON viewer */
-    pre#raw-audit-json {
-      background: var(--bg-code-box);
-      border: 1px solid #2d333b;
-      border-radius: 6px;
-      padding: 10px;
-      font-family: var(--font-console);
-      font-size: 10.5px;
-      color: #79c0ff;
-      overflow-x: auto;
-      max-height: 200px;
-      line-height: 1.45;
-    }
-
-    /* Loading Spinner */
-    .spin {
-      display: inline-block;
-      width: 12px;
-      height: 12px;
-      border: 2px solid rgba(255, 255, 255, 0.4);
-      border-radius: 50%;
-      border-top-color: #ffffff;
-      animation: spinner 0.6s linear infinite;
-    }
-
-    @keyframes spinner {
-      to { transform: rotate(360deg); }
-    }
-
-    /* Empty state */
-    .empty-prompt-state {
-      background: var(--bg-panel);
-      border: 1px dashed #cbbead;
-      border-radius: 10px;
-      padding: 3rem 2rem;
-      text-align: center;
-      color: var(--text-secondary);
-      box-shadow: var(--shadow-sm);
-    }
-
-    .empty-icon {
-      font-size: 32px;
-      margin-bottom: 0.5rem;
-    }
-
-    @media (max-width: 960px) {
-      .app-workspace {
-        grid-template-columns: 1fr;
-        overflow-y: auto;
+      color-scheme: light dark;
+      --primary: #0b6e5b; --bg: #ffffff; --panel: #f4f6f5; --text: #1c2421; --muted: #66706c; --border: #d9dfdc;
+      --tint: #e6f1ee; --high-bg: #e6f9ec; --high: #177233; --medium-bg: #fff8e1; --medium: #7d5a00; --low-bg: #ffe9e9; --low: #b02a2a;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --primary: #3fae94; --bg: #141917; --panel: #1d2421; --text: #e4eae7; --muted: #9aa5a0; --border: #323b37;
+        --tint: #1b2f2a; --high-bg: #1c3f28; --high: #6fe08f; --medium-bg: #3d3416; --medium: #f2cf6b; --low-bg: #45201f; --low: #ff9d97;
       }
-      .sidebar-deck {
-        border-left: none;
-        border-top: 1px solid var(--border-subtle);
-      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; display: flex; min-height: 100vh; background: var(--bg); color: var(--text); font: 16px/1.6 "Source Sans 3", system-ui, sans-serif; }
+    aside { width: 300px; flex-shrink: 0; padding: 84px 20px 20px; background: var(--panel); border-right: 1px solid var(--border); }
+    main { flex: 1; min-width: 0; padding: 32px 24px 64px; }
+    .column { max-width: 704px; margin: 0 auto; }
+    h1 { margin: 0 0 8px; font-size: 44px; line-height: 1.2; }
+    h2 { margin: 32px 0 12px; font-size: 28px; line-height: 1.2; }
+    aside h2 { margin: 0 0 12px; font-size: 18px; }
+    .label { display: block; margin: 16px 0 6px; font-size: 14px; }
+    input { width: 100%; padding: 8px 12px; font: inherit; font-size: 15px; color: inherit; background: var(--panel); border: 1px solid var(--border); border-radius: 5px; }
+    input:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+    button { font: inherit; font-size: 15px; color: inherit; background: var(--bg); border: 1px solid var(--border); cursor: pointer; }
+    button:hover { border-color: var(--primary); color: var(--primary); }
+    .ask { display: flex; gap: 8px; }
+    .ask button { padding: 0 18px; border-radius: 5px; background: var(--primary); border-color: var(--primary); color: var(--bg); font-weight: 600; }
+    .ask button:disabled { opacity: .6; cursor: wait; }
+    .scopes { display: inline-flex; }
+    .scopes button { padding: 3px 16px; margin-left: -1px; }
+    .scopes button:first-child { border-radius: 5px 0 0 5px; margin-left: 0; }
+    .scopes button:last-child { border-radius: 0 5px 5px 0; }
+    .scopes button[aria-pressed="true"] { position: relative; color: var(--primary); background: var(--tint); border-color: var(--primary); }
+    .examples { display: flex; flex-wrap: wrap; gap: 6px; }
+    .examples button { padding: 3px 12px; border-radius: 16px; text-align: left; }
+    details { margin-top: 16px; padding: 8px 14px; border: 1px solid var(--border); border-radius: 5px; }
+    summary { cursor: pointer; font-size: 15px; }
+    .muted, .source { color: var(--muted); }
+    .notice { margin: 20px 0; padding: 14px 16px; border-radius: 5px; }
+    .high { color: var(--high); background: var(--high-bg); }
+    .medium { color: var(--medium); background: var(--medium-bg); }
+    .low { color: var(--low); background: var(--low-bg); }
+    .card { margin-bottom: 14px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 5px; overflow-wrap: anywhere; }
+    .card ul { margin: 8px 0 0; padding-left: 22px; }
+    #answer { overflow-wrap: anywhere; }
+    #answer li { margin: 4px 0; }
+    pre { padding: 14px 16px; overflow-x: auto; background: var(--panel); border-radius: 5px; line-height: 1.5; }
+    code, pre { font-family: "Source Code Pro", ui-monospace, monospace; font-size: 14px; }
+    :not(pre) > code { padding: 1px 4px; color: var(--high); background: var(--panel); border-radius: 3px; }
+    @media (max-width: 760px) {
+      body { flex-direction: column-reverse; }
+      aside { width: auto; padding: 20px; border-right: 0; border-top: 1px solid var(--border); }
+      main { padding: 24px 16px 40px; }
+      .scopes button { padding: 3px 11px; }
     }
   </style>
 </head>
 <body>
+  <aside>
+    <h2>About</h2>
+    <p>InfraRAG answers from <strong>1,133 runbooks and docs</strong>: 10 of our own, and 1,123 public pages from Kubernetes, Istio and GitLab. It quotes them word for word.</p>
+  </aside>
 
-  <!-- Top Operations Bar -->
-  <header>
-    <div class="header-left">
-      <div class="brand-mark">
-        <span>InfraRAG</span>
-        <span class="brand-badge">SRE Console</span>
+  <main>
+    <div class="column">
+      <h1>InfraRAG</h1>
+      <div>Search the runbooks for an error, a symptom or a how-to.</div>
+
+      <form id="form">
+        <label class="label" for="question">Your question</label>
+        <div class="ask">
+          <input id="question" type="text" maxlength="1000" autocomplete="off" placeholder="Paste an error or describe the problem">
+          <button id="submit" type="submit">Search</button>
+        </div>
+      </form>
+
+      <span class="label" id="scope-label">Search in</span>
+      <div class="scopes" role="group" aria-labelledby="scope-label">
+        <button type="button" data-scope="" aria-pressed="true">All sources</button>
+        <button type="button" data-scope="internal" aria-pressed="false">Our runbooks</button>
+        <button type="button" data-scope="public" aria-pressed="false">Public docs</button>
       </div>
-      <div class="cluster-context">
-        <span>1,133 runbooks and pages: Kubernetes, Istio, GitLab and internal</span>
+
+      <div id="examples">
+        <span class="label">Or try one of these</span>
+        <div class="examples">
+          <button type="button" data-example>What causes container exit code 137?</button>
+          <button type="button" data-example>How do I increase storage in RDS?</button>
+          <button type="button" data-example>Docker host has no space left on device</button>
+          <button type="button" data-example>What does the UF flag mean in an Istio 503?</button>
+        </div>
+      </div>
+
+      <details id="access">
+        <summary>API key</summary>
+        <label class="label" for="api-key">The search service asks for a key. It stays on this page and is gone when you reload.</label>
+        <input id="api-key" type="password" autocomplete="off">
+      </details>
+
+      <div id="results" aria-live="polite">
+        <div id="notice"></div>
+        <div id="answer"></div>
+        <h2 id="passages-title" style="display: none;"></h2>
+        <div id="passages"></div>
+        <details id="details" style="display: none;">
+          <summary>Technical details</summary>
+          <p class="muted" id="timing"></p>
+        </details>
       </div>
     </div>
-    <div class="header-right">
-      <div class="telemetry-pill">
-        <span id="api-status">API not contacted yet</span>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main Investigation Workspace -->
-  <div class="app-workspace">
-
-    <!-- Left Incident Investigation Deck -->
-    <main class="investigation-deck">
-
-      <!-- Query / Triage Input Bar -->
-      <section class="triage-input-panel">
-        <div class="triage-header">
-          <div class="triage-label">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-            <span>Incident Triage &amp; Runbook Query Console</span>
-          </div>
-          <span style="font-size: 11px; color: var(--text-muted); font-family: var(--font-console);">Press [Enter] to triage</span>
-        </div>
-
-        <div class="scope-bar">
-          <span class="preset-label">Corpus Scope:</span>
-          <button class="scope-pill active" id="pill-all" onclick="setScopeFilter(null, this)">
-            📁 ALL SOURCES (1,133 Docs)
-          </button>
-          <button class="scope-pill" id="pill-internal" onclick="setScopeFilter('internal', this)">
-            🔒 INTERNAL RUNBOOKS (10)
-          </button>
-          <button class="scope-pill" id="pill-public" onclick="setScopeFilter('public', this)">
-            🌐 PUBLIC CORPUS (811)
-          </button>
-        </div>
-
-        <div class="api-key-row">
-          <label for="api-key">API key</label>
-          <input type="password" id="api-key" autocomplete="off" spellcheck="false" placeholder="if the API needs one" />
-          <span>Kept in this page only. Reloading clears it.</span>
-        </div>
-
-        <div class="input-row">
-          <div class="cmd-prompt">
-            <span class="cmd-prefix">&gt;</span>
-            <input 
-              type="text" 
-              id="incident-query" 
-              placeholder="Query internal or public runbooks (e.g. 'How do ephemeral containers help debug crashlooping pods?')"
-              autocomplete="off"
-              spellcheck="false"
-            />
-          </div>
-          <button id="run-triage-btn" onclick="executeTriage()">
-            <span id="btn-label">Triage Incident</span>
-          </button>
-        </div>
-
-        <!-- Real-world Quick Incident Filters across Internal + Public Docs -->
-        <div class="incident-presets">
-          <span class="preset-label">Quick Scenarios:</span>
-          <button class="preset-btn" onclick="applyPreset('What causes container Exit Code 137 OOMKilled in Kubernetes and how to fix it?')">
-            [internal] k8s: OOMKilled 137
-          </button>
-          <button class="preset-btn" onclick="applyPreset('How do I triage NodeDiskPressure and pod evictions on a Kubernetes worker node?')">
-            [internal] k8s: NodeDiskPressure
-          </button>
-          <button class="preset-btn" onclick="applyPreset('What causes HTTP 504 Gateway Timeout on Nginx Ingress and ALB in Kubernetes?')">
-            [internal] k8s: Ingress 504 Timeout
-          </button>
-          <button class="preset-btn" onclick="applyPreset('What causes Istio Envoy 503 UF upstream connection failure and how to inspect proxy status?')">
-            [internal] istio: 503 UF Envoy Flag
-          </button>
-          <button class="preset-btn" onclick="applyPreset('How do ephemeral containers troubleshoot running pods in Kubernetes without restarting?')">
-            [public] k8s: Ephemeral Containers
-          </button>
-          <button class="preset-btn" onclick="applyPreset('How do I use istioctl proxy-config to inspect active clusters and TLS settings?')">
-            [public] istio: Proxy Config
-          </button>
-          <button class="preset-btn" onclick="applyPreset('What are the symptoms and mitigation for Patroni PostgreSQL cluster failover in GitLab?')">
-            [public] gitlab: Patroni Failover
-          </button>
-          <button class="preset-btn" onclick="applyPreset('How do I bake a chocolate cake?')">
-            [eval] Refusal Check
-          </button>
-        </div>
-      </section>
-
-      <!-- Empty State (Before Query) -->
-      <section id="empty-state" class="empty-prompt-state">
-        <div class="empty-icon">⚡</div>
-        <div style="font-weight: 700; font-size: 15px; color: var(--text-primary); margin-bottom: 6px;">
-          Standing by for Incident Triage
-        </div>
-        <p style="font-size: 12.5px; max-width: 540px; margin: 0 auto; color: var(--text-secondary);">
-          Enter an incident symptom or runbook query above, or click one of the quick scenario pills.
-          Answers quote the runbooks and cite their source.
-        </p>
-      </section>
-
-      <!-- Results Deck -->
-      <section id="triage-results-view">
-
-        <!-- RCA & Guidance Card -->
-        <div class="incident-card">
-          <div class="card-header-bar">
-            <div class="header-tag">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                <polyline points="14 2 14 8 20 8"></polyline>
-                <line x1="16" y1="13" x2="8" y2="13"></line>
-                <line x1="16" y1="17" x2="8" y2="17"></line>
-                <polyline points="10 9 9 9 8 9"></polyline>
-              </svg>
-              <span>RUNBOOK ROOT CAUSE &amp; MITIGATION</span>
-            </div>
-            <span class="sev-badge sev-high" id="triage-confidence-badge">STRONG MATCH: CHECK THE PASSAGE</span>
-          </div>
-          
-          <div class="card-content">
-            <div class="rca-text" id="rca-output-text">
-              <!-- Populated by JS -->
-            </div>
-
-            <!-- Auto-Extracted Actionable CLI Remediation -->
-            <div class="remediation-box" id="remediation-box">
-              <div class="snippet-top">
-                <span>COMMAND QUOTED FROM THE RUNBOOK</span>
-                <button class="copy-btn" onclick="copyRemediation()">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                  </svg>
-                  <span id="copy-label">Copy Command</span>
-                </button>
-              </div>
-              <div class="snippet-body" id="remediation-cmd-body">
-                # Waiting for command extraction...
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Closest runbooks, shown only on a refusal that has some -->
-        <div class="incident-card" id="related-card" style="display: none;">
-          <div class="card-header-bar">
-            <div class="header-tag">
-              <span>Closest runbooks (may not answer your question)</span>
-            </div>
-          </div>
-          <div class="card-content">
-            <div class="evidence-ledger" id="related-container">
-              <!-- Populated by JS -->
-            </div>
-          </div>
-        </div>
-
-        <!-- Evidence Ledger (Citations) -->
-        <div class="incident-card">
-          <div class="card-header-bar">
-            <div class="header-tag">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
-                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
-              </svg>
-              <span>VECTOR STORE EVIDENCE LEDGER (CITATIONS)</span>
-            </div>
-            <span style="font-family: var(--font-console); font-size: 11px; color: var(--text-secondary);" id="citation-count-tag">
-              0 Source Chunks
-            </span>
-          </div>
-
-          <div class="card-content">
-            <div class="evidence-ledger" id="evidence-ledger-container">
-              <!-- Populated by JS -->
-            </div>
-          </div>
-        </div>
-
-      </section>
-
-    </main>
-
-    <!-- Right SRE Telemetry & Vector Health Deck -->
-    <aside class="sidebar-deck">
-
-      <!-- Query Latency & Cost SLA -->
-      <section class="sidebar-section">
-        <div class="sidebar-heading">
-          <span>SRE Telemetry &amp; SLA</span>
-          <span style="color: var(--accent-green); font-size: 10px; font-weight: 700;">AWS FREE-TIER</span>
-        </div>
-        <div class="metric-grid">
-          <div class="sre-metric-tile">
-            <div class="sre-metric-label">Total Latency</div>
-            <div class="sre-metric-val" id="telemetry-total-lat">-- ms</div>
-          </div>
-          <div class="sre-metric-tile">
-            <div class="sre-metric-label">Retrieval</div>
-            <div class="sre-metric-val" id="telemetry-ret-lat">-- ms</div>
-          </div>
-          <div class="sre-metric-tile">
-            <div class="sre-metric-label">Generation</div>
-            <div class="sre-metric-val" id="telemetry-gen-lat">-- ms</div>
-          </div>
-          <div class="sre-metric-tile">
-            <div class="sre-metric-label">Invocation Cost</div>
-            <div class="sre-metric-val" id="telemetry-cost" style="color: var(--accent-green);">$0.0000</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Indexed Runbook Registry (Internal + Public Corpus) -->
-      <section class="sidebar-section">
-        <div class="sidebar-heading">
-          <span>Active Runbook Catalog</span>
-          <span style="color: var(--k8s-blue); font-size: 10px; font-weight: 700;">1,133 Total Docs</span>
-        </div>
-        <div class="registry-list">
-          <div class="registry-row" style="background: var(--bg-surface); font-weight: 600;">
-            <span class="registry-name">🔒 Internal Runbooks (10)</span>
-          </div>
-          <div class="registry-row">
-            <span class="registry-name" title="kubernetes_oom_killed.md">📄 kubernetes_oom_killed.md</span>
-          </div>
-          <div class="registry-row">
-            <span class="registry-name" title="kubernetes_crashloopbackoff.md">📄 kubernetes_crashloopbackoff.md</span>
-          </div>
-          <div class="registry-row">
-            <span class="registry-name" title="kubernetes_node_disk_pressure.md">📄 kubernetes_node_disk_pressure.md</span>
-          </div>
-          <div class="registry-row">
-            <span class="registry-name" title="kubernetes_ingress_504_gateway_timeout.md">📄 kubernetes_ingress_504_timeout.md</span>
-          </div>
-          <div class="registry-row">
-            <span class="registry-name" title="istio_503_service_unavailable.md">📄 istio_503_service_unavailable.md</span>
-          </div>
-          <div class="registry-row">
-            <span class="registry-name" title="istio_mtls_strict_failures.md">📄 istio_mtls_strict_failures.md</span>
-          </div>
-          <div class="registry-row">
-            <span class="registry-name" title="docker_daemon_out_of_space.md">📄 docker_daemon_out_of_space.md</span>
-          </div>
-          <div class="registry-row">
-            <span class="registry-name" title="aws_network_load_balancer_unhealthy_hosts.md">📄 aws_nlb_unhealthy_hosts.md</span>
-          </div>
-          <div class="registry-row">
-            <span class="registry-name" title="aws_rds_storage_and_snapshots.md">📄 aws_rds_storage_and_snapshots.md</span>
-          </div>
-          <div class="registry-row">
-            <span class="registry-name" title="infrarag_rag_pipeline.md">📄 infrarag_rag_pipeline.md</span>
-          </div>
-          <div class="registry-row" style="background: var(--bg-surface); font-weight: 600; margin-top: 6px;">
-            <span class="registry-name">🌐 Public Corpora (811)</span>
-            <span class="registry-chunks">811 files</span>
-          </div>
-          <div class="registry-row">
-            <span class="registry-name">📦 kubernetes/website</span>
-            <span class="registry-chunks">381 docs</span>
-          </div>
-          <div class="registry-row">
-            <span class="registry-name">📦 istio/istio.io</span>
-            <span class="registry-chunks">71 docs</span>
-          </div>
-          <div class="registry-row">
-            <span class="registry-name">📦 gitlab-com/runbooks</span>
-            <span class="registry-chunks">671 docs</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- Raw CloudWatch JSON Audit Stream -->
-      <section class="sidebar-section" style="flex: 1; border-bottom: none;">
-        <div class="sidebar-heading">
-          <span>API response JSON</span>
-          <button class="copy-btn" onclick="copyRawJson()">Copy</button>
-        </div>
-        <pre id="raw-audit-json">// The raw API response appears here.</pre>
-      </section>
-
-    </aside>
-
-  </div>
+  </main>
 
   <script>
-    const LIVE_API_URL = "https://37laxodpza.execute-api.ap-south-1.amazonaws.com/ask";
+    const API_URL = "https://37laxodpza.execute-api.ap-south-1.amazonaws.com/ask";
+    const MATCHES = {
+      high: ["Strong match", "Check that the passage answers your question before acting."],
+      medium: ["Possible match", "It may be about a different problem. Read the passage first."],
+      low: ["No answer found", "Nothing in the runbooks matches this question well enough."],
+    };
+    const byId = id => document.getElementById(id);
+    let scope = "";
+    let latest = 0;
 
-    // Never stored and never put in a URL: read from this field and sent only as a header
-    const apiKeyInput = document.getElementById("api-key");
-    const queryInput = document.getElementById("incident-query");
-    const runBtn = document.getElementById("run-triage-btn");
-    const btnLabel = document.getElementById("btn-label");
-    const emptyState = document.getElementById("empty-state");
-    const resultsView = document.getElementById("triage-results-view");
+    const escapeHtml = text => String(text ?? "").replace(/[&<>'"]/g,
+      char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[char]);
 
-    const rcaOutputText = document.getElementById("rca-output-text");
-    const confidenceBadge = document.getElementById("triage-confidence-badge");
-    const remediationBox = document.getElementById("remediation-box");
-    const relatedCard = document.getElementById("related-card");
-    const relatedContainer = document.getElementById("related-container");
-    const remediationCmdBody = document.getElementById("remediation-cmd-body");
-    const evidenceLedger = document.getElementById("evidence-ledger-container");
-    const citationCountTag = document.getElementById("citation-count-tag");
+    // Escapes first, so runbook text can never add markup of its own
+    const inline = text => escapeHtml(text).split(/(`[^`]+`)/).map((part, i) => i % 2
+      ? `<code>${part.slice(1, -1)}</code>`
+      : part.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+          .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
+    ).join("");
 
-    const totalLat = document.getElementById("telemetry-total-lat");
-    const retLat = document.getElementById("telemetry-ret-lat");
-    const genLat = document.getElementById("telemetry-gen-lat");
-    const costMetric = document.getElementById("telemetry-cost");
-    const rawAuditJson = document.getElementById("raw-audit-json");
-
-    let currentScopeFilter = null;
-
-    function setScopeFilter(type, btnElement) {
-      currentScopeFilter = type;
-      document.querySelectorAll(".scope-pill").forEach(p => p.classList.remove("active"));
-      if (btnElement) {
-        btnElement.classList.add("active");
+    // The small part of Markdown that runbooks use: code blocks, headings, lists and paragraphs
+    function markdown(text) {
+      const html = [];
+      let list = "", paragraph = [], code = null;
+      const flush = () => { if (paragraph.length) html.push(`<p>${inline(paragraph.join(" "))}</p>`); paragraph = []; };
+      const close = () => { flush(); if (list) html.push(`</${list}>`); list = ""; };
+      for (const line of text.split("\n")) {
+        const fence = line.match(/^(\s*)(```|~~~)/);
+        if (code) {
+          if (fence) { html.push(`<pre><code>${escapeHtml(code.lines.join("\n"))}</code></pre>`); code = null; }
+          else code.lines.push(line.startsWith(code.indent) ? line.slice(code.indent.length) : line);
+          continue;
+        }
+        const item = line.match(/^\s*(?:[-*+]|(\d+)[.)])\s+(.*)/);
+        if (fence) { flush(); code = { indent: fence[1], lines: [] }; }
+        else if (item) {
+          const kind = item[1] ? "ol" : "ul";
+          flush();
+          if (list !== kind) { close(); list = kind; html.push(`<${kind}>`); }
+          html.push(`<li${item[1] ? ` value="${item[1]}"` : ""}>${inline(item[2])}</li>`);
+        }
+        else if (/^#{1,6}\s/.test(line)) { close(); html.push(`<p><strong>${inline(line.replace(/^#+\s+/, ""))}</strong></p>`); }
+        else if (/^SOURCE:/.test(line)) { close(); html.push(`<p class="source">Source: ${escapeHtml(line.slice(7))}</p>`); }
+        else if (!line.trim()) flush();
+        else {
+          if (list && !/^\s/.test(line)) close();
+          paragraph.push(line.trim());
+        }
       }
+      if (code) html.push(`<pre><code>${escapeHtml(code.lines.join("\n"))}</code></pre>`);
+      close();
+      return html.join("");
     }
 
-    queryInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) {
-        executeTriage();
+    // Shows file names instead of chunk references, and turns the Istio site's own tags into Markdown
+    function readable(answer, citations) {
+      for (const c of citations) {
+        answer = answer.replaceAll(`[${c.source_file}#${c.chunk_id}]`, `\n\nSOURCE:${c.path || c.source_file}\n\n`);
       }
-    });
-
-    function applyPreset(presetText) {
-      queryInput.value = presetText;
-      executeTriage();
+      return answer
+        .replace(/\{\{<\s*text[^>]*>\}\}/g, "```").replace(/\{\{<\s*\/text\s*>\}\}/g, "```")
+        .replace(/\{\{[<%][\s\S]*?[%>]\}\}/g, "");
     }
 
-    async function executeTriage() {
-      const query = queryInput.value.trim();
-      if (!query) return;
-
-      runBtn.disabled = true;
-      btnLabel.innerHTML = '<span class="spin"></span> Triaging...';
-
-      try {
-        const payload = { question: query };
-        if (currentScopeFilter) {
-          payload.type_filter = currentScopeFilter;
-        }
-
-        const headers = { "Content-Type": "application/json" };
-        const apiKey = apiKeyInput.value.trim();
-        if (apiKey) {
-          headers["x-api-key"] = apiKey;
-        }
-
-        const res = await fetch(LIVE_API_URL, {
-          method: "POST",
-          headers,
-          body: JSON.stringify(payload)
-        });
-
-        if (res.status === 401) {
-          throw new Error("HTTP 401: enter a valid API key in the field above the question.");
-        }
-        if (!res.ok) {
-          throw new Error(`AWS API Gateway returned HTTP ${res.status}: ${res.statusText}`);
-        }
-
-        const data = await res.json();
-        document.getElementById("api-status").innerText = `API responded: HTTP ${res.status}`;
-        renderTriageConsole(data);
-
-      } catch (err) {
-        console.error("Triage Error:", err);
-        renderTriageError(err.message);
-      } finally {
-        runBtn.disabled = false;
-        btnLabel.innerText = "Triage Incident";
+    // Lists the matching sections under the file they come from
+    function passageCards(passages) {
+      const files = new Map();
+      for (const p of passages) {
+        const path = p.path || p.source_file;
+        const sections = files.get(path) || new Map();
+        sections.set(p.section_title, Math.max(p.relevance_score || 0, sections.get(p.section_title) || 0));
+        files.set(path, sections);
       }
+      return [...files].map(([path, sections]) => `<div class="card"><strong>${escapeHtml(path)}</strong><ul>${
+        [...sections].map(([title, score]) => `<li>${escapeHtml(title)} <span class="muted">(match ${score.toFixed(2)})</span></li>`).join("")
+      }</ul></div>`).join("");
     }
 
-    function renderTriageConsole(data) {
-      emptyState.style.display = "none";
-      resultsView.style.display = "flex";
+    function show(kind, title, text) {
+      byId("notice").className = `notice ${kind}`;
+      byId("notice").innerHTML = `<strong>${escapeHtml(title)}.</strong> ${escapeHtml(text)}`;
+    }
 
-      // Raw JSON update
-      rawAuditJson.innerText = JSON.stringify(data, null, 2);
+    function clearResults() {
+      byId("notice").className = "";
+      for (const id of ["notice", "answer", "passages"]) byId(id).innerHTML = "";
+      byId("passages-title").style.display = "none";
+      byId("details").style.display = "none";
+    }
 
-      // Answer formatting
-      let formatted = escapeHtml(data.answer || "No guidance available.");
-      formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-      formatted = formatted.replace(/```[^\n]*\n([\s\S]*?)```/g, '<pre>$1</pre>');
-      formatted = formatted.replace(/`([^`]+)`/g, '<code>$1</code>');
-      formatted = formatted.replace(/\[([^\]\s]+#[^\]\s]+)\]/g, '<code style="color: var(--k8s-blue);">[$1]</code>');
-      rcaOutputText.innerHTML = formatted;
-
-      // Extract remediation command or kubectl/istioctl/docker snippet
-      extractRemediationCommand(data.answer || "");
-
-      // Confidence badge
-      const conf = String(data.confidence || "low").toLowerCase();
-      confidenceBadge.className = "sev-badge";
-      if (conf === "high") {
-        confidenceBadge.classList.add("sev-high");
-        confidenceBadge.innerText = "STRONG MATCH: CHECK THE PASSAGE";
-      } else if (conf === "medium") {
-        confidenceBadge.classList.add("sev-medium");
-        confidenceBadge.innerText = "POSSIBLE MATCH: READ THE PASSAGE FIRST";
-      } else {
-        confidenceBadge.classList.add("sev-ungrounded");
-        confidenceBadge.innerText = "NO ANSWER FOUND";
+    function render(data) {
+      const level = MATCHES[data.confidence] ? data.confidence : "low";
+      const citations = level === "low" ? [] : data.citations || [];
+      const passages = level === "low" ? data.related || [] : citations;
+      show(level, ...MATCHES[level]);
+      if (level !== "low") byId("answer").innerHTML = markdown(readable(data.answer || "", citations));
+      if (passages.length) {
+        byId("passages-title").innerText = level === "low" ? "Closest runbooks (may not answer your question)" : "Sources";
+        byId("passages-title").style.display = "";
+        byId("passages").innerHTML = passageCards(passages);
+      } else if (level === "low") {
+        byId("answer").innerHTML = "<p>Try the exact error text or the name of the tool.</p>";
       }
-      remediationBox.style.display = conf === "high" || conf === "medium" ? "" : "none";
-
-      const related = data.related || [];
-      relatedCard.style.display = related.length > 0 ? "" : "none";
-      relatedContainer.innerHTML = related.map(passageRow).join("");
-
-      // Citations / Evidence ledger
-      evidenceLedger.innerHTML = "";
-      const citations = data.citations || [];
-      citationCountTag.innerText = `${citations.length} Source Chunks`;
-
-      if (citations.length > 0) {
-        evidenceLedger.innerHTML = citations.map(passageRow).join("");
-      } else {
-        evidenceLedger.innerHTML = `<div style="color: var(--text-muted); font-family: var(--font-console); font-size: 11px;">No runbook passage was relevant enough to answer from.</div>`;
-      }
-
-      // SRE Telemetry
       const m = data.metrics || {};
-      totalLat.innerText = `${(m.latency_ms || 0).toFixed(1)} ms`;
-      retLat.innerText = `${(m.retrieval_latency_ms || 0).toFixed(1)} ms`;
-      genLat.innerText = `${(m.generation_latency_ms || 0).toFixed(2)} ms`;
-      costMetric.innerText = `$${(m.estimated_cost_usd || 0).toFixed(6)}`;
+      byId("timing").innerText = `Took ${Math.round(m.latency_ms || 0)} ms, of which search took ${Math.round(m.retrieval_latency_ms || 0)} ms. `
+        + `Estimated model cost: $${(m.estimated_cost_usd || 0).toFixed(4)}.`;
+      byId("details").style.display = "";
     }
 
-    function passageRow(c) {
-      const docTypeBadge = c.type ? `<span style="font-size:10px; font-weight:700; color:var(--aws-amber); text-transform:uppercase; margin-left:4px;">[${escapeHtml(c.type)}]</span>` : '';
-      const sourceBadge = c.source ? `<span style="font-size:10px; color:var(--k8s-blue); font-weight:600; margin-left:4px;">${escapeHtml(c.source)}</span>` : '';
-      return `
-        <div class="evidence-item">
-          <div>
-            <div class="evidence-file">📄 ${escapeHtml(c.source_file)}${docTypeBadge}${sourceBadge} &bull; <code>${escapeHtml(c.chunk_id)}</code></div>
-            <div class="evidence-section">Section: <strong>${escapeHtml(c.section_title || 'General')}</strong></div>
-          </div>
-          <div class="evidence-score">${(Number(c.relevance_score || 0) * 100).toFixed(1)}% match</div>
-        </div>`;
+    async function ask() {
+      const question = byId("question").value.trim();
+      if (!question) return;
+      const run = ++latest;
+      byId("examples").style.display = "none";
+      byId("submit").disabled = true;
+      byId("submit").innerText = "Searching...";
+      clearResults();
+      try {
+        const headers = { "Content-Type": "application/json" };
+        const key = byId("api-key").value.trim();
+        if (key) headers["x-api-key"] = key; // sent only as a header, never stored or put in a URL
+        const response = await fetch(API_URL, {
+          method: "POST", headers, body: JSON.stringify(scope ? { question, type_filter: scope } : { question }),
+        });
+        const data = response.ok ? await response.json() : null;
+        if (run !== latest) return;
+        if (data) render(data);
+        else if (response.status === 401) {
+          byId("access").open = true;
+          show("medium", "API key needed", "Enter a valid API key above, then search again.");
+        }
+        else if (response.status === 429) show("medium", "Too many requests", "Wait a few seconds, then search again.");
+        else show("low", "The search service is not working", `It returned error ${response.status}. This is not about your question.`);
+      } catch (error) {
+        if (run === latest) show("low", "The search service could not be reached", "Check your connection, then search again.");
+      } finally {
+        if (run === latest) { byId("submit").disabled = false; byId("submit").innerText = "Search"; }
+      }
     }
 
-    function extractRemediationCommand(text) {
-      // Read whole code spans, so prose between two of them is never offered as a command.
-      // A command starts a line. Error text and prose can mention a tool anywhere else.
-      const tools = /^\s*(?:\$ |sudo )*(kubectl|istioctl|docker|aws|crictl|curl|grep|top|find|truncate)\s+\S/m;
-      // Data loss is never one click away: the reader has to find these in the passage itself
-      const destructive = /\b(delete|prune|rm|rmi|drop|destroy|truncate|terminate|drain|purge|restore|reboot|reset)\b|-delete\b|--force\b/i;
-      const spans = [...text.matchAll(/```[^\n]*\n([\s\S]*?)```|`([^`\n]+)`/g)].map(m => m[1] || m[2] || "");
-      const command = spans.find(span => tools.test(span) && !destructive.test(span));
-      remediationCmdBody.innerText = command ? command.trim() : "# No safe command to copy. Read the passage above.";
-    }
-
-    function copyRemediation() {
-      const cmd = remediationCmdBody.innerText;
-      navigator.clipboard.writeText(cmd).then(() => {
-        const copyLabel = document.getElementById("copy-label");
-        copyLabel.innerText = "Copied!";
-        setTimeout(() => { copyLabel.innerText = "Copy Command"; }, 2000);
-      });
-    }
-
-    function copyRawJson() {
-      navigator.clipboard.writeText(rawAuditJson.innerText);
-    }
-
-    function renderTriageError(errMsg) {
-      document.getElementById("api-status").innerText = "API request failed";
-      emptyState.style.display = "none";
-      resultsView.style.display = "flex";
-      rcaOutputText.innerHTML = `<span style="color: var(--accent-red); font-family: var(--font-console);">[ERROR] AWS API Gateway Request Failed: ${escapeHtml(errMsg)}</span>`;
-      confidenceBadge.className = "sev-badge sev-ungrounded";
-      confidenceBadge.innerText = "API REQUEST FAILED";
-      remediationCmdBody.innerText = "# Runbook query could not reach AWS endpoint.";
-      evidenceLedger.innerHTML = "";
-      citationCountTag.innerText = "0 Source Chunks";
-      relatedCard.style.display = "none";
-      relatedContainer.innerHTML = "";
-      remediationBox.style.display = "none";
-      rawAuditJson.innerText = "// The request failed, so there is no response.";
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? "").replace(/[&<>'"]/g, 
-        tag => ({
-          '&': '&amp;',
-          '<': '&lt;',
-          '>': '&gt;',
-          "'": '&#39;',
-          '"': '&quot;'
-        }[tag] || tag)
-      );
-    }
+    byId("form").addEventListener("submit", event => { event.preventDefault(); ask(); });
+    document.querySelectorAll("[data-example]").forEach(button => button.addEventListener("click", () => {
+      byId("question").value = button.innerText;
+      ask();
+    }));
+    document.querySelectorAll("[data-scope]").forEach(button => button.addEventListener("click", () => {
+      scope = button.dataset.scope;
+      document.querySelectorAll("[data-scope]").forEach(other => other.setAttribute("aria-pressed", String(other === button)));
+      ask();
+    }));
   </script>
 </body>
 </html>
