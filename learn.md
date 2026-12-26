@@ -2166,3 +2166,15 @@ A second run without the pages shows what they change:
 - **Lesson:** a check that looks perfect on your own questions may only show that the questions are easy.
 - **These 72 questions are spent.** The next blind score needs new ones.
 - **Cost:** $0.00.
+
+### One word is not a question (26 Dec 2026)
+
+- **Why:** a visitor typed "prd" and got load-test commands for a production database, as a "Possible" match. A test with 34 short inputs then showed the opposite fault too: "docker", "k8s", "vpc" and "terraform" were refused, although each has its own page.
+- **Causes:** "prd" stands on that page only inside commands (`-e prd`). And Gemini is asked if a page answers the question, but one bare word is no question.
+- **What was done:** one word is searched as "What is docker?", and Gemini also gets "and if it is an error, how is it fixed?". A page counts only if it names the word in its title or text, not only in a command block.
+- **In plain words:** if someone walks up to the desk and only says "docker", the librarian now asks "what is it, and how do I fix it?" for them.
+- **Issue:** with "What is" alone, "oomkilled" lost the steps to fix it, and "evicted" got a page about database memory. **Fix:** the second half of the question.
+- **Issue:** a page that says "k8s" was skipped for "kubernetes". A unit test caught it. **Fix:** both are spelled out first.
+- **Trade-off:** one word is never a "Strong" match, because it does not say what the reader wants to know.
+- **Benchmark:** no change. None of its 645 questions is a single word, which is why this was not seen before.
+- **Cost:** $0.00.

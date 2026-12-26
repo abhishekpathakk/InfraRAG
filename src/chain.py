@@ -16,9 +16,9 @@ from typing import Literal
 from src.chunker import MarkdownChunker, dedupe_chunks
 from src.config import settings
 from src.embeddings import BaseEmbeddingProvider, MockEmbeddingProvider, get_embedding_provider
-from src.generator import REFUSAL, BaseLLMProvider, get_llm_provider, is_topic, spell_out
+from src.generator import REFUSAL, BaseLLMProvider, get_llm_provider, is_topic, names_topic, spell_out
 from src.models import Citation, DocumentChunk, RAGResponse
-from src.about import ABOUT_FILE, ABOUT_PASSAGES, ABOUT_THRESHOLD, about_query, is_vague
+from src.about import ABOUT_FILE, ABOUT_PASSAGES, ABOUT_THRESHOLD, about_query, asks, is_vague
 from src.chooser import ChooserChain, GeminiChooser, get_chooser
 from src.passages import select_passages
 from src.products import missing_products
@@ -164,15 +164,25 @@ class RAGChain:
         # 1. Retrieve relevant chunks with optional type filter
         top_k = self.retriever.top_k
         about = self._about_project(query, type_filter)
+        question = asked  # as the hosted model gets it
         if about:
             query, candidates = about
-            search_query, further = query, []
+            question, search_query, further = query, query, []
         else:
+            topic = is_topic(search_query)
+            if topic and not asks(search_query):
+                # A bare word is no question, so its page was not taken for an answer: `docker` was refused.
+                # With "What is" alone, `oomkilled` lost its fix
+                word = search_query.strip(" ?.!")
+                search_query, question = f"What is {word}?", f"What is {word}, and if it is an error, how is it fixed?"
             extra = settings.CHOOSER_CANDIDATES - settings.RERANK_CANDIDATES if self.chooser else 0
             candidates = self.retriever.candidates(search_query, top_k, type_filter, hybrid, further=extra)
             # Only the hosted model reads these, because the reranker did not score them
             scored = max(top_k, settings.RERANK_CANDIDATES) if self.reranker else top_k
             candidates, further = candidates[:scored], candidates[scored:]
+            if topic:
+                candidates = [pair for pair in candidates if names_topic(search_query, pair[0])]
+                further = [pair for pair in further if names_topic(search_query, pair[0])]
         matched_chunks = sorted(candidates, key=lambda pair: pair[1], reverse=True)[:top_k]
         retrieval_latency_ms = (time.perf_counter() - total_start) * 1000.0
 
@@ -190,7 +200,7 @@ class RAGChain:
         choice = None
         choice_start = time.perf_counter()
         if self.chooser and self.reranker and best_score >= settings.CHOOSER_FLOOR:
-            choice = self.chooser.choose(query if about else asked, [chunk.content for chunk, _ in candidates + further])
+            choice = self.chooser.choose(question, [chunk.content for chunk, _ in candidates + further])
         choice_latency_ms = (time.perf_counter() - choice_start) * 1000.0
         chosen_by: Literal["search", "gemini"] = "gemini" if choice else "search"
         picked = [(candidates + further)[i] for i in choice.picks] if choice else []
