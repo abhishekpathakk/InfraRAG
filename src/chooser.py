@@ -18,7 +18,8 @@ logger = logging.getLogger(__name__)
 
 URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
 MAX_PICKS = 3
-PAUSE_SECONDS = 60.0  # after a failure, so a spent quota or an outage does not slow down every question
+PAUSE_SECONDS = 15.0  # after a failure, so an outage does not slow down every question. Most are over in seconds
+QUOTA_PAUSE_SECONDS = 60.0  # after HTTP 429, because the limit is counted per minute
 
 # The tested wording, see docs/RAG_BENCHMARK.md. Test again after changing it
 PROMPT = """You choose documentation passages for an engineer. Below are a question and numbered passages from runbooks and docs.
@@ -60,9 +61,11 @@ class GeminiChooser:
         try:
             return self._ask(question, passages)
         except Exception as e:  # a visitor must get an answer whatever goes wrong here
-            self._paused_until = time.monotonic() + PAUSE_SECONDS
-            reason = f"HTTP {e.code}" if isinstance(e, urllib.error.HTTPError) else type(e).__name__
-            logger.warning(f"Passage chooser {self._model_id} failed ({reason}). It is not asked again for {PAUSE_SECONDS:.0f} s.")
+            code = e.code if isinstance(e, urllib.error.HTTPError) else None
+            pause = QUOTA_PAUSE_SECONDS if code == 429 else PAUSE_SECONDS
+            self._paused_until = time.monotonic() + pause
+            reason = f"HTTP {code}" if code else type(e).__name__
+            logger.warning(f"Passage chooser {self._model_id} failed ({reason}). It is not asked again for {pause:.0f} s.")
             return None
 
     def _ask(self, question: str, passages: list[str]) -> Choice:

@@ -2124,3 +2124,34 @@ A second run without the pages shows what they change:
 - **Trade-off:** Gemini reads about 5,000 tokens a question instead of 2,300. It is inside the free quota.
 - **Not known yet:** the score on new questions. 72 sealed questions are waiting for one single run.
 - **Cost:** $0.00.
+
+### The sealed test, and refusing less easily (26 Dec 2026)
+
+- **Why:** every earlier set had been seen, so nobody knew how the "trust first" version does on new questions.
+- **What was done:** 72 questions from an AI reviewer, locked by a hash, were asked once on the live site. The reviewer graded them. The largest cause of the misses was then fixed.
+- **Blind result of version 76b135d** (`evaluation/blind_review_2026-12-26.json`):
+
+| | Result |
+| :--- | :--- |
+| The documents have the answer (45) | 31 right, 3 partly, 1 wrong, 10 refused by mistake |
+| The documents do not have it (27) | 25 refused, 2 answered with a wrong page |
+| "Strong document match" (23) | 22 right, 1 partly |
+| Reviewer's score | 7.5 of 10 within its limits (was 7.0), 6.0 against a production system (was 5.5) |
+
+- **In plain words:** the label can be trusted now, but the search does not find more than before. A guard at the door sent people away before the librarian had seen them.
+- **Cause:** a question went to Gemini only if its best passage scored 0.05 or more. That number was chosen for another job, the related links under a refusal. It blocked 17 of the 72 questions, and 8 of those have an answer.
+- **Why our own sets hid it:** they blocked 78 of 645 seen questions, and 76 of those were rightly refused. Our questions borrow words from the documents. The reviewer's sound like someone on call, and score as low as 0.0002.
+- **Fix:** `CHOOSER_FLOOR` is 0.0001. Most off-topic questions, such as recipes and cricket, score around 0.00002 and are still not sent. A few, such as a leaking kitchen tap, now are, and Gemini refused them.
+- **Result of the fix, not blind:** all 75 affected questions were asked again. Of 64 that need a refusal, 61 were refused and 3 got a "Possible" page. The reviewer graded the 8 that had been blocked: 6 right, 1 partly, 1 wrong. With them, the set gives 37 of 45 right and 24 of 27 refused, and 27 of 28 "strong" answers are right.
+- **Also fixed:** "why did my very first search here take so long" was not seen as a question about this site, because of the word "my".
+
+| Issue | Fix |
+| :--- | :--- |
+| The visitor limit rejected 67 of the 72 questions, because the owner's address had changed. The script went on instead of stopping | The function log showed that no search had run for them, so only those were asked again. The script now stops at the first rejected question |
+| Both Gemini models failed at 18:10, and the site did not ask them again for a minute. 4 answers were affected | The pause is 15 seconds. It stays 60 after HTTP 429, because that limit is counted per minute |
+| The 10 second wordings of the questions were forgotten in the first run | They were asked before anything was changed. 6 were right, 1 partly, 1 wrong and 2 missed. 7 of the 10 got another grade than the first wording, so searching in more than one wording is the next idea to test |
+
+- **Trade-off:** about 1 more Gemini call for every 5 or 6 questions, and a few more "Possible" pages that miss, in return for fewer wrong refusals.
+- **Lesson:** a check that looks perfect on your own questions may only show that the questions are easy.
+- **These 72 questions are spent.** The next blind score needs new ones.
+- **Cost:** $0.00.

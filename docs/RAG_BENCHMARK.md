@@ -129,6 +129,10 @@ so that old results can be checked. Do not report new gains from them:
 - The tables use the built-in choice of passages. With Gemini choosing from 25 passages (the live site), blind_v4 gave 92 of
   96 on the first screen and 34 of 34 refused, against 70 and 24. This was measured on 25 Dec 2026 outside `benchmark.py`, on a
   seen set, see `evaluation/gemini_report.json`. CI does not repeat it, because it needs a key and the network.
+- On 72 new questions the live site got 31 of 45 fully right and refused 25 of 27, see
+  `evaluation/blind_review_2026-12-26.json`. The sets here did not predict that. A score check refused 8 of the 45 before
+  Gemini saw them, while the same check looked perfect here: of the 78 seen questions it blocked, 76 were rightly refused.
+  Questions in the words of someone on call score far lower than questions written from the documents.
 
 - Most unanswerable questions in `bench_blind_v3.json` name a product the runbooks barely mention, which
   makes them easier to refuse than a missing setting would be.

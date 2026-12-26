@@ -74,8 +74,21 @@ results on the 130 questions of the newest set, which had been seen before:
 | Correctly refused unanswerable questions | 24/34 | 34/34 |
 | "Strong document match" was right | not given | 86/86 |
 
-Every row is in [evaluation/gemini_report.json](evaluation/gemini_report.json). **New questions score lower:** with an
-earlier version that read 10 passages, two independent reviews found 20 of 28 and 20 of 30 answers fully right.
+Every row is in [evaluation/gemini_report.json](evaluation/gemini_report.json).
+
+**New questions score lower.** An AI reviewer that had not worked on the code wrote 72 questions, which were locked,
+asked once on the live site on 26 December 2026 and graded by the same reviewer:
+
+| 72 unseen questions | Result |
+|---|---|
+| The documents have the answer (45) | 31 right, 3 partly right, 1 wrong, 10 refused by mistake |
+| The documents do not have it (27) | 25 refused, 2 answered with a wrong page |
+| "Strong document match" (23) | 22 right, 1 partly right |
+
+Every question and grade is in [evaluation/blind_review_2026-12-26.json](evaluation/blind_review_2026-12-26.json).
+A score check had refused 8 of the 45 before Gemini saw them. After that was fixed, the affected questions were asked
+again, which makes 37 of 45 right and 24 of 27 refused. That is not a blind result. **Wording still matters:** of 10
+questions that were also asked in other words, 7 got a different grade.
 
 If Gemini takes over 10 seconds, fails or reaches its free limit, a second Gemini model is asked. If that
 fails too, the built-in choice answers and the page says "Not checked". The question is sent to Google, whose

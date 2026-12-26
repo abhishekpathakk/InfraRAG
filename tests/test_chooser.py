@@ -67,17 +67,18 @@ def test_request_is_not_stored_and_keeps_the_key_out_of_the_body(google):
 
 
 @pytest.mark.parametrize(
-    "failure",
+    "failure, pause",
     [
-        TimeoutError(),
-        urllib.error.HTTPError("https://x", 429, "quota", {}, io.BytesIO(b"")),
-        urllib.error.HTTPError("https://x", 404, "model retired", {}, io.BytesIO(b"")),
-        "Sorry, I cannot help",
-        '{"passages": [42]}',
-        '{"other": 1}',
+        (TimeoutError(), 15),
+        (urllib.error.HTTPError("https://x", 429, "quota", {}, io.BytesIO(b"")), 60),
+        (urllib.error.HTTPError("https://x", 503, "overloaded", {}, io.BytesIO(b"")), 15),
+        (urllib.error.HTTPError("https://x", 404, "model retired", {}, io.BytesIO(b"")), 15),
+        ("Sorry, I cannot help", 15),
+        ('{"passages": [42]}', 15),
+        ('{"other": 1}', 15),
     ],
 )
-def test_a_failure_returns_none_then_pauses(google, monkeypatch, caplog, failure):
+def test_a_failure_returns_none_then_pauses(google, monkeypatch, caplog, failure, pause):
     now = 1000.0
     monkeypatch.setattr(chooser_module.time, "monotonic", lambda: now)
     google.answer = failure
@@ -86,9 +87,10 @@ def test_a_failure_returns_none_then_pauses(google, monkeypatch, caplog, failure
     assert "secret-key" not in caplog.text
 
     google.answer = '{"passages": [1]}'
+    now += pause - 1
     assert gemini.choose("why", ["a"]) is None  # paused, so nothing is sent
     assert len(google.requests) == 1
-    now += chooser_module.PAUSE_SECONDS
+    now += 1
     assert gemini.choose("why", ["a"]) == Choice([0], input_tokens=20, output_tokens=3)
 
 
@@ -163,8 +165,15 @@ def test_without_an_answer_from_the_model_the_ranking_decides():
 
 
 def test_off_topic_questions_are_not_sent():
-    response, chooser = ask({"alpha": 0.01}, pick("alpha"))
+    response, chooser = ask({"alpha": 0.00002}, pick("alpha"))
     assert response.answer == REFUSAL and not chooser.asked
+
+
+def test_a_low_score_alone_does_not_refuse_for_the_model():
+    """Symptoms in everyday words score this low although a runbook answers them. 8 of 45 were lost that way."""
+    response, chooser = ask({"alpha": 0.0002}, pick("alpha"))
+    assert chooser.asked and response.citations and response.chosen_by == "gemini"
+    assert ask({"alpha": 0.0002}, None)[0].answer == REFUSAL  # without the model the ranking still decides
 
 
 def test_judgements_are_read_and_a_conflict_needs_two_passages(google):

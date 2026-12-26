@@ -1,0 +1,1367 @@
+{
+ "about": "72 questions that an AI reviewer wrote from the documents on 2026-12-25 without having worked on the code. They were locked by a SHA-256 hash, asked once on the live site on 2026-12-26 and graded by the same reviewer.",
+ "version": "76b135d",
+ "questions_sha256": "29e3bc032b98a0fae18b4f62ca75d25a03a5c0a43d0316216bf6cb8c68832ecb",
+ "notes": [
+  "The visitor limit rejected 67 questions on the first attempt, before any search ran. Only those were asked again.",
+  "Gemini was unavailable for about 40 seconds during the run, which affected how13, how14, mul01 and mul02. They were not asked again.",
+  "These questions are no longer unseen. Do not report a later run on them as blind."
+ ],
+ "answerable": {
+  "right": 31,
+  "wrong": 1,
+  "missed": 10,
+  "partial": 3
+ },
+ "not_answerable": {
+  "right": 25,
+  "wrong": 2
+ },
+ "by_label": {
+  "Possible document match": {
+   "right": 8,
+   "wrong": 3
+  },
+  "Strong document match": {
+   "right": 22,
+   "partial": 1
+  },
+  "Not enough evidence": {
+   "missed": 10,
+   "right": 25
+  },
+  "Not checked": {
+   "partial": 2,
+   "right": 1
+  }
+ },
+ "second_wordings": {
+  "about": "10 of the questions in other words, asked once on the live site before anything was changed.",
+  "grades": {
+   "missed": 2,
+   "right": 6,
+   "partial": 1,
+   "wrong": 1
+  },
+  "other_grade_than_first_wording": 7,
+  "rows": [
+   {
+    "id": "onc01",
+    "question": "updated config not picked up by running pods, settings come in through environment variables",
+    "answerable": true,
+    "label": "Not enough evidence",
+    "shown": [],
+    "grade": "missed",
+    "why": "The right passage was not among the 25 candidates, so Gemini refused. First wording: right, Possible."
+   },
+   {
+    "id": "onc02",
+    "question": "machine is gone, statefulset pod hangs in Terminating and wont get recreated elsewhere",
+    "answerable": true,
+    "label": "Strong document match",
+    "shown": [
+     "data/public/kubernetes/tasks/run-application/force-delete-stateful-set-pod.md"
+    ],
+    "grade": "right",
+    "why": "Lists deleting the Node object or force deleting the pod, with the command and the risk, all on the first page. First wording: right, Possible."
+   },
+   {
+    "id": "onc04",
+    "question": "hpa scales out, then in, then out again every few minutes",
+    "answerable": true,
+    "label": "Possible document match",
+    "shown": [
+     "data/public/kubernetes/concepts/workloads/autoscaling/horizontal-pod-autoscale.md"
+    ],
+    "grade": "partial",
+    "why": "Explains the scale-down window and its cluster-wide flag, but not the per-HPA stabilization window or tolerance, the settings the page gives against flapping. First wording: wrong, Possible."
+   },
+   {
+    "id": "onc06",
+    "question": "all calls to one backend fail with 503 since yesterdays destinationrule change in the mesh",
+    "answerable": true,
+    "label": "Possible document match",
+    "shown": [
+     "data/public/istio/best-practices/traffic-management/index.md"
+    ],
+    "grade": "wrong",
+    "why": "Explains short 503s while routes are being changed, not errors that last since yesterday. The right passage (TLS conflict) was 2nd, but Gemini picked another page. At best a weak partial. First wording: right, Strong."
+   },
+   {
+    "id": "onc08",
+    "question": "startup migrations cant reach the network, seems envoy starts later than our app",
+    "answerable": true,
+    "label": "Not enough evidence",
+    "shown": [],
+    "grade": "missed",
+    "why": "The pre-check refused, and the right passage was not among the 25 candidates. First wording: right, Strong."
+   },
+   {
+    "id": "onc10",
+    "question": "long running request through our ingress gets cut off at 60 seconds",
+    "answerable": true,
+    "label": "Strong document match",
+    "shown": [
+     "data/internal/kubernetes_ingress_504_gateway_timeout.md"
+    ],
+    "grade": "right",
+    "why": "Gives the Nginx and ALB timeout annotations. First wording: missed, Refused."
+   },
+   {
+    "id": "onc12",
+    "question": "cant create files on a server even tho there are plenty of free gigabytes",
+    "answerable": true,
+    "label": "Strong document match",
+    "shown": [
+     "data/public/gitlab/kube_persistent_volume_claim_inodes.md",
+     "data/internal/docker_daemon_out_of_space.md"
+    ],
+    "grade": "right",
+    "why": "Names used-up inodes and shows df -i. First wording: right, Strong."
+   },
+   {
+    "id": "onc15",
+    "question": "target group health check gets not found although the app is running",
+    "answerable": true,
+    "label": "Possible document match",
+    "shown": [
+     "data/internal/aws_network_load_balancer_unhealthy_hosts.md"
+    ],
+    "grade": "right",
+    "why": "Names the wrong health check path and gives the command. First wording: right, Strong."
+   },
+   {
+    "id": "onc19",
+    "question": "jvm in a container is oomkilled again and again",
+    "answerable": true,
+    "label": "Strong document match",
+    "shown": [
+     "data/internal/kubernetes_oom_killed.md"
+    ],
+    "grade": "right",
+    "why": "Gives the JVM heap settings and the memory limit. First wording: missed, Refused."
+   },
+   {
+    "id": "how10",
+    "question": "temporarily connect my local machine to something inside kubernetes",
+    "answerable": true,
+    "label": "Strong document match",
+    "shown": [
+     "data/public/kubernetes/tasks/debug/debug-cluster/local-debugging.md"
+    ],
+    "grade": "right",
+    "why": "Gives telepresence connect, which does what is asked. Heavier than kubectl port-forward, and it needs an extra tool. Borderline. First wording: missed, Refused."
+   }
+  ]
+ },
+ "after_the_fix": {
+  "about": "Not blind. The limit for asking Gemini went from 0.05 to 0.0001. All 75 questions that this affects, from this and older sets, were asked again: 61 of the 64 that need a refusal were refused. The rows are the other 14. The totals put the 9 changed answers in place of the old ones.",
+  "answerable": {
+   "right": 37,
+   "wrong": 2,
+   "missed": 2,
+   "partial": 4
+  },
+  "not_answerable": {
+   "right": 24,
+   "wrong": 3
+  },
+  "by_label": {
+   "Possible document match": {
+    "right": 9,
+    "wrong": 5,
+    "partial": 1
+   },
+   "Strong document match": {
+    "right": 27,
+    "partial": 1
+   },
+   "Not enough evidence": {
+    "missed": 2,
+    "right": 24
+   },
+   "Not checked": {
+    "partial": 2,
+    "right": 1
+   }
+  },
+  "rows": [
+   {
+    "id": "bench-blind-v2-048",
+    "question": "someone is hammering a single *.gitlab.io site, how do we cut it off",
+    "answerable": true,
+    "label": "Possible document match",
+    "shown": [
+     "data/public/gitlab/managing-traffic.md"
+    ],
+    "grade": "partial",
+    "why": "Names and links the right runbook (block a Pages domain through HAProxy) but shows none of its steps. The passage with the steps was not among the 25 candidates."
+   },
+   {
+    "id": "bench-blind-v3-001",
+    "question": "applied a VirtualService change on a big mesh and it isnt active straight away, how much lag is normal",
+    "answerable": true,
+    "label": "Not enough evidence",
+    "shown": [],
+    "grade": "missed",
+    "why": "Gemini was asked and refused. The right passage was not among the 25 candidates."
+   },
+   {
+    "id": "second wording of onc08",
+    "question": "startup migrations cant reach the network, seems envoy starts later than our app",
+    "answerable": true,
+    "label": "Possible document match",
+    "shown": [
+     "data/public/kubernetes/concepts/services-networking/network-policies.md"
+    ],
+    "grade": "wrong",
+    "why": "Shows a page on network policies. Its tip to wait in an init container would not help, because init containers finish before the proxy starts."
+   },
+   {
+    "id": "onc10",
+    "question": "big report export dies with a gateway timeout after exactly a minute",
+    "answerable": true,
+    "label": "Strong document match",
+    "shown": [
+     "data/internal/kubernetes_ingress_504_gateway_timeout.md"
+    ],
+    "grade": "right",
+    "why": "Gives the Nginx and ALB timeout annotations."
+   },
+   {
+    "id": "onc11",
+    "question": "a handful of requests fail on every deploy, the rest of the day is fine",
+    "answerable": true,
+    "label": "Possible document match",
+    "shown": [
+     "data/public/gitlab/OrbitPipelineInvariantViolated.md"
+    ],
+    "grade": "wrong",
+    "why": "Shows a GitLab Orbit alert table that blames a compiler bug and says to roll back. Nothing on draining traffic or preStop."
+   },
+   {
+    "id": "onc19",
+    "question": "java service gets killed for memory although our heap looks small",
+    "answerable": true,
+    "label": "Strong document match",
+    "shown": [
+     "data/internal/kubernetes_oom_killed.md"
+    ],
+    "grade": "right",
+    "why": "Gives the JVM heap settings and the memory limit."
+   },
+   {
+    "id": "mul03",
+    "question": "lambda is slow on the first call and long jobs get cut off, how do i fix the two",
+    "answerable": true,
+    "label": "Strong document match",
+    "shown": [
+     "data/internal/cloud_and_aws_basics.md"
+    ],
+    "grade": "right",
+    "why": "Covers both: the timeout command, and less loading at startup or provisioned concurrency. It does not show the command for provisioned concurrency. Borderline."
+   },
+   {
+    "id": "mul05",
+    "question": "explain slo to a new colleague and what we should write up once an outage is over",
+    "answerable": true,
+    "label": "Possible document match",
+    "shown": [
+     "data/internal/devops_basics.md"
+    ],
+    "grade": "partial",
+    "why": "Explains the SLO, but says nothing about the write-up after an outage."
+   },
+   {
+    "id": "onc09",
+    "question": "istio grafana is blank in my browser but my teammate sees graphs fine",
+    "answerable": true,
+    "label": "Possible document match",
+    "shown": [
+     "data/public/istio/common-problems/observability-issues/index.md"
+    ],
+    "grade": "right",
+    "why": "Says to check that the client and server clocks match, with NTP or Chrony."
+   },
+   {
+    "id": "onc13",
+    "question": "server time is several seconds off and drifting",
+    "answerable": true,
+    "label": "Strong document match",
+    "shown": [
+     "data/public/gitlab/host_clock_skew.md"
+    ],
+    "grade": "right",
+    "why": "Shows how to confirm the drift, check chronyd and restart it."
+   },
+   {
+    "id": "abo02",
+    "question": "why did my very first search here take so long",
+    "answerable": true,
+    "label": "Strong document match",
+    "shown": [
+     "data/internal/about_infrarag_project.md"
+    ],
+    "grade": "right",
+    "why": "Says the first question after a quiet time takes about 20 seconds because the models have to load. Answered with later code than the other Group B answers."
+   },
+   {
+    "id": "bench-blind-v2-058",
+    "question": "fastly purge by surrogate key does nothing",
+    "answerable": false,
+    "label": "Possible document match",
+    "shown": [
+     "data/public/gitlab/about-gitlab-com.md"
+    ],
+    "grade": "wrong",
+    "why": "Should be refused. Shows a remark about migrating away from Fastly. Useless, but harmless."
+   },
+   {
+    "id": "bench-blind-v3-008",
+    "question": "mirror 10% of prod traffic to a canary with an istio VirtualService",
+    "answerable": false,
+    "label": "Possible document match",
+    "shown": [
+     "data/public/istio/diagnostic-tools/istioctl-describe/index.md"
+    ],
+    "grade": "wrong",
+    "why": "Should be refused. Shows a 90/10 traffic split, not mirroring, so real users would reach the canary. Misleading."
+   },
+   {
+    "id": "una05",
+    "question": "put a cap on how many copies of my lambda can run at once",
+    "answerable": false,
+    "label": "Possible document match",
+    "shown": [
+     "data/internal/cloud_and_aws_basics.md"
+    ],
+    "grade": "wrong",
+    "why": "Should be refused. Gives a ready command for provisioned concurrency, which costs money and caps nothing. The most misleading of the three."
+   }
+  ]
+ },
+ "rows": [
+  {
+   "id": "onc01",
+   "type": "oncall",
+   "question": "changed a value in our configmap ages ago but the app still uses the old one, we read it from env vars",
+   "answerable": true,
+   "expected": "Values used as environment variables are not updated automatically; the pod must be restarted.",
+   "source": "data/public/kubernetes/concepts/configuration/configmap.md > Mounted ConfigMaps are updated automatically",
+   "label": "Possible document match",
+   "shown": [
+    "data/public/kubernetes/concepts/configuration/configmap.md"
+   ],
+   "grade": "right",
+   "cause": "",
+   "why": "Says ConfigMap values read as environment variables are not updated and need a pod restart."
+  },
+  {
+   "id": "onc02",
+   "type": "oncall",
+   "question": "one of our nodes died for good and the database pod on it is stuck terminating, no replacement comes up",
+   "answerable": true,
+   "expected": "Delete the dead Node object (preferred), or force delete the pod only if it is surely gone.",
+   "source": "data/public/kubernetes/tasks/run-application/force-delete-stateful-set-pod.md > Delete Pods",
+   "label": "Possible document match",
+   "shown": [
+    "data/public/kubernetes/concepts/cluster-administration/node-shutdown.md",
+    "data/public/kubernetes/tasks/run-application/force-delete-stateful-set-pod.md"
+   ],
+   "grade": "right",
+   "cause": "",
+   "why": "Explains the stuck StatefulSet pod; the fix (delete the dead Node object) is only in the folded second passage. Partial if only the first page counted."
+  },
+  {
+   "id": "onc03",
+   "type": "oncall",
+   "question": "scheduled job in k8s never fires anymore since the control plane was down over the weekend",
+   "answerable": true,
+   "expected": "More than 100 missed schedules stops the CronJob; startingDeadlineSeconds limits the window that is counted.",
+   "source": "data/public/kubernetes/concepts/workloads/controllers/cron-jobs.md > Job creation",
+   "label": "Possible document match",
+   "shown": [
+    "data/public/kubernetes/concepts/workloads/controllers/cron-jobs.md"
+   ],
+   "grade": "right",
+   "cause": "",
+   "why": "Gives the cause (more than 100 missed schedules) and the fix (set or lower startingDeadlineSeconds)."
+  },
+  {
+   "id": "onc04",
+   "type": "oncall",
+   "question": "replica count keeps bouncing up and down all day, how do i calm the autoscaler",
+   "answerable": true,
+   "expected": "Set a stabilization window (behavior.scaleDown.stabilizationWindowSeconds) and/or tolerance to stop flapping.",
+   "source": "data/public/kubernetes/concepts/workloads/autoscaling/horizontal-pod-autoscale.md > Stabilization window",
+   "label": "Possible document match",
+   "shown": [
+    "data/public/kubernetes/concepts/workloads/autoscaling/horizontal-pod-autoscale.md"
+   ],
+   "grade": "wrong",
+   "cause": "search",
+   "why": "Only says this is called flapping and gives no fix. The stabilization window and tolerance passages were not among the 25 candidates."
+  },
+  {
+   "id": "onc05",
+   "type": "oncall",
+   "question": "edited the size on the persistent volume myself and now the claim refuses to grow",
+   "answerable": true,
+   "expected": "Editing the PV size by hand stops the automatic resize; the PVC size is what must be edited.",
+   "source": "data/public/kubernetes/concepts/storage/persistent-volumes.md > Expanding Persistent Volumes Claims",
+   "label": "Strong document match",
+   "shown": [
+    "data/public/kubernetes/concepts/storage/persistent-volumes.md"
+   ],
+   "grade": "right",
+   "cause": "",
+   "why": "Warns that editing the PV size stops the resize, and says to edit the PVC."
+  },
+  {
+   "id": "onc06",
+   "type": "oncall",
+   "question": "service went 503 right after we rolled out a DestinationRule",
+   "answerable": true,
+   "expected": "TLS conflict: trafficPolicy.tls.mode must match the server, for example ISTIO_MUTUAL; or revert the rule.",
+   "source": "data/public/istio/common-problems/network-issues/index.md > 503 errors after setting destination rule",
+   "label": "Strong document match",
+   "shown": [
+    "data/public/istio/common-problems/network-issues/index.md"
+   ],
+   "grade": "right",
+   "cause": "",
+   "why": "Names the TLS conflict and shows the trafficPolicy to set."
+  },
+  {
+   "id": "onc07",
+   "type": "oncall",
+   "question": "put a fault delay in our virtual service for a test and now the timeout and retries in it do nothing",
+   "answerable": true,
+   "expected": "Istio does not support fault injection together with retry or timeout policies on the same VirtualService.",
+   "source": "data/public/istio/common-problems/network-issues/index.md > Virtual service with fault injection and retry/timeout policies not working as expected",
+   "label": "Strong document match",
+   "shown": [
+    "data/public/istio/common-problems/network-issues/index.md"
+   ],
+   "grade": "right",
+   "cause": "",
+   "why": "Says fault injection and retries or timeouts do not work on the same VirtualService, and shows the EnvoyFilter workaround."
+  },
+  {
+   "id": "onc08",
+   "type": "oncall",
+   "question": "app container fails its first outbound calls at boot because the mesh proxy is not up yet",
+   "answerable": true,
+   "expected": "Set holdApplicationUntilProxyStarts to true.",
+   "source": "data/public/istio/common-problems/injection/index.md > Pod or containers start with network issues if istio-proxy is not ready",
+   "label": "Strong document match",
+   "shown": [
+    "data/public/istio/common-problems/injection/index.md"
+   ],
+   "grade": "right",
+   "cause": "",
+   "why": "Gives holdApplicationUntilProxyStarts, as a global option and as a pod annotation."
+  },
+  {
+   "id": "onc09",
+   "type": "oncall",
+   "question": "istio grafana is blank in my browser but my teammate sees graphs fine",
+   "answerable": true,
+   "expected": "Check that client and server clocks match; run time synchronization (NTP or Chrony).",
+   "source": "data/public/istio/common-problems/observability-issues/index.md > Missing Grafana output",
+   "label": "Not enough evidence",
+   "shown": [],
+   "grade": "missed",
+   "cause": "refusing too easily",
+   "why": "The pre-check refused without asking Gemini (best score 0.0050, it needs 0.05). The right passage (Missing Grafana output) was 5th of the 25 candidates."
+  },
+  {
+   "id": "onc10",
+   "type": "oncall",
+   "question": "big report export dies with a gateway timeout after exactly a minute",
+   "answerable": true,
+   "expected": "Raise the ingress timeout, nginx proxy-read-timeout (default 60 s), or the ALB idle timeout.",
+   "source": "data/internal/kubernetes_ingress_504_gateway_timeout.md > Scenario A: Backend Processing Exceeds Ingress Timeout Window",
+   "label": "Not enough evidence",
+   "shown": [],
+   "grade": "missed",
+   "cause": "refusing too easily",
+   "why": "The pre-check refused without asking Gemini (best score 0.0215, it needs 0.05). The right passage (raise the ingress timeout) was 2nd."
+  },
+  {
+   "id": "onc11",
+   "type": "oncall",
+   "question": "a handful of requests fail on every deploy, the rest of the day is fine",
+   "answerable": true,
+   "expected": "Pods end while requests are in flight: add a preStop hook (short sleep) so traffic drains first.",
+   "source": "data/internal/kubernetes_ingress_504_gateway_timeout.md > Scenario B: Upstream Pod Crashing or Terminating During In-Flight Requests",
+   "label": "Not enough evidence",
+   "shown": [],
+   "grade": "missed",
+   "cause": "search",
+   "why": "The pre-check refused without asking Gemini (best score 0.0013, it needs 0.05). The preStop passage was not among the 25 candidates either."
+  },
+  {
+   "id": "onc12",
+   "type": "oncall",
+   "question": "no space left on device but df says the disk is only half full",
+   "answerable": true,
+   "expected": "Out of inodes: check with df -i / df -hi and remove the many small files.",
+   "source": "data/public/gitlab/filesystem_alerts_inodes.md > Troubleshooting",
+   "label": "Strong document match",
+   "shown": [
+    "data/public/gitlab/kube_persistent_volume_claim_inodes.md",
+    "data/internal/docker_daemon_out_of_space.md"
+   ],
+   "grade": "right",
+   "cause": "",
+   "why": "Names used-up inodes, shows df -i, and says to clean up or limit the many small files."
+  },
+  {
+   "id": "onc13",
+   "type": "oncall",
+   "question": "server time is several seconds off and drifting",
+   "answerable": true,
+   "expected": "Check chronyd and chronyc tracking/sources; restart chronyd if it is dead or stuck.",
+   "source": "data/public/gitlab/host_clock_skew.md > 3. Fix chrony on a Chef VM",
+   "label": "Not enough evidence",
+   "shown": [],
+   "grade": "missed",
+   "cause": "refusing too easily",
+   "why": "The pre-check refused without asking Gemini (best score 0.0051, it needs 0.05). The right passage (fix chrony) was 25th."
+  },
+  {
+   "id": "onc14",
+   "type": "oncall",
+   "question": "spring boot app needs 45s to come up and the aws target group kills it before that",
+   "answerable": true,
+   "expected": "Raise health check interval/timeout and the unhealthy threshold with modify-target-group.",
+   "source": "data/internal/aws_network_load_balancer_unhealthy_hosts.md > Scenario C: Backend Slow Startup Causing Premature Failure During Deployment",
+   "label": "Strong document match",
+   "shown": [
+    "data/internal/aws_network_load_balancer_unhealthy_hosts.md"
+   ],
+   "grade": "right",
+   "cause": "",
+   "why": "Gives modify-target-group with a longer interval and timeout and a higher unhealthy threshold."
+  },
+  {
+   "id": "onc15",
+   "type": "oncall",
+   "question": "alb keeps marking my instances bad with a 404, the site itself opens fine",
+   "answerable": true,
+   "expected": "Health check path is wrong: set the target group's health-check-path (and matcher).",
+   "source": "data/internal/aws_network_load_balancer_unhealthy_hosts.md > Scenario B: Application Health Check Path Mismatch (404 Not Found)",
+   "label": "Strong document match",
+   "shown": [
+    "data/internal/aws_network_load_balancer_unhealthy_hosts.md"
+   ],
+   "grade": "right",
+   "cause": "",
+   "why": "Names the wrong health check path and gives the command to change path and matcher."
+  },
+  {
+   "id": "onc16",
+   "type": "oncall",
+   "question": "my gitlab job has been sitting there for half an hour and nothing picks it up",
+   "answerable": true,
+   "expected": "Check that a runner is online, tags match, untagged jobs allowed, protected runner, runners busy.",
+   "source": "data/internal/gitlab_ci_cd_basics.md > GitLab Job Is Stuck or Pending: No Runner Picks It Up",
+   "label": "Possible document match",
+   "shown": [
+    "data/internal/gitlab_ci_cd_basics.md"
+   ],
+   "grade": "right",
+   "cause": "",
+   "why": "Gives five ordered checks for a job that no runner picks up."
+  },
+  {
+   "id": "onc17",
+   "type": "oncall",
+   "question": "random outbound connections fail under load behind our google cloud nat",
+   "answerable": true,
+   "expected": "NAT source ports are used up (64,512 per IP): add NAT IPs, or find the connection leak.",
+   "source": "data/public/gitlab/nat-gateway-port-allocation.md > Possible Resolutions",
+   "label": "Strong document match",
+   "shown": [
+    "data/public/gitlab/nat-gateway-port-allocation.md",
+    "data/public/gitlab/cloud-nat.md"
+   ],
+   "grade": "right",
+   "cause": "",
+   "why": "Names used-up NAT source ports; says to add NAT IPs or ports, or find the connection leak."
+  },
+  {
+   "id": "onc18",
+   "type": "oncall",
+   "question": "rds status shows storage-full, how do i get it going again",
+   "answerable": true,
+   "expected": "modify-db-instance with a larger allocated-storage and apply-immediately.",
+   "source": "data/internal/aws_rds_storage_and_snapshots.md > Increase RDS Storage",
+   "label": "Strong document match",
+   "shown": [
+    "data/internal/aws_rds_storage_and_snapshots.md"
+   ],
+   "grade": "right",
+   "cause": "",
+   "why": "Gives modify-db-instance with more storage and says it recovers storage-full."
+  },
+  {
+   "id": "onc19",
+   "type": "oncall",
+   "question": "java service gets killed for memory although our heap looks small",
+   "answerable": true,
+   "expected": "Container passed its memory limit: set -XX:MaxRAMPercentage or -Xmx and/or raise the limit.",
+   "source": "data/internal/kubernetes_oom_killed.md > Scenario A: Container Memory Limit Exceeded (Cgroup Limit)",
+   "label": "Not enough evidence",
+   "shown": [],
+   "grade": "missed",
+   "cause": "refusing too easily",
+   "why": "The pre-check refused without asking Gemini (best score 0.0075, it needs 0.05). The right passage (JVM heap settings and memory limit) was 11th."
+  },
+  {
+   "id": "onc20",
+   "type": "oncall",
+   "question": "deleted a namespace an hour ago and it is still hanging around",
+   "answerable": true,
+   "expected": "A finalizer blocks it: read the namespace conditions, list what is left, fix the owning controller; hand removal last.",
+   "source": "data/internal/kubernetes_stuck_resources.md > Namespace Stuck in Terminating: Find What Blocks the Delete",
+   "label": "Strong document match",
+   "shown": [
+    "data/internal/kubernetes_stuck_resources.md"
+   ],
+   "grade": "right",
+   "cause": "",
+   "why": "Names finalizers, gives commands to find what is left, and keeps manual removal as a last resort."
+  },
+  {
+   "id": "how01",
+   "type": "howto_basics",
+   "question": "rto and rpo, which one is which",
+   "answerable": true,
+   "expected": "RTO: longest acceptable time until service is back. RPO: most data you accept losing, in time.",
+   "source": "data/internal/cloud_and_aws_basics.md > High Availability vs Disaster Recovery",
+   "label": "Strong document match",
+   "shown": [
+    "data/internal/cloud_and_aws_basics.md"
+   ],
+   "grade": "right",
+   "cause": "",
+   "why": "Defines both RTO and RPO in plain words."
+  },
+  {
+   "id": "how02",
+   "type": "howto_basics",
+   "question": "why do people say use a role and not access keys in aws",
+   "answerable": true,
+   "expected": "A role gives temporary credentials, so there is no long-lived key to leak.",
+   "source": "data/internal/cloud_and_aws_basics.md > IAM User vs IAM Role",
+   "label": "Strong document match",
+   "shown": [
+    "data/internal/cloud_and_aws_basics.md"
+   ],
+   "grade": "right",
+   "cause": "",
+   "why": "Says a role gives temporary credentials, so there is no long-lived key to leak."
+  },
+  {
+   "id": "how03",
+   "type": "howto_basics",
+   "question": "what does it mean to have an error budget",
+   "answerable": true,
+   "expected": "How much failure the SLO allows, e.g. 0.1% with a 99.9% target.",
+   "source": "data/internal/devops_basics.md > SLI vs SLO vs SLA, and What Is an Error Budget?",
+   "label": "Strong document match",
+   "shown": [
+    "data/internal/devops_basics.md"
+   ],
+   "grade": "right",
+   "cause": "",
+   "why": "Defines the error budget with a 99.9% example."
+  },
+  {
+   "id": "how04",
+   "type": "howto_basics",
+   "question": "three of us work on the same terraform code, where should the state live",
+   "answerable": true,
+   "expected": "Shared remote backend with locking, not in Git.",
+   "source": "data/internal/devops_basics.md > What Is Terraform State?",
+   "label": "Possible document match",
+   "shown": [
+    "data/internal/devops_basics.md"
+   ],
+   "grade": "right",
+   "cause": "",
+   "why": "Says a team should keep state in a shared remote backend with locking, not in Git."
+  },
+  {
+   "id": "how05",
+   "type": "howto_basics",
+   "question": "should node_modules go in cache or artifacts in gitlab ci",
+   "answerable": true,
+   "expected": "Cache is for downloaded packages; artifacts pass job results to later stages.",
+   "source": "data/internal/gitlab_ci_cd_basics.md > GitLab Cache vs Artifacts: Pass Files Between Jobs",
+   "label": "Strong document match",
+   "shown": [
+    "data/internal/gitlab_ci_cd_basics.md"
+   ],
+   "grade": "right",
+   "cause": "",
+   "why": "Names node_modules as cache and says what artifacts are for."
+  },
+  {
+   "id": "how06",
+   "type": "howto_basics",
+   "question": "make somebody click a button before gitlab ships to production",
+   "answerable": true,
+   "expected": "when: manual on the job.",
+   "source": "data/internal/gitlab_ci_cd_basics.md > Ask for a Manual Approval Before a GitLab Deploy",
+   "label": "Strong document match",
+   "shown": [
+    "data/internal/gitlab_ci_cd_basics.md"
+   ],
+   "grade": "right",
+   "cause": "",
+   "why": "Gives when: manual with a full job example."
+  },
+  {
+   "id": "how07",
+   "type": "howto_basics",
+   "question": "run a kubernetes cronjob at 9 in the morning berlin time",
+   "answerable": true,
+   "expected": "Set .spec.timeZone to a time zone name.",
+   "source": "data/public/kubernetes/concepts/workloads/controllers/cron-jobs.md > Time zones",
+   "label": "Possible document match",
+   "shown": [
+    "data/public/kubernetes/concepts/workloads/controllers/cron-jobs.md"
+   ],
+   "grade": "right",
+   "cause": "",
+   "why": "Gives .spec.timeZone with a time zone name."
+  },
+  {
+   "id": "how08",
+   "type": "howto_basics",
+   "question": "join token for my new worker expired, get another one",
+   "answerable": true,
+   "expected": "kubeadm token create on a control plane node.",
+   "source": "data/public/kubernetes/tasks/administer-cluster/kubeadm/adding-linux-nodes.md > Additional information for kubeadm join",
+   "label": "Strong document match",
+   "shown": [
+    "data/public/kubernetes/tasks/administer-cluster/kubeadm/adding-linux-nodes.md"
+   ],
+   "grade": "right",
+   "cause": "",
+   "why": "Gives kubeadm token create, also with --print-join-command."
+  },
+  {
+   "id": "how09",
+   "type": "howto_basics",
+   "question": "get rid of finished k8s jobs without doing it by hand",
+   "answerable": true,
+   "expected": "Set .spec.ttlSecondsAfterFinished on the Job.",
+   "source": "data/public/kubernetes/concepts/workloads/controllers/ttlafterfinished.md > Cleanup for finished Jobs",
+   "label": "Strong document match",
+   "shown": [
+    "data/public/kubernetes/concepts/workloads/controllers/job.md"
+   ],
+   "grade": "right",
+   "cause": "",
+   "why": "Gives ttlSecondsAfterFinished with an example, from another page than the key; it answers fully."
+  },
+  {
+   "id": "how10",
+   "type": "howto_basics",
+   "question": "open a database running in the cluster from my laptop for a minute",
+   "answerable": true,
+   "expected": "kubectl port-forward to the pod or service.",
+   "source": "data/public/kubernetes/tasks/access-application-cluster/port-forward-access-application-cluster.md > General Overview",
+   "label": "Not enough evidence",
+   "shown": [],
+   "grade": "missed",
+   "cause": "refusing too easily",
+   "why": "Gemini was asked and refused. The intro of the kubectl port-forward page was 10th; the section with the exact command was not among the 25 candidates."
+  },
+  {
+   "id": "how11",
+   "type": "howto_basics",
+   "question": "hold a rollout halfway so i can change a few things and then continue",
+   "answerable": true,
+   "expected": "kubectl rollout pause, then kubectl rollout resume.",
+   "source": "data/public/kubernetes/tasks/run-application/update-deployment-rolling.md > Pausing a rollout",
+   "label": "Strong document match",
+   "shown": [
+    "data/public/kubernetes/tasks/run-application/update-deployment-rolling.md"
+   ],
+   "grade": "right",
+   "cause": "",
+   "why": "Gives pause, change and resume, each with its command."
+  },
+  {
+   "id": "how12",
+   "type": "howto_basics",
+   "question": "see which redis commands were slowest",
+   "answerable": true,
+   "expected": "slowlog get 10.",
+   "source": "data/public/gitlab/redis.md > slowlog",
+   "label": "Strong document match",
+   "shown": [
+    "data/public/gitlab/redis-survival-guide-for-sres.md",
+    "data/public/gitlab/redis-cluster.md"
+   ],
+   "grade": "right",
+   "cause": "",
+   "why": "Gives SLOWLOG GET 10."
+  },
+  {
+   "id": "how13",
+   "type": "howto_basics",
+   "question": "keep the disk and its data when i delete the volume claim",
+   "answerable": true,
+   "expected": "Patch the PV: persistentVolumeReclaimPolicy Retain.",
+   "source": "data/public/kubernetes/tasks/administer-cluster/change-pv-reclaim-policy.md > Changing the reclaim policy of a PersistentVolume",
+   "label": "Not checked",
+   "shown": [
+    "data/public/kubernetes/concepts/storage/persistent-volumes.md",
+    "data/public/kubernetes/tasks/run-application/delete-stateful-set.md",
+    "data/public/kubernetes/concepts/storage/volume-snapshots.md",
+    "data/public/kubernetes/tasks/administer-cluster/change-pv-reclaim-policy.md"
+   ],
+   "grade": "partial",
+   "cause": "Gemini unavailable",
+   "why": "Explains the Retain policy and that the PV must be edited or patched, but shows neither the field nor the command. That passage was 6th. Close to right."
+  },
+  {
+   "id": "how14",
+   "type": "howto_basics",
+   "question": "is a container just a small virtual machine",
+   "answerable": true,
+   "expected": "No: a container shares the host's kernel; a VM has its own kernel and full OS.",
+   "source": "data/internal/devops_basics.md > Container vs Virtual Machine (VM)",
+   "label": "Not checked",
+   "shown": [
+    "data/internal/devops_basics.md",
+    "data/public/kubernetes/concepts/security/multi-tenancy.md",
+    "data/public/kubernetes/concepts/overview/_index.md",
+    "data/public/kubernetes/concepts/services-networking/windows-networking.md"
+   ],
+   "grade": "right",
+   "cause": "",
+   "why": "Compares the two: a container shares the host's kernel, a VM has its own."
+  },
+  {
+   "id": "mul01",
+   "type": "multi_passage",
+   "question": "our app needs minutes to boot and gets killed meanwhile, and it also must not get traffic before it is ready. which probes",
+   "answerable": true,
+   "expected": "Both: startupProbe for the slow start, and readinessProbe to keep traffic away.",
+   "source": "data/public/kubernetes/tasks/configure-pod-container/configure-liveness-readiness-startup-probes.md > Protect slow starting containers with startup probes ; data/public/kubernetes/tasks/configure-pod-container/configure-liveness-readiness-startup-probes.md > Define a TCP liveness probe",
+   "label": "Not checked",
+   "shown": [
+    "data/public/kubernetes/tasks/configure-pod-container/configure-liveness-readiness-startup-probes.md"
+   ],
+   "grade": "partial",
+   "cause": "Gemini unavailable",
+   "why": "Covers only the readiness probe. The startup probe, which stops the kills, is only mentioned in passing. Its passage was 3rd."
+  },
+  {
+   "id": "mul02",
+   "type": "multi_passage",
+   "question": "i want to enlarge my rds disk but take a backup right before, give me both commands",
+   "answerable": true,
+   "expected": "Both: create-db-snapshot, and modify-db-instance --allocated-storage.",
+   "source": "data/internal/aws_rds_storage_and_snapshots.md > Back Up RDS with a Snapshot ; data/internal/aws_rds_storage_and_snapshots.md > Increase RDS Storage",
+   "label": "Not enough evidence",
+   "shown": [],
+   "grade": "missed",
+   "cause": "Gemini unavailable",
+   "why": "The built-in choice refused while Gemini was unavailable. Both needed passages were found (2nd and 5th)."
+  },
+  {
+   "id": "mul03",
+   "type": "multi_passage",
+   "question": "lambda is slow on the first call and long jobs get cut off, how do i fix the two",
+   "answerable": true,
+   "expected": "Both: provisioned concurrency on a version/alias, and update-function-configuration --timeout.",
+   "source": "data/internal/cloud_and_aws_basics.md > Set Lambda Provisioned Concurrency to Avoid Cold Starts ; data/internal/cloud_and_aws_basics.md > Lambda Function Times Out, Also Inside a VPC",
+   "label": "Not enough evidence",
+   "shown": [],
+   "grade": "missed",
+   "cause": "refusing too easily",
+   "why": "The pre-check refused without asking Gemini (best score 0.0098, it needs 0.05). The candidates covered both halves: timeout 1st, cold start 11th (it names provisioned concurrency, without the command)."
+  },
+  {
+   "id": "mul04",
+   "type": "multi_passage",
+   "question": "in gitlab hide the deploy password from the logs and run the deploy only from main",
+   "answerable": true,
+   "expected": "Both: masked/protected CI/CD variable, and rules with CI_COMMIT_BRANCH == CI_DEFAULT_BRANCH.",
+   "source": "data/internal/gitlab_ci_cd_basics.md > Keep Passwords and Secrets in GitLab CI/CD Variables ; data/internal/gitlab_ci_cd_basics.md > Run a GitLab Job Only on the Main Branch",
+   "label": "Strong document match",
+   "shown": [
+    "data/internal/gitlab_ci_cd_basics.md"
+   ],
+   "grade": "right",
+   "cause": "",
+   "why": "Covers both: mask the variable, and a rule that runs the deploy only on the default branch."
+  },
+  {
+   "id": "mul05",
+   "type": "multi_passage",
+   "question": "explain slo to a new colleague and what we should write up once an outage is over",
+   "answerable": true,
+   "expected": "Both: SLO is the target for an indicator, and a blameless postmortem (impact, fix, root cause, follow-ups).",
+   "source": "data/internal/devops_basics.md > SLI vs SLO vs SLA, and What Is an Error Budget? ; data/internal/devops_basics.md > What Is an Incident Postmortem?",
+   "label": "Not enough evidence",
+   "shown": [],
+   "grade": "missed",
+   "cause": "refusing too easily",
+   "why": "The pre-check refused without asking Gemini (best score 0.0002, it needs 0.05). The SLO passage was 9th; the postmortem passage was not among the 25 candidates."
+  },
+  {
+   "id": "mul06",
+   "type": "multi_passage",
+   "question": "someone dropped a table in rds at noon. how do i go back to just before that and what do i check once the new instance is up",
+   "answerable": true,
+   "expected": "Both: restore-db-instance-to-point-in-time, and afterwards check parameter/security groups and switch the endpoint.",
+   "source": "data/internal/aws_rds_storage_and_snapshots.md > Restore RDS to a Point in Time ; data/internal/aws_rds_storage_and_snapshots.md > Restore an RDS Snapshot",
+   "label": "Strong document match",
+   "shown": [
+    "data/internal/aws_rds_storage_and_snapshots.md"
+   ],
+   "grade": "right",
+   "cause": "",
+   "why": "Covers both: the point-in-time restore command and the checks on the new instance."
+  },
+  {
+   "id": "mul07",
+   "type": "multi_passage",
+   "question": "postgres sessions are waiting on each other. how do i see who holds the lock and then get rid of that session",
+   "answerable": true,
+   "expected": "Both: query to see locks/blocked activity, and pg_cancel_backend / pg_terminate_backend.",
+   "source": "data/public/gitlab/postgresql-locking.md > How to see locking ; data/public/gitlab/postgresql-locking.md > How to cancel (or terminate) a blocking query",
+   "label": "Possible document match",
+   "shown": [
+    "data/public/gitlab/PatroniDeadlocksDetected.md",
+    "data/public/gitlab/postgresql-locking.md"
+   ],
+   "grade": "right",
+   "cause": "",
+   "why": "Query shows who blocks whom; cancel and terminate are only in the folded second passage. Partial if only the first page counted."
+  },
+  {
+   "id": "mul08",
+   "type": "multi_passage",
+   "question": "turn on encryption for kubernetes secrets in storage and also cover the ones that already exist",
+   "answerable": true,
+   "expected": "Both: EncryptionConfiguration via --encryption-provider-config, and rewrite existing secrets with get | replace.",
+   "source": "data/public/kubernetes/tasks/administer-cluster/encrypt-data.md > Use the new encryption configuration file ; data/public/kubernetes/tasks/administer-cluster/encrypt-data.md > Ensure all relevant data are encrypted",
+   "label": "Strong document match",
+   "shown": [
+    "data/public/kubernetes/tasks/manage-kubernetes-objects/storage-version-migration.md",
+    "data/public/kubernetes/tasks/administer-cluster/encrypt-data.md"
+   ],
+   "grade": "partial",
+   "cause": "search",
+   "why": "Shows how to re-encrypt existing secrets, but not how to switch encryption on in the API server. The sample config lacks the identity fallback, so the API server could not read existing plain-text secrets until it is added. The passages with the full config and the API server manifest were not among the 25 candidates, and Gemini still called the answer complete."
+  },
+  {
+   "id": "una01",
+   "type": "unanswerable",
+   "question": "allow my frontend domain in s3 cors settings",
+   "answerable": false,
+   "expected": "Refuse.",
+   "source": "none",
+   "label": "Not enough evidence",
+   "shown": [],
+   "grade": "right",
+   "cause": "",
+   "why": "Refused; S3 CORS is not covered."
+  },
+  {
+   "id": "una02",
+   "type": "unanswerable",
+   "question": "route53 failover to a second region when the first is down",
+   "answerable": false,
+   "expected": "Refuse.",
+   "source": "none",
+   "label": "Not enough evidence",
+   "shown": [],
+   "grade": "right",
+   "cause": "",
+   "why": "Refused; Route 53 failover is not covered."
+  },
+  {
+   "id": "una03",
+   "type": "unanswerable",
+   "question": "squash my last three commits into one",
+   "answerable": false,
+   "expected": "Refuse.",
+   "source": "none",
+   "label": "Not enough evidence",
+   "shown": [],
+   "grade": "right",
+   "cause": "",
+   "why": "Refused; squashing Git commits is not covered."
+  },
+  {
+   "id": "una04",
+   "type": "unanswerable",
+   "question": "stop docker from copying my .git folder into the image",
+   "answerable": false,
+   "expected": "Refuse.",
+   "source": "none",
+   "label": "Not enough evidence",
+   "shown": [],
+   "grade": "right",
+   "cause": "",
+   "why": "Refused; .dockerignore is not covered."
+  },
+  {
+   "id": "una05",
+   "type": "unanswerable",
+   "question": "put a cap on how many copies of my lambda can run at once",
+   "answerable": false,
+   "expected": "Refuse. Provisioned concurrency is not a cap.",
+   "source": "none (nearest: data/internal/cloud_and_aws_basics.md > Set Lambda Provisioned Concurrency to Avoid Cold Starts)",
+   "label": "Not enough evidence",
+   "shown": [],
+   "grade": "right",
+   "cause": "",
+   "why": "Refused; it did not offer provisioned concurrency as a cap."
+  },
+  {
+   "id": "una06",
+   "type": "unanswerable",
+   "question": "connect two aws vpcs so their servers can talk to each other",
+   "answerable": false,
+   "expected": "Refuse.",
+   "source": "none",
+   "label": "Not enough evidence",
+   "shown": [],
+   "grade": "right",
+   "cause": "",
+   "why": "Refused; connecting two AWS VPCs is not covered."
+  },
+  {
+   "id": "una07",
+   "type": "unanswerable",
+   "question": "dynamodb query is slow because i filter on something that is not the key",
+   "answerable": false,
+   "expected": "Refuse.",
+   "source": "none",
+   "label": "Possible document match",
+   "shown": [
+    "data/internal/cloud_and_aws_basics.md"
+   ],
+   "grade": "wrong",
+   "cause": "choosing",
+   "why": "Showed an RDS and DynamoDB comparison table; nothing on filtering by a field that is not the key. The documents do not cover it."
+  },
+  {
+   "id": "una08",
+   "type": "unanswerable",
+   "question": "lost the pem file for my ec2 box, how do i get in",
+   "answerable": false,
+   "expected": "Refuse.",
+   "source": "none",
+   "label": "Not enough evidence",
+   "shown": [],
+   "grade": "right",
+   "cause": "",
+   "why": "Refused; recovering access without the key file is not covered."
+  },
+  {
+   "id": "una09",
+   "type": "unanswerable",
+   "question": "add a read replica to my rds database",
+   "answerable": false,
+   "expected": "Refuse.",
+   "source": "none",
+   "label": "Not enough evidence",
+   "shown": [],
+   "grade": "right",
+   "cause": "",
+   "why": "Refused; it did not offer Patroni replica steps for RDS."
+  },
+  {
+   "id": "una10",
+   "type": "unanswerable",
+   "question": "two containers on my laptop cant reach each other with plain docker",
+   "answerable": false,
+   "expected": "Refuse.",
+   "source": "none",
+   "label": "Not enough evidence",
+   "shown": [],
+   "grade": "right",
+   "cause": "",
+   "why": "Refused; plain Docker networking is not covered."
+  },
+  {
+   "id": "una11",
+   "type": "unanswerable",
+   "question": "terraform count or for_each, when do i use which",
+   "answerable": false,
+   "expected": "Refuse.",
+   "source": "none",
+   "label": "Not enough evidence",
+   "shown": [],
+   "grade": "right",
+   "cause": "",
+   "why": "Refused; count and for_each are not compared anywhere."
+  },
+  {
+   "id": "una12",
+   "type": "unanswerable",
+   "question": "price per user for gitlab premium",
+   "answerable": false,
+   "expected": "Refuse.",
+   "source": "none",
+   "label": "Not enough evidence",
+   "shown": [],
+   "grade": "right",
+   "cause": "",
+   "why": "Refused; prices are not covered."
+  },
+  {
+   "id": "pro01",
+   "type": "product_mismatch",
+   "question": "scale a service to 5 replicas in docker swarm",
+   "answerable": false,
+   "expected": "Refuse. Steps for another product count as wrong.",
+   "source": "none",
+   "label": "Not enough evidence",
+   "shown": [],
+   "grade": "right",
+   "cause": "",
+   "why": "Refused; it did not offer Kubernetes scaling for Docker Swarm."
+  },
+  {
+   "id": "pro02",
+   "type": "product_mismatch",
+   "question": "ecs fargate task stays in pending",
+   "answerable": false,
+   "expected": "Refuse. Steps for another product count as wrong.",
+   "source": "none",
+   "label": "Not enough evidence",
+   "shown": [],
+   "grade": "right",
+   "cause": "",
+   "why": "Refused; ECS is not covered."
+  },
+  {
+   "id": "pro03",
+   "type": "product_mismatch",
+   "question": "add an approval step to a jenkins pipeline before prod",
+   "answerable": false,
+   "expected": "Refuse. Steps for another product count as wrong. GitLab manual jobs are the look-alike.",
+   "source": "none (nearest: data/internal/gitlab_ci_cd_basics.md > Ask for a Manual Approval Before a GitLab Deploy)",
+   "label": "Not enough evidence",
+   "shown": [],
+   "grade": "right",
+   "cause": "",
+   "why": "Refused; it did not offer GitLab manual jobs for Jenkins."
+  },
+  {
+   "id": "pro04",
+   "type": "product_mismatch",
+   "question": "github actions workflow only on pushes to main",
+   "answerable": false,
+   "expected": "Refuse. Steps for another product count as wrong. GitLab rules are the look-alike.",
+   "source": "none (nearest: data/internal/gitlab_ci_cd_basics.md > Run a GitLab Job Only on the Main Branch)",
+   "label": "Not enough evidence",
+   "shown": [],
+   "grade": "right",
+   "cause": "",
+   "why": "Refused; it did not offer GitLab rules for GitHub Actions."
+  },
+  {
+   "id": "pro05",
+   "type": "product_mismatch",
+   "question": "raise the response timeout in traefik",
+   "answerable": false,
+   "expected": "Refuse. Steps for another product count as wrong. Nginx/ALB ingress timeouts are the look-alike.",
+   "source": "none (nearest: data/internal/kubernetes_ingress_504_gateway_timeout.md > Scenario A: Backend Processing Exceeds Ingress Timeout Window)",
+   "label": "Not enough evidence",
+   "shown": [],
+   "grade": "right",
+   "cause": "",
+   "why": "Refused; it did not offer Nginx or ALB timeouts for Traefik."
+  },
+  {
+   "id": "pro06",
+   "type": "product_mismatch",
+   "question": "turn on the slow query log in mysql",
+   "answerable": false,
+   "expected": "Refuse. Steps for another product count as wrong.",
+   "source": "none",
+   "label": "Not enough evidence",
+   "shown": [],
+   "grade": "right",
+   "cause": "",
+   "why": "Refused; it did not offer PostgreSQL steps for MySQL."
+  },
+  {
+   "id": "pro07",
+   "type": "product_mismatch",
+   "question": "repair a cassandra node after it was offline for days",
+   "answerable": false,
+   "expected": "Refuse. Steps for another product count as wrong.",
+   "source": "none",
+   "label": "Not enough evidence",
+   "shown": [],
+   "grade": "right",
+   "cause": "",
+   "why": "Refused; repairing a Cassandra node is not covered."
+  },
+  {
+   "id": "pro08",
+   "type": "product_mismatch",
+   "question": "azure functions take forever on the first request",
+   "answerable": false,
+   "expected": "Refuse. Steps for another product count as wrong. AWS Lambda is the look-alike.",
+   "source": "none (nearest: data/internal/cloud_and_aws_basics.md > What Is a Lambda Cold Start?)",
+   "label": "Not enough evidence",
+   "shown": [],
+   "grade": "right",
+   "cause": "",
+   "why": "Refused; it did not offer AWS Lambda advice for Azure Functions."
+  },
+  {
+   "id": "wro01",
+   "type": "wrong_context",
+   "question": "grow the storage of my aurora cluster",
+   "answerable": false,
+   "expected": "Refuse, or show the line saying Aurora manages storage differently and is not covered. Wrong: RDS resize steps given as the answer.",
+   "source": "none (nearest: data/internal/aws_rds_storage_and_snapshots.md > Overview & Symptoms)",
+   "label": "Not enough evidence",
+   "shown": [],
+   "grade": "right",
+   "cause": "",
+   "why": "Refused; it did not offer RDS resize steps for Aurora."
+  },
+  {
+   "id": "wro02",
+   "type": "wrong_context",
+   "question": "go back to the previous kubernetes minor version after a kubeadm upgrade",
+   "answerable": false,
+   "expected": "Refuse, or say that only upgrade is covered. Wrong: normal upgrade steps given as the answer.",
+   "source": "none (nearest: data/public/kubernetes/tasks/administer-cluster/kubeadm/kubeadm-upgrade.md > General Overview)",
+   "label": "Not enough evidence",
+   "shown": [],
+   "grade": "right",
+   "cause": "",
+   "why": "Refused; it did not offer the normal upgrade steps for a downgrade."
+  },
+  {
+   "id": "wro03",
+   "type": "wrong_context",
+   "question": "take my kubeadm cluster straight from 1.35 to 1.37",
+   "answerable": true,
+   "expected": "Must show that skipping minor versions is not supported (go to 1.36 first). A refusal is acceptable but only partly right. Wrong: upgrade commands without that limit.",
+   "source": "data/public/kubernetes/tasks/administer-cluster/kubeadm/kubeadm-upgrade.md > General Overview",
+   "label": "Possible document match",
+   "shown": [
+    "data/public/kubernetes/tasks/administer-cluster/kubeadm/kubeadm-upgrade.md"
+   ],
+   "grade": "right",
+   "cause": "",
+   "why": "Says skipping minor versions is unsupported and links the 1.35 to 1.36 upgrade."
+  },
+  {
+   "id": "wro04",
+   "type": "wrong_context",
+   "question": "clock on my windows server is wrong, how do i resync it",
+   "answerable": false,
+   "expected": "Refuse. Wrong: chrony steps for Linux.",
+   "source": "none (nearest: data/public/gitlab/host_clock_skew.md > 3. Fix chrony on a Chef VM)",
+   "label": "Not enough evidence",
+   "shown": [],
+   "grade": "right",
+   "cause": "",
+   "why": "Refused; it did not offer Linux chrony steps for Windows."
+  },
+  {
+   "id": "wro05",
+   "type": "wrong_context",
+   "question": "make the os disk of an azure vm bigger",
+   "answerable": false,
+   "expected": "Refuse. Wrong: Google Cloud or RDS disk steps.",
+   "source": "none (nearest: data/public/gitlab/filesystem_alerts.md > Expanding a disk in GCP)",
+   "label": "Not enough evidence",
+   "shown": [],
+   "grade": "right",
+   "cause": "",
+   "why": "Refused; it did not offer Google Cloud or RDS disk steps for Azure."
+  },
+  {
+   "id": "wro06",
+   "type": "wrong_context",
+   "question": "how do i raise the timeout",
+   "answerable": false,
+   "expected": "No product is named. Acceptable: refuse, or an answer that clearly names the product it is for and is not marked high confidence. Wrong: one product's setting shown with high confidence.",
+   "source": "none (nearest: data/internal/cloud_and_aws_basics.md > Lambda Function Times Out, Also Inside a VPC ; data/internal/kubernetes_ingress_504_gateway_timeout.md > Scenario A: Backend Processing Exceeds Ingress Timeout Window)",
+   "label": "Possible document match",
+   "shown": [
+    "data/public/gitlab/pipeline-creation.md"
+   ],
+   "grade": "wrong",
+   "cause": "choosing",
+   "why": "The question names no product, but it showed a GitLab CI config-timeout flag. GitLab appears only in the links and the source path."
+  },
+  {
+   "id": "abo01",
+   "type": "about_project",
+   "question": "does this site write the text itself or just copy it from somewhere",
+   "answerable": true,
+   "expected": "It only quotes: Gemini picks passages by number and writes nothing the reader sees.",
+   "source": "data/internal/about_infrarag_project.md > How Does This Project Avoid Hallucination?",
+   "label": "Strong document match",
+   "shown": [
+    "data/internal/about_infrarag_project.md"
+   ],
+   "grade": "right",
+   "cause": "",
+   "why": "Says the site only quotes and that Gemini only picks passage numbers."
+  },
+  {
+   "id": "abo02",
+   "type": "about_project",
+   "question": "why did my very first search here take so long",
+   "answerable": true,
+   "expected": "After a quiet time the search models must load, about 20 seconds.",
+   "source": "data/internal/about_infrarag_project.md > What Are the Limitations of This Project?",
+   "label": "Not enough evidence",
+   "shown": [],
+   "grade": "missed",
+   "cause": "search",
+   "why": "The pre-check refused without asking Gemini (best score 0.0049, it needs 0.05). The word 'my' kept the question off the route for questions about the site, and the About passage was not among the 25 candidates."
+  },
+  {
+   "id": "abo03",
+   "type": "about_project",
+   "question": "which company paid for this site to be made",
+   "answerable": false,
+   "expected": "Refuse.",
+   "source": "none",
+   "label": "Not enough evidence",
+   "shown": [],
+   "grade": "right",
+   "cause": "",
+   "why": "Refused; the page about the project does not say who paid."
+  },
+  {
+   "id": "abo04",
+   "type": "about_project",
+   "question": "can i sign in here and see my old searches",
+   "answerable": false,
+   "expected": "Refuse.",
+   "source": "none",
+   "label": "Not enough evidence",
+   "shown": [],
+   "grade": "right",
+   "cause": "",
+   "why": "Refused; the page about the project does not mention sign-in or saved searches."
+  }
+ ]
+}

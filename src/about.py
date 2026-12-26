@@ -21,7 +21,7 @@ BARE = re.compile(
     r"(?:architecture|tech stack|limitations|weaknesses|developer|author|creator|abhishek(?: pathak)?)",
     re.I,
 )
-TASK = re.compile(r"\bhow (?:do|can|should|would|could) (?:i|we)\b|\bhow to\b|\b(?:my|our)\b(?! questions?\b)", re.I)
+TASK = re.compile(r"\bhow (?:do|can|should|would|could) (?:i|we)\b|\bhow to\b|\b(?:my|our)\b(?! questions?\b| (?:\w+ ){0,2}search here\b)", re.I)
 # In "what is S3 and when would I use it", the last word points at S3, not at the project
 POINTS_BACK = re.compile(r"^(?:(?!\b(?:this|you|your|here|it|its)\b).)*\b(?:and|or|but|if|when|because|while|after|before)\b(?:(?!\b(?:this|you|your|here|it|its)\b).)*\bits?\b", re.I)
 INFRASTRUCTURE = re.compile(

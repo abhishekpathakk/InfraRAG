@@ -32,6 +32,9 @@ class Settings(BaseSettings):
     GEMINI_MODEL_ID: str = "gemini-3.5-flash-lite"
     GEMINI_BACKUP_MODEL_ID: str = "gemini-3.1-flash-lite"  # has its own free quota; empty turns it off
     CHOOSER_CANDIDATES: int = 25  # the reranker scores only the first RERANK_CANDIDATES of them
+    # A question whose best passage scores below this is off-topic, such as a cake recipe, and is not sent to the model.
+    # Keep it low: symptoms in everyday words score as low as 0.0002 although a runbook answers them
+    CHOOSER_FLOOR: float = 0.0001
     CHOOSER_TIMEOUT_SECONDS: float = 10.0  # 169 of 174 test questions were faster; the API allows 30 in all
 
     # Chunk sizes are in embedding-model tokens; BGE-small truncates at 512

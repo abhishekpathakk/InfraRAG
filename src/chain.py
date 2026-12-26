@@ -187,7 +187,7 @@ class RAGChain:
         # A hosted model may choose instead. Clearly off-topic questions are refused without asking it
         choice = None
         choice_start = time.perf_counter()
-        if self.chooser and self.reranker and best_score >= settings.RELATED_THRESHOLD:
+        if self.chooser and self.reranker and best_score >= settings.CHOOSER_FLOOR:
             choice = self.chooser.choose(query if about else asked, [chunk.content for chunk, _ in candidates + further])
         choice_latency_ms = (time.perf_counter() - choice_start) * 1000.0
         chosen_by: Literal["search", "gemini"] = "gemini" if choice else "search"
