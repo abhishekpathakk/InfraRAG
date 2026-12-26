@@ -9,6 +9,7 @@ Coordinates the complete lifecycle:
 
 import logging
 import time
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Literal
 
@@ -129,8 +130,10 @@ class RAGChain:
         ranked = sorted(zip(page, scores, strict=True), key=lambda pair: pair[1], reverse=True)
         return (reworded, ranked) if ranked[0][1] >= ABOUT_THRESHOLD else None
 
-    def _related(self, matches: list[tuple[DocumentChunk, float]]) -> list[Citation]:
-        """The closest passages to show with a refusal, best first."""
+    def _related(
+        self, matches: list[tuple[DocumentChunk, float]], picked: Sequence[tuple[DocumentChunk, float]] = ()
+    ) -> list[Citation]:
+        """The closest passages to show with a refusal, best first. If none scores enough, the ones the model picked."""
         floor = settings.RELATED_THRESHOLD if self.reranker else self.min_relevance_threshold
         return [
             Citation(
@@ -142,8 +145,7 @@ class RAGChain:
                 path=chunk.path,
                 type=chunk.type,
             )
-            for chunk, score in matches[:3]
-            if score >= floor
+            for chunk, score in [match for match in matches[:3] if match[1] >= floor] or picked
         ]
 
     def answer_question(
@@ -187,17 +189,27 @@ class RAGChain:
         # A hosted model may choose instead. Clearly off-topic questions are refused without asking it
         choice = None
         choice_start = time.perf_counter()
-        if self.chooser and self.reranker and best_score >= settings.RELATED_THRESHOLD:
+        if self.chooser and self.reranker and best_score >= settings.CHOOSER_FLOOR:
             choice = self.chooser.choose(query if about else asked, [chunk.content for chunk, _ in candidates + further])
         choice_latency_ms = (time.perf_counter() - choice_start) * 1000.0
         chosen_by: Literal["search", "gemini"] = "gemini" if choice else "search"
+        picked = [(candidates + further)[i] for i in choice.picks] if choice else []
+        # The reranker scores the topic, not the answer: at any cutoff, about a quarter of its passages
+        # missed the point. So only a model that read the passages can call an answer complete
+        complete = choice is not None and choice.complete and not choice.conflict and not is_topic(query)
+        if choice:
+            # When the search is doubtful too, an incomplete answer was right only 1 time in 8. It is refused, and
+            # its pages are listed as related
+            answered = bool(picked) and (complete or best_score >= settings.RELATED_THRESHOLD)
+        else:
+            answered = bool(matched_chunks) and best_score >= min_threshold
 
-        if not (choice.picks if choice else matched_chunks and best_score >= min_threshold):
+        if not answered:
             total_latency_ms = (time.perf_counter() - total_start) * 1000.0
             return RAGResponse(
                 query=asked,
                 answer=REFUSAL,
-                related=self._related(matched_chunks),
+                related=self._related(matched_chunks, picked),
                 confidence="low",
                 retrieved_chunks=[c for c, _ in matched_chunks],
                 latency_ms=round(total_latency_ms, 2),
@@ -212,7 +224,7 @@ class RAGChain:
         # 3. Choose the passages, then quote them or let the LLM answer from them
         reranker = self.reranker
         if choice:
-            passages = [(candidates + further)[i] for i in choice.picks]
+            passages = picked
         else:
             passages = select_passages(
                 search_query,
@@ -239,9 +251,7 @@ class RAGChain:
             or (self.reranker and missing_products(search_query, quoted))
         ):
             answer_text, citations, confidence = REFUSAL, [], "low"
-        # The reranker scores the topic, not the answer: at any cutoff, about a quarter of its passages
-        # missed the point. So only a model that read the passages can call an answer complete
-        elif choice and choice.complete and not choice.conflict and not is_topic(query):
+        elif complete:
             confidence = "high"
         else:
             confidence = "medium"

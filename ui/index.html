@@ -313,7 +313,7 @@
         files.set(path, sections);
       }
       return [...files].map(([path, sections]) => `<div class="card"><strong>${escapeHtml(path)}</strong><ul>${
-        [...sections].map(([title, score]) => `<li>${escapeHtml(title)} <span class="muted">(${chosenBy === "gemini" ? "chosen by Gemini" : score < 0.5 ? "next section" : `match ${score.toFixed(2)}`})</span></li>`).join("")
+        [...sections].map(([title, score]) => `<li>${escapeHtml(title)}${chosenBy ? ` <span class="muted">(${chosenBy === "gemini" ? "chosen by Gemini" : score < 0.5 ? "next section" : `match ${score.toFixed(2)}`})</span>` : ""}</li>`).join("")
       }</ul></div>`).join("");
     }
 
@@ -343,7 +343,7 @@
       if (passages.length) {
         byId("passages-title").innerText = level === "low" ? "Closest runbooks (may not answer your question)" : "Sources";
         byId("passages-title").style.display = "";
-        byId("passages").innerHTML = passageCards(passages, level === "low" ? "search" : data.chosen_by);
+        byId("passages").innerHTML = passageCards(passages, level === "low" ? "" : data.chosen_by);
       } else if (level === "low") {
         byId("answer").innerHTML = "<p>Try the exact error text or the name of the tool. You can also ask <em>how does this project work?</em></p>";
       }

@@ -9,6 +9,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR))
 
 import streamlit as st  # noqa: E402
+
 from src.chain import RAGChain, create_chain  # noqa: E402
 from src.config import settings  # noqa: E402
 from src.generator import is_topic  # noqa: E402
@@ -68,15 +69,16 @@ def readable(answer: str) -> str:
     return SITE_TAG.sub("", answer)
 
 
-def show_passages(passages: list[Citation], chosen_by: str = "search") -> None:
-    """Lists the matching sections under the file they come from."""
+def show_passages(passages: list[Citation], chosen_by: str = "") -> None:
+    """Lists the matching sections under the file they come from, and how they were chosen if that is given."""
     files: dict[str, list[Citation]] = {}
     for p in passages:
         files.setdefault(p.path or p.source_file, []).append(p)
     for path, sections in files.items():
         best = {s.section_title: s.relevance_score for s in sorted(sections, key=lambda s: s.relevance_score)}
         rows = "\n".join(
-            f"- {plain(title)} :gray[({'chosen by Gemini' if chosen_by == 'gemini' else 'next section' if score < 0.5 else f'match {score:.2f}'})]"
+            f"- {plain(title)}"
+            + (f" :gray[({'chosen by Gemini' if chosen_by == 'gemini' else 'next section' if score < 0.5 else f'match {score:.2f}'})]" if chosen_by else "")
             for title, score in reversed(best.items())
         )
         with st.container(border=True):
