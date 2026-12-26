@@ -66,7 +66,7 @@
     .field button:focus-visible { outline-color: var(--on-go); outline-offset: -6px; }
     .field button:disabled { cursor: wait; color: var(--text); background: var(--line); }
     .perch { position: absolute; right: 24px; bottom: 100%; width: 64px; height: 55px; }
-    .privacy { display: flex; gap: 8px; margin-top: 10px; font-size: 15px; line-height: 22px; }
+    .privacy { display: flex; gap: 8px; max-width: 50em; margin-top: 10px; font-size: 15px; line-height: 22px; }
     .privacy .icon { width: 18px; height: 18px; margin-top: 2px; }
     .in { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 20px; }
     .scopes { display: flex; border: 1px solid var(--edge); border-radius: 3px; }
@@ -74,7 +74,6 @@
     .scopes button + button { border-left: 1px solid var(--edge); }
     .scopes button:hover { background: var(--wash); }
     .scopes [aria-pressed="true"], .scopes [aria-pressed="true"]:hover { color: var(--page); background: var(--text); }
-    .google-note { max-width: 50em; margin-top: 20px; font-size: 15px; line-height: 23px; color: var(--soft); }
     .asked { display: block; padding-top: 44px; }
     .asked h1, .asked .lead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .asked form { margin-top: 0; }
@@ -138,6 +137,7 @@
     pre { margin: 0; padding: 14px 16px; overflow-x: auto; overflow-wrap: normal; background: var(--wash); border: 1px solid var(--line); border-radius: 3px; line-height: 21px; }
     code { font-family: var(--mono); font-size: 14px; }
     :not(pre) > code { padding: 1px 5px; background: var(--wash); border-radius: 3px; }
+    :not(pre) > code:not(.long) { white-space: nowrap; } /* or --name breaks after its first dash */
     .table { overflow-x: auto; }
     table { border-collapse: collapse; font-size: 15px; }
     th, td { padding: 8px 12px; border: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: normal; }
@@ -382,7 +382,7 @@
     <section class="wrap ask" id="ask">
       <div>
         <h1>Search DevOps runbooks for an error, a symptom or a how-to</h1>
-        <p class="lead">InfraRAG answers from <strong>1,138 runbooks and docs</strong>: 15 of our own, and 1,123 public pages from Kubernetes, Istio and GitLab. It quotes them word for word.</p>
+        <p class="lead">InfraRAG answers from <strong>1,124 runbooks and docs</strong>: 15 of our own, and 1,109 public pages from Kubernetes, Istio and GitLab. It quotes them word for word.</p>
 
         <form id="form">
           <label class="label" for="question">Your question</label>
@@ -392,7 +392,7 @@
             <input id="question" type="text" maxlength="1000" autocomplete="off" placeholder="Paste an error or describe the problem" aria-describedby="privacy">
             <button id="submit" type="submit">Search</button>
           </div>
-          <p class="privacy" id="privacy"><svg class="icon" aria-hidden="true"><use href="#i-information"/></svg><span>Questions may be sent to Google Gemini. Do not type passwords or private details.</span></p>
+          <p class="privacy" id="privacy"><svg class="icon" aria-hidden="true"><use href="#i-information"/></svg><span>Google Gemini helps to choose the passages. Your question may be sent to Google, which can use it to improve its products and may have people read it. Do not type passwords, names or company secrets.</span></p>
         </form>
 
         <div class="in">
@@ -403,7 +403,6 @@
             <button type="button" data-scope="public" aria-pressed="false">Public docs</button>
           </div>
         </div>
-        <p class="google-note">Google Gemini helps to choose the passages. Your question may be sent to Google, which can use it to improve its products and may have people read it. Do not type passwords, names or company secrets.</p>
       </div>
 
       <div class="examples" id="examples">
@@ -459,11 +458,11 @@
           <div class="node host" data-node="host"><svg class="tile" aria-hidden="true"><use href="#i-lambda"/></svg><p><b>AWS Lambda</b> one container, with the models and the passages inside</p></div>
           <div class="port" data-node="port"></div>
           <div class="store" data-node="store" data-any>
-            <p><b>12,582 passages</b> in memory, <span class="keep">cut from 1,138 pages</span></p>
+            <p><b>12,566 passages</b> in memory, <span class="keep">cut from 1,124 pages</span></p>
             <ul>
               <li><a href="https://kubernetes.io/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-kubernetes"/></svg><span>Kubernetes <b>381</b></span></a></li>
               <li><a href="https://gitlab.com/gitlab-com/runbooks" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-git-repo"/></svg><span>GitLab <b>671</b></span></a></li>
-              <li><a href="https://istio.io/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-istio-white"/></svg><span>Istio <b>71</b></span></a></li>
+              <li><a href="https://istio.io/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-istio-white"/></svg><span>Istio <b>57</b></span></a></li>
               <li><a href="https://github.com/abhishekpathakk/InfraRAG/tree/main/data/internal" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-mark"/></svg><span>Our own <b>15</b></span></a></li>
             </ul>
           </div>
@@ -535,14 +534,33 @@
     const escapeHtml = text => String(text ?? "").replace(/[&<>'"]/g,
       char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[char]);
 
-    // Escapes first, so runbook text can never add markup of its own
-    const inline = text => escapeHtml(text).split(/(`[^`]+`)/).map((part, i) => i % 2
-      ? `<code>${part.slice(1, -1)}</code>`
-      : part.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-          .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)|(^|\s)(https:\/\/[^\s<]+)/g, (_, label, url, space, bare) =>
-            `${space || ""}<a href="${url || bare}" target="_blank" rel="noopener noreferrer">${label || bare}</a>`)
-          .replace(/\[([^\]]+)\]\((?!https:)[^\s)]*\)/g, "$1") // a link inside the source repository leads nowhere here
-    ).join("");
+    // Addresses may contain pairs of brackets
+    const address = depth => `(?:[^\\s()\\0]${depth ? `|\\(${address(depth - 1)}\\)` : ""})*`;
+    const LINK = new RegExp(`\\[([^\\]]+)\\]\\(\\s*(https?:)?(${address(9)})\\)`, "g");
+
+    // Escapes first, so runbook text can never add markup of its own.
+    // Code and links are set aside, so that no sign inside them counts as markup
+    function inline(text) {
+      const done = [];
+      const keep = html => `\0${done.push(html) - 1}\0`;
+      const link = (url, label) => keep(`<a href="${url}" target="_blank" rel="noopener noreferrer">`) + label + keep("</a>");
+      return escapeHtml(text).replaceAll("\0", "")
+        .replace(/(`+)([^`](?:.*?[^`])??)\1(?!`)/g, (_, ticks, code) => keep(`<code${code.length > 28 ? ' class="long"' : ""}>${code.trim()}</code>`))
+        .replace(/!\[([^\]]*)\]\([^)]*\)/g, (_, name) => `(Picture in the source${/^(alt text|ima?ge?\S*)?$/i.test(name) ? "" : `: ${name}`})`)
+        // A link inside the source repository leads nowhere here, so only its text is shown. The same for one cut off at the end
+        .replace(LINK, (_, label, web, rest) => web ? link(web + rest, label) : label)
+        .replace(/\[([^\]]+)\]\([^\s)]*$/, "$1")
+        .replace(/&lt;(https?:\/\/[^\s\0]+?)&gt;/g, (_, url) => link(url, keep(url)))
+        .replace(/(^|[\s(])(https:\/\/[^\s\0]+)/g, (_, before, found) => {
+          const url = found.replace(/(?:&(?:quot|#39|[lg]t);|[.,;:!?*]|\)(?!.*\())+$/, "");
+          return before + link(url, keep(url)) + found.slice(url.length);
+        })
+        .replace(/\*\*(\S(?:.*?\S)?)\*\*/g, "<strong>$1</strong>")
+        .replace(/(^|[\s([>\0])__(\S(?:.*?\S)?)__(?=$|[\s)\].,:;!?&<\0])/g, "$1<strong>$2</strong>")
+        .replace(/(^|[\s([>\0])\*([\w([&\0](?:[^*]*[\w)\].!?;:,%\0])?)\*(?=$|[\s)\].,:;!?&<\0])/g, "$1<em>$2</em>")
+        .replace(/(^|[\s([>\0])_([a-z\d([&\0](?:[^_]*[a-z\d)\].!?;:,%\0])?)_(?=$|[\s)\].,:;!?&<\0])/gi, "$1<em>$2</em>")
+        .replace(/\0(\d+)\0/g, (_, i) => done[i]);
+    }
 
     // Cells are split at |, except inside inline code and where it is written as \|
     const cells = row => (row.trim().replace(/^\||\|$/g, "").match(/(?:`[^`]*`|\\\||[^|])+/g) || [])
@@ -560,55 +578,58 @@
           `<tr>${cells(row).map(cell => i ? `<td>${cell}</td>` : `<th>${cell}</th>`).join("")}</tr>`).join("")}</table></div>`);
         rows = [];
       };
-      for (const line of text.split("\n")) {
+      for (const source of text.split("\n")) {
+        const line = code && !code.quoted ? source : source.replace(/^\s*>\s?/, "")
+          .replace(/^\[!(\w)(\w+)\]/, (_, first, rest) => `**${first.toUpperCase()}${rest.toLowerCase()}:** `);
         if (!code && /^\s*\|.*\|\s*$/.test(line)) {
           if (!rows.length) close();
           if (!/^[\s|:-]+$/.test(line)) rows.push(line);
           continue;
         }
         table();
-        const fence = line.match(/^(\s*)(```|~~~)/);
+        const fence = line.match(/^(\s*)(`{3,}(?=[^`]*$)|~{3,})(.*)/);
         if (code) {
-          if (fence) { html.push(`<pre><code>${escapeHtml(code.lines.join("\n"))}</code></pre>`); code = null; }
+          if (fence && fence[2].startsWith(code.marks) && !fence[3].trim()) { html.push(`<pre><code>${escapeHtml(code.lines.join("\n"))}</code></pre>`); code = null; }
           else code.lines.push(line.startsWith(code.indent) ? line.slice(code.indent.length) : line);
           continue;
         }
         const item = line.match(/^\s*(?:[-*+]|(\d+)[.)])\s+(.*)/);
         const heading = line.match(/^#{1,6}\s+(.*)/) || line.match(/^\*\*([^*]+)\*\*$/);
         if (fence || item || heading || /^SOURCE:/.test(line)) wrapped = false;
-        if (fence) { flush(); code = { indent: fence[1], lines: [] }; }
+        if (fence) { flush(); code = { indent: fence[1], marks: fence[2], quoted: line !== source, lines: [] }; }
         else if (item) {
           const kind = item[1] ? "ol" : "ul";
           flush();
           if (list !== kind) { close(); list = kind; html.push(`<${kind}>`); }
           const number = line.match(/^\s*\w*/)[0]; // many documents write every step as "1.", then the browser counts
-          html.push(`<li${item[1] && number !== step ? ` value="${item[1]}"` : ""}>${inline(item[2])}</li>`);
+          html.push({ open: `<li${item[1] && number !== step ? ` value="${item[1]}"` : ""}>`, text: item[2] });
           step = number;
           wrapped = true; // the next line may continue this item
         }
         else if (heading) { close(); html.push(`<h3>${inline(heading[1])}</h3>`); }
         else if (/^SOURCE:/.test(line)) { close(); html.push(`<p class="source">Source: ${escapeHtml(line.slice(7))}</p>`); }
+        else if (paragraph.length && /^\s*(=+|-{3,})\s*$/.test(line)) { html.push(`<h3>${inline(paragraph.join(" "))}</h3>`); paragraph = []; }
+        else if (/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(line)) close();
         else if (!line.trim()) { flush(); wrapped = false; }
-        else if (wrapped) html[html.length - 1] = html[html.length - 1].replace(/<\/li>$/, ` ${inline(line.trim())}</li>`);
+        else if (wrapped) html[html.length - 1].text += ` ${line.trim()}`;
         else {
           if (list && !/^\s/.test(line)) close();
           paragraph.push(line.trim());
         }
       }
       table();
-      if (code) html.push(`<pre><code>${escapeHtml(code.lines.join("\n"))}</code></pre>`);
+      // Some pages forget to close a block, or close it with a shorter mark
+      if (code) html.push(`<pre><code>${escapeHtml(code.lines.join("\n").replace(/\n\s*(`{3,}|~{3,})\s*$/, ""))}</code></pre>`);
       close();
-      return html.join("");
+      return html.map(part => part.open ? `${part.open}${inline(part.text)}</li>` : part).join("");
     }
 
-    // Shows file names instead of chunk references, and turns the Istio site's own tags into Markdown
+    // Shows file names instead of chunk references
     function readable(answer, citations) {
       for (const c of citations) {
         answer = answer.replaceAll(`[${c.source_file}#${c.chunk_id}]`, `\n\nSOURCE:${c.path || c.source_file}\n\n`);
       }
-      return answer
-        .replace(/\{\{<\s*text[^>]*>\}\}/g, "```").replace(/\{\{<\s*\/text\s*>\}\}/g, "```")
-        .replace(/\{\{[<%][\s\S]*?[%>]\}\}/g, "");
+      return answer;
     }
 
     // Passages from the best matching page come first. The rest fold away, because they are often about something else

@@ -268,7 +268,7 @@ def serve_stdio() -> None:
             continue
         try:
             msg = json.loads(line)
-        except json.JSONDecodeError as exc:
+        except (json.JSONDecodeError, RecursionError) as exc:  # the second when it is nested too deeply
             err_resp = {
                 "jsonrpc": "2.0",
                 "id": None,

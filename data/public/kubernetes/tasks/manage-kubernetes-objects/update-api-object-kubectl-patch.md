@@ -230,12 +230,11 @@ replaces the existing list.
 
 The `kubectl patch` command has a `type` parameter that you can set to one of these values:
 
-<table>
-  <tr><th>Parameter value</th><th>Merge type</th></tr>
-  <tr><td>json</td><td><a href="https://tools.ietf.org/html/rfc6902">JSON Patch, RFC 6902</a></td></tr>
-  <tr><td>merge</td><td><a href="https://tools.ietf.org/html/rfc7386">JSON Merge Patch, RFC 7386</a></td></tr>
-  <tr><td>strategic</td><td>Strategic merge patch</td></tr>
-</table>
+| Parameter value | Merge type |
+| --- | --- |
+| json | [JSON Patch, RFC 6902](https://tools.ietf.org/html/rfc6902) |
+| merge | [JSON Merge Patch, RFC 7386](https://tools.ietf.org/html/rfc7386) |
+| strategic | Strategic merge patch |
 
 For a comparison of JSON patch and JSON merge patch, see
 [JSON Patch and JSON Merge Patch](https://erosb.github.io/post/json-patch-vs-merge-patch/).

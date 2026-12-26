@@ -31,20 +31,21 @@ RANK_DEPTH = 10
 SPLITS = ("dev", "test", "blind", "blind_v2", "blind_v3", "blind_v4")
 BANDS = ("high", "medium", "low")
 
-# CI floors for the test split. They sit two to four questions below the measured result, so they
-# catch a real regression without failing on a single flipped question.
+# CI floors for the test split. Each sits two questions below the result of 26 December 2026, shown behind it.
+# CI and a laptop count the same, so a third lost question is a real regression.
 FLOORS = {
-    ("retrieval", "recall@5"): 80.0,
-    ("end_to_end", "correct"): 70.0,
-    ("end_to_end", "evidence_on_first_page"): 64.0,  # 27/37 when the floor was set
-    ("end_to_end", "evidence_in_answer"): 67.0,  # the headline: 28/37 when the floor was set
-    ("end_to_end", "negative_rejection"): 84.0,
-    ("end_to_end", "truthfulness"): 0.60,
+    ("retrieval", "recall@5"): 83.7,  # 33/37
+    ("end_to_end", "correct"): 81.0,  # 32/37
+    ("end_to_end", "evidence_on_first_page"): 70.2,  # 28/37
+    ("end_to_end", "evidence_in_answer"): 81.0,  # 32/37
+    ("end_to_end", "negative_rejection"): 88.4,  # 25/26
+    ("end_to_end", "truthfulness"): 0.76,  # 0.825
 }
 
 
 def normalize(text: str) -> str:
-    return re.sub(r"\s+", " ", text)
+    """Joins lines, and reads the HTML code tags of one older label as the Markdown that the pages use now."""
+    return re.sub(r"\s+", " ", re.sub(r"</?code>", "`", text))
 
 
 def wilson(successes: int, total: int, z: float = 1.96) -> list[float]:

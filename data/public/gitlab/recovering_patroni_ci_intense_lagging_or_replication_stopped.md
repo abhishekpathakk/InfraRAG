@@ -54,7 +54,7 @@ In case of incident you will have to:
 
 _Note: In case these MRs are unavailable the diffs are:_
 
-<details><summary>Diff for reconfiguring Patroni cluster to also present as ci-db-replica in Consul</summary>
+**Diff for reconfiguring Patroni cluster to also present as ci-db-replica in Consul**
 
 ```diff
 diff --git a/roles/gprd-base-db-patroni-v12.json b/roles/gprd-base-db-patroni-v12.json
@@ -88,8 +88,6 @@ diff --git a/roles/gprd-base-db-patroni-ci.json b/roles/gprd-base-db-patroni-ci.
         "gitlabhq_production": {
 ```
 
-</details>
-
 - **3.** You will likely want to apply this as quickly as possible by running chef
 directly on all the Patroni Main nodes.
 
@@ -102,7 +100,7 @@ does not handle renaming `service_name` you will also need to delete
 
 - **5.** Validate Consul resolver should return just `patroni-v12` (aka `patroni-main`) replica hosts, by running `dig @localhost ci-db-replica.service.consul +short SRV | sort -k 4`, like for example:
 
-   <details><summary>Name resolution for `ci-db-replica.service.consul` after route of CI read-only workload to Main is done</summary>
+   **Name resolution for `ci-db-replica.service.consul` after route of CI read-only workload to Main is done**
 
    ```dig
    $ dig @localhost ci-db-replica.service.consul +short SRV | sort -k 4
@@ -132,7 +130,7 @@ does not handle renaming `service_name` you will also need to delete
    1 1 6437 patroni-v12-09-db-gprd.node.east-us-2.consul.
    ```
 
-   </details>
+   
 
 - **6.** Verify that CI read requests are shifting:
 
@@ -152,7 +150,7 @@ changes but you should do this in 2 MRs using the following steps:
    under DNS `ci-db-replica.service.consul`
 
   - You can validate by running `dig @localhost ci-db-replica.service.consul +short SRV | sort -k 4` and the resolver should return both `patroni-v12` (aka `patroni-main`) and `patroni-ci` replica hosts, like for example:
-      <details><summary>Name resolution for `ci-db-replica.service.consul` SRV name </summary>
+      **Name resolution for `ci-db-replica.service.consul` SRV name **
 
       ```dig
       $ dig @localhost ci-db-replica.service.consul +short SRV | sort -k 4
@@ -206,7 +204,7 @@ changes but you should do this in 2 MRs using the following steps:
       1 1 6437 patroni-v12-09-db-gprd.node.east-us-2.consul.
       ```
 
-      </details>
+      
 
 - **2.** Revert the `port_service_name_overrides` in `roles/gprd-base-db-patroni-main.json` to `idle-ci-db-replica` so that `patroni-main` nodes stop registering in Consul for `ci-db-replica.service.consul`
 

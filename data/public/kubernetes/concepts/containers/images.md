@@ -47,15 +47,15 @@ You can find more information about the digest format in the
 
 Some image name examples that Kubernetes can use are:
 
-- `busybox` &mdash; Image name only, no tag or digest. Kubernetes will use the Docker
+- `busybox` — Image name only, no tag or digest. Kubernetes will use the Docker
     public registry and latest tag. Equivalent to `docker.io/library/busybox:latest`.
-- `busybox:1.32.0` &mdash; Image name with tag. Kubernetes will use the Docker
+- `busybox:1.32.0` — Image name with tag. Kubernetes will use the Docker
     public registry. Equivalent to `docker.io/library/busybox:1.32.0`.
-- `registry.k8s.io/pause:latest` &mdash; Image name with a custom registry and latest tag.
-- `registry.k8s.io/pause:3.5` &mdash; Image name with a custom registry and non-latest tag.
-- `registry.k8s.io/pause@sha256:1ff6c18fbef2045af6b9c16bf034cc421a29027b800e4f9b68ae9b1cb3e9ae07` &mdash;
+- `registry.k8s.io/pause:latest` — Image name with a custom registry and latest tag.
+- `registry.k8s.io/pause:3.5` — Image name with a custom registry and non-latest tag.
+- `registry.k8s.io/pause@sha256:1ff6c18fbef2045af6b9c16bf034cc421a29027b800e4f9b68ae9b1cb3e9ae07` —
     Image name with digest.
-- `registry.k8s.io/pause:3.5@sha256:1ff6c18fbef2045af6b9c16bf034cc421a29027b800e4f9b68ae9b1cb3e9ae07` &mdash;
+- `registry.k8s.io/pause:3.5@sha256:1ff6c18fbef2045af6b9c16bf034cc421a29027b800e4f9b68ae9b1cb3e9ae07` —
     Image name with tag and digest. Only the digest will be used for pulling.
 
 ## Updating images

@@ -1,16 +1,36 @@
 ---
 title: Configuring Gateway Network Topology
-description: How to configure gateway network topology.
-weight: 60
-keywords: [traffic-management,ingress,gateway]
-owner: istio/wg-networking-maintainers
-test: yes
-status: Alpha
+source: https://istio.io/v1.32/docs/ops/configuration/traffic-management/network-topologies/
+license: Apache 2.0, The Istio Authors. Changed: website markup turned into plain Markdown.
 ---
 
-{{< boilerplate alpha >}}
+---
+---
+**Warning:**
+This feature is targeted at developers / expert users and is considered
+[Alpha](https://github.com/istio/community/blob/master/FEATURE-LIFECYCLE.md).
 
-{{< boilerplate gateway-api-support >}}
+---
+---
+**Tip:**
+---
+---
+Istio supports the Kubernetes [Gateway API](/blog/2024/gateway-mesh-ga/) and intends to make it the default API for traffic management in the future.
+---
+---
+The following instructions allow you to choose to use either the Gateway API or the Istio configuration API when configuring
+traffic management in the mesh. Follow instructions under either the `Gateway API` or `Istio APIs` tab,
+according to your preference.
+
+---
+---
+Note that the Kubernetes Gateway API CRDs do not come installed by default on most Kubernetes clusters, so make sure they are
+installed before using the Gateway API:
+
+```bash
+$ kubectl get crd gateways.gateway.networking.k8s.io &> /dev/null || \
+  kubectl apply --server-side -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.7.0/experimental-install.yaml
+```
 
 ## Forwarding external client attributes (IP address, certificate info) to destination workloads
 
@@ -38,24 +58,24 @@ For more information on `X-Forwarded-For`, see the IETF's [RFC](https://tools.ie
 Configuration of XFF and XFCC headers can be set globally for all gateway workloads via `MeshConfig` or per gateway using
 a pod annotation. For example, to configure globally during install or upgrade when using an `IstioOperator` custom resource:
 
-{{< text syntax=yaml snip_id=none >}}
+```yaml
 spec:
   meshConfig:
     defaultConfig:
       gatewayTopology:
         numTrustedProxies: <VALUE>
         forwardClientCertDetails: <ENUM_VALUE>
-{{< /text >}}
+```
 
 You can also configure both of these settings by adding the `proxy.istio.io/config` annotation to the Pod spec
 of your Istio ingress gateway.
 
-{{< text syntax=yaml snip_id=none >}}
+```yaml
 ...
   metadata:
     annotations:
       "proxy.istio.io/config": '{"gatewayTopology" : { "numTrustedProxies": <VALUE>, "forwardClientCertDetails": <ENUM_VALUE> } }'
-{{< /text >}}
+```
 
 ### Configuring X-Forwarded-For Headers
 
@@ -67,19 +87,18 @@ which can be reliably used by the upstream services to access client's original 
 
 For example, if you have a cloud based Load Balancer and a reverse proxy in front of your Istio gateway, set `numTrustedProxies` to `2`.
 
-{{< idea >}}
+**Idea:**
 Note that all proxies in front of the Istio gateway proxy must parse HTTP traffic and append to the `X-Forwarded-For`
 header at each hop. If the number of entries in the `X-Forwarded-For` header is less than the number of
 trusted hops configured, Envoy falls back to using the immediate downstream address as the trusted
 client address. Please refer to the [Envoy documentation](https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_conn_man/headers#x-forwarded-for)
 to understand how `X-Forwarded-For` headers and trusted client addresses are determined.
-{{< /idea >}}
 
 #### Example using X-Forwarded-For capability with httpbin
 
 1. Run the following command to create a file named `topology.yaml` with `numTrustedProxies` set to `2` and install Istio:
 
-    {{< text syntax=bash snip_id=install_num_trusted_proxies_two >}}
+    ```bash
     $ cat <<EOF > topology.yaml
     apiVersion: install.istio.io/v1alpha1
     kind: IstioOperator
@@ -90,87 +109,70 @@ to understand how `X-Forwarded-For` headers and trusted client addresses are det
             numTrustedProxies: 2
     EOF
     $ istioctl install -f topology.yaml
-    {{< /text >}}
+    ```
 
-    {{< idea >}}
+    **Idea:**
     If you previously installed an Istio ingress gateway, restart all ingress gateway pods after step 1.
-    {{</ idea >}}
+    
 
 1. Create an `httpbin` namespace:
 
-    {{< text syntax=bash snip_id=create_httpbin_namespace >}}
+    ```bash
     $ kubectl create namespace httpbin
     namespace/httpbin created
-    {{< /text >}}
+    ```
 
 1. Set the `istio-injection` label to `enabled` for sidecar injection:
 
-    {{< text syntax=bash snip_id=label_httpbin_namespace >}}
+    ```bash
     $ kubectl label --overwrite namespace httpbin istio-injection=enabled
     namespace/httpbin labeled
-    {{< /text >}}
+    ```
 
 1. Deploy `httpbin` in the `httpbin` namespace:
 
-    {{< text syntax=bash snip_id=apply_httpbin >}}
+    ```bash
     $ kubectl apply -n httpbin -f @samples/httpbin/httpbin.yaml@
-    {{< /text >}}
+    ```
 
 1. Deploy a gateway associated with `httpbin`:
 
-{{< tabset category-name="config-api" >}}
+**Istio APIs**
 
-{{< tab name="Istio APIs" category-value="istio-apis" >}}
-
-{{< text syntax=bash snip_id=deploy_httpbin_gateway >}}
+```bash
 $ kubectl apply -n httpbin -f @samples/httpbin/httpbin-gateway.yaml@
-{{< /text >}}
+```
 
-{{< /tab >}}
+**Gateway API**
 
-{{< tab name="Gateway API" category-value="gateway-api" >}}
-
-{{< text syntax=bash snip_id=deploy_httpbin_k8s_gateway >}}
+```bash
 $ kubectl apply -n httpbin -f @samples/httpbin/gateway-api/httpbin-gateway.yaml@
 $ kubectl wait --for=condition=programmed gtw -n httpbin httpbin-gateway
-{{< /text >}}
-
-{{< /tab >}}
-
-{{< /tabset >}}
+```
 
 6) Set a local `GATEWAY_URL` environmental variable based on your Istio ingress gateway's IP address:
 
-{{< tabset category-name="config-api" >}}
+**Istio APIs**
 
-{{< tab name="Istio APIs" category-value="istio-apis" >}}
-
-{{< text syntax=bash snip_id=export_gateway_url >}}
+```bash
 $ export GATEWAY_URL=$(kubectl -n istio-system get service istio-ingressgateway -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
-{{< /text >}}
+```
 
-{{< /tab >}}
+**Gateway API**
 
-{{< tab name="Gateway API" category-value="gateway-api" >}}
-
-{{< text syntax=bash snip_id=export_k8s_gateway_url >}}
+```bash
 $ export GATEWAY_URL=$(kubectl get gateways.gateway.networking.k8s.io httpbin-gateway -n httpbin -ojsonpath='{.status.addresses[0].value}')
-{{< /text >}}
-
-{{< /tab >}}
-
-{{< /tabset >}}
+```
 
 7) Run the following `curl` command to simulate a request with proxy addresses in the `X-Forwarded-For` header:
 
-    {{< text syntax=bash snip_id=curl_xff_headers >}}
+    ```bash
     $ curl -s -H 'X-Forwarded-For: 56.5.6.7, 72.9.5.6, 98.1.2.3' "$GATEWAY_URL/get?show_env=true" | jq '.headers["X-Forwarded-For"][0]'
       "56.5.6.7, 72.9.5.6, 98.1.2.3,10.244.0.1"
-    {{< /text >}}
+    ```
 
-{{< tip >}}
+**Tip:**
 In the above example `$GATEWAY_URL` resolved to 10.244.0.1. This will not be the case in your environment.
-{{< /tip >}}
 
 The above output shows the request headers that the `httpbin` workload received. When the Istio gateway received this
 request, it set the `X-Envoy-External-Address` header to the second to last (`numTrustedProxies: 2`) address in the
@@ -182,15 +184,13 @@ header before forwarding it to the httpbin workload.
 From [Envoy's documentation](https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_conn_man/headers#x-forwarded-client-cert)
 regarding XFCC:
 
-{{< quote >}}
 x-forwarded-client-cert (XFCC) is a proxy header which indicates certificate information of part or all of the clients
 or proxies that a request has flowed through, on its way from the client to the server. A proxy may choose to
 sanitize/append/forward the XFCC header before proxying the request.
-{{< /quote >}}
 
 To configure how XFCC headers are handled, set `forwardClientCertDetails` in your `IstioOperator`
 
-{{< text syntax=yaml snip_id=none >}}
+```yaml
 apiVersion: install.istio.io/v1alpha1
 kind: IstioOperator
 spec:
@@ -198,7 +198,7 @@ spec:
     defaultConfig:
       gatewayTopology:
         forwardClientCertDetails: <ENUM_VALUE>
-{{< /text >}}
+```
 
 where `ENUM_VALUE` can be of the following type.
 
@@ -219,16 +219,15 @@ for examples of using this capability.
 The [PROXY protocol](https://www.haproxy.org/download/1.8/doc/proxy-protocol.txt) allows for exchanging and preservation of client attributes between TCP proxies,
 without relying on L7 protocols such as HTTP and the `X-Forwarded-For` and `X-Envoy-External-Address` headers. It is intended for scenarios where an external TCP load balancer needs to proxy TCP traffic through an Istio gateway to a backend TCP service and still expose client attributes such as source IP to upstream TCP service endpoints. PROXY protocol can be enabled via `EnvoyFilter`.
 
-{{< warning >}}
+**Warning:**
 PROXY protocol is only supported for TCP traffic forwarding by Envoy. See the [Envoy documentation](https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/other_features/ip_transparency#proxy-protocol) for more details, along with some important performance caveats.
 
 PROXY protocol should not be used for L7 traffic, or for Istio gateways behind L7 load balancers.
-{{< /warning >}}
 
 If your external TCP load balancer is configured to forward TCP traffic and use the PROXY protocol, the Istio Gateway TCP listener must also be configured to accept the PROXY protocol.
 To enable PROXY protocol on all TCP listeners on the gateways, set `proxyProtocol` in your `IstioOperator`. For example:
 
-{{< text syntax=yaml snip_id=none >}}
+```yaml
 apiVersion: install.istio.io/v1alpha1
 kind: IstioOperator
 spec:
@@ -236,15 +235,15 @@ spec:
     defaultConfig:
       gatewayTopology:
         proxyProtocol: {}
-{{< /text >}}
+```
 
 Alternatively, deploy a gateway with the following pod annotation:
 
-{{< text yaml >}}
+```yaml
 metadata:
   annotations:
     "proxy.istio.io/config": '{"gatewayTopology" : { "proxyProtocol": {} }}'
-{{< /text >}}
+```
 
 The client IP is retrieved from the PROXY protocol by the gateway and set (or appended) in the `X-Forwarded-For` and `X-Envoy-External-Address` header. Note that the PROXY protocol is mutually exclusive with L7 headers like `X-Forwarded-For` and `X-Envoy-External-Address`. When PROXY protocol is used in conjunction with the `gatewayTopology` configuration, the `numTrustedProxies` and the received `X-Forwarded-For` header takes precedence in determining the trusted client addresses, and PROXY protocol client information will be ignored.
 

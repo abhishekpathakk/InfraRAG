@@ -67,9 +67,7 @@ The tests included in the QA run can be fetched by running this command:
 
 ```
 
-<details>
-
-<summary>Example command output</summary>
+**Example command output**
 
 ``` shell
 (code/gitlab-org/gitlab) $ cd qa/
@@ -102,8 +100,6 @@ Finished in 0.02345 seconds (files took 1.32 seconds to load)
 Randomized with seed 2098
 
 ```
-
-</details>
 
 > [!note]
 > Of the 10 tests in the `health_check` suite, 4 currently fail on Cells because the features they

@@ -1,10 +1,7 @@
 ---
 title: Grafana
-description: Information on how to integrate with Grafana to set up Istio dashboards.
-weight: 27
-keywords: [integration,grafana]
-owner: istio/wg-environments-maintainers
-test: no
+source: https://istio.io/v1.32/docs/ops/integrations/grafana/
+license: Apache 2.0, The Istio Authors. Changed: website markup turned into plain Markdown.
 ---
 
 [Grafana](https://grafana.com/) is an open source monitoring solution that can be
@@ -31,9 +28,9 @@ There are a few ways to configure Grafana to use these dashboards:
 Istio provides a basic sample installation to quickly get Grafana up and running,
 bundled with all of the Istio dashboards already installed:
 
-{{< text bash >}}
-$ kubectl apply -f {{< github_file >}}/samples/addons/grafana.yaml
-{{< /text >}}
+```bash
+$ kubectl apply -f https://raw.githubusercontent.com/istio/istio/release-1.32/samples/addons/grafana.yaml
+```
 
 This will deploy Grafana into your cluster. This is intended for demonstration only,
 and is not tuned for performance or security.
@@ -46,7 +43,7 @@ to add the dashboard links above. When you import the dashboards, note that you 
 
 You can also use a script to import all dashboards at once. For example:
 
-{{< text bash >}}
+```bash
 $ # Address of Grafana
 $ GRAFANA_HOST="http://localhost:3000"
 $ # Login credentials, if authentication is used
@@ -54,7 +51,7 @@ $ GRAFANA_CRED="USER:PASSWORD"
 $ # The name of the Prometheus data source to use
 $ GRAFANA_DATASOURCE="Prometheus"
 $ # The version of Istio to deploy
-$ VERSION={{< istio_full_version >}}
+$ VERSION=1.32.2
 $ # Import all Istio dashboards
 $ for DASHBOARD in 7639 11829 7636 7630 7645 13277 21306; do
 $     REVISION="$(curl -s https://grafana.com/api/dashboards/${DASHBOARD}/revisions -s | jq ".items[] | select(.description | contains(\"${VERSION}\")) | .revision" | tail -n 1)"
@@ -69,12 +66,11 @@ $             \"pluginId\":\"prometheus\",\"value\":\"$GRAFANA_DATASOURCE\"}]}" 
 $         $GRAFANA_HOST/api/dashboards/import
 $     echo -e "\nDone\n"
 $ done
-{{< /text >}}
+```
 
-{{< tip >}}
+**Tip:**
 A new revision of the dashboards is created for each version of Istio. To ensure compatibility,
 it is recommended that you select the appropriate revision for the Istio version you are deploying.
-{{< /tip >}}
 
 ### Option 3: Implementation-specific methods
 

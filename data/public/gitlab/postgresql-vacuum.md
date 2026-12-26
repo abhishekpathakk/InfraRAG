@@ -120,7 +120,7 @@ The benchmarked in [Benchmark of VACUUM PostgreSQL 12 vs. 13 (btree deduplicatio
 
 #### n_dead_tup = 1,000,000
 
-| vacuum phase | PG12 <br> (current version) | PG13 <br> (before reindex) | PG13 <br> (with btree deduplication) | PG13 - parallel vacuum <br> (2 parallel workers) |
+| vacuum phase | PG12 (current version) | PG13 (before reindex) | PG13 (with btree deduplication) | PG13 - parallel vacuum (2 parallel workers) |
 | ------ | ------ | ------ | ------ | ------ |
 | scanning heap | 4 min x sec | 4 min 18 sec | 4 min 51 sec | 4 min 16 sec |
 | vacuuming indexes | 13 min x sec | 13 min 5 sec | 10 in 46 sec | 3 min 20 sec |
@@ -129,7 +129,7 @@ The benchmarked in [Benchmark of VACUUM PostgreSQL 12 vs. 13 (btree deduplicatio
 
 #### n_dead_tup = 10,000
 
-| vacuum phase | PG12 <br> (current version) | PG13 <br> (before reindex) | PG13 <br> (with btree deduplication) | PG13 - parallel vacuum <br> (2 parallel workers) |
+| vacuum phase | PG12 (current version) | PG13 (before reindex) | PG13 (with btree deduplication) | PG13 - parallel vacuum (2 parallel workers) |
 | ------ | ------ | ------ | ------ | ------ |
 | scanning heap | 5 sec | 7 sec | 4 sec | 5 sec |
 | vacuuming indexes | 10 min 39 sec | 10 min 28 sec | 6 min 11 sec | 2 min 18 sec |

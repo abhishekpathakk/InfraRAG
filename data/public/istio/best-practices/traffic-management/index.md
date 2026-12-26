@@ -1,14 +1,7 @@
 ---
 title: Traffic Management Best Practices
-description: Configuration best practices to avoid networking or traffic management issues.
-force_inline_toc: true
-weight: 20
-aliases:
-  - /help/ops/traffic-management/deploy-guidelines
-  - /help/ops/deploy-guidelines
-  - /docs/ops/traffic-management/deploy-guidelines
-owner: istio/wg-networking-maintainers
-test: n/a
+source: https://istio.io/v1.32/docs/ops/best-practices/traffic-management/
+license: Apache 2.0, The Istio Authors. Changed: website markup turned into plain Markdown.
 ---
 
 This section provides specific deployment or configuration guidelines to avoid networking or traffic management issues.
@@ -36,7 +29,7 @@ you **explicitly** routed traffic to the corresponding subset.
 For example, consider the following destination rule as the one and only configuration defined for the
 *reviews* service, that is, there are no route rules in a corresponding `VirtualService` definition:
 
-{{< text yaml >}}
+```yaml
 apiVersion: networking.istio.io/v1
 kind: DestinationRule
 metadata:
@@ -51,7 +44,7 @@ spec:
       connectionPool:
         tcp:
           maxConnections: 100
-{{< /text >}}
+```
 
 Even if Istio’s default round-robin routing calls "v1" instances on occasion,
 maybe even always if "v1" is the only running version, the above traffic policy
@@ -60,7 +53,7 @@ will never be invoked.
 You can fix the above example in one of two ways. You can either move the
 traffic policy up a level in the `DestinationRule` to make it apply to any version:
 
-{{< text yaml >}}
+```yaml
 apiVersion: networking.istio.io/v1
 kind: DestinationRule
 metadata:
@@ -75,12 +68,12 @@ spec:
   - name: v1
     labels:
       version: v1
-{{< /text >}}
+```
 
 Or, better yet, define a proper route rule for the service in the `VirtualService` definition.
 For example, add a simple route rule for "reviews:v1":
 
-{{< text yaml >}}
+```yaml
 apiVersion: networking.istio.io/v1
 kind: VirtualService
 metadata:
@@ -93,9 +86,9 @@ spec:
     - destination:
         host: reviews
         subset: v1
-{{< /text >}}
+```
 
-## Control configuration sharing across namespaces {#cross-namespace-configuration}
+## Control configuration sharing across namespaces
 
 You can define virtual services, destination rules, or service entries
 in one namespace and then reuse them in other namespaces, if they are exported
@@ -104,7 +97,7 @@ Istio exports all traffic management resources to all namespaces by default,
 but you can override the visibility with the `exportTo` field.
 For example, only requests from workloads in the same namespace can be affected by the following virtual service:
 
-{{< text yaml >}}
+```yaml
 apiVersion: networking.istio.io/v1
 kind: VirtualService
 metadata:
@@ -118,11 +111,10 @@ spec:
   - route:
     - destination:
         host: myservice
-{{< /text >}}
+```
 
-{{< tip >}}
+**Tip:**
 You can similarly control the visibility of a Kubernetes `Service` using the `networking.istio.io/exportTo` annotation.
-{{< /tip >}}
 
 Setting the visibility of destination rules in a particular namespace doesn't
 guarantee the rule is used. Exporting a destination rule to other namespaces enables you to use it
@@ -135,7 +127,7 @@ on the destination rule lookup path:
 
 For example, consider the following destination rule:
 
-{{< text yaml >}}
+```yaml
 apiVersion: networking.istio.io/v1
 kind: DestinationRule
 metadata:
@@ -146,7 +138,7 @@ spec:
     connectionPool:
       tcp:
         maxConnections: 100
-{{< /text >}}
+```
 
 Let's assume you create this destination rule in namespace `ns1`.
 
@@ -179,7 +171,7 @@ Istio uses this restricted destination rule lookup path for two reasons:
 1. Have a clear lookup order in case there is more than one destination rule for
    the same host.
 
-## Split large virtual services and destination rules into multiple resources {#split-virtual-services}
+## Split large virtual services and destination rules into multiple resources
 
 In situations where it is inconvenient to define the complete set of route rules or policies for a particular
 host in a single `VirtualService` or `DestinationRule` resource, it may be preferable to incrementally specify
@@ -190,7 +182,7 @@ and merge such virtual services if they are bound to a gateway.
 Consider the case of a `VirtualService` bound to an ingress gateway exposing an application host which uses
 path-based delegation to several implementation services, something like this:
 
-{{< text yaml >}}
+```yaml
 apiVersion: networking.istio.io/v1
 kind: VirtualService
 metadata:
@@ -215,7 +207,7 @@ spec:
         host: service2.default.svc.cluster.local
   - match:
     ...
-{{< /text >}}
+```
 
 The downside of this kind of configuration is that other configuration (e.g., route rules) for any of the
 underlying microservices, will need to also be included in this single configuration file, instead of
@@ -226,7 +218,7 @@ for details.
 To avoid this problem, it may be preferable to break up the configuration of `myapp.com` into several
 `VirtualService` fragments, one per backend service. For example:
 
-{{< text yaml >}}
+```yaml
 apiVersion: networking.istio.io/v1
 kind: VirtualService
 metadata:
@@ -265,7 +257,7 @@ apiVersion: networking.istio.io/v1
 kind: VirtualService
 metadata:
   name: myapp-...
-{{< /text >}}
+```
 
 When a second and subsequent `VirtualService` for an existing host is applied, `istiod` will merge
 the additional route rules into the existing configuration of the host. There are, however, several

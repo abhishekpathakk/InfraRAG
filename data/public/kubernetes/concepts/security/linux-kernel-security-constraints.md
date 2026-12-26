@@ -161,45 +161,13 @@ have differences such as the following:
 The following table describes the use cases and scope of each security control.
 You can use all of these controls together to build a more hardened system.
 
-<table>
-  <caption>Summary of Linux kernel security features</caption>
-  <thead>
-    <tr>
-      <th>Security feature</th>
-      <th>Description</th>
-      <th>How to use</th>
-      <th>Example</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>seccomp</td>
-      <td>Restrict individual kernel calls in the userspace. Reduces the
-      likelihood that a vulnerability that uses a restricted syscall would
-      compromise the system.</td>
-      <td>Specify a loaded seccomp profile in the Pod or container specification
-      to apply its constraints to the processes in the Pod.</td>
-      <td>Reject the <code>unshare</code> syscall, which was used in
-      <a href="https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2022-0185">CVE-2022-0185</a>.</td>
-    </tr>
-    <tr>
-      <td>AppArmor</td>
-      <td>Restrict program access to specific resources. Reduces the attack
-      surface of the program. Improves audit logging.</td>
-      <td>Specify a loaded AppArmor profile in the container specification.</td>
-      <td>Restrict a read-only program from writing to any file path
-      in the system.</td>
-    </tr>
-    <tr>
-      <td>SELinux</td>
-      <td>Restrict access to resources such as files, applications, ports, and
-      processes using labels and security policies.</td>
-      <td>Specify access restrictions for specific labels. Tag processes with
-      those labels to enforce the access restrictions related to the label.</td>
-      <td>Restrict a container from accessing files outside its own filesystem.</td>
-    </tr>
-  </tbody>
-</table>
+Summary of Linux kernel security features
+
+| Security feature | Description | How to use | Example |
+| --- | --- | --- | --- |
+| seccomp | Restrict individual kernel calls in the userspace. Reduces the likelihood that a vulnerability that uses a restricted syscall would compromise the system. | Specify a loaded seccomp profile in the Pod or container specification to apply its constraints to the processes in the Pod. | Reject the `unshare` syscall, which was used in [CVE-2022-0185](https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2022-0185). |
+| AppArmor | Restrict program access to specific resources. Reduces the attack surface of the program. Improves audit logging. | Specify a loaded AppArmor profile in the container specification. | Restrict a read-only program from writing to any file path in the system. |
+| SELinux | Restrict access to resources such as files, applications, ports, and processes using labels and security policies. | Specify access restrictions for specific labels. Tag processes with those labels to enforce the access restrictions related to the label. | Restrict a container from accessing files outside its own filesystem. |
 
 **Note:**
 Mechanisms like AppArmor and SELinux can provide protection that extends beyond

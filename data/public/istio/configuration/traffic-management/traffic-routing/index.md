@@ -1,20 +1,15 @@
 ---
 title: Understanding Traffic Routing
-linktitle: Traffic Routing
-description: How Istio routes traffic through the mesh.
-weight: 30
-keywords: [traffic-management,proxy]
-owner: istio/wg-networking-maintainers
-test: n/a
+source: https://istio.io/v1.32/docs/ops/configuration/traffic-management/traffic-routing/
+license: Apache 2.0, The Istio Authors. Changed: website markup turned into plain Markdown.
 ---
 
 One of the goals of Istio is to act as a "transparent proxy" which can be dropped into an existing cluster, allowing traffic to continue to flow as before.
 However, there are powerful ways Istio can manage traffic differently than a typical Kubernetes cluster because of the additional features such as request load balancing.
 To understand what is happening in your mesh, it is important to understand how Istio routes traffic.
 
-{{< warning >}}
+**Warning:**
 This document describes low level implementation details. For a higher level overview, check out the traffic management [Concepts](/docs/concepts/traffic-management/) or [Tasks](/docs/tasks/traffic-management/).
-{{< /warning >}}
 
 ## Frontends and backends
 
@@ -106,10 +101,9 @@ In general, Istio does not configure listeners for each Pod IP, as it works at t
 However, to support headless services, listeners are set up for each IP:Port pair in the headless service.
 An exception to this is for protocols declared as HTTP, which will match traffic by the `Host` header.
 
-{{< warning >}}
+**Warning:**
 Without Istio, the `ports` field of a headless service is not strictly required because requests go directly to pod IPs, which can accept traffic on all ports.
 However, with Istio the port must be declared in the Service, or it will [not be matched](/docs/ops/configuration/traffic-management/traffic-routing/#unmatched-traffic).
-{{< /warning >}}
 
 ### ExternalName Services
 
@@ -117,7 +111,7 @@ An [ExternalName Service](https://kubernetes.io/docs/concepts/services-networkin
 
 To make things more concrete, consider the following example:
 
-{{< text yaml >}}
+```yaml
 apiVersion: v1
 kind: Service
 metadata:
@@ -125,7 +119,7 @@ metadata:
 spec:
   type: ExternalName
   externalName: concrete.example.com
-{{< /text >}}
+```
 
 Because there is no `ClusterIP` nor pod IPs to match on, for TCP traffic there are no changes at all to traffic matching in Istio.
 When Istio receives the request, they will see the IP for `concrete.example.com`.
@@ -155,18 +149,16 @@ This may prevent [unmatched traffic](#unmatched-traffic) on the same port from b
 As such, it is best to avoid these where possible, or use dedicated ports when needed.
 HTTP and TLS do not share this constraint, as routing is done based on the hostname/SNI.
 
-{{< tip >}}
+**Tip:**
 The `addresses` field and `endpoints` field are often confused.
 `addresses` refers to IPs that will be matched against, while endpoints refer to the set of IPs we will send traffic to.
 
 For example, the Service entry below would match traffic for `1.1.1.1`, and send the request to `2.2.2.2` and `3.3.3.3` following the configured load balancing policy:
 
-{{< text yaml >}}
+```yaml
 addresses: [1.1.1.1]
 resolution: STATIC
 endpoints:
 - address: 2.2.2.2
 - address: 3.3.3.3
-{{< /text  >}}
-
-{{< /tip >}}
+```

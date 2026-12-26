@@ -118,8 +118,7 @@ The resulting `*-table-mappings.json` looks like:
 
 ### `convert-to-dms.py`
 
-<details>
-<summary>Full script</summary>
+**Full script**
 
 ```python
 #!/usr/bin/env python3
@@ -432,8 +431,6 @@ def main() -> int:
 if __name__ == "__main__":
     sys.exit(main())
 ```
-
-</details>
 
 ## Step 3 — sanity check before applying
 

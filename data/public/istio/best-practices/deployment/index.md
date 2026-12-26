@@ -1,12 +1,7 @@
 ---
 title: Deployment Best Practices
-description: General best practices when setting up an Istio service mesh.
-force_inline_toc: true
-weight: 10
-aliases:
-  - /docs/ops/prep/deployment
-owner: istio/wg-environments-maintainers
-test: n/a
+source: https://istio.io/v1.32/docs/ops/best-practices/deployment/
+license: Apache 2.0, The Istio Authors. Changed: website markup turned into plain Markdown.
 ---
 
 We have identified the following general principles to help you get the most
@@ -31,7 +26,7 @@ proximity to end-users**. Proximity helps your deployment have low latency.
 
 Include clusters in your deployment **across multiple availability regions
 and zones** within each geographic region. This approach limits the size of the
-{{< gloss "failure domain" >}}failure domains{{< /gloss >}} of your deployment,
+failure domains of your deployment,
 and helps you avoid global failures.
 
 ## Run multiple istiod replicas
@@ -48,9 +43,9 @@ override for the `istio/istiod` chart. The chart ships with
 controls the replica count. Setting the minimum to 2 ensures at least one
 replica remains available during disruptions:
 
-{{< text yaml >}}
+```yaml
 autoscaleMin: 2
-{{< /text >}}
+```
 
 Add the following to your Helm values override for the `istio/istiod` chart
 to spread replicas across nodes and zones.
@@ -61,7 +56,7 @@ replicas on a single node. Use `preferredDuringSchedulingIgnoredDuringExecution`
 for zone-level spreading to avoid blocking scheduling in clusters with fewer
 zones than replicas:
 
-{{< text yaml >}}
+```yaml
 affinity:
   podAntiAffinity:
     requiredDuringSchedulingIgnoredDuringExecution:
@@ -82,4 +77,4 @@ affinity:
             values:
             - istiod
         topologyKey: topology.kubernetes.io/zone
-{{< /text >}}
+```

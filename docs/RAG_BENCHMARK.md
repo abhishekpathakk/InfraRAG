@@ -27,7 +27,8 @@ python scripts/sync_readme_metrics.py                 # rebuilds the tables here
 
 - **Evidence, not filenames.** Each answerable question has a verbatim evidence string from the
   corpus. A chunk counts as relevant only if it contains that string, so finding the right file but
-  the wrong passage is a miss. This also makes different chunkers comparable.
+  the wrong passage is a miss. This also makes different chunkers comparable. Line breaks do not count, and the
+  HTML code tags in one older label are read as backticks, because the pages no longer contain HTML.
 - **What the reader sees comes first.** "Evidence visible on the first screen" (`evidence_on_first_page`)
   requires the evidence in the passages of the first page. Both screens fold passages of other pages under
   "More passages", and `evidence_in_answer` counts those too. "Correct" only requires that a cited
@@ -58,23 +59,23 @@ is held to it too. `scripts/sync_readme_metrics.py` writes this section from the
 
 | Area | Metric | Target | Result | 95% interval | Verdict |
 |---|---|---|---|---|---|
-| Answers | **Evidence visible on the first screen** | at least 75% | 71.0% (88/124) | 62.4% to 78.2% | **missed** |
-| Answers | Evidence anywhere in the answer, folded passages included | at least 75% | 77.4% (96/124) | 69.3% to 83.9% | met |
-| Answers | Cites a passage holding the evidence ("correct") | at least 75% | 77.4% (96/124) | 69.3% to 83.9% | met |
-| Answers | Precision when answering | at least 90% | 85.7% (96/112) | 78.0% to 91.0% | **missed** |
+| Answers | **Evidence visible on the first screen** | at least 75% | 70.2% (87/124) | 61.6% to 77.5% | **missed** |
+| Answers | Evidence anywhere in the answer, folded passages included | at least 75% | 76.6% (95/124) | 68.4% to 83.2% | met |
+| Answers | Cites a passage holding the evidence ("correct") | at least 75% | 76.6% (95/124) | 68.4% to 83.2% | met |
+| Answers | Precision when answering | at least 90% | 85.6% (95/111) | 77.9% to 90.9% | **missed** |
 | Refusal | Negative rejection | at least 90% | 86.7% (39/45) | 73.8% to 93.7% | **missed** |
-| Overall | Truthfulness | at least 0.70 | 0.669 | - | **missed** |
-| Retrieval | Recall@5 | at least 85% | 87.1% (108/124) | 80.1% to 91.9% | met |
-| Retrieval | nDCG@10 | at least 0.75 | 0.771 | - | met |
-| Speed | p95 latency on a laptop | under 1000 ms | 360 ms | - | met |
+| Overall | Truthfulness | at least 0.70 | 0.663 | - | **missed** |
+| Retrieval | Recall@5 | at least 85% | 86.3% (107/124) | 79.1% to 91.3% | met |
+| Retrieval | nDCG@10 | at least 0.75 | 0.773 | - | met |
+| Speed | p95 latency on a laptop | under 1000 ms | 396 ms | - | met |
 
 | Confidence | Questions | Answered | First screen shows the evidence | Cites the right passage |
 |---|---|---|---|---|
 | high | 0 | 0 | 0/0 | 0/0 |
-| medium | 118 | 118 | 88/118 | 96/118 |
-| low | 51 | 0 | 0/0 | 0/0 |
+| medium | 117 | 117 | 87/117 | 95/117 |
+| low | 52 | 0 | 0/0 | 0/0 |
 
-Wrongly refused questions whose evidence was among the related passages: 6/12. Rightly refused questions that still showed related passages: 25/39.
+Wrongly refused questions whose evidence was among the related passages: 7/13. Rightly refused questions that still showed related passages: 25/39.
 
 ### `bench_blind.json`
 
@@ -127,7 +128,7 @@ so that old results can be checked. Do not report new gains from them:
   slightly understated.
 - No language model writes the answers in offline mode, so this does not measure hallucination.
 - The tables use the built-in choice of passages. With Gemini choosing from 25 passages (the live site), blind_v4 gave 92 of
-  96 on the first screen and 34 of 34 refused, against 70 and 24. This was measured on 25 Dec 2026 outside `benchmark.py`, on a
+  96 on the first screen and 34 of 34 refused, against 70 and 24 (now 26). This was measured on 25 Dec 2026 outside `benchmark.py`, on a
   seen set, see `evaluation/gemini_report.json`. CI does not repeat it, because it needs a key and the network.
 - On 72 new questions the live site got 31 of 45 fully right and refused 25 of 27, see
   `evaluation/blind_review_2026-12-26.json`. The sets here did not predict that. A score check refused 8 of the 45 before

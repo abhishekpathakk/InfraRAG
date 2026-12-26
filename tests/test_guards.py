@@ -117,6 +117,10 @@ def test_split_text_repeats_the_last_paragraph_in_the_next_chunk():
     ("upgrade an EKS control plane", "gcloud container clusters upgrade on GKE", {"eks"}),
     ("EKS ingress returns 504", "Raise the nginx proxy timeout", set()),
     ("a pod keeps restarting", "kubectl describe pod", set()),
+    ("increase storage of an Aurora cluster", "RDS only. Aurora stores data differently and is not covered here.", {"aurora"}),
+    ("drain a Talos node", "kubectl drain <node>", set()),  # Talos is Kubernetes, so general steps may answer
+    ("upgrade a k3s cluster", "gcloud container clusters upgrade on GKE", {"k3s"}),
+    ("Kueue job is pending", "The queue is full", {"kueue"}),
 ])
 def test_missing_products(question, passage, missing):
     assert missing_products(question, [passage]) == missing

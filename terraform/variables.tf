@@ -36,7 +36,7 @@ variable "infrarag_api_key" {
 }
 
 variable "require_api_key" {
-  description = "When true, /ask rejects every request without a valid x-api-key, even if no key is configured. For a public demo, set this to false and leave infrarag_api_key empty: anyone can then call /ask, limited only by API Gateway throttling. The bundled browser UI sends the key its user types in"
+  description = "When true, /ask rejects every request without a valid x-api-key, even if no key is configured. For a public demo, set this to false and leave infrarag_api_key empty: anyone can then call /ask, limited only by API Gateway throttling. The bundled page sends no key, so it only works when this is false"
   type        = bool
   default     = true
 }

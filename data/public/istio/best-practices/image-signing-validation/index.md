@@ -1,11 +1,7 @@
 ---
 title: Image Signing and Validation
-description: Describes how to use image signatures to verify the provenance of Istio images.
-weight: 35
-aliases: []
-keywords: [install,signing]
-owner: istio/wg-environments-maintainers
-test: n/a
+source: https://istio.io/v1.32/docs/ops/best-practices/image-signing-validation/
+license: Apache 2.0, The Istio Authors. Changed: website markup turned into plain Markdown.
 ---
 
 This page describes how to use [Cosign](https://github.com/sigstore/cosign) to
@@ -32,12 +28,12 @@ Before you begin, please do the following:
    architecture, as well as its signature.
 1. Validate the `cosign` binary signature:
 
-    {{< text bash >}}
+    ```bash
     $ openssl dgst -sha256 \
         -verify <(curl -ssL https://raw.githubusercontent.com/sigstore/cosign/main/release/release-cosign.pub) \
         -signature <(cat /path/to/cosign.sig | base64 -d) \
         /path/to/cosign-binary
-     {{< /text >}}
+     ```
 
 1. Make the binary executable (`chmod +x`) and move to a location on the `PATH`
 
@@ -49,17 +45,16 @@ Versions 1.31.1+ are signed with the
 
 To validate a container image, do the following:
 
-{{< text bash >}}
-$ ./cosign-binary verify --key <public key url> {{< istio_docker_image "pilot" >}}
-{{< /text >}}
+```bash
+$ ./cosign-binary verify --key <public key url> docker.io/istio/pilot:1.32.0
+```
 
 This process will work for any released image or release candidate built with the Istio build infrastructure.
 
 An example with output:
 
-{{< text bash >}}
+```bash
 $ cosign verify --key "https://istio.io/misc/istio-key-v2.pub" docker.io/istio/pilot:1.31.1
-
 
 Verification for docker.io/istio/pilot:1.31.1 --
 The following checks were performed on each of these signatures:
@@ -68,4 +63,4 @@ The following checks were performed on each of these signatures:
   - Any certificates were verified against the Fulcio roots.
 
 [{"critical":{"identity":{"docker-reference":"docker.io/istio/pilot"},"image":{"docker-manifest-digest":"sha256:c37fd83f6435ca0966d653dc6ac42c9fe5ac11d0d5d719dfe97de84acbf7a32d"},"type":"cosign container image signature"},"optional":null}]
-{{< /text >}}
+```

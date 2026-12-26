@@ -165,12 +165,12 @@ def test_extractive_answer_quotes_commands_verbatim():
 
 
 def test_benchmark_gate_flags_only_metrics_below_their_floor():
-    from evaluation.benchmark import failures
+    from evaluation.benchmark import FLOORS, failures
 
-    report = {
-        "retrieval": {"recall@5": {"pct": 86.5}},
-        "end_to_end": {"correct": {"pct": 75.7}, "evidence_on_first_page": {"pct": 73.0}, "evidence_in_answer": {"pct": 75.7}, "negative_rejection": {"pct": 92.3}, "truthfulness": 0.683},
-    }
-    assert failures(report) == []
+    report = {"retrieval": {}, "end_to_end": {}}
+    for (section, metric), floor in FLOORS.items():
+        report[section][metric] = floor if metric == "truthfulness" else {"pct": floor}
+    assert failures(report) == []  # a result on the floor still passes
     report["end_to_end"]["truthfulness"] = 0.41
-    assert failures(report) == ["truthfulness: 0.41 is below 0.6"]
+    report["retrieval"]["recall@5"] = {"pct": None}
+    assert [text.split(":")[0] for text in failures(report)] == ["recall@5", "truthfulness"]

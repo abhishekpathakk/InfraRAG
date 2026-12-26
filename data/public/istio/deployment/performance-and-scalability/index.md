@@ -1,24 +1,7 @@
 ---
 title: Performance and Scalability
-description: Istio performance and scalability summary.
-weight: 30
-keywords:
-  - performance
-  - scalability
-  - scale
-  - benchmarks
-aliases:
-  - /docs/performance-and-scalability/overview
-  - /docs/performance-and-scalability/microbenchmarks
-  - /docs/performance-and-scalability/performance-testing-automation
-  - /docs/performance-and-scalability/realistic-app-benchmark
-  - /docs/performance-and-scalability/scalability
-  - /docs/performance-and-scalability/scenarios
-  - /docs/performance-and-scalability/synthetic-benchmarks
-  - /docs/concepts/performance-and-scalability
-  - /docs/ops/performance-and-scalability
-owner: istio/wg-environments-maintainers
-test: n/a
+source: https://istio.io/v1.32/docs/ops/deployment/performance-and-scalability/
+license: Apache 2.0, The Istio Authors. Changed: website markup turned into plain Markdown.
 ---
 
 Istio makes it easy to create a network of deployed services with rich routing,
@@ -33,7 +16,7 @@ the data plane. The data plane and control plane have distinct performance conce
 
 ## Performance summary for Istio 1.24
 
-The [Istio load tests](https://github.com/istio/tools/tree/{{< source_branch_name >}}/perf/load) mesh consists
+The [Istio load tests](https://github.com/istio/tools/tree/release-1.32/perf/load) mesh consists
 of **1000** services and **2000** pods in an Istio mesh with 70,000 mesh-wide requests per second.
 
 ## Control plane performance
@@ -106,17 +89,17 @@ In ambient mode, a request will pass through the client node ztunnel and then th
 With waypoints configured, a request will go through a waypoint proxy between the ztunnels.
 The following charts show the P90 and P99 latency of http/1.1 requests traveling through various dataplane modes.
 To run the tests, we used a bare-metal cluster of 5 [M3 Large](https://deploy.equinix.com/product/servers/m3-large/) machines and [Flannel](https://github.com/flannel-io/flannel) as the primary CNI.
-We obtained these results using the [Istio benchmarks](https://github.com/istio/tools/tree/{{< source_branch_name >}}/perf/benchmark) for the `http/1.1` protocol with a 1 KB payload at 500, 750, 1000, 1250, and 1500 requests per second using 4 client connections, 2 proxy workers and mutual TLS enabled.
+We obtained these results using the [Istio benchmarks](https://github.com/istio/tools/tree/release-1.32/perf/benchmark) for the `http/1.1` protocol with a 1 KB payload at 500, 750, 1000, 1250, and 1500 requests per second using 4 client connections, 2 proxy workers and mutual TLS enabled.
 
 Note: This testing was performed on the [CNCF Community Infrastructure Lab](https://github.com/cncf/cluster).
 Different hardware will give different values.
 
-{{< image link="./istio-1.24.0-fortio-90.png" caption="P90 latency vs client connections" width="90%" >}}
+P90 latency vs client connections
 
-{{< image link="./istio-1.24.0-fortio-99.png" caption="P99 latency vs client connections" width="90%" >}}
+P99 latency vs client connections
 
 - `no mesh`: Client pod directly calls the server pod, no pods in Istio service mesh.
-- `ambient: L4`: Default ambient mode with the {{< gloss >}}secure L4 overlay{{< /gloss >}}
+- `ambient: L4`: Default ambient mode with the secure L4 overlay
 - `ambient: L4+L7` Default ambient mode with the secure L4 overlay and waypoints enabled for the namespace.
 - `sidecar` Client and server sidecars.
 
@@ -126,4 +109,4 @@ Istio uses the following tools for benchmarking
 
 - [`fortio.org`](https://fortio.org/) - a constant throughput load testing tool.
 - [`nighthawk`](https://github.com/envoyproxy/nighthawk) - a load testing tool based on Envoy.
-- [`isotope`](https://github.com/istio/tools/tree/{{< source_branch_name >}}/isotope) - a synthetic application with configurable topology.
+- [`isotope`](https://github.com/istio/tools/tree/release-1.32/isotope) - a synthetic application with configurable topology.

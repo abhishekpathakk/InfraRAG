@@ -6,8 +6,7 @@ license: CC BY 4.0, The Kubernetes Authors. Changed: website markup turned into 
 
 Node-pressure eviction is the process by which the kubelet proactively terminates
 pods to reclaim resource
-on nodes.</br>
-
+on nodes.
 The kubelet monitors resources
 like memory, disk space, and filesystem inodes on your cluster's nodes.
 When one or more of these resources reach specific consumption levels, the

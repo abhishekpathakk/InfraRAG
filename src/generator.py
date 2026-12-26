@@ -135,7 +135,7 @@ STOPWORDS = frozenset(
     "or our should that the their them these they this those to was we were what when which who why with you your".split()
 )
 
-CODE_BLOCK = re.compile(r"^[ >]*(```|~~~).*?(?:^[ >]*\1|\Z)", re.MULTILINE | re.DOTALL)
+CODE_BLOCK = re.compile(r"^[ >]*(`{3,}(?=[^`\n]*$)|~{3,}).*?(?:^[ >]*\1[ \t]*$|\Z)", re.MULTILINE | re.DOTALL)
 
 # The reranker does not know this abbreviation, and scores the right passage near 0 when a question uses it
 K8S = re.compile(r"\bk8s\b", re.IGNORECASE)

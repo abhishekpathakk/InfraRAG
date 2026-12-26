@@ -13,12 +13,12 @@ This guide helps on-call engineers respond to [Topology Service](https://gitlab.
 
 | Service | Purpose | Code Path | Deployment | Impact When Down |
 | ------- | ------- | --------- | ---------- | ---------------- |
-| **ClassifyService** | REST (Routes requests to correct cell) | [`internal/services/classify/`](https://gitlab.com/gitlab-org/cells/topology-service/-/tree/main/internal/services/classify) | REST | **CRITICAL:** All routing broken, no requests reach cells<sup>[1](#fn1)</sup> |
+| **ClassifyService** | REST (Routes requests to correct cell) | [`internal/services/classify/`](https://gitlab.com/gitlab-org/cells/topology-service/-/tree/main/internal/services/classify) | REST | **CRITICAL:** All routing broken, no requests reach cells^[1](#fn1) |
 | **ClaimService** | Ensures global uniqueness (usernames, emails, namespaces) | [`internal/services/claim/`](https://gitlab.com/gitlab-org/cells/topology-service/-/tree/main/internal/services/claim) | gRPC only | Cannot create users/groups/projects, transactions fail |
 | **SequenceService** | Allocates non-overlapping ID ranges during cell provisioning | [`internal/services/cell/`](https://gitlab.com/gitlab-org/cells/topology-service/-/tree/main/internal/services/cell) | gRPC only | Cannot provision new cells |
 
 **Footnotes:**
-<a name="fn1"></a>**[1]** ClassifyService failure is gradual - routing degrades as cache expires. Indicators: decreased (not zero) cell-local traffic, 404 spike from legacy cell fallback.
+**[1]** ClassifyService failure is gradual - routing degrades as cache expires. Indicators: decreased (not zero) cell-local traffic, 404 spike from legacy cell fallback.
 
 **Key takeaway for on-call:** ClassifyService affects routing (immediate user impact), ClaimService affects writes (no routing impact but increases database transaction failure), SequenceService affects only new cell provisioning.
 

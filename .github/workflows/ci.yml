@@ -63,9 +63,6 @@ jobs:
           name: coverage-report
           path: coverage.xml
 
-      - name: Run Autonomous Loop Engineer Self-Check
-        run: USE_MOCK_BEDROCK=true uv run python scripts/loop_engineer.py --dry-run
-
   local-neural-smoke-test:
     name: Local Neural Default Pipeline Smoke Test
     runs-on: ubuntu-latest

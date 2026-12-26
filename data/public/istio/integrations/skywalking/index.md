@@ -1,10 +1,7 @@
 ---
 title: Apache SkyWalking
-description: How to integrate with Apache SkyWalking.
-weight: 32
-keywords: [integration,skywalking,tracing]
-owner: istio/wg-environments-maintainers
-test: no
+source: https://istio.io/v1.32/docs/ops/integrations/skywalking/
+license: Apache 2.0, The Istio Authors. Changed: website markup turned into plain Markdown.
 ---
 
 [Apache SkyWalking](http://skywalking.apache.org) is an application performance monitoring (APM) system, especially designed for
@@ -19,16 +16,16 @@ associating the events with metrics, service performance profiling based on eBPF
 
 Istio provides a basic sample installation to quickly get SkyWalking up and running:
 
-{{< text bash >}}
+```bash
 $ kubectl apply -f @samples/addons/extras/skywalking.yaml@
-{{< /text >}}
+```
 
 This will deploy SkyWalking into your cluster. This is intended for demonstration only, and is not tuned for performance or security.
 
 Istio proxies by default don't send traces to SkyWalking. You will also need to enable the SkyWalking tracing extension provider by adding
 the following fields to your configuration:
 
-{{< text yaml >}}
+```yaml
 apiVersion: install.istio.io/v1alpha1
 kind: IstioOperator
 spec:
@@ -41,7 +38,7 @@ spec:
     defaultProviders:
         tracing:
         - "skywalking"
-{{< /text >}}
+```
 
 ### Option 2: Customizable install
 

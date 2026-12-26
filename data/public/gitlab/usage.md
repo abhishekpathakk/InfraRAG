@@ -55,8 +55,7 @@ glsh vault login
 
 There are alternative ways for you to connect as well if `glsh` doesn't work for you:
 
-<details>
-<summary>SOCKS5 proxy via SSH (the manual way)</summary>
+**SOCKS5 proxy via SSH (the manual way)**
 
 ```shell
 # In a separate shell session
@@ -69,10 +68,7 @@ alias safe='HTTPS_PROXY="${VAULT_PROXY_ADDR}" safe'
 safe target ${VAULT_ADDR} ops
 ```
 
-</details>
-
-<details>
-<summary>Port-forwarding via `kubectl`</summary>
+**Port-forwarding via `kubectl`**
 
 ```shell
 # In a separate shell session
@@ -84,10 +80,7 @@ export VAULT_TLS_SERVER_NAME=vault.ops.gke.gitlab.net
 safe target ${VAULT_ADDR} ops
 ```
 
-</details>
-
-<details>
-<summary> Users of fish shell can use this function </summary>
+** Users of fish shell can use this function **
 
 ```shell
 # Copy to ~/.config/fish/functions/vault-proxy.fish
@@ -107,8 +100,6 @@ function vault-proxy -d 'Set up a proxy to run vault commands'
  end
 end
 ```
-
-</details>
 
 Then you can login via the OIDC method:
 

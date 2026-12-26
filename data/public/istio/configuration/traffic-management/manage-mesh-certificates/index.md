@@ -1,14 +1,14 @@
 ---
 title: Managing In-Mesh Certificates
-linktitle: Managing In-Mesh Certificates
-description: How to configure certificates within your mesh.
-weight: 30
-keywords: [traffic-management,proxy]
-owner: istio/wg-networking-maintainers,istio/wg-environments-maintainers
-test: n/a
+source: https://istio.io/v1.32/docs/ops/configuration/traffic-management/manage-mesh-certificates/
+license: Apache 2.0, The Istio Authors. Changed: website markup turned into plain Markdown.
 ---
 
-{{< boilerplate experimental >}}
+---
+---
+**Warning:**
+This feature is actively in development and is considered
+[experimental](https://github.com/istio/community/blob/master/FEATURE-LIFECYCLE.md).
 
 Many users need to manage the types of the certificates used within their environment. For example,
 some users require the use of Elliptical Curve Cryptography (ECC) while others may need to use a
@@ -26,19 +26,16 @@ When Istio is installed without a root CA certificate, istiod will generate a se
 CA certificate using RSA 2048.
 
 To change the self-signed CA certificate's bit length, you will need to modify either the IstioOperator manifest provided to
-`istioctl` or the values file used during the Helm installation of the [istio-discovery]({{< github_tree >}}/manifests/charts/istio-control/istio-discovery) chart.
+`istioctl` or the values file used during the Helm installation of the [istio-discovery](https://github.com/istio/istio/tree/release-1.32/manifests/charts/istio-control/istio-discovery) chart.
 
-{{< tip >}}
+**Tip:**
 While there are many environment variables that can be changed for
 [pilot-discovery](/docs/reference/commands/pilot-discovery/), this document will only
 outline some of them.
-{{< /tip >}}
 
-{{< tabset category-name="certificates" >}}
+**IstioOperator**
 
-{{< tab name="IstioOperator" category-value="iop" >}}
-
-{{< text yaml >}}
+```yaml
 apiVersion: install.istio.io/v1alpha1
 kind: IstioOperator
 spec:
@@ -46,21 +43,15 @@ spec:
     pilot:
       env:
         CITADEL_SELF_SIGNED_CA_RSA_KEY_SIZE: 4096
-{{< /text >}}
+```
 
-{{< /tab >}}
+**Helm**
 
-{{< tab name="Helm" category-value="helm" >}}
-
-{{< text yaml >}}
+```yaml
 pilot:
   env:
     CITADEL_SELF_SIGNED_CA_RSA_KEY_SIZE: 4096
-{{< /text >}}
-
-{{< /tab >}}
-
-{{< /tabset >}}
+```
 
 ## Sidecars
 
@@ -69,17 +60,14 @@ are responsible for managing their private keys and generated Certificate Signin
 injector needs to be modified to inject the environment variables to be used for
 this purpose.
 
-{{< tip >}}
+**Tip:**
 While there are many environment variables that can be changed for
 [pilot-agent](/docs/reference/commands/pilot-agent/), this document will only
 outline some of them.
-{{< /tip >}}
 
-{{< tabset category-name="gateway-install-type" >}}
+**IstioOperator**
 
-{{< tab name="IstioOperator" category-value="iop" >}}
-
-{{< text yaml >}}
+```yaml
 apiVersion: install.istio.io/v1alpha1
 kind: IstioOperator
 spec:
@@ -87,24 +75,20 @@ spec:
     defaultConfig:
       proxyMetadata:
         CITADEL_SELF_SIGNED_CA_RSA_KEY_SIZE: 4096
-{{< /text >}}
+```
 
-{{< /tab >}}
+**Helm**
 
-{{< tab name="Helm" category-value="helm" >}}
-
-{{< text yaml >}}
+```yaml
 meshConfig:
   defaultConfig:
     proxyMetadata:
       CITADEL_SELF_SIGNED_CA_RSA_KEY_SIZE: 4096
-{{< /text >}}
+```
 
-{{< /tab >}}
+**Annotation**
 
-{{< tab name="Annotation" category-value="annotation" >}}
-
-{{< text yaml >}}
+```yaml
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -120,22 +104,16 @@ spec:
           CITADEL_SELF_SIGNED_CA_RSA_KEY_SIZE: 4096
     spec:
       ...
-{{< /text >}}
-
-{{< /tab >}}
-
-{{< /tabset >}}
+```
 
 ### Signature Algorithm
 
 By default, the sidecars will create RSA certificates. If you want to change it to
 ECC, you need to set `ECC_SIGNATURE_ALGORITHM` to `ECDSA`.
 
-{{< tabset category-name="gateway-install-type" >}}
+**IstioOperator**
 
-{{< tab name="IstioOperator" category-value="iop" >}}
-
-{{< text yaml >}}
+```yaml
 apiVersion: install.istio.io/v1alpha1
 kind: IstioOperator
 spec:
@@ -143,22 +121,16 @@ spec:
     defaultConfig:
       proxyMetadata:
         ECC_SIGNATURE_ALGORITHM: "ECDSA"
-{{< /text >}}
+```
 
-{{< /tab >}}
+**Helm**
 
-{{< tab name="Helm" category-value="helm" >}}
-
-{{< text yaml >}}
+```yaml
 meshConfig:
   defaultConfig:
     proxyMetadata:
       ECC_SIGNATURE_ALGORITHM: "ECDSA"
-{{< /text >}}
-
-{{< /tab >}}
-
-{{< /tabset >}}
+```
 
 Only P256 and P384 are supported via `ECC_CURVE`.
 

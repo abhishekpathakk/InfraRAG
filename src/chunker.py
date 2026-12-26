@@ -15,7 +15,8 @@ from pathlib import Path
 from src.models import DocumentChunk
 
 HEADING = re.compile(r"^(#{1,4})\s+(.+?)\s*#*\s*$")
-FENCE = re.compile(r"^\s*(`{3,}|~{3,})")
+# A line like ```ls -l``` is code inside a text, not the start of a block
+FENCE = re.compile(r"^\s*(`{3,}(?=[^`]*$)|~{3,})(.*)$")
 FRONT_MATTER = re.compile(r"\A---\s*\n(.*?)\n---\s*(?:\n|\Z)", re.DOTALL)
 
 TokenCounter = Callable[[str], int]
@@ -37,6 +38,17 @@ def dedupe_chunks(chunks: Iterable[DocumentChunk]) -> list[DocumentChunk]:
     return list(unique.values())
 
 
+def fence_after(line: str, fence: str) -> str:
+    """The code mark that is open after this line, by the rules of CommonMark. Empty outside a code block."""
+    mark = FENCE.match(line)
+    if not mark:
+        return fence
+    if not fence:
+        return mark.group(1)
+    closes = mark.group(1).startswith(fence) and not mark.group(2).strip()
+    return "" if closes else fence
+
+
 def split_blocks(text: str) -> list[str]:
     """Groups lines into paragraphs, lists, tables and whole code fences."""
     blocks: list[str] = []
@@ -49,19 +61,18 @@ def split_blocks(text: str) -> list[str]:
         current.clear()
 
     for line in text.split("\n"):
-        marker = FENCE.match(line)
-        if marker and not fence:
+        after = fence_after(line, fence)
+        if after and not fence:
             flush()
-            fence = marker.group(1)
             current.append(line)
-        elif marker and marker.group(1).startswith(fence):
+        elif fence and not after:
             current.append(line)
-            fence = ""
             flush()
         elif not fence and not line.strip():
             flush()
         else:
             current.append(line)
+        fence = after
     flush()
     return blocks
 
@@ -164,13 +175,9 @@ class MarkdownChunker:
         section, fence = "General Overview", ""
         lines: list[str] = []
         for line in content.splitlines():
-            marker = FENCE.match(line)
-            if marker:
-                if not fence:
-                    fence = marker.group(1)
-                elif marker.group(1).startswith(fence):
-                    fence = ""
-            heading = None if fence or marker else HEADING.match(line)
+            after = fence_after(line, fence)
+            heading = None if fence or after else HEADING.match(line)
+            fence = after
             if heading:
                 if any(text.strip() for text in lines):
                     yield section, lines

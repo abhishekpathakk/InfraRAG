@@ -81,62 +81,41 @@ that HostProcess pods run in alignment with the privileged profile.
 When running under the privileged policy, here are
 the configurations which need to be set to enable the creation of a HostProcess pod:
 
-<table>
-  <caption style="display: none">Privileged policy specification</caption>
-  <thead>
-    <tr>
-      <th>Control</th>
-      <th>Policy</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td style="white-space: nowrap"><a href="/docs/concepts/security/pod-security-standards"><tt>securityContext.windowsOptions.hostProcess</tt></a></td>
-      <td>
-        <p>Windows pods offer the ability to run <a href="/docs/tasks/configure-pod-container/create-hostprocess-pod">
-        HostProcess containers</a> which enables privileged access to the Windows node. </p>
-        <p><strong>Allowed Values</strong></p>
-        <ul>
-          <li><code>true</code></li>
-        </ul>
-      </td>
-    </tr>
-    <tr>
-      <td style="white-space: nowrap"><a href="/docs/concepts/security/pod-security-standards"><tt>hostNetwork</tt></a></td>
-      <td>
-        <p>Pods container HostProcess containers must use the host's network namespace.</p>
-        <p><strong>Allowed Values</strong></p>
-        <ul>
-          <li><code>true</code></li>
-        </ul>
-      </td>
-    </tr>
-    <tr>
-      <td style="white-space: nowrap"><a href="/docs/tasks/configure-pod-container/configure-runasusername/"><tt>securityContext.windowsOptions.runAsUserName</tt></a></td>
-      <td>
-        <p>Specification of which user the HostProcess container should run as is required for the pod spec.</p>
-        <p><strong>Allowed Values</strong></p>
-        <ul>
-          <li><code>NT AUTHORITY\SYSTEM</code></li>
-          <li><code>NT AUTHORITY\Local service</code></li>
-          <li><code>NT AUTHORITY\NetworkService</code></li>
-          <li>Local usergroup names (see below)</li>
-        </ul>
-      </td>
-    </tr>
-    <tr>
-      <td style="white-space: nowrap"><a href="/docs/concepts/security/pod-security-standards"><tt>runAsNonRoot</tt></a></td>
-      <td>
-        <p>Because HostProcess containers have privileged access to the host, the <tt>runAsNonRoot</tt> field cannot be set to true.</p>
-        <p><strong>Allowed Values</strong></p>
-        <ul>
-          <li>Undefined/Nil</li>
-          <li><code>false</code></li>
-        </ul>
-      </td>
-    </tr>
-  </tbody>
-</table>
+[`securityContext.windowsOptions.hostProcess`](/docs/concepts/security/pod-security-standards)
+
+Windows pods offer the ability to run [ HostProcess containers](/docs/tasks/configure-pod-container/create-hostprocess-pod) which enables privileged access to the Windows node.
+
+**Allowed Values**
+
+- `true`
+
+[`hostNetwork`](/docs/concepts/security/pod-security-standards)
+
+Pods container HostProcess containers must use the host's network namespace.
+
+**Allowed Values**
+
+- `true`
+
+[`securityContext.windowsOptions.runAsUserName`](/docs/tasks/configure-pod-container/configure-runasusername/)
+
+Specification of which user the HostProcess container should run as is required for the pod spec.
+
+**Allowed Values**
+
+- `NT AUTHORITY\SYSTEM`
+- `NT AUTHORITY\Local service`
+- `NT AUTHORITY\NetworkService`
+- Local usergroup names (see below)
+
+[`runAsNonRoot`](/docs/concepts/security/pod-security-standards)
+
+Because HostProcess containers have privileged access to the host, the `runAsNonRoot` field cannot be set to true.
+
+**Allowed Values**
+
+- Undefined/Nil
+- `false`
 
 ### Example manifest (excerpt)
 

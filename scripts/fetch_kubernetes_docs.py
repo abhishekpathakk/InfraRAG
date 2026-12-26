@@ -21,6 +21,7 @@ from pathlib import Path
 ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR))
 
+from scripts.plain_html import to_markdown  # noqa: E402
 from src.chunker import FENCE, FRONT_MATTER, HEADING  # noqa: E402
 
 REPOSITORY = "https://github.com/kubernetes/website.git"
@@ -39,7 +40,7 @@ CHECKOUT = [
 SHORTCODE = re.compile(r"\{\{\s*[<%]\s*(/?)\s*([\w-]+)(.*?)/?\s*[%>]\s*\}\}", re.DOTALL)
 ATTRIBUTE = re.compile(r"""(?:([\w-]+)\s*=\s*)?(?:"([^"]*)"|'([^']*)'|(\S+))""")
 HIDDEN_BLOCK = re.compile(r"\{\{\s*[<%]\s*(comment|mermaid)\b.*?\{\{\s*[<%]\s*/\s*\1\s*[%>]\s*\}\}", re.DOTALL)
-CODE = re.compile(r"^[ \t]*(`{3,}|~{3,}).*?^[ \t]*\1[ \t]*$", re.DOTALL | re.MULTILINE)
+CODE = re.compile(r"^[ \t]*(`{3,}(?=[^`\n]*$)|~{3,}).*?^[ \t]*\1[ \t]*$", re.DOTALL | re.MULTILINE)
 COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 ANCHOR = re.compile(r"^(#+ .*?)[ \t]*\{#[^}]*\}[ \t]*$", re.MULTILINE)
 
@@ -83,6 +84,19 @@ def outside_code(text: str, change: Callable[[str], str]) -> str:
     return "".join([*parts, change(text[last:])])
 
 
+def attributes(text: str) -> tuple[dict[str, str], list[str]]:
+    """The settings of a website tag: those with a name, and the others in order."""
+    named: dict[str, str] = {}
+    values: list[str] = []
+    for key, *forms in ATTRIBUTE.findall(text):
+        value = next((form for form in forms if form), "")
+        if key:
+            named[key] = value
+        else:
+            values.append(value)
+    return named, values
+
+
 def drop_link_lists(text: str) -> str:
     """Removes sections that only list links to other pages."""
     kept: list[str] = []
@@ -118,7 +132,7 @@ class PageConverter:
         """The page as plain Markdown, or an empty string when it holds almost no text."""
         source = page.read_text(encoding="utf-8")
         text = self._resolve(body(source), page, front_matter(source, "min-kubernetes-server-version"))
-        text = outside_code(text, lambda part: ANCHOR.sub(r"\1", COMMENT.sub("", part)))
+        text = to_markdown(outside_code(text, lambda part: ANCHOR.sub(r"\1", COMMENT.sub("", part))))
         text = re.sub(r"\n{3,}", "\n\n", drop_link_lists(text)).strip()
         text = EXAMPLE_LOGIN.sub(r"\1<base64-docker-config>", text)
         if len(text.split()) < MIN_WORDS:
@@ -134,14 +148,7 @@ class PageConverter:
     def _resolve(self, text: str, page: Path, minimum_version: str = "") -> str:
         def replace(match: re.Match[str]) -> str:
             closing, name = match.group(1), match.group(2)
-            named: dict[str, str] = {}
-            values: list[str] = []
-            for key, *forms in ATTRIBUTE.findall(match.group(3)):
-                value = next((form for form in forms if form), "")
-                if key:
-                    named[key] = value
-                else:
-                    values.append(value)
+            named, values = attributes(match.group(3))
             if name == "highlight":
                 return "```" if closing else f"```{values[0]}"
             if closing or name in LAYOUT_ONLY:
@@ -231,16 +238,16 @@ class PageConverter:
         raise ValueError(f"Unknown version markup: {values[0]}")
 
 
-def checkout(target: Path) -> None:
-    """Downloads only the folders this script reads, at the pinned commit."""
+def checkout(target: Path, repository: str, commit: str, folders: list[str]) -> None:
+    """Downloads only the named folders, at the pinned commit."""
 
     def git(*args: str, stdin: str | None = None) -> None:
         subprocess.run(["git", "-C", str(target), *args], check=True, input=stdin, text=True)
 
     git("init", "--quiet")
-    git("remote", "add", "origin", REPOSITORY)
-    git("sparse-checkout", "set", "--no-cone", "--stdin", stdin="\n".join(CHECKOUT))
-    git("fetch", "--quiet", "--depth", "1", "--filter=blob:none", "origin", COMMIT)
+    git("remote", "add", "origin", repository)
+    git("sparse-checkout", "set", "--no-cone", "--stdin", stdin="\n".join(folders))
+    git("fetch", "--quiet", "--depth", "1", "--filter=blob:none", "origin", commit)
     git("checkout", "--quiet", "FETCH_HEAD")
 
 
@@ -265,7 +272,7 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=ROOT_DIR / "data/public/kubernetes")
     output = parser.parse_args().output
     with tempfile.TemporaryDirectory() as folder:
-        checkout(Path(folder))
+        checkout(Path(folder), REPOSITORY, COMMIT, CHECKOUT)
         print(f"Wrote {import_pages(Path(folder), output)} pages to {output}")
 
 

@@ -1,10 +1,7 @@
 ---
 title: Third Party Load Balancers
-description: How to integrate Istio with third party load balancers.
-weight: 90
-keywords: [traffic-management,ingress]
-owner: istio/wg-networking-maintainers
-test: n/a
+source: https://istio.io/v1.32/docs/ops/integrations/loadbalancers/
+license: Apache 2.0, The Istio Authors. Changed: website markup turned into plain Markdown.
 ---
 
 Istio provides both an ingress and service mesh implementation, which can be used
@@ -17,14 +14,6 @@ for migration purposes, feature requirements, or personal preferences.
 In "standalone" mode, the third party ingress is directly sending to backends.
 In this case, the backends presumably have Istio sidecars injected.
 
-{{< mermaid >}}
-graph LR
-    cc((Client))
-    tpi(Third Party Ingress)
-    a(Backend)
-    cc-->tpi-->a
-{{< /mermaid >}}
-
 In this mode, things mostly just work.
 Clients in a service mesh do not need to be aware that the backend they are connecting to has a sidecar.
 However, the ingress will not use mTLS, which may lead to undesirable behavior.
@@ -33,17 +22,6 @@ As a result, most of the configuration for this setup is around enabling mTLS.
 In "chained" mode, we use both the third party ingress *and* Istio's own Gateway in sequence.
 This can be useful when you want the functionality of both layers.
 In particular, this is useful with managed cloud load balancers, which have features like global addresses and managed certificates.
-
-{{< mermaid >}}
-graph LR
-    cc((Client))
-    tpi(Third Party Ingress)
-    ii(Istio Gateway)
-    a(Backend)
-    cc-->tpi
-    tpi-->ii
-    ii-->a
-{{< /mermaid >}}
 
 ## Cloud Load Balancers
 
@@ -83,9 +61,9 @@ This typically involves two steps beyond standard sidecar injection:
 
 `ingress-nginx` can be configured to do service routing by inserting an annotation on `Ingress` resources:
 
-{{< text yaml >}}
+```yaml
 nginx.ingress.kubernetes.io/service-upstream: "true"
-{{< /text >}}
+```
 
 ### Emissary-Ingress
 

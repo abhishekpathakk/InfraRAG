@@ -12,7 +12,7 @@ capacity while optimizing cost. Autoscaling is performed by Node [_autoscalers_]
 ## Node provisioning
 
 If there are Pods in a cluster that can't be scheduled on existing Nodes, new Nodes can be
-automatically added to the cluster&mdash;_provisioned_&mdash;to accommodate the Pods. This is
+automatically added to the cluster—_provisioned_—to accommodate the Pods. This is
 especially useful if the number of Pods changes over time, for example as a result of
 [combining horizontal workload with Node autoscaling](#horizontal-workload-autoscaling).
 
@@ -27,7 +27,7 @@ minimizing the cost of the provisioned Nodes or balancing the number of Nodes be
 domains).
 
 There are two main inputs to a Node autoscaler when determining Nodes to
-provision&mdash;[Pod scheduling constraints](#provisioning-pod-constraints),
+provision—[Pod scheduling constraints](#provisioning-pod-constraints),
 and [Node constraints imposed by autoscaler configuration](#provisioning-node-constraints).
 
 Autoscaler configuration may also include other Node provisioning triggers (for example the number
@@ -92,7 +92,7 @@ For the purpose of consolidation, a Node is considered _empty_ if it only has Da
 Pods running on it. Removing empty Nodes during consolidation is more straightforward than non-empty
 ones, and autoscalers often have optimizations designed specifically for consolidating empty Nodes.
 
-Removing non-empty Nodes during consolidation is disruptive&mdash;the Pods running on them are
+Removing non-empty Nodes during consolidation is disruptive—the Pods running on them are
 terminated, and possibly have to be recreated (for example by a Deployment). However, all such
 recreated Pods should be able to schedule on existing Nodes in the cluster, or the replacement Nodes
 provisioned as part of consolidation. __No Pods should normally become pending as a result of
@@ -192,7 +192,7 @@ Main differences between Cluster Autoscaler and Karpenter:
 
 ### Horizontal workload autoscaling
 
-Node autoscaling usually works in response to Pods&mdash;it provisions new Nodes to accommodate
+Node autoscaling usually works in response to Pods—it provisions new Nodes to accommodate
 unschedulable Pods, and then consolidates the Nodes once they're no longer needed.
 
 [Horizontal workload autoscaling](/docs/concepts/workloads/autoscaling#scaling-workloads-horizontally)

@@ -1,6 +1,8 @@
 """The 5-question limit for visitors, against a small in-memory stand-in for the DynamoDB table."""
 
 import json
+import operator
+import re
 from pathlib import Path
 from unittest.mock import patch
 
@@ -10,6 +12,20 @@ from src.lambda_handlers import ask, visitor_limit
 from src.lambda_handlers.visitor_limit import BLOCK_SECONDS, blocked_seconds
 
 VISITOR, OWNER = "198.51.100.7", "203.0.113.9"
+
+
+def holds(condition: str, item: dict, values: dict) -> bool:
+    """Whether DynamoDB would accept the condition. Knows only the forms that the limit uses."""
+    signs = {">": operator.gt, "<": operator.lt, ">=": operator.ge, "<=": operator.le}
+    for part in condition.split(" OR "):
+        if missing := re.fullmatch(r"attribute_not_exists\((\w+)\)", part):
+            if missing[1] not in item:
+                return True
+        else:
+            name, sign, value = part.split()
+            if name in item and signs[sign](int(item[name]["N"]), int(values[value]["N"])):
+                return True
+    return False
 
 
 class FakeTable:
@@ -22,10 +38,9 @@ class FakeTable:
 
     def update_item(self, Key, ExpressionAttributeValues, UpdateExpression, ConditionExpression=None, **_):
         ip, values = Key["source_ip"]["S"], ExpressionAttributeValues
-        item = self.items.get(ip)
-        if ConditionExpression and item and int(item["expires_at"]["N"]) <= int(values[":now"]["N"]):
+        if ConditionExpression and not holds(ConditionExpression, self.items.get(ip, {}), values):
             raise self.exceptions.ConditionalCheckFailedException
-        item = self.items.setdefault(ip, {"questions": {"N": "0"}})
+        item = self.items.setdefault(ip, {**Key, "questions": {"N": "0"}})
         if "ADD" in UpdateExpression:
             item.setdefault("expires_at", values[":until"])
             item["questions"] = {"N": str(int(item["questions"]["N"]) + 1)}
@@ -71,7 +86,7 @@ def test_limit_is_off_without_a_table(monkeypatch):
 
 
 def test_blocked_question_gets_429_and_never_reaches_the_search(table):
-    table.items[VISITOR] = {"questions": {"N": "6"}, "expires_at": {"N": "99999999999"}}
+    table.items[VISITOR] = {"source_ip": {"S": VISITOR}, "questions": {"N": "6"}, "expires_at": {"N": "99999999999"}}
     with patch.object(ask, "get_cached_chain") as chain:
         response = ask.handler(_event(), None)
     assert response["statusCode"] == 429

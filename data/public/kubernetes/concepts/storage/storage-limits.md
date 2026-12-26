@@ -17,12 +17,11 @@ waiting for volumes to attach.
 The Kubernetes scheduler has default limits on the number of volumes
 that can be attached to a Node:
 
-<table>
-  <tr><th>Cloud service</th><th>Maximum volumes per Node</th></tr>
-  <tr><td><a href="https://aws.amazon.com/ebs/">Amazon Elastic Block Store (EBS)</a></td><td>39</td></tr>
-  <tr><td><a href="https://cloud.google.com/persistent-disk/">Google Persistent Disk</a></td><td>16</td></tr>
-  <tr><td><a href="https://azure.microsoft.com/en-us/services/storage/main-disks/">Microsoft Azure Disk Storage</a></td><td>16</td></tr>
-</table>
+| Cloud service | Maximum volumes per Node |
+| --- | --- |
+| [Amazon Elastic Block Store (EBS)](https://aws.amazon.com/ebs/) | 39 |
+| [Google Persistent Disk](https://cloud.google.com/persistent-disk/) | 16 |
+| [Microsoft Azure Disk Storage](https://azure.microsoft.com/en-us/services/storage/main-disks/) | 16 |
 
 ## Dynamic volume limits
 
@@ -39,13 +38,13 @@ For volumes managed by in-tree volume plugins, Kubernetes automatically determin
 type and enforces the appropriate maximum number of volumes for the node. For example:
 
 * On
-<a href="https://cloud.google.com/compute/">Google Compute Engine</a>,
+[Google Compute Engine](https://cloud.google.com/compute/),
 up to 127 volumes can be attached to a node, [depending on the node
 type](https://cloud.google.com/compute/docs/disks/#pdnumberlimits).
 
 * For Amazon EBS disks on M5,C5,R5,T3 and Z1D instance types, Kubernetes allows only 25
 volumes to be attached to a Node. For other instance types on
-<a href="https://aws.amazon.com/ec2/">Amazon Elastic Compute Cloud (EC2)</a>,
+[Amazon Elastic Compute Cloud (EC2)](https://aws.amazon.com/ec2/),
 Kubernetes allows 39 volumes to be attached to a Node.
 
 * On Azure, up to 64 disks can be attached to a node, depending on the node type. For more details, refer to [Sizes for virtual machines in Azure](https://docs.microsoft.com/en-us/azure/virtual-machines/windows/sizes).

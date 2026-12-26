@@ -59,8 +59,7 @@ Keep in mind that these logs need to be removed and deleted when you are done an
 2. In BigQuery, create a new dataset. You may want to set a table age to expire data after some number of days.
 3. Create a new table in that new dataset. You'll need to create the table from `Google Cloud Storage`. The file format will be JSONL. You can use the schema mentioned below. Select the google bucket as a source to import data from, and make sure that under the advanced options you select to allow unknown values.
 
-<details>
-<summary>Mailgun Events Schema</summary>
+**Mailgun Events Schema**
 
 ```
 [
@@ -297,8 +296,6 @@ Keep in mind that these logs need to be removed and deleted when you are done an
   }
 ]
 ```
-
-</details>
 
 ## Some Common Queries
 

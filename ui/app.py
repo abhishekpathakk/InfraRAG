@@ -37,8 +37,6 @@ RISKY = re.compile(
     re.IGNORECASE,
 )
 CODE = re.compile(r"```.*?```|`[^`\n]+`", re.DOTALL)
-CODE_TAG = re.compile(r"\{\{<\s*(?:text\s+(\w+)[^>]*|(/text))\s*>\}\}")
-SITE_TAG = re.compile(r"\{\{[<%].*?[%>]\}\}", re.DOTALL)
 
 
 def plain(text: str) -> str:
@@ -61,12 +59,6 @@ def split_passages(answer: str, citations: list[Citation]) -> tuple[str, list[st
         else:
             others.append(text)
     return first + answer, others
-
-
-def readable(answer: str) -> str:
-    """Replaces website markup from the Istio pages with Markdown."""
-    answer = CODE_TAG.sub(lambda tag: "```" if tag.group(2) else f"```{tag.group(1)}", answer)
-    return SITE_TAG.sub("", answer)
 
 
 def show_passages(passages: list[Citation], chosen_by: str = "") -> None:
@@ -145,10 +137,10 @@ def show_response(query: str, response: RAGResponse) -> None:
         if RISKY.search("\n".join(CODE.findall(response.answer))):
             st.warning("Some of these commands can delete, restart or reset things. Check that they are meant for your system first.")
         first, others = split_passages(response.answer, response.citations)
-        st.markdown(readable(first))
+        st.markdown(first)
         if others:
             with st.expander(f"More passages ({len(others)})"):
-                st.markdown(readable("".join(others)))
+                st.markdown("".join(others))
         st.subheader("Sources")
         show_passages(response.citations, response.chosen_by)
     elif response.related:

@@ -1,9 +1,7 @@
 ---
 title: Security Model
-description: Describes Istio's security model.
-weight: 10
-owner: istio/wg-security-maintainers
-test: n/a
+source: https://istio.io/v1.32/docs/ops/deployment/security-model/
+license: Apache 2.0, The Istio Authors. Changed: website markup turned into plain Markdown.
 ---
 
 This document aims to describe the security posture of Istio's various components, and how possible attacks can impact the system.
@@ -55,14 +53,14 @@ Each sidecar proxy is authorized to request a certificate for the associated Pod
 
 ### Gateways and Waypoints
 
-{{< gloss "gateway" >}}Gateways{{< /gloss >}} and {{< gloss "waypoint">}}Waypoints{{< /gloss >}} act as standalone proxy deployments.
+Gateways and Waypoints act as standalone proxy deployments.
 Unlike [sidecars](#sidecar-proxies), they do not require any networking modifications, and thus don't require any privilege.
 
 These components run with their own service accounts, distinct from application identities.
 
 ### Ztunnel
 
-{{< gloss "ztunnel" >}}Ztunnel{{< /gloss >}} acts as a node-level proxy.
+Ztunnel acts as a node-level proxy.
 This task requires the `NET_ADMIN`, `SYS_ADMIN`, and `NET_RAW` capabilities.
 Like the [Istio CNI Plugin](#istio-cni-plugin), these are **node-local** privileges only.
 The Ztunnel does not have any associated Kubernetes RBAC privileges.
@@ -75,7 +73,7 @@ This, again, ensures these privileges are **node-local** only.
 ## Traffic Capture Properties
 
 When a pod is enrolled in the mesh, all incoming TCP traffic will be redirected to the proxy.
-This includes both mTLS/{{< gloss >}}HBONE{{< /gloss >}} traffic and plaintext traffic.
+This includes both mTLS/HBONE traffic and plaintext traffic.
 Any applicable [policies](/docs/tasks/security/authorization/) for the workload will be enforced before forwarding the traffic to the workload.
 
 However, Istio does not currently guarantee that _outgoing_ traffic is redirect to the proxy.
@@ -102,23 +100,19 @@ Istio can also integrate with a variety of third party CAs; please refer to any 
 
 ### Client mTLS
 
-{{< tabset category-name="dataplane" >}}
-{{< tab name="Sidecar mode" category-value="sidecar" >}}
+**Sidecar mode**
 In sidecar mode, the client sidecar will [automatically use TLS](/docs/ops/configuration/traffic-management/tls-configuration/#auto-mtls) when connecting to a service
 that is detected to support mTLS. This can also be [explicitly configured](/docs/ops/configuration/traffic-management/tls-configuration/#sidecars).
 Note that this automatic detection relies on Istio associating the traffic to a Service.
 [Unsupported traffic types](/docs/ops/configuration/traffic-management/traffic-routing/#unmatched-traffic) or [configuration scoping](/docs/ops/configuration/mesh/configuration-scoping/) can prevent this.
 
 When [connecting to a backend](/docs/concepts/security/#secure-naming), the set of allowed identities is computed, at the Service level, based on the union of all backend's identities.
-{{< /tab >}}
 
-{{< tab name="Ambient mode" category-value="ambient" >}}
+**Ambient mode**
 In ambient mode, Istio will automatically use mTLS when connecting to any backend that supports mTLS, and verify the identity of the destination matches the identity the workload is expected to be running as.
 
 These properties differ from sidecar mode in that they are properties of individual workloads, rather than of the service.
 This enables more fine-grained authentication checks, as well as supporting a wider variety of workloads.
-{{< /tab >}}
-{{< /tabset >}}
 
 ### Server mTLS
 
@@ -148,8 +142,7 @@ In this scenario, an application workload (pod) is compromised.
 A pod [*may* have access](https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/#opt-out-of-api-credential-automounting) to its service account token.
 If so, a workload compromise can move laterally from a single pod to compromising the entire service account.
 
-{{< tabset category-name="dataplane" >}}
-{{< tab name="Sidecar mode" category-value="sidecar" >}}
+**Sidecar mode**
 In the sidecar model, the proxy is co-located with the pod, and runs within the same trust boundary.
 A compromised application can tamper with the proxy through the admin API or other surfaces, including exfiltration of private key material, allowing another agent to impersonate the workload.
 It should be assumed that a compromised workload also includes a compromise of the sidecar proxy.
@@ -161,17 +154,14 @@ Given this, a compromised workload may:
 * Accept traffic that was already destined to the application. It may bypass policies that were configured in the sidecar proxy.
 
 The key takeaway here is that while the compromised workload may behave maliciously, this does not give them the ability to bypass policies in _other_ workloads.
-{{< /tab >}}
 
-{{< tab name="Ambient mode" category-value="ambient" >}}
+**Ambient mode**
 In ambient mode, the node proxy is not co-located within the pod, and runs in another trust boundary as part of an independent pod.
 
 A compromised application may send arbitrary traffic.
 However, they do not have control over the node proxy, which will chose how to handle incoming and outbound traffic.
 
 Additionally, as the pod itself doesn't have access to a service account token to request a mutual TLS certificate, lateral movement possibilities are reduced.
-{{< /tab >}}
-{{< /tabset >}}
 
 Istio offers a variety of features that can limit the impact of such a compromise:
 * [Observability](/docs/tasks/observability/) features can be used to identify the attack.

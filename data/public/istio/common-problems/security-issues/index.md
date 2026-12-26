@@ -1,15 +1,7 @@
 ---
 title: Security Problems
-description: Techniques to address common Istio authentication, authorization, and general security-related problems.
-force_inline_toc: true
-weight: 20
-keywords: [security,citadel]
-aliases:
-    - /help/ops/security/repairing-citadel
-    - /help/ops/troubleshooting/repairing-citadel
-    - /docs/ops/troubleshooting/repairing-citadel
-owner: istio/wg-security-maintainers
-test: n/a
+source: https://istio.io/v1.32/docs/ops/common-problems/security-issues/
+license: Apache 2.0, The Istio Authors. Changed: website markup turned into plain Markdown.
 ---
 
 ## End-user authentication fails
@@ -18,7 +10,7 @@ With Istio, you can enable authentication for end users through [request authent
 
 1. If `jwksUri` isn’t set, make sure the JWT issuer is of url format and `url + /.well-known/openid-configuration` can be opened in browser; for example, if the JWT issuer is `https://accounts.google.com`, make sure `https://accounts.google.com/.well-known/openid-configuration` is a valid url and can be opened in a browser.
 
-    {{< text yaml >}}
+    ```yaml
     apiVersion: security.istio.io/v1
     kind: RequestAuthentication
     metadata:
@@ -29,8 +21,8 @@ With Istio, you can enable authentication for end users through [request authent
           app: httpbin
       jwtRules:
       - issuer: "testing@secure.istio.io"
-        jwksUri: "{{< github_file >}}/security/tools/jwt/samples/jwks.json"
-    {{< /text >}}
+        jwksUri: "https://raw.githubusercontent.com/istio/istio/release-1.32/security/tools/jwt/samples/jwks.json"
+    ```
 
 1. If the JWT token is placed in the Authorization header in http requests, make sure the JWT token is valid (not expired, etc). The fields in a JWT token can be decoded by using online JWT parsing tools, e.g., [jwt.io](https://jwt.io/).
 
@@ -38,7 +30,7 @@ With Istio, you can enable authentication for end users through [request authent
 
     With the example policy above applied, use the following command to check the `listener` configuration on the inbound port `80`. You should see `envoy.filters.http.jwt_authn` filter with settings matching the issuer and JWKS as specified in the policy.
 
-    {{< text bash >}}
+    ```bash
     $ POD=$(kubectl get pod -l app=httpbin -n foo -o jsonpath={.items..metadata.name})
     $ istioctl proxy-config listener ${POD} -n foo --port 80 --type HTTP -o json
     <redacted>
@@ -77,7 +69,7 @@ With Istio, you can enable authentication for end users through [request authent
                                     }
                                 },
     <redacted>
-    {{< /text >}}
+    ```
 
 ## Authorization is too restrictive or permissive
 
@@ -85,7 +77,7 @@ With Istio, you can enable authentication for end users through [request authent
 
 One common mistake is specifying multiple items unintentionally in the YAML. Take the following policy as an example:
 
-{{< text yaml >}}
+```yaml
 apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
 metadata:
@@ -102,7 +94,7 @@ spec:
     - source:
         namespaces:
         - foo
-{{< /text >}}
+```
 
 You may expect the policy to allow requests if the path is `/foo` **and** the source namespace is `foo`.
 However, the policy actually allows requests if the path is `/foo` **or** the source namespace is `foo`, which is
@@ -149,24 +141,24 @@ you ensure Istiod is working as expected:
 
 1. Run the following command to enable the debug logging in istiod:
 
-    {{< text bash >}}
+    ```bash
     $ istioctl admin log --level authorization:debug
-    {{< /text >}}
+    ```
 
 1. Get the Istiod log with the following command:
 
-    {{< tip >}}
+    **Tip:**
     You probably need to first delete and then re-apply your authorization policies so that
     the debug output is generated for these policies.
-    {{< /tip >}}
+    
 
-    {{< text bash >}}
+    ```bash
     $ kubectl logs $(kubectl -n istio-system get pods -l app=istiod -o jsonpath='{.items[0].metadata.name}') -c discovery -n istio-system
-    {{< /text >}}
+    ```
 
 1. Check the output and verify there are no errors. For example, you might see something similar to the following:
 
-    {{< text plain >}}
+    ```text
     2021-04-23T20:53:29.507314Z info ads Push debounce stable[31] 1: 100.981865ms since last change, 100.981653ms since last push, full=true
     2021-04-23T20:53:29.507641Z info ads XDS: Pushing:2021-04-23T20:53:29Z/23 Services:15 ConnectedEndpoints:2  Version:2021-04-23T20:53:29Z/23
     2021-04-23T20:53:29.507911Z debug authorization Processed authorization policy for httpbin-74fb669cc6-lpscm.foo with details:
@@ -200,7 +192,7 @@ you ensure Istiod is working as expected:
         * added 1 TCP filters to filter chain 4
     2021-04-23T20:53:29.510903Z info ads LDS: PUSH for node:curl-557747455f-6dxbl.foo resources:18 size:85.0kB
     2021-04-23T20:53:29.511487Z info ads LDS: PUSH for node:httpbin-74fb669cc6-lpscm.foo resources:18 size:86.4kB
-    {{< /text >}}
+    ```
 
     This shows that Istiod generated:
 
@@ -212,16 +204,15 @@ you ensure Istiod is working as expected:
 
 Istiod distributes the authorization policies to proxies. The following steps help you ensure istiod is working as expected:
 
-{{< tip >}}
+**Tip:**
 The command below assumes you have deployed `httpbin`, you should replace `"-l app=httpbin"` with your actual pod if
 you are not using `httpbin`.
-{{< /tip >}}
 
 1. Run the following command to get the proxy configuration dump for the `httpbin` workload:
 
-    {{< text bash >}}
+    ```bash
     $ kubectl exec  $(kubectl get pods -l app=httpbin -o jsonpath='{.items[0].metadata.name}') -c istio-proxy -- pilot-agent request GET config_dump
-    {{< /text >}}
+    ```
 
 1. Check the log and verify:
 
@@ -231,7 +222,7 @@ you are not using `httpbin`.
 1. The following output means the proxy of `httpbin` has enabled the `envoy.filters.http.rbac` filter with rules that rejects
    anyone to access path `/headers`.
 
-    {{< text plain >}}
+    ```text
     {
      "name": "envoy.filters.http.rbac",
      "typed_config": {
@@ -278,39 +269,38 @@ you are not using `httpbin`.
       "shadow_rules_stat_prefix": "istio_dry_run_allow_"
      }
     },
-    {{< /text >}}
+    ```
 
 ## Ensure proxies enforce policies correctly
 
 Proxies eventually enforce the authorization policies. The following steps help you ensure the proxy is working as expected:
 
-{{< tip >}}
+**Tip:**
 The command below assumes you have deployed `httpbin`, you should replace `"-l app=httpbin"` with your actual pod if you
 are not using `httpbin`.
-{{< /tip >}}
 
 1. Turn on the authorization debug logging in proxy with the following command:
 
-    {{< text bash >}}
+    ```bash
     $ istioctl proxy-config log deploy/httpbin --level "rbac:debug"
-    {{< /text >}}
+    ```
 
 1. Verify you see the following output:
 
-    {{< text plain >}}
+    ```text
     active loggers:
       ... ...
       rbac: debug
       ... ...
-    {{< /text >}}
+    ```
 
 1. Send some requests to the `httpbin` workload to generate some logs.
 
 1. Print the proxy logs with the following command:
 
-    {{< text bash >}}
+    ```bash
     $ kubectl logs $(kubectl get pods -l app=httpbin -o jsonpath='{.items[0].metadata.name}') -c istio-proxy
-    {{< /text >}}
+    ```
 
 1. Check the output and verify:
 
@@ -321,7 +311,7 @@ are not using `httpbin`.
 
 1. The following is an example output for a request at path `/httpbin`:
 
-    {{< text plain >}}
+    ```text
     ...
     2021-04-23T20:43:18.552857Z debug envoy rbac checking request: requestedServerName: outbound_.8000_._.httpbin.foo.svc.cluster.local, sourceIP: 10.44.3.13:46180, directRemoteIP: 10.44.3.13:46180, remoteIP: 10.44.3.13:46180,localAddress: 10.44.1.18:80, ssl: uriSanPeerCertificate: spiffe://cluster.local/ns/foo/sa/curl, dnsSanPeerCertificate: , subjectPeerCertificate: , headers: ':authority', 'httpbin:8000'
     ':path', '/headers'
@@ -368,14 +358,14 @@ are not using `httpbin`.
 
     2021-04-23T20:43:18.552910Z debug envoy rbac enforced denied, matched policy ns[foo]-policy[deny-path-headers]-rule[0]
     ...
-    {{< /text >}}
+    ```
 
     The log `enforced denied, matched policy ns[foo]-policy[deny-path-headers]-rule[0]` means the request is rejected by
     the policy `ns[foo]-policy[deny-path-headers]-rule[0]`.
 
 1. The following is an example output for authorization policy in the [dry-run mode](/docs/tasks/security/authorization/authz-dry-run):
 
-    {{< text plain >}}
+    ```text
     ...
     2021-04-23T20:59:11.838468Z debug envoy rbac checking request: requestedServerName: outbound_.8000_._.httpbin.foo.svc.cluster.local, sourceIP: 10.44.3.13:49826, directRemoteIP: 10.44.3.13:49826, remoteIP: 10.44.3.13:49826,localAddress: 10.44.1.18:80, ssl: uriSanPeerCertificate: spiffe://cluster.local/ns/foo/sa/curl, dnsSanPeerCertificate: , subjectPeerCertificate: , headers: ':authority', 'httpbin:8000'
     ':path', '/headers'
@@ -423,7 +413,7 @@ are not using `httpbin`.
     2021-04-23T20:59:11.838529Z debug envoy rbac shadow denied, matched policy ns[foo]-policy[deny-path-headers]-rule[0]
     2021-04-23T20:59:11.838538Z debug envoy rbac no engine, allowed by default
     ...
-    {{< /text >}}
+    ```
 
     The log `shadow denied, matched policy ns[foo]-policy[deny-path-headers]-rule[0]` means the request would be rejected
     by the **dry-run** policy `ns[foo]-policy[deny-path-headers]-rule[0]`.
@@ -435,16 +425,16 @@ are not using `httpbin`.
 
 If you suspect that some of the keys and/or certificates used by Istio aren't correct, you can inspect the contents from any pod:
 
-{{< text bash >}}
+```bash
 $ istioctl proxy-config secret curl-8f795f47d-4s4t7
 RESOURCE NAME     TYPE           STATUS     VALID CERT     SERIAL NUMBER                               NOT AFTER                NOT BEFORE
 default           Cert Chain     ACTIVE     true           138092480869518152837211547060273851586     2020-11-11T16:39:48Z     2020-11-10T16:39:48Z
 ROOTCA            CA             ACTIVE     true           288553090258624301170355571152070165215     2030-11-08T16:34:52Z     2020-11-10T16:34:52Z
-{{< /text >}}
+```
 
 By passing the `-o json` flag, you can pass the full certificate content to `openssl` to analyze its contents:
 
-{{< text bash >}}
+```bash
 $ istioctl proxy-config secret curl-8f795f47d-4s4t7 -o json | jq '[.dynamicActiveSecrets[] | select(.name == "default")][0].secret.tlsCertificate.certificateChain.inlineBytes' -r | base64 -d | openssl x509 -noout -text
 Certificate:
     Data:
@@ -467,7 +457,7 @@ Certificate:
             X509v3 Subject Alternative Name:
                 URI:spiffe://cluster.local/ns/my-ns/sa/my-sa
 ...
-{{< /text >}}
+```
 
 Make sure the displayed certificate contains valid information. In particular, the `Subject Alternative Name` field should be `URI:spiffe://cluster.local/ns/my-ns/sa/my-sa`.
 

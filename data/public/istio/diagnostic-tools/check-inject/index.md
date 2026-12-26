@@ -1,10 +1,7 @@
 ---
 title: Verifying Istio Sidecar Injection with Istioctl Check-Inject
-description: Learn how to use istioctl check-inject to confirm if Istio sidecar injection is properly enabled for your deployments.
-weight: 45
-keywords: [istioctl, injection, kubernetes]
-owner: istio/wg-user-experience-maintainers
-test: no
+source: https://istio.io/v1.32/docs/ops/diagnostic-tools/check-inject/
+license: Apache 2.0, The Istio Authors. Changed: website markup turned into plain Markdown.
 ---
 
 `istioctl experimental check-inject` is a diagnostic tool that helps you verify if specific webhooks will perform Istio sidecar injection in your pods. Use this tool to check if the sidecar injection configuration is correctly applied to a live cluster.
@@ -13,37 +10,37 @@ test: no
 
 To check why Istio sidecar injection did/didn't (or will/won't) occur for a specific pod, run:
 
-{{< text syntax=bash >}}
+```bash
 $ istioctl experimental check-inject -n <namespace> <pod-name>
-{{< /text >}}
+```
 
 For a deployment, run:
 
-{{< text syntax=bash >}}
+```bash
 $ istioctl experimental check-inject -n <namespace> deploy/<deployment-name>
-{{< /text >}}
+```
 
 Or, for label pairs:
 
-{{< text syntax=bash >}}
+```bash
 $ istioctl experimental check-inject -n <namespace> -l <label-key>=<label-value>
-{{< /text >}}
+```
 
 For example, if you have a deployment named `httpbin` in the `hello` namespace and a pod named `httpbin-1234` with the label `app=httpbin`, the following commands are equivalent:
 
-{{< text syntax=bash >}}
+```bash
 $ istioctl experimental check-inject -n hello httpbin-1234
 $ istioctl experimental check-inject -n hello deploy/httpbin
 $ istioctl experimental check-inject -n hello -l app=httpbin
-{{< /text >}}
+```
 
 Example results:
 
-{{< text plain >}}
+```text
 WEBHOOK                      REVISION  INJECTED      REASON
 istio-revision-tag-default   default   ✔             Namespace label istio-injection=enabled matches
 istio-sidecar-injector-1-18  1-18      ✘             No matching namespace labels (istio.io/rev=1-18) or pod labels (istio.io/rev=1-18)
-{{< /text >}}
+```
 
 If the `INJECTED` field is marked as `✔`, the webhook in that row will perform the injection, with the reason why the webhook will do the sidecar injection.
 

@@ -271,6 +271,8 @@ def test_unknown_words_and_spelling_use_the_indexed_vocabulary():
     assert bm25.fix_spelling("CrashLopBackoff in a contianer") == "crashloopbackoff in a container"
     # A product name is not a typo for the ordinary word inside it
     assert bm25.fix_spelling("linkerd podd") == "linkerd podd"
+    bm25.index_documents(["node a talks to node b", "the queue is full", "the prestop hook"])
+    assert bm25.fix_spelling("talos kueue presto") == "talos kueue presto"
 
 
 def test_vector_store_safe_npy_serialization():

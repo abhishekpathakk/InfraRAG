@@ -143,18 +143,17 @@ used: persistentvolumeclaims=1, limited: persistentvolumeclaims=1
 These are the strings used to identify API resources that can be constrained
 by quotas:
 
-<table>
-<tr><th>String</th><th>API Object</th></tr>
-<tr><td>"pods"</td><td>Pod</td></tr>
-<tr><td>"services"</td><td>Service</td></tr>
-<tr><td>"replicationcontrollers"</td><td>ReplicationController</td></tr>
-<tr><td>"resourcequotas"</td><td>ResourceQuota</td></tr>
-<tr><td>"secrets"</td><td>Secret</td></tr>
-<tr><td>"configmaps"</td><td>ConfigMap</td></tr>
-<tr><td>"persistentvolumeclaims"</td><td>PersistentVolumeClaim</td></tr>
-<tr><td>"services.nodeports"</td><td>Service of type NodePort</td></tr>
-<tr><td>"services.loadbalancers"</td><td>Service of type LoadBalancer</td></tr>
-</table>
+| String | API Object |
+| --- | --- |
+| "pods" | Pod |
+| "services" | Service |
+| "replicationcontrollers" | ReplicationController |
+| "resourcequotas" | ResourceQuota |
+| "secrets" | Secret |
+| "configmaps" | ConfigMap |
+| "persistentvolumeclaims" | PersistentVolumeClaim |
+| "services.nodeports" | Service of type NodePort |
+| "services.loadbalancers" | Service of type LoadBalancer |
 
 ## Clean up
 

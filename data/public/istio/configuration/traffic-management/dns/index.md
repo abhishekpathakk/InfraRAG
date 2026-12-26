@@ -1,19 +1,14 @@
 ---
 title: Understanding DNS
-linktitle: DNS
-description: How DNS interacts with Istio.
-weight: 31
-keywords: [traffic-management,proxy]
-owner: istio/wg-networking-maintainers
-test: n/a
+source: https://istio.io/v1.32/docs/ops/configuration/traffic-management/dns/
+license: Apache 2.0, The Istio Authors. Changed: website markup turned into plain Markdown.
 ---
 
 Istio interacts with DNS in different ways that can be confusing to understand.
 This document provides a deep dive into how Istio and DNS work together.
 
-{{< warning >}}
+**Warning:**
 This document describes low level implementation details. For a higher level overview, check out the traffic management [Concepts](/docs/concepts/traffic-management/) or [Tasks](/docs/tasks/traffic-management/) pages.
-{{< /warning >}}
 
 ## Scope and perspective
 
@@ -34,10 +29,10 @@ This happens regardless of any Istio settings, as Istio only intercepts network 
 it cannot change an application's decision to perform a DNS lookup.
 In the example below, `example.com` resolves to `192.0.2.0`.
 
-{{< text bash >}}
+```bash
 $ curl example.com -v
 *   Trying 192.0.2.0:80...
-{{< /text >}}
+```
 
 Only after DNS resolution succeeds does the application attempt to open a network connection,
 which is the point at which Istio can intercept the traffic.

@@ -1,13 +1,7 @@
 ---
 title: Component Logging
-description: Describes how to use component-level logging to get insights into a running component's behavior.
-weight: 70
-keywords: [ops]
-aliases:
-  - /help/ops/component-logging
-  - /docs/ops/troubleshooting/component-logging
-owner: istio/wg-user-experience-maintainers
-test: no
+source: https://istio.io/v1.32/docs/ops/diagnostic-tools/component-logging/
+license: Apache 2.0, The Istio Authors. Changed: website markup turned into plain Markdown.
 ---
 
 Istio components are built with a flexible logging framework which provides a number of features and controls to
@@ -39,9 +33,9 @@ is `info` which is intended to provide the right amount of logging information f
 
 To control the output level, you use the `--log_output_level` command-line option. For example:
 
-{{< text bash >}}
+```bash
 $ istioctl analyze --log_output_level klog:none,cli:info
-{{< /text >}}
+```
 
 In addition to controlling the output level from the command-line, you can also control the output level of a running component
 by using its [ControlZ](/docs/ops/diagnostic-tools/controlz) interface.

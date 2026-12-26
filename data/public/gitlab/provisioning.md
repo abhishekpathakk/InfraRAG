@@ -26,8 +26,7 @@ ringctl cell provision --dry-run --amp_environment <cellsdev|cellsprod> --ring 0
 > [!note]
 > When provisioning an AWS cell, this step must always be performed with a local copy of tissue using the flags `--local --chdir /path/to/local/cells/tissue`. This is because we need to manually create an AWS account and replace the placeholder value of the AWS account ID with the new AWS account ID before proceeding to the further steps in this guide.
 
-<details>
-<summary>Example Run</summary>
+**Example Run**
 
 **Command:**
 
@@ -120,8 +119,6 @@ $ cat ../cells/tissue/rings/cellsdev/-1/c01k3q3dwzgeajqxb2.json
   "use_gar_for_prerelease_image": true
 }
 ```
-
-</details>
 
 #### 2. [For AWS cells only] Create AWS account
 
@@ -267,8 +264,8 @@ All other Rings will receive operations in order.
     % ringctl cell quarantine <cell-id> --ring <ring-id> -b <branch-name>
     ```
 
-    <details>
-    <summary>Example Run</summary>
+    
+    **Example Run**
 
     ```bash
     % ringctl cell quarantine c01j2t2v563b55mswz --ring 0 -b jts/test
@@ -283,7 +280,7 @@ All other Rings will receive operations in order.
     time=2025-04-01T15:49:06.671-04:00 level=INFO msg="Successfully quarantined cell" cell_id=c01j2t2v563b55mswz
     ```
 
-    </details>
+    
 
 2. Open the Merge Request using the provided log output containing a link
 3. Obtain review, approval, and merge the MR.

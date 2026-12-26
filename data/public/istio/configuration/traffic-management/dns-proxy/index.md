@@ -1,10 +1,7 @@
 ---
 title: DNS Proxying
-description: How to configure DNS proxying.
-weight: 60
-keywords: [traffic-management,dns,virtual-machine]
-owner: istio/wg-networking-maintainers
-test: yes
+source: https://istio.io/v1.32/docs/ops/configuration/traffic-management/dns-proxy/
+license: Apache 2.0, The Istio Authors. Changed: website markup turned into plain Markdown.
 ---
 
 In addition to capturing application traffic, Istio can also capture DNS requests to improve the performance and usability of your mesh.
@@ -32,7 +29,7 @@ Individual pods may opt-out of global ambient mode DNS capture by applying the `
 
 This feature is not currently enabled by default. To enable it, install Istio with the following settings:
 
-{{< text bash >}}
+```bash
 $ cat <<EOF | istioctl install -y -f -
 apiVersion: install.istio.io/v1alpha1
 kind: IstioOperator
@@ -43,11 +40,11 @@ spec:
         # Enable basic DNS proxying
         ISTIO_META_DNS_CAPTURE: "true"
 EOF
-{{< /text >}}
+```
 
 This can also be enabled on a per-pod basis with the [`proxy.istio.io/config` annotation](/docs/reference/config/annotations/):
 
-{{< text syntax=yaml snip_id=none >}}
+```yaml
 kind: Deployment
 metadata:
   name: curl
@@ -60,17 +57,16 @@ spec:
           proxyMetadata:
             ISTIO_META_DNS_CAPTURE: "true"
 ...
-{{< /text >}}
+```
 
-{{< tip >}}
+**Tip:**
 When deploying to a VM using [`istioctl workload entry configure`](/docs/setup/install/virtual-machine/), basic DNS proxying will be enabled by default.
-{{< /tip >}}
 
 ## DNS capture in action
 
 To try out the DNS capture, first set up a `ServiceEntry` for some external service:
 
-{{< text bash >}}
+```bash
 $ kubectl apply -f - <<EOF
 apiVersion: networking.istio.io/v1
 kind: ServiceEntry
@@ -86,21 +82,21 @@ spec:
     number: 80
     protocol: HTTP
 EOF
-{{< /text >}}
+```
 
 Bring up a client application to initiate the DNS request:
 
-{{< text bash >}}
+```bash
 $ kubectl label namespace default istio-injection=enabled --overwrite
 $ kubectl apply -f @samples/curl/curl.yaml@
-{{< /text >}}
+```
 
 Without the DNS capture, a request to `address.internal` would likely fail to resolve. Once this is enabled, you should instead get a response back based on the configured `address`:
 
-{{< text bash >}}
+```bash
 $ kubectl exec deploy/curl -- curl -sS -v address.internal
 *   Trying 198.51.100.1:80...
-{{< /text >}}
+```
 
 ## Address auto-allocation
 
@@ -111,13 +107,12 @@ to [the following section](#external-tcp-services-without-vips) for more details
 
 To work around these issues, the DNS proxy additionally supports automatically allocating addresses for `ServiceEntry`s that do not explicitly define one. The DNS response will include a distinct and automatically assigned address for each `ServiceEntry`. The proxy is then configured to match requests to this IP address, and forward the request to the corresponding `ServiceEntry`. Istio will automatically allocate non-routable VIPs (from the Class E subnet) to such services as long as they do not use a wildcard host. The Istio agent on the sidecar will use the VIPs as responses to the DNS lookup queries from the application. Envoy can now clearly distinguish traffic bound for each external TCP service and forward it to the right target.
 
-{{< warning >}}
+**Warning:**
 Because this feature modifies DNS responses, it may not be compatible with all applications.
-{{< /warning >}}
 
 To try this out, configure another `ServiceEntry`:
 
-{{< text bash >}}
+```bash
 $ kubectl apply -f - <<EOF
 apiVersion: networking.istio.io/v1
 kind: ServiceEntry
@@ -132,14 +127,14 @@ spec:
     protocol: HTTP
   resolution: DNS
 EOF
-{{< /text >}}
+```
 
 Now, send a request:
 
-{{< text bash >}}
+```bash
 $ kubectl exec deploy/curl -- curl -sS -v auto.internal
 *   Trying 240.240.0.1:80...
-{{< /text >}}
+```
 
 As you can see, the request is sent to an automatically allocated address, `240.240.0.1`. These addresses will be picked from the `240.240.0.0/16` reserved IP address range to avoid conflicting with real services.
 
@@ -147,7 +142,7 @@ Users also have the flexibility for more granular configuration by adding the la
 
 To try this out, update the existing `ServiceEntry` with the opt-out label:
 
-{{< text bash >}}
+```bash
 $ kubectl apply -f - <<EOF
 apiVersion: networking.istio.io/v1
 kind: ServiceEntry
@@ -164,16 +159,16 @@ spec:
     protocol: HTTP
   resolution: DNS
 EOF
-{{< /text >}}
+```
 
 Now, send a request and verify that the auto allocation is no longer happening:
 
-{{< text bash >}}
+```bash
 $ kubectl exec deploy/curl -- curl -sS -v auto.internal
 * Could not resolve host: auto.internal
 * Store negative name resolve for auto.internal:80
 * shutting down connection #0
-{{< /text >}}
+```
 
 ## External TCP services without VIPs
 
@@ -186,7 +181,7 @@ A virtual IP address will be assigned to every service entry so that client side
 
 1.  Update the Istio configuration specified in the [Getting Started](#getting-started) section to also configure `discoverySelectors` that restrict the mesh to namespaces with `istio-injection` enabled. This will let us use any other namespaces in the cluster to run TCP services outside of the mesh.
 
-    {{< text bash >}}
+    ```bash
     $ cat <<EOF | istioctl install -y -f -
     apiVersion: install.istio.io/v1alpha1
     kind: IstioOperator
@@ -202,25 +197,25 @@ A virtual IP address will be assigned to every service entry so that client side
         - matchLabels:
             istio-injection: enabled
     EOF
-    {{< /text >}}
+    ```
 
 1.  Deploy the first external sample TCP application:
 
-    {{< text bash >}}
+    ```bash
     $ kubectl create ns external-1
     $ kubectl -n external-1 apply -f samples/tcp-echo/tcp-echo.yaml
-    {{< /text >}}
+    ```
 
 1.  Deploy the second external sample TCP application:
 
-    {{< text bash >}}
+    ```bash
     $ kubectl create ns external-2
     $ kubectl -n external-2 apply -f samples/tcp-echo/tcp-echo.yaml
-    {{< /text >}}
+    ```
 
 1.  Configure `ServiceEntry` to reach external services:
 
-    {{< text bash >}}
+    ```bash
     $ kubectl apply -f - <<EOF
     apiVersion: networking.istio.io/v1
     kind: ServiceEntry
@@ -248,23 +243,23 @@ A virtual IP address will be assigned to every service entry so that client side
         protocol: TCP
       resolution: DNS
     EOF
-    {{< /text >}}
+    ```
 
 1.  Verify listeners are configured separately for each service at the client side:
 
-    {{< text bash >}}
+    ```bash
     $ istioctl pc listener deploy/curl | grep tcp-echo | awk '{printf "ADDRESS=%s, DESTINATION=%s %s\n", $1, $4, $5}'
     ADDRESS=240.240.105.94, DESTINATION=Cluster: outbound|9000||tcp-echo.external-2.svc.cluster.local
     ADDRESS=240.240.69.138, DESTINATION=Cluster: outbound|9000||tcp-echo.external-1.svc.cluster.local
-    {{< /text >}}
+    ```
 
 ## Cleanup
 
-{{< text bash >}}
+```bash
 $ kubectl -n external-1 delete -f @samples/tcp-echo/tcp-echo.yaml@
 $ kubectl -n external-2 delete -f @samples/tcp-echo/tcp-echo.yaml@
 $ kubectl delete -f @samples/curl/curl.yaml@
 $ istioctl uninstall --purge -y
 $ kubectl delete ns istio-system external-1 external-2
 $ kubectl label namespace default istio-injection-
-{{< /text >}}
+```

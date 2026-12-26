@@ -9,15 +9,17 @@ index_cache/, belong to their authors and keep their own licenses:
 
 - data/public/kubernetes/  Kubernetes documentation, The Kubernetes Authors
   https://github.com/kubernetes/website
-  Changed: Hugo markup converted to Markdown, examples inlined, link lists removed
+  Changed: Hugo markup and HTML converted to Markdown, examples inlined, link lists removed
   CC BY 4.0, see licenses/kubernetes-website-CC-BY-4.0.txt
 
 - data/public/istio/  Istio documentation, Istio Authors
   https://github.com/istio/istio.io
+  Changed: Hugo markup converted to Markdown, with the versions and addresses the website fills in
   Apache License 2.0, see licenses/istio-io-Apache-2.0.txt
 
 - data/public/gitlab/  GitLab runbooks, GitLab, Inc.
   https://gitlab.com/gitlab-com/runbooks
+  Changed: HTML converted to Markdown, the sample Slack webhook host replaced
   MIT License, see licenses/gitlab-runbooks-MIT.txt
 
 Changes made to these copies are listed in SOURCES.md.

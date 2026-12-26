@@ -35,10 +35,29 @@ Error from server (BadRequest): Unable to find "ingresses" that match label sele
 
 | Kind                      | Fields                                                                                                                                                                                                                                                          |
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Pod                       | `spec.nodeName`<br>`spec.restartPolicy`<br>`spec.schedulerName`<br>`spec.serviceAccountName`<br>`spec.hostNetwork`<br>`status.phase`<br>`status.podIP`<br>`status.podIPs`<br>`status.nominatedNodeName`                                                                            |
-| Event                     | `involvedObject.kind`<br>`involvedObject.namespace`<br>`involvedObject.name`<br>`involvedObject.uid`<br>`involvedObject.apiVersion`<br>`involvedObject.resourceVersion`<br>`involvedObject.fieldPath`<br>`reason`<br>`reportingComponent`<br>`source`<br>`type` |
+| Pod                       | `spec.nodeName`
+`spec.restartPolicy`
+`spec.schedulerName`
+`spec.serviceAccountName`
+`spec.hostNetwork`
+`status.phase`
+`status.podIP`
+`status.podIPs`
+`status.nominatedNodeName`                                                                            |
+| Event                     | `involvedObject.kind`
+`involvedObject.namespace`
+`involvedObject.name`
+`involvedObject.uid`
+`involvedObject.apiVersion`
+`involvedObject.resourceVersion`
+`involvedObject.fieldPath`
+`reason`
+`reportingComponent`
+`source`
+`type` |
 | Secret                    | `type`                                                                                                                                                                                                                                                          |
-| Service                   | `spec.clusterIP`<br>`spec.type`                                                                                                                                                                                                                                 |
+| Service                   | `spec.clusterIP`
+`spec.type`                                                                                                                                                                                                                                 |
 | Namespace                 | `status.phase`                                                                                                                                                                                                                                                  |
 | ReplicaSet                | `status.replicas`                                                                                                                                                                                                                                               |
 | ReplicationController     | `status.replicas`                                                                                                                                                                                                                                               |

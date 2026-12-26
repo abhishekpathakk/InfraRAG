@@ -84,7 +84,7 @@ risk of collision.
 This example uses the IP address range: 10.96.0.0/24 (CIDR notation) for the IP addresses
 of Services.
 
-Range Size: 2<sup>8</sup> - 2 = 254  
+Range Size: 2^8 - 2 = 254  
 Band Offset: `min(max(16, 256/16), 256)` = `min(16, 256)` = 16  
 Static band start: 10.96.0.1  
 Static band end: 10.96.0.16  
@@ -95,7 +95,7 @@ Range end: 10.96.0.254
 This example uses the IP address range: 10.96.0.0/20 (CIDR notation) for the IP addresses
 of Services.
 
-Range Size: 2<sup>12</sup> - 2 = 4094  
+Range Size: 2^12 - 2 = 4094  
 Band Offset: `min(max(16, 4096/16), 256)` = `min(256, 256)` = 256  
 Static band start: 10.96.0.1  
 Static band end: 10.96.1.0  
@@ -106,7 +106,7 @@ Range end: 10.96.15.254
 This example uses the IP address range: 10.96.0.0/16 (CIDR notation) for the IP addresses
 of Services.
 
-Range Size: 2<sup>16</sup> - 2 = 65534  
+Range Size: 2^16 - 2 = 65534  
 Band Offset: `min(max(16, 65536/16), 256)` = `min(4096, 256)` = 256  
 Static band start: 10.96.0.1  
 Static band ends: 10.96.1.0  

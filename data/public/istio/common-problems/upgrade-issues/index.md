@@ -1,9 +1,7 @@
 ---
 title: Upgrade Problems
-description: Resolve common problems with Istio upgrades.
-weight: 60
-owner: istio/wg-policies-and-telemetry-maintainers
-test: n/a
+source: https://istio.io/v1.32/docs/ops/common-problems/upgrade-issues/
+license: Apache 2.0, The Istio Authors. Changed: website markup turned into plain Markdown.
 ---
 
 ## EnvoyFilter migration
@@ -25,7 +23,7 @@ customization configuration.
 
 As an example, the following `IstioOperator` configuration adds a `destination_port` tag:
 
-{{< text yaml >}}
+```yaml
 apiVersion: install.istio.io/v1alpha1
 kind: IstioOperator
 spec:
@@ -39,11 +37,11 @@ spec:
                 - name: requests_total
                   dimensions:
                     destination_port: string(destination.port)
-{{< /text >}}
+```
 
 The following `Telemetry` configuration replaces the above:
 
-{{< text yaml >}}
+```yaml
 apiVersion: telemetry.istio.io/v1
 kind: Telemetry
 metadata:
@@ -59,7 +57,7 @@ spec:
       tagOverrides:
         destination_port:
           value: "string(destination.port)"
-{{< /text >}}
+```
 
 ### Use the TrafficExtension API for Wasm data plane extensibility
 
@@ -79,7 +77,7 @@ field in
 For example, the following `EnvoyFilter` configuration should use an annotation
 on the pod or the mesh default. Instead of:
 
-{{< text yaml >}}
+```yaml
 apiVersion: networking.istio.io/v1alpha3
 kind: EnvoyFilter
 metadata:
@@ -102,15 +100,15 @@ spec:
   workloadSelector:
     labels:
       istio: ingress-gateway
-{{< /text >}}
+```
 
 Use the equivalent ingress gateway pod proxy configuration annotation:
 
-{{< text yaml >}}
+```yaml
 metadata:
   annotations:
     "proxy.istio.io/config": '{"gatewayTopology" : { "numTrustedProxies": 1 }}'
-{{< /text >}}
+```
 
 ### Use gateway topology to enable PROXY protocol on the ingress gateways
 
@@ -123,7 +121,7 @@ field in
 For example, the following `EnvoyFilter` configuration should use an annotation
 on the pod or the mesh default. Instead of:
 
-{{< text yaml >}}
+```yaml
 apiVersion: networking.istio.io/v1alpha3
 kind: EnvoyFilter
 metadata:
@@ -140,15 +138,15 @@ spec:
   workloadSelector:
     labels:
       istio: ingress-gateway
-{{< /text >}}
+```
 
 Use the equivalent ingress gateway pod proxy configuration annotation:
 
-{{< text yaml >}}
+```yaml
 metadata:
   annotations:
     "proxy.istio.io/config": '{"gatewayTopology" : { "proxyProtocol": {} }}'
-{{< /text >}}
+```
 
 ### Use a proxy annotation to customize the histogram bucket sizes
 
@@ -158,7 +156,7 @@ proxy annotation `sidecar.istio.io/statsHistogramBuckets`. For example, the
 following `EnvoyFilter` configuration should use an annotation on the pod.
 Instead of:
 
-{{< text yaml >}}
+```yaml
 apiVersion: networking.istio.io/v1alpha3
 kind: EnvoyFilter
 metadata:
@@ -178,12 +176,12 @@ spec:
             - match:
                 prefix: istiocustom
               buckets: [1,5,50,500,5000,10000]
-{{< /text >}}
+```
 
 Use the equivalent pod annotation:
 
-{{< text yaml >}}
+```yaml
 metadata:
   annotations:
     "sidecar.istio.io/statsHistogramBuckets": '{"istiocustom":[1,5,50,500,5000,10000]}'
-{{< /text >}}
+```

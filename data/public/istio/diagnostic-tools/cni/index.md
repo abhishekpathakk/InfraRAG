@@ -1,10 +1,7 @@
 ---
 title: Troubleshooting the Istio CNI plugin
-description: Describes tools and techniques to diagnose issues using Istio with the CNI plugin.
-weight: 90
-keywords: [debug, cni]
-owner: istio/wg-networking-maintainers
-test: n/a
+source: https://istio.io/v1.32/docs/ops/diagnostic-tools/cni/
+license: Apache 2.0, The Istio Authors. Changed: website markup turned into plain Markdown.
 ---
 
 This page describes how to troubleshoot issues with the Istio CNI plugin.
@@ -42,9 +39,9 @@ By default, the Istio CNI DaemonSet has [race condition mitigation](/docs/setup/
 which will evict a pod that was started before the CNI plugin was ready.
 To understand which pods were evicted, look for log lines like the following:
 
-{{< text plain >}}
+```text
 2024-01-11T01:19:56.429220Z info Pod detected as broken, deleting: service-graph00/svc00-0v1-95b5885bf-zhbzm
-{{< /text >}}
+```
 
 You can also track pods repaired via the `istio_cni_repair_pods_repaired_total` metric.
 
@@ -53,21 +50,21 @@ You can also track pods repaired via the `istio_cni_repair_pods_repaired_total` 
 A common issue with the CNI plugin is that a pod fails to start due to container network set-up failure.
 Typically the failure reason is written to the pod events, and is visible via pod description:
 
-{{< text bash >}}
+```bash
 $ kubectl describe pod POD_NAME -n POD_NAMESPACE
-{{< /text >}}
+```
 
 If a pod keeps getting init error, check the init container `istio-validation` log for
 "connection refused" errors like the following:
 
-{{< text bash >}}
+```bash
 $ kubectl logs POD_NAME -n POD_NAMESPACE -c istio-validation
 ...
 2021-07-20T05:30:17.111930Z error Error connecting to 127.0.0.6:15002: dial tcp 127.0.0.1:0->127.0.0.6:15002: connect: connection refused
 2021-07-20T05:30:18.112503Z error Error connecting to 127.0.0.6:15002: dial tcp 127.0.0.1:0->127.0.0.6:15002: connect: connection refused
 ...
 2021-07-20T05:30:22.111676Z error validation timeout
-{{< /text >}}
+```
 
 The `istio-validation` init container sets up a local dummy server which
 listens on traffic redirection target inbound/outbound ports,

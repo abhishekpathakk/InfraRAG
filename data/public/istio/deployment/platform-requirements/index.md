@@ -1,17 +1,12 @@
 ---
 title: Platform Requirements
-description: Platform requirements for Istio.
-weight: 1
-skip_seealso: true
-keywords: [platform-setup,prerequisites]
-owner: istio/wg-environments-maintainers
-test: no
-aliases: docs/setup/platform-setup/prerequisites
+source: https://istio.io/v1.32/docs/ops/deployment/platform-requirements/
+license: Apache 2.0, The Istio Authors. Changed: website markup turned into plain Markdown.
 ---
 
 ## Kernel Module Requirements on Cluster Nodes
 
-Regardless of the Istio {{< gloss >}}data plane{{< /gloss >}} mode, in Kubernetes contexts Istio generally requires Kubernetes nodes running Linux kernels with support for traffic interception and routing. Istio supports two backends for traffic management: `iptables` (default) and `nftables`.
+Regardless of the Istio data plane mode, in Kubernetes contexts Istio generally requires Kubernetes nodes running Linux kernels with support for traffic interception and routing. Istio supports two backends for traffic management: `iptables` (default) and `nftables`.
 
 The majority of Linux kernels released in the past decade include built-in support for the features Istio uses - either as kernel modules that will be auto-loaded when required, or built-in. The specific kernel modules required depend on which backend you choose to use.
 

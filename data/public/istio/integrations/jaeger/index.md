@@ -1,10 +1,7 @@
 ---
 title: Jaeger
-description: How to integrate with Jaeger.
-weight: 28
-keywords: [integration,jaeger,tracing]
-owner: istio/wg-environments-maintainers
-test: n/a
+source: https://istio.io/v1.32/docs/ops/integrations/jaeger/
+license: Apache 2.0, The Istio Authors. Changed: website markup turned into plain Markdown.
 ---
 
 [Jaeger](https://www.jaegertracing.io/) is an open source end to end distributed tracing system,
@@ -16,9 +13,9 @@ allowing users to monitor and troubleshoot transactions in complex distributed s
 
 Istio provides a basic sample installation to quickly get Jaeger up and running:
 
-{{< text bash >}}
-$ kubectl apply -f {{< github_file >}}/samples/addons/jaeger.yaml
-{{< /text >}}
+```bash
+$ kubectl apply -f https://raw.githubusercontent.com/istio/istio/release-1.32/samples/addons/jaeger.yaml
+```
 
 This will deploy Jaeger into your cluster. This is intended for demonstration only,
 and is not tuned for performance or security.

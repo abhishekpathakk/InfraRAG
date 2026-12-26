@@ -1,14 +1,7 @@
 ---
 title: Debugging Envoy and Istiod
-description: Describes tools and techniques to diagnose Envoy configuration issues related to traffic management.
-weight: 20
-keywords: [debug,proxy,status,config,pilot,envoy]
-aliases:
-    - /help/ops/traffic-management/proxy-cmd
-    - /help/ops/misc
-    - /help/ops/troubleshooting/proxy-cmd
-owner: istio/wg-user-experience-maintainers
-test: no
+source: https://istio.io/v1.32/docs/ops/diagnostic-tools/proxy-cmd/
+license: Apache 2.0, The Istio Authors. Changed: website markup turned into plain Markdown.
 ---
 
 Istio provides two very valuable commands to help diagnose traffic management configuration problems,
@@ -32,7 +25,7 @@ OR
 The `proxy-status` command allows you to get an overview of your mesh. If you suspect one of your sidecars isn't
 receiving configuration or is out of sync then `proxy-status` will tell you this.
 
-{{< text bash >}}
+```bash
 $ istioctl proxy-status
 NAME                                                   CDS        LDS        EDS        RDS          ISTIOD                      VERSION
 details-v1-558b8b4b76-qzqsg.default                    SYNCED     SYNCED     SYNCED     SYNCED       istiod-6cf8d4f9cb-wm7x6     1.7.0
@@ -43,12 +36,12 @@ ratings-v1-7dc98c7588-5m6xj.default                    SYNCED     SYNCED     SYN
 reviews-v1-7f99cc4496-rtsqn.default                    SYNCED     SYNCED     SYNCED     SYNCED       istiod-6cf8d4f9cb-wm7x6     1.7.0
 reviews-v2-7d79d5bd5d-tj6kf.default                    SYNCED     SYNCED     SYNCED     SYNCED       istiod-6cf8d4f9cb-wm7x6     1.7.0
 reviews-v3-7dbcdcbc56-t8wrx.default                    SYNCED     SYNCED     SYNCED     SYNCED       istiod-6cf8d4f9cb-wm7x6     1.7.0
-{{< /text >}}
+```
 
 If a proxy is missing from this list it means that it is not currently connected to a Istiod instance so will not be
 receiving any configuration.
 
-* `SYNCED` means that Envoy has acknowledged the last configuration {{< gloss >}}Istiod{{< /gloss >}} has sent to it.
+* `SYNCED` means that Envoy has acknowledged the last configuration Istiod has sent to it.
 * `NOT SENT` means that Istiod hasn't sent anything to Envoy. This usually is because Istiod has nothing to send.
 * `STALE` means that Istiod has sent an update to Envoy but has not received an acknowledgement. This usually indicates
 a networking issue between Envoy and Istiod or a bug with Istio itself.
@@ -59,7 +52,7 @@ The `proxy-status` command can also be used to retrieve a diff between the confi
 configuration Istiod would send, by providing a proxy ID. This can help you determine exactly what is out of sync and
 where the issue may lie.
 
-{{< text bash json >}}
+```bash
 $ istioctl proxy-status details-v1-6dcc6fbb9d-wsjz4.default
 --- Istiod Clusters
 +++ Envoy Clusters
@@ -103,7 +96,7 @@ $ istioctl proxy-status details-v1-6dcc6fbb9d-wsjz4.default
 
 Listeners Match
 Routes Match (RDS last loaded at Tue, 04 Aug 2020 11:52:54 IST)
-{{< /text >}}
+```
 
 Here you can see that the listeners and routes match but the clusters are out of sync.
 
@@ -114,7 +107,7 @@ pinpoint any issues you are unable to detect by just looking through your Istio 
 To get a basic summary of clusters, listeners or routes for a given pod use the command as follows (changing clusters
 for listeners or routes when required):
 
-{{< text bash >}}
+```bash
 $ istioctl proxy-config cluster -n istio-system istio-ingressgateway-7d6874b48f-qxhn5
 SERVICE FQDN                                                               PORT      SUBSET     DIRECTION     TYPE           DESTINATION RULE
 BlackHoleCluster                                                           -         -          -             STATIC
@@ -140,7 +133,7 @@ reviews.default.svc.cluster.local                                          9080 
 sds-grpc                                                                   -         -          -             STATIC
 xds-grpc                                                                   -         -          -             STRICT_DNS
 zipkin                                                                     -         -          -             STRICT_DNS
-{{< /text >}}
+```
 
 In order to debug Envoy you need to understand Envoy clusters/listeners/routes/endpoints and how they all interact.
 We will use the `proxy-config` command with the `-o json` and filtering flags to follow Envoy as it determines where
@@ -152,7 +145,7 @@ to send a request from the `productpage` pod to the `reviews` pod at `reviews:90
     * A virtual listener on the pod IP for each exposed port for inbound traffic.
     * A virtual listener on `0.0.0.0` per each HTTP port for outbound HTTP traffic.
 
-    {{< text bash >}}
+    ```bash
     $ istioctl proxy-config listeners productpage-v1-6c886ff494-7vxhs
     ADDRESS       PORT  MATCH                                            DESTINATION
     10.96.0.10    53    ALL                                              Cluster: outbound|53||kube-dns.kube-system.svc.cluster.local
@@ -187,11 +180,11 @@ to send a request from the `productpage` pod to the `reviews` pod at `reviews:90
     10.111.121.13 15021 ALL                                              Cluster: outbound|15021||istio-ingressgateway.istio-system.svc.cluster.local
     0.0.0.0       15090 ALL                                              Inline Route: /stats/prometheus*
     10.111.121.13 15443 ALL                                              Cluster: outbound|15443||istio-ingressgateway.istio-system.svc.cluster.local
-    {{< /text >}}
+    ```
 
 1. From the above summary you can see that every sidecar has a listener bound to `0.0.0.0:15006` which is where IP tables routes all inbound pod traffic to and a listener bound to `0.0.0.0:15001` which is where IP tables routes all outbound pod traffic to. The `0.0.0.0:15001` listener hands the request over to the virtual listener that best matches the original destination of the request, if it can find a matching one. Otherwise, it sends the request to the `PassthroughCluster` which connects to the destination directly.
 
-    {{< text bash json >}}
+    ```bash
     $ istioctl proxy-config listeners productpage-v1-6c886ff494-7vxhs --port 15001 -o json
     [
         {
@@ -243,13 +236,13 @@ to send a request from the `productpage` pod to the `reviews` pod at `reviews:90
             "hiddenEnvoyDeprecatedUseOriginalDst": true
         }
     ]
-    {{< /text >}}
+    ```
 
 1. Our request is an outbound HTTP request to port `9080` this means it gets handed off to the `0.0.0.0:9080` virtual
 listener. This listener then looks up the route configuration in its configured RDS. In this case it will be looking
 up route `9080` in RDS configured by Istiod (via ADS).
 
-    {{< text bash json >}}
+    ```bash
     $ istioctl proxy-config listeners productpage-v1-6c886ff494-7vxhs -o json --address 0.0.0.0 --port 9080
     ...
     "rds": {
@@ -260,7 +253,7 @@ up route `9080` in RDS configured by Istiod (via ADS).
         "routeConfigName": "9080"
     }
     ...
-    {{< /text >}}
+    ```
 
 1. The `9080` route configuration only has a virtual host for each service. Our request is heading to the reviews
 service so Envoy will select the virtual host to which our request matches a domain. Once matched on domain Envoy
@@ -268,7 +261,7 @@ looks for the first route that matches the request. In this case we don't have a
 one route that matches on everything. This route tells Envoy to send the request to the
 `outbound|9080||reviews.default.svc.cluster.local` cluster.
 
-    {{< text bash json >}}
+    ```bash
     $ istioctl proxy-config routes productpage-v1-6c886ff494-7vxhs --name 9080 -o json
     [
         {
@@ -296,12 +289,12 @@ one route that matches on everything. This route tells Envoy to send the request
                         }
                     ]
     ...
-    {{< /text >}}
+    ```
 
 1. This cluster is configured to retrieve the associated endpoints from Istiod (via ADS). So Envoy will then use the
 `serviceName` field as a key to look up the list of Endpoints and proxy the request to one of them.
 
-    {{< text bash json >}}
+    ```bash
     $ istioctl proxy-config cluster productpage-v1-6c886ff494-7vxhs --fqdn reviews.default.svc.cluster.local -o json
     [
         {
@@ -327,24 +320,24 @@ one route that matches on everything. This route tells Envoy to send the request
             },
         }
     ]
-    {{< /text >}}
+    ```
 
 1. To see the endpoints currently available for this cluster use the `proxy-config` endpoints command.
 
-    {{< text bash json >}}
+    ```bash
     $ istioctl proxy-config endpoints productpage-v1-6c886ff494-7vxhs --cluster "outbound|9080||reviews.default.svc.cluster.local"
     ENDPOINT            STATUS      OUTLIER CHECK     CLUSTER
     172.17.0.7:9080     HEALTHY     OK                outbound|9080||reviews.default.svc.cluster.local
     172.17.0.8:9080     HEALTHY     OK                outbound|9080||reviews.default.svc.cluster.local
     172.17.0.9:9080     HEALTHY     OK                outbound|9080||reviews.default.svc.cluster.local
-    {{< /text >}}
+    ```
 
 ## Inspecting bootstrap configuration
 
 So far we have looked at configuration retrieved (mostly) from Istiod, however Envoy requires some bootstrap configuration that
 includes information like where Istiod can be found. To view this use the following command:
 
-{{< text bash json >}}
+```bash
 $ istioctl proxy-config bootstrap -n istio-system istio-ingressgateway-7d6874b48f-qxhn5
 {
     "bootstrap": {
@@ -390,7 +383,7 @@ $ istioctl proxy-config bootstrap -n istio-system istio-ingressgateway-7d6874b48
             },
         },
 ...
-{{< /text >}}
+```
 
 ## Verifying connectivity to Istiod
 
@@ -398,16 +391,16 @@ Verifying connectivity to Istiod is a useful troubleshooting step. Every proxy c
 
 1.  Create a `curl` pod:
 
-    {{< text bash >}}
+    ```bash
     $ kubectl create namespace foo
     $ kubectl apply -f <(istioctl kube-inject -f samples/curl/curl.yaml) -n foo
-    {{< /text >}}
+    ```
 
 1.  Test connectivity to Istiod using `curl`. The following example invokes the v1 registration API using default Istiod configuration parameters and mutual TLS enabled:
 
-    {{< text bash >}}
+    ```bash
     $ kubectl exec $(kubectl get pod -l app=curl -n foo -o jsonpath={.items..metadata.name}) -c curl -n foo -- curl -sS istiod.istio-system:15014/version
-    {{< /text >}}
+    ```
 
 You should receive a response listing the version of Istiod.
 
@@ -415,9 +408,9 @@ You should receive a response listing the version of Istiod.
 
 To find out the Envoy version used in deployment, you can `exec` into the container and query the `server_info` endpoint:
 
-{{< text bash >}}
+```bash
 $ kubectl exec -it productpage-v1-6b746f74dc-9stvs -c istio-proxy -n default  -- pilot-agent request GET server_info --log_as_json | jq {version}
 {
  "version": "2d4ec97f3ac7b3256d060e1bb8aa6c415f5cef63/1.17.0/Clean/RELEASE/BoringSSL"
 }
-{{< /text >}}
+```
