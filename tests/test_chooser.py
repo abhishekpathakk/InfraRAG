@@ -171,9 +171,17 @@ def test_off_topic_questions_are_not_sent():
 
 def test_a_low_score_alone_does_not_refuse_for_the_model():
     """Symptoms in everyday words score this low although a runbook answers them. 8 of 45 were lost that way."""
-    response, chooser = ask({"alpha": 0.0002}, pick("alpha"))
-    assert chooser.asked and response.citations and response.chosen_by == "gemini"
+    response, chooser = ask({"alpha": 0.0002}, pick("alpha", complete=True))
+    assert chooser.asked and response.citations and response.confidence == "high"
     assert ask({"alpha": 0.0002}, None)[0].answer == REFUSAL  # without the model the ranking still decides
+
+
+@pytest.mark.parametrize("judgement", [{}, {"complete": True, "conflict": True}])
+def test_a_low_score_needs_a_complete_answer_or_the_page_is_only_listed(judgement):
+    response, _ = ask({"alpha": 0.0002, "beta": 0.0001}, pick("alpha", **judgement))
+    assert (response.answer, response.confidence, response.citations) == (REFUSAL, "low", [])
+    assert [c.source_file for c in response.related] == ["alpha.md"]
+    assert ask({"alpha": 0.05}, pick("alpha", **judgement))[0].confidence == "medium"
 
 
 def test_judgements_are_read_and_a_conflict_needs_two_passages(google):

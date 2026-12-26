@@ -53,7 +53,7 @@ class Settings(BaseSettings):
     # A question using a word the runbooks never use must reach this to be answered at all, unless a
     # hosted model chooses. Chosen on bench_dev.json.
     UNKNOWN_WORD_THRESHOLD: float = 0.95
-    RELATED_THRESHOLD: float = 0.05  # refusals point to passages above this; off-topic ones score near 0
+    RELATED_THRESHOLD: float = 0.05  # refusals point to passages above this. Below it the hosted model must call its answer complete
 
     BASE_DIR: Path = ROOT_DIR
     DATA_DIR: Path = ROOT_DIR / "data"

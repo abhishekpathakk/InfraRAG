@@ -23,6 +23,7 @@ ABOUT = DocumentChunk(
         "how does it decide when to say it does not know",
         "does this send my questions to OpenAI",
         "why did my very first search here take so long",
+        "why did my first question here take so long",
         "is this using ChatGPT",
         "why did you not use an LLM",
         "why did you choose lambda",

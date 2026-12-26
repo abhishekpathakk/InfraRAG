@@ -87,7 +87,7 @@ asked once on the live site on 26 December 2026 and graded by the same reviewer:
 
 Every question and grade is in [evaluation/blind_review_2026-12-26.json](evaluation/blind_review_2026-12-26.json).
 A score check had refused 8 of the 45 before Gemini saw them. After that was fixed, the affected questions were asked
-again, which makes 37 of 45 right and 24 of 27 refused. That is not a blind result. **Wording still matters:** of 10
+again, which makes 36 of 45 right and 25 of 27 refused. That is not a blind result. **Wording still matters:** of 10
 questions that were also asked in other words, 7 got a different grade.
 
 If Gemini takes over 10 seconds, fails or reaches its free limit, a second Gemini model is asked. If that

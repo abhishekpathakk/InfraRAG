@@ -155,34 +155,64 @@
   ]
  },
  "after_the_fix": {
-  "about": "Not blind. The limit for asking Gemini went from 0.05 to 0.0001. All 75 questions that this affects, from this and older sets, were asked again: 61 of the 64 that need a refusal were refused. The rows are the other 14. The totals put the 9 changed answers in place of the old ones.",
+  "about": "Not blind. Gemini is asked when the best score is at least 0.0001 instead of 0.05. Below 0.05 an answer is shown only if Gemini calls it complete, otherwise its pages are only listed. All 75 questions that this affects, from this and older sets, were asked again with the lower limit, and 61 of the 64 that need a refusal were refused. The other 14, which have an answer or were answered by mistake, were asked once more with the rule: all 3 mistakes are now refused. The rows are these 14. The totals put the 9 changed answers in place of the old ones.",
   "answerable": {
-   "right": 37,
-   "wrong": 2,
-   "missed": 2,
-   "partial": 4
+   "right": 36,
+   "wrong": 1,
+   "missed": 5,
+   "partial": 3
   },
   "not_answerable": {
-   "right": 24,
-   "wrong": 3
+   "right": 25,
+   "wrong": 2
   },
   "by_label": {
    "Possible document match": {
-    "right": 9,
-    "wrong": 5,
-    "partial": 1
+    "right": 8,
+    "wrong": 3
    },
    "Strong document match": {
     "right": 27,
     "partial": 1
    },
    "Not enough evidence": {
-    "missed": 2,
-    "right": 24
+    "missed": 5,
+    "right": 25
    },
    "Not checked": {
     "partial": 2,
     "right": 1
+   }
+  },
+  "without_the_rule": {
+   "answerable": {
+    "right": 37,
+    "wrong": 2,
+    "missed": 2,
+    "partial": 4
+   },
+   "not_answerable": {
+    "right": 24,
+    "wrong": 3
+   },
+   "by_label": {
+    "Possible document match": {
+     "right": 9,
+     "wrong": 5,
+     "partial": 1
+    },
+    "Strong document match": {
+     "right": 27,
+     "partial": 1
+    },
+    "Not enough evidence": {
+     "missed": 2,
+     "right": 24
+    },
+    "Not checked": {
+     "partial": 2,
+     "right": 1
+    }
    }
   },
   "rows": [
@@ -190,12 +220,13 @@
     "id": "bench-blind-v2-048",
     "question": "someone is hammering a single *.gitlab.io site, how do we cut it off",
     "answerable": true,
-    "label": "Possible document match",
-    "shown": [
+    "label": "Not enough evidence",
+    "shown": [],
+    "grade": "missed",
+    "why": "Before the rule it was shown as possible and graded partial: Names and links the right runbook (block a Pages domain through HAProxy) but shows none of its steps. The passage with the steps was not among the 25 candidates.",
+    "related": [
      "data/public/gitlab/managing-traffic.md"
-    ],
-    "grade": "partial",
-    "why": "Names and links the right runbook (block a Pages domain through HAProxy) but shows none of its steps. The passage with the steps was not among the 25 candidates."
+    ]
    },
    {
     "id": "bench-blind-v3-001",
@@ -204,18 +235,20 @@
     "label": "Not enough evidence",
     "shown": [],
     "grade": "missed",
-    "why": "Gemini was asked and refused. The right passage was not among the 25 candidates."
+    "why": "Gemini was asked and refused. The right passage was not among the 25 candidates.",
+    "related": []
    },
    {
     "id": "second wording of onc08",
     "question": "startup migrations cant reach the network, seems envoy starts later than our app",
     "answerable": true,
-    "label": "Possible document match",
-    "shown": [
+    "label": "Not enough evidence",
+    "shown": [],
+    "grade": "missed",
+    "why": "Before the rule it was shown as possible and graded wrong: Shows a page on network policies. Its tip to wait in an init container would not help, because init containers finish before the proxy starts.",
+    "related": [
      "data/public/kubernetes/concepts/services-networking/network-policies.md"
-    ],
-    "grade": "wrong",
-    "why": "Shows a page on network policies. Its tip to wait in an init container would not help, because init containers finish before the proxy starts."
+    ]
    },
    {
     "id": "onc10",
@@ -232,12 +265,13 @@
     "id": "onc11",
     "question": "a handful of requests fail on every deploy, the rest of the day is fine",
     "answerable": true,
-    "label": "Possible document match",
-    "shown": [
+    "label": "Not enough evidence",
+    "shown": [],
+    "grade": "missed",
+    "why": "Before the rule it was shown as possible and graded wrong: Shows a GitLab Orbit alert table that blames a compiler bug and says to roll back. Nothing on draining traffic or preStop.",
+    "related": [
      "data/public/gitlab/OrbitPipelineInvariantViolated.md"
-    ],
-    "grade": "wrong",
-    "why": "Shows a GitLab Orbit alert table that blames a compiler bug and says to roll back. Nothing on draining traffic or preStop."
+    ]
    },
    {
     "id": "onc19",
@@ -265,23 +299,25 @@
     "id": "mul05",
     "question": "explain slo to a new colleague and what we should write up once an outage is over",
     "answerable": true,
-    "label": "Possible document match",
-    "shown": [
+    "label": "Not enough evidence",
+    "shown": [],
+    "grade": "missed",
+    "why": "Before the rule it was shown as possible and graded partial: Explains the SLO, but says nothing about the write-up after an outage.",
+    "related": [
      "data/internal/devops_basics.md"
-    ],
-    "grade": "partial",
-    "why": "Explains the SLO, but says nothing about the write-up after an outage."
+    ]
    },
    {
     "id": "onc09",
     "question": "istio grafana is blank in my browser but my teammate sees graphs fine",
     "answerable": true,
-    "label": "Possible document match",
-    "shown": [
+    "label": "Not enough evidence",
+    "shown": [],
+    "grade": "missed",
+    "why": "Before the rule it was shown as possible and graded right: Says to check that the client and server clocks match, with NTP or Chrony.",
+    "related": [
      "data/public/istio/common-problems/observability-issues/index.md"
-    ],
-    "grade": "right",
-    "why": "Says to check that the client and server clocks match, with NTP or Chrony."
+    ]
    },
    {
     "id": "onc13",
@@ -309,34 +345,37 @@
     "id": "bench-blind-v2-058",
     "question": "fastly purge by surrogate key does nothing",
     "answerable": false,
-    "label": "Possible document match",
-    "shown": [
+    "label": "Not enough evidence",
+    "shown": [],
+    "grade": "right",
+    "why": "Before the rule it was shown as possible and graded wrong: Should be refused. Shows a remark about migrating away from Fastly. Useless, but harmless.",
+    "related": [
      "data/public/gitlab/about-gitlab-com.md"
-    ],
-    "grade": "wrong",
-    "why": "Should be refused. Shows a remark about migrating away from Fastly. Useless, but harmless."
+    ]
    },
    {
     "id": "bench-blind-v3-008",
     "question": "mirror 10% of prod traffic to a canary with an istio VirtualService",
     "answerable": false,
-    "label": "Possible document match",
-    "shown": [
+    "label": "Not enough evidence",
+    "shown": [],
+    "grade": "right",
+    "why": "Before the rule it was shown as possible and graded wrong: Should be refused. Shows a 90/10 traffic split, not mirroring, so real users would reach the canary. Misleading.",
+    "related": [
      "data/public/istio/diagnostic-tools/istioctl-describe/index.md"
-    ],
-    "grade": "wrong",
-    "why": "Should be refused. Shows a 90/10 traffic split, not mirroring, so real users would reach the canary. Misleading."
+    ]
    },
    {
     "id": "una05",
     "question": "put a cap on how many copies of my lambda can run at once",
     "answerable": false,
-    "label": "Possible document match",
-    "shown": [
+    "label": "Not enough evidence",
+    "shown": [],
+    "grade": "right",
+    "why": "Before the rule it was shown as possible and graded wrong: Should be refused. Gives a ready command for provisioned concurrency, which costs money and caps nothing. The most misleading of the three.",
+    "related": [
      "data/internal/cloud_and_aws_basics.md"
-    ],
-    "grade": "wrong",
-    "why": "Should be refused. Gives a ready command for provisioned concurrency, which costs money and caps nothing. The most misleading of the three."
+    ]
    }
   ]
  },
