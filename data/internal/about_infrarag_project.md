@@ -72,6 +72,15 @@ It is built to stay in or near the AWS free tier. Lambda and API Gateway charge 
 ## How Is This Project Tested, and How Accurate and Reliable Is It?
 A benchmark asks questions with known answers, and also questions that the documents cannot answer. It counts how often the right passage is shown, how often a wrong one is shown, and how often the tool correctly refuses. An automatic check runs on every change and stops it if the results fall below set limits. The current numbers, including missed targets, are in the README on GitHub.
 
+## Is This Project in Production (PRD)? Is It Production Ready?
+This site is live and anyone can try it, but it is not production ready. It is a personal project that runs on free tiers.
+
+- **It misses answers.** It still refuses some questions that its documents answer, and the wording of a question changes the result.
+- **It depends on a free Gemini quota.** When Gemini is unavailable, answers are marked "Not checked".
+- **It is small.** The first question after a quiet time is slow, and each visitor can ask 5 questions in 24 hours.
+
+The test results are in the README on GitHub: https://github.com/abhishekpathakk/InfraRAG
+
 ## What Could Be Improved in This Project?
 - **Find the right passage more often.** Gemini can only choose from the 25 passages that the search finds.
 - **Give short, direct answers.** A language model could write them from the passages, but it can add mistakes.

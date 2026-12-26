@@ -1,7 +1,7 @@
 {
   "split": "blind_v3",
   "dataset_sha256": "a01fd6520579f14f66c883a5ed603701b57a5db280ffe7bc4f9bcc9d29c9589b",
-  "chunks": 12581,
+  "chunks": 12582,
   "threshold": 0.7,
   "generator": "extractive (no LLM)",
   "retrieval": {
@@ -93,58 +93,58 @@
   },
   "by_confidence": {
     "high": {
-      "questions": 86,
-      "answered": 86,
+      "questions": 0,
+      "answered": 0,
       "evidence_on_first_page": {
-        "pct": 75.6,
-        "n": "65/86",
+        "pct": null,
+        "n": "0/0",
         "ci95": [
-          65.5,
-          83.4
+          0.0,
+          0.0
         ]
       },
       "evidence_in_answer": {
-        "pct": 83.7,
-        "n": "72/86",
+        "pct": null,
+        "n": "0/0",
         "ci95": [
-          74.5,
-          90.0
+          0.0,
+          0.0
         ]
       },
       "cited_right_passage": {
-        "pct": 83.7,
-        "n": "72/86",
+        "pct": null,
+        "n": "0/0",
         "ci95": [
-          74.5,
-          90.0
+          0.0,
+          0.0
         ]
       }
     },
     "medium": {
-      "questions": 32,
-      "answered": 32,
+      "questions": 118,
+      "answered": 118,
       "evidence_on_first_page": {
-        "pct": 71.9,
-        "n": "23/32",
+        "pct": 74.6,
+        "n": "88/118",
         "ci95": [
-          54.6,
-          84.4
+          66.0,
+          81.6
         ]
       },
       "evidence_in_answer": {
-        "pct": 75.0,
-        "n": "24/32",
+        "pct": 81.4,
+        "n": "96/118",
         "ci95": [
-          57.9,
-          86.7
+          73.4,
+          87.4
         ]
       },
       "cited_right_passage": {
-        "pct": 75.0,
-        "n": "24/32",
+        "pct": 81.4,
+        "n": "96/118",
         "ci95": [
-          57.9,
-          86.7
+          73.4,
+          87.4
         ]
       }
     },
@@ -205,8 +205,8 @@
     }
   },
   "latency_ms": {
-    "p50": 240.5,
-    "p95": 340.9
+    "p50": 247.5,
+    "p95": 359.5
   },
   "rows": [
     {
@@ -270,7 +270,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -322,7 +322,7 @@
       "grade": -1,
       "in_answer": false,
       "on_first_page": false,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -335,7 +335,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -348,7 +348,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -361,7 +361,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": false,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -426,7 +426,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -478,7 +478,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -517,7 +517,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -530,7 +530,7 @@
       "grade": -1,
       "in_answer": false,
       "on_first_page": false,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -543,7 +543,7 @@
       "grade": -1,
       "in_answer": false,
       "on_first_page": false,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -595,7 +595,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -608,7 +608,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -647,7 +647,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -673,7 +673,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -699,7 +699,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -712,7 +712,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -725,7 +725,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -764,7 +764,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -777,7 +777,7 @@
       "grade": -1,
       "in_answer": false,
       "on_first_page": false,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -790,7 +790,7 @@
       "grade": -1,
       "in_answer": false,
       "on_first_page": false,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -842,7 +842,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -881,7 +881,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -894,7 +894,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -907,7 +907,7 @@
       "grade": -1,
       "in_answer": false,
       "on_first_page": false,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -920,7 +920,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -959,7 +959,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -972,7 +972,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -985,7 +985,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -1011,7 +1011,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -1024,7 +1024,7 @@
       "grade": -1,
       "in_answer": false,
       "on_first_page": false,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -1063,7 +1063,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -1102,7 +1102,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -1141,7 +1141,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": false,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -1180,7 +1180,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -1193,7 +1193,7 @@
       "grade": -1,
       "in_answer": false,
       "on_first_page": false,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -1206,7 +1206,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -1219,7 +1219,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -1232,7 +1232,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -1245,7 +1245,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -1271,7 +1271,7 @@
       "grade": -1,
       "in_answer": false,
       "on_first_page": false,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -1297,7 +1297,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -1323,7 +1323,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -1336,7 +1336,7 @@
       "grade": -1,
       "in_answer": false,
       "on_first_page": false,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -1362,7 +1362,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -1375,7 +1375,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": false,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -1388,7 +1388,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -1414,7 +1414,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -1427,7 +1427,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -1440,7 +1440,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -1466,7 +1466,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -1492,7 +1492,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": false,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -1505,7 +1505,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -1544,7 +1544,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -1570,7 +1570,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -1596,7 +1596,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -1609,7 +1609,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -1622,7 +1622,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -1648,7 +1648,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -1661,7 +1661,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -1674,7 +1674,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -1791,7 +1791,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -1804,7 +1804,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -1856,7 +1856,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -1869,7 +1869,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -1895,7 +1895,7 @@
       "grade": -1,
       "in_answer": false,
       "on_first_page": false,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -1921,7 +1921,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -1934,7 +1934,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -1947,7 +1947,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -1973,7 +1973,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": false,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -1999,7 +1999,7 @@
       "grade": -1,
       "in_answer": false,
       "on_first_page": false,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -2012,7 +2012,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -2025,7 +2025,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -2038,7 +2038,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -2051,7 +2051,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -2064,7 +2064,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -2077,7 +2077,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -2103,7 +2103,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": false,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -2194,7 +2194,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -2207,7 +2207,7 @@
       "grade": -1,
       "in_answer": false,
       "on_first_page": false,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -2272,7 +2272,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -2285,7 +2285,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": false,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -2311,7 +2311,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -2324,7 +2324,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -2363,7 +2363,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -2376,7 +2376,7 @@
       "grade": -1,
       "in_answer": false,
       "on_first_page": false,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     },
@@ -2402,7 +2402,7 @@
       "grade": 1,
       "in_answer": true,
       "on_first_page": true,
-      "confidence": "high",
+      "confidence": "medium",
       "related": 0,
       "in_related": false
     }

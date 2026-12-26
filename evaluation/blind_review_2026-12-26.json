@@ -215,6 +215,7 @@
     }
    }
   },
+  "asked_again": "The 5 newly right strong answers were asked 3 more times. onc13, onc19, mul03 and abo02 were strong every time. For onc10 Gemini called the answer complete in the first 2 runs and not in the next 4, so 35 or 36 of the 45 are right.",
   "rows": [
    {
     "id": "bench-blind-v2-048",

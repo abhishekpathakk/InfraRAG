@@ -2152,6 +2152,8 @@ A second run without the pages shows what they change:
 | Refused, of all 64 affected that need it | 64 | 61 | 64 |
 
 - **Why the rule:** the reviewer advised against the lower limit alone. It brought 5 right answers and 5 wrong pages, and where the search is unsure, "possible" was right only 1 time in 8.
+- **Not fully steady:** the 5 newly right "strong" answers were asked 3 more times. 4 were the same every time. For onc10 Gemini said complete in the first 2 runs and not in the next 4, so the honest count is 35 or 36.
+- **Also fixed:** the words "This PRD." got the page about this site as a "Strong" match. The site had reworded them to "This PRD in the InfraRAG project?", which sounds like a clear question. Words that ask nothing are now "Possible" at most.
 - **Also fixed:** "why did my very first search here take so long" was not seen as a question about this site, because of the word "my".
 
 | Issue | Fix |

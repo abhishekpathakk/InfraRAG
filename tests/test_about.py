@@ -2,7 +2,8 @@
 
 import pytest
 
-from src.about import ABOUT_FILE, about_query
+from src.about import ABOUT_FILE, about_query, is_vague
+from src.chooser import Choice
 from src.models import DocumentChunk
 from tests.test_retrieval_pipeline import StubReranker, build_chain, make_chunk
 
@@ -66,3 +67,30 @@ def test_question_the_about_page_does_not_answer_falls_back_to_the_normal_search
     chain = build_chain([ABOUT, make_chunk("gateway", "The site returns 504 when the gateway times out.")], reranker=StubReranker("504"))
     response = chain.answer_question("this site returns 504")
     assert [c.source_file for c in response.citations] == ["gateway.md"]
+
+
+@pytest.mark.parametrize("query", ["This PRD.", "this", "your prd", "this banana split", "it here"])
+def test_words_that_ask_nothing_are_vague(query):
+    assert is_vague(query)
+
+
+@pytest.mark.parametrize(
+    "query",
+    ["who built this", "how does this work", "is it any good", "architecture", "InfraRAG", "this project", "limitations of this project"],
+)
+def test_real_questions_are_not_vague(query):
+    assert not is_vague(query)
+
+
+@pytest.mark.parametrize(("query", "confidence"), [("This PRD.", "medium"), ("who built this", "high")])
+def test_vague_words_are_never_a_strong_match(query, confidence):
+    """The rewording "This PRD in the InfraRAG project?" once made a visitor's two words look like a clear question."""
+
+    class AlwaysComplete:
+        def choose(self, question, passages):
+            return Choice([0], complete=True)
+
+    chain = build_chain([ABOUT], reranker=StubReranker("Python"))
+    chain.chooser = AlwaysComplete()
+    response = chain.answer_question(query)
+    assert (response.confidence, [c.source_file for c in response.citations]) == (confidence, [ABOUT_FILE])

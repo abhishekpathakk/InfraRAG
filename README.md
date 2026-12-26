@@ -49,7 +49,7 @@ unseen:** they helped choose the current settings, so real use can be weaker.
 | Correctly refused unanswerable questions | 23/45 | 39/45 |
 | Right passage in the top 5 | 106/124 | 108/124 |
 | Truthfulness (-1 to +1) | 0.343 | 0.669 |
-| Median latency on a laptop | 10 ms | 240 ms |
+| Median latency on a laptop | 10 ms | 248 ms |
 <!-- results:end -->
 
 The first run on the newest blind set, before the latest changes, was weaker: 57 of 96 answers showed the evidence, 13 cited only the wrong passages, and 25 of 34 unanswerable
@@ -87,7 +87,8 @@ asked once on the live site on 26 December 2026 and graded by the same reviewer:
 
 Every question and grade is in [evaluation/blind_review_2026-12-26.json](evaluation/blind_review_2026-12-26.json).
 A score check had refused 8 of the 45 before Gemini saw them. After that was fixed, the affected questions were asked
-again, which makes 36 of 45 right and 25 of 27 refused. That is not a blind result. **Wording still matters:** of 10
+again, which makes 35 or 36 of 45 right, because Gemini judges one of them differently from run to run, and 25 of 27
+refused. That is not a blind result. **Wording still matters:** of 10
 questions that were also asked in other words, 7 got a different grade.
 
 If Gemini takes over 10 seconds, fails or reaches its free limit, a second Gemini model is asked. If that

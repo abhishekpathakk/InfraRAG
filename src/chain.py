@@ -18,7 +18,7 @@ from src.config import settings
 from src.embeddings import BaseEmbeddingProvider, MockEmbeddingProvider, get_embedding_provider
 from src.generator import REFUSAL, BaseLLMProvider, get_llm_provider, is_topic, spell_out
 from src.models import Citation, DocumentChunk, RAGResponse
-from src.about import ABOUT_FILE, ABOUT_PASSAGES, ABOUT_THRESHOLD, about_query
+from src.about import ABOUT_FILE, ABOUT_PASSAGES, ABOUT_THRESHOLD, about_query, is_vague
 from src.chooser import ChooserChain, GeminiChooser, get_chooser
 from src.passages import select_passages
 from src.products import missing_products
@@ -197,6 +197,8 @@ class RAGChain:
         # The reranker scores the topic, not the answer: at any cutoff, about a quarter of its passages
         # missed the point. So only a model that read the passages can call an answer complete
         complete = choice is not None and choice.complete and not choice.conflict and not is_topic(query)
+        if about and is_vague(asked):  # the model saw the reworded question, which sounds clearer than the visitor's
+            complete = False
         if choice:
             # When the search is doubtful too, an incomplete answer was right only 1 time in 8. It is refused, and
             # its pages are listed as related

@@ -134,6 +134,17 @@
   {
     "chunk_id": "internal/about_infrarag_project.md-c12",
     "source_file": "about_infrarag_project.md",
+    "section_title": "Is This Project in Production (PRD)? Is It Production Ready?",
+    "content": "[About the InfraRAG Project > Is This Project in Production (PRD)? Is It Production Ready?]\nThis site is live and anyone can try it, but it is not production ready. It is a personal project that runs on free tiers.\n\n- **It misses answers.** It still refuses some questions that its documents answer, and the wording of a question changes the result.\n- **It depends on a free Gemini quota.** When Gemini is unavailable, answers are marked \"Not checked\".\n- **It is small.** The first question after a quiet time is slow, and each visitor can ask 5 questions in 24 hours.\n\nThe test results are in the README on GitHub: https://github.com/abhishekpathakk/InfraRAG",
+    "source": "internal",
+    "path": "data/internal/about_infrarag_project.md",
+    "type": "internal",
+    "token_count": 175,
+    "metadata": {}
+  },
+  {
+    "chunk_id": "internal/about_infrarag_project.md-c13",
+    "source_file": "about_infrarag_project.md",
     "section_title": "What Could Be Improved in This Project?",
     "content": "[About the InfraRAG Project > What Could Be Improved in This Project?]\n- **Find the right passage more often.** Gemini can only choose from the 25 passages that the search finds.\n- **Give short, direct answers.** A language model could write them from the passages, but it can add mistakes.\n- **Test with questions from real users.** The benchmark questions were written by an AI model.",
     "source": "internal",
@@ -143,7 +154,7 @@
     "metadata": {}
   },
   {
-    "chunk_id": "internal/about_infrarag_project.md-c13",
+    "chunk_id": "internal/about_infrarag_project.md-c14",
     "source_file": "about_infrarag_project.md",
     "section_title": "What Are the Limitations of This Project?",
     "content": "[About the InfraRAG Project > What Are the Limitations of This Project?]\n- **It finds passages, it does not think.** It cannot combine facts or judge your system.\n- **A match is about the topic.** The passage may still not answer your exact question. \"Strong document match\" means that Gemini judged it a complete answer, and Gemini can be wrong.\n- **It knows only its documents.** Other topics are refused.\n- **The first question after a quiet time is slow,** about 20 seconds, because the search models have to load.",
