@@ -66,12 +66,12 @@ is held to it too. `scripts/sync_readme_metrics.py` writes this section from the
 | Overall | Truthfulness | at least 0.70 | 0.669 | - | **missed** |
 | Retrieval | Recall@5 | at least 85% | 87.1% (108/124) | 80.1% to 91.9% | met |
 | Retrieval | nDCG@10 | at least 0.75 | 0.771 | - | met |
-| Speed | p95 latency on a laptop | under 1000 ms | 341 ms | - | met |
+| Speed | p95 latency on a laptop | under 1000 ms | 360 ms | - | met |
 
 | Confidence | Questions | Answered | First screen shows the evidence | Cites the right passage |
 |---|---|---|---|---|
-| high | 86 | 86 | 65/86 | 72/86 |
-| medium | 32 | 32 | 23/32 | 24/32 |
+| high | 0 | 0 | 0/0 | 0/0 |
+| medium | 118 | 118 | 88/118 | 96/118 |
 | low | 51 | 0 | 0/0 | 0/0 |
 
 Wrongly refused questions whose evidence was among the related passages: 6/12. Rightly refused questions that still showed related passages: 25/39.

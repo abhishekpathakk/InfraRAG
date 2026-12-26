@@ -21,6 +21,11 @@ BARE = re.compile(
     r"(?:architecture|tech stack|limitations|weaknesses|developer|author|creator|abhishek(?: pathak)?)",
     re.I,
 )
+ASKS = re.compile(
+    r"\b(?:who|whose|what|when|where|which|why|how|is|are|was|were|does|do|did|has|have|can|could|will|would|should"
+    r"|tell|show|explain|describe|list|give|about)\b",
+    re.I,
+)
 TASK = re.compile(r"\bhow (?:do|can|should|would|could) (?:i|we)\b|\bhow to\b|\b(?:my|our)\b(?! questions?\b| (?:\w+ ){0,2}(?:search|question|query|answer) here\b)", re.I)
 # In "what is S3 and when would I use it", the last word points at S3, not at the project
 POINTS_BACK = re.compile(r"^(?:(?!\b(?:this|you|your|here|it|its)\b).)*\b(?:and|or|but|if|when|because|while|after|before)\b(?:(?!\b(?:this|you|your|here|it|its)\b).)*\bits?\b", re.I)
@@ -41,3 +46,9 @@ def about_query(query: str) -> str | None:
     if SELF.search(text):
         return SELF.sub("the InfraRAG project", text) + "?"
     return f"{text} in the InfraRAG project?" if POINTER.search(text) or BARE.fullmatch(text) else None
+
+
+def is_vague(query: str) -> bool:
+    """True for words that only point at something and ask nothing, such as "this PRD"."""
+    text = " ".join(query.split()).rstrip(" ?.!")
+    return not (NAME.search(text) or SELF.search(text) or ASKS.search(text) or BARE.fullmatch(text))
