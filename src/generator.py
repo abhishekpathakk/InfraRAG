@@ -135,6 +135,8 @@ STOPWORDS = frozenset(
     "or our should that the their them these they this those to was we were what when which who why with you your".split()
 )
 
+CODE_BLOCK = re.compile(r"^[ >]*(```|~~~).*?(?:^[ >]*\1|\Z)", re.MULTILINE | re.DOTALL)
+
 # The reranker does not know this abbreviation, and scores the right passage near 0 when a question uses it
 K8S = re.compile(r"\bk8s\b", re.IGNORECASE)
 
@@ -158,6 +160,16 @@ def split_breadcrumb(content: str) -> tuple[str, str]:
 def is_topic(query: str) -> bool:
     """True when a query is one bare word, such as `k8s`, which does not say what the reader wants to know."""
     return len(content_words(query)) < 2
+
+
+def names_topic(query: str, chunk: DocumentChunk) -> bool:
+    """False when the passage has a bare topic only inside its commands, such as `prd` in `run.sh -e prd`, or not at all."""
+    text = spell_out(f"{chunk.path} {chunk.section_title} {CODE_BLOCK.sub(' ', chunk.content)}").lower()
+    # The start of a longer word is enough, so that `deployments` finds `deployment`
+    return all(
+        re.search(rf"(?<![a-z0-9]){re.escape(word.removesuffix('s'))}" + ("" if len(word) > 3 else "s?(?![a-z0-9])"), text)
+        for word in content_words(query)
+    )
 
 
 class ExtractiveProvider(BaseLLMProvider):

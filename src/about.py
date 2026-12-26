@@ -48,7 +48,12 @@ def about_query(query: str) -> str | None:
     return f"{text} in the InfraRAG project?" if POINTER.search(text) or BARE.fullmatch(text) else None
 
 
+def asks(query: str) -> bool:
+    """True when the text has a word that asks for something, such as "what" or "show"."""
+    return bool(ASKS.search(query))
+
+
 def is_vague(query: str) -> bool:
     """True for words that only point at something and ask nothing, such as "this PRD"."""
     text = " ".join(query.split()).rstrip(" ?.!")
-    return not (NAME.search(text) or SELF.search(text) or ASKS.search(text) or BARE.fullmatch(text))
+    return not (NAME.search(text) or SELF.search(text) or asks(text) or BARE.fullmatch(text))
