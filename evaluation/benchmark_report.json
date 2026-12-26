@@ -1,32 +1,32 @@
 {
   "split": "blind_v3",
   "dataset_sha256": "a01fd6520579f14f66c883a5ed603701b57a5db280ffe7bc4f9bcc9d29c9589b",
-  "chunks": 12582,
+  "chunks": 12566,
   "threshold": 0.7,
   "generator": "extractive (no LLM)",
   "retrieval": {
     "recall@1": {
-      "pct": 63.7,
-      "n": "79/124",
+      "pct": 64.5,
+      "n": "80/124",
       "ci95": [
-        55.0,
-        71.6
+        55.8,
+        72.4
       ]
     },
     "recall@3": {
-      "pct": 79.0,
-      "n": "98/124",
+      "pct": 78.2,
+      "n": "97/124",
       "ci95": [
-        71.0,
-        85.3
+        70.2,
+        84.6
       ]
     },
     "recall@5": {
-      "pct": 87.1,
-      "n": "108/124",
+      "pct": 86.3,
+      "n": "107/124",
       "ci95": [
-        80.1,
-        91.9
+        79.1,
+        91.3
       ]
     },
     "recall@10": {
@@ -37,48 +37,48 @@
         94.4
       ]
     },
-    "mrr@10": 0.729,
-    "ndcg@10": 0.771
+    "mrr@10": 0.732,
+    "ndcg@10": 0.773
   },
   "end_to_end": {
     "evidence_on_first_page": {
-      "pct": 71.0,
-      "n": "88/124",
+      "pct": 70.2,
+      "n": "87/124",
       "ci95": [
-        62.4,
-        78.2
+        61.6,
+        77.5
       ]
     },
     "evidence_in_answer": {
-      "pct": 77.4,
-      "n": "96/124",
+      "pct": 76.6,
+      "n": "95/124",
       "ci95": [
-        69.3,
-        83.9
+        68.4,
+        83.2
       ]
     },
     "correct": {
-      "pct": 77.4,
-      "n": "96/124",
+      "pct": 76.6,
+      "n": "95/124",
       "ci95": [
-        69.3,
-        83.9
+        68.4,
+        83.2
       ]
     },
     "false_refusal": {
-      "pct": 9.7,
-      "n": "12/124",
+      "pct": 10.5,
+      "n": "13/124",
       "ci95": [
-        5.6,
-        16.2
+        6.2,
+        17.1
       ]
     },
     "precision_when_answering": {
-      "pct": 85.7,
-      "n": "96/112",
+      "pct": 85.6,
+      "n": "95/111",
       "ci95": [
-        78.0,
-        91.0
+        77.9,
+        90.9
       ]
     },
     "negative_rejection": {
@@ -89,7 +89,7 @@
         93.7
       ]
     },
-    "truthfulness": 0.669
+    "truthfulness": 0.663
   },
   "by_confidence": {
     "high": {
@@ -121,35 +121,35 @@
       }
     },
     "medium": {
-      "questions": 118,
-      "answered": 118,
+      "questions": 117,
+      "answered": 117,
       "evidence_on_first_page": {
-        "pct": 74.6,
-        "n": "88/118",
+        "pct": 74.4,
+        "n": "87/117",
         "ci95": [
-          66.0,
-          81.6
+          65.8,
+          81.4
         ]
       },
       "evidence_in_answer": {
-        "pct": 81.4,
-        "n": "96/118",
+        "pct": 81.2,
+        "n": "95/117",
         "ci95": [
-          73.4,
-          87.4
+          73.2,
+          87.2
         ]
       },
       "cited_right_passage": {
-        "pct": 81.4,
-        "n": "96/118",
+        "pct": 81.2,
+        "n": "95/117",
         "ci95": [
-          73.4,
-          87.4
+          73.2,
+          87.2
         ]
       }
     },
     "low": {
-      "questions": 51,
+      "questions": 52,
       "answered": 0,
       "evidence_on_first_page": {
         "pct": null,
@@ -180,19 +180,19 @@
   "related": {
     "supported": true,
     "evidence_when_wrongly_refused": {
-      "pct": 50.0,
-      "n": "6/12",
+      "pct": 53.8,
+      "n": "7/13",
       "ci95": [
-        25.4,
-        74.6
+        29.1,
+        76.8
       ]
     },
     "shown_when_wrongly_refused": {
-      "pct": 91.7,
-      "n": "11/12",
+      "pct": 92.3,
+      "n": "12/13",
       "ci95": [
-        64.6,
-        98.5
+        66.7,
+        98.6
       ]
     },
     "shown_when_rightly_refused": {
@@ -205,8 +205,8 @@
     }
   },
   "latency_ms": {
-    "p50": 247.5,
-    "p95": 359.5
+    "p50": 270.0,
+    "p95": 396.4
   },
   "rows": [
     {
@@ -297,7 +297,7 @@
       "in_answer": false,
       "on_first_page": false,
       "confidence": "low",
-      "related": 0,
+      "related": 1,
       "in_related": false
     },
     {
@@ -616,11 +616,11 @@
       "id": "bench-blind-v3-039",
       "query": "SPIRE agent sds config for istio, what value goes in default_all_bundles_name",
       "answerable": true,
-      "rank": 5,
+      "rank": 6,
       "refused": false,
-      "grade": 1,
-      "in_answer": true,
-      "on_first_page": true,
+      "grade": -1,
+      "in_answer": false,
+      "on_first_page": false,
       "confidence": "medium",
       "related": 0,
       "in_related": false
@@ -902,7 +902,7 @@
       "id": "bench-blind-v3-067",
       "query": "How can I test the TLS handshake to a mesh service by hand from the client's istio-proxy container?",
       "answerable": true,
-      "rank": 3,
+      "rank": 4,
       "refused": false,
       "grade": -1,
       "in_answer": false,
@@ -1111,13 +1111,13 @@
       "query": "istio webhooks time out, webhook pod is healthy. could proxy env vars on the kube-apiserver be to blame?",
       "answerable": true,
       "rank": 2,
-      "refused": false,
-      "grade": -1,
+      "refused": true,
+      "grade": 0,
       "in_answer": false,
       "on_first_page": false,
-      "confidence": "medium",
-      "related": 0,
-      "in_related": false
+      "confidence": "low",
+      "related": 3,
+      "in_related": true
     },
     {
       "id": "bench-blind-v3-085",
@@ -1129,7 +1129,7 @@
       "in_answer": false,
       "on_first_page": false,
       "confidence": "low",
-      "related": 1,
+      "related": 2,
       "in_related": false
     },
     {
@@ -1396,7 +1396,7 @@
       "id": "bench-blind-v3-110",
       "query": "what log level do istio components use out of the box",
       "answerable": true,
-      "rank": 2,
+      "rank": 1,
       "refused": false,
       "grade": 1,
       "in_answer": true,
@@ -2221,7 +2221,7 @@
       "in_answer": false,
       "on_first_page": false,
       "confidence": "low",
-      "related": 1,
+      "related": 0,
       "in_related": false
     },
     {

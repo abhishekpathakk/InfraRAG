@@ -40,7 +40,7 @@ CHECKOUT = [
 SHORTCODE = re.compile(r"\{\{\s*[<%]\s*(/?)\s*([\w-]+)(.*?)/?\s*[%>]\s*\}\}", re.DOTALL)
 ATTRIBUTE = re.compile(r"""(?:([\w-]+)\s*=\s*)?(?:"([^"]*)"|'([^']*)'|(\S+))""")
 HIDDEN_BLOCK = re.compile(r"\{\{\s*[<%]\s*(comment|mermaid)\b.*?\{\{\s*[<%]\s*/\s*\1\s*[%>]\s*\}\}", re.DOTALL)
-CODE = re.compile(r"^[ \t]*(`{3,}|~{3,}).*?^[ \t]*\1[ \t]*$", re.DOTALL | re.MULTILINE)
+CODE = re.compile(r"^[ \t]*(`{3,}(?=[^`\n]*$)|~{3,}).*?^[ \t]*\1[ \t]*$", re.DOTALL | re.MULTILINE)
 COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 ANCHOR = re.compile(r"^(#+ .*?)[ \t]*\{#[^}]*\}[ \t]*$", re.MULTILINE)
 

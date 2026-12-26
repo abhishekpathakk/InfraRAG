@@ -2196,3 +2196,38 @@ A second run without the pages shows what they change:
 - **Trade-off:** the drawing must change when the pipeline changes. The test catches wrong numbers, but not a missing box.
 - **Search quality:** not touched. Only the page changed.
 - **Cost:** $0.00.
+
+### A second opinion on the code alone (26 Dec 2026)
+
+- **Why:** an AI reviewer that had never seen the code scored it on this laptop, without the website and without Gemini: 7.3 of 10. It listed 9 confirmed problems. It also broke 50 lines on purpose, and the tests noticed 39.
+- **In plain words:** a house inspector who looks at the pipes behind the wall, not at the paint.
+- **The worst one:** the page promised to quote word for word, but it cut pieces out of commands. The Istio pages contain blanks that the Istio website fills in, such as the address before `/samples/addons/kiali.yaml`. We had copied the pages with the blanks and deleted the signs on the screen.
+
+| Issue | Fix |
+| :--- | :--- |
+| Istio commands without their address | `scripts/fetch_istio_docs.py` imports the 57 pages of version 1.32 and fills in every blank the way the website does. An unknown sign stops the import |
+| HTML tags in 48 Kubernetes and GitLab pages | `scripts/plain_html.py` turns them into Markdown at import |
+| The index could be older than the documents, and no test noticed | A test cuts all 1,124 pages again and compares every passage with the index |
+| "Talos node" was corrected to "talks node" and got `kubectl drain`. An Aurora question got the steps for normal RDS | 62 more tool names are known, and "Aurora is not covered here" no longer counts as covering Aurora |
+| "It is not working" opened the page about this project | Such phrases describe a problem, so they go to the search |
+| A Gemini reply that drips in slowly could take 31 seconds, and API Gateway stops at 30 | One time limit for the whole reply, not for each piece of it |
+| A missing token count or very deep JSON gave an error 500 | Both are handled |
+| About 2,000 of 12,566 passages showed raw signs such as `[`, `*` or `<https://` | The page draws them properly. A test checks on every passage that no word is lost and no command is changed |
+| 7 GitLab pages were read inside out, so text looked like code. On one page that was 511 lines | A line such as ```` ```ls -l``` ```` is not the start of a code block. The chunker now follows the Markdown standard |
+
+- **The last one was found by looking,** not by a score: a picture of one passage looked odd. No benchmark question touches those lines.
+- **Trade-off:** the test over all passages adds 3 seconds, and the one over all pages 13. In return the page, the documents and the index cannot drift apart unnoticed.
+- **Trade-off:** `scripts/loop_engineer.py` is gone. It only repeated three checks that CI already runs.
+- **Benchmark, built-in choice, all six question sets together:**
+
+| | Before | After |
+| :--- | :--- | :--- |
+| Right, of 442 | 325 | 325 |
+| Evidence on the first screen, of 442 | 300 | 302 |
+| Refused by mistake, of 442 | 66 | 64 |
+| Rightly refused, of 203 | 167 | 168 |
+
+- **Read it honestly:** the answers got cleaner, not more frequent. Three questions were gained and three lost, only because the passages are cut at other lines now. The headline set went from 88 to 87 of 124.
+- **CI is stricter:** it fails when a third question of the test set is lost. Before, 5 of 31 right answers could vanish unnoticed.
+- **Tests:** 283 before, 352 now.
+- **Cost:** $0.00.

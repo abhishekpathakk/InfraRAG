@@ -41,15 +41,15 @@ unseen:** they helped choose the current settings, so real use can be weaker.
 <!-- results:start -->
 | Metric | Earlier pipeline | Current pipeline |
 |---|---|---|
-| **Evidence visible on the first screen** | not measured | 88/124 |
-| Evidence anywhere in the answer, folded passages included | 52/124 | 96/124 |
-| Answer cites a passage holding the evidence | 85/124 | 96/124 |
+| **Evidence visible on the first screen** | not measured | 87/124 |
+| Evidence anywhere in the answer, folded passages included | 52/124 | 95/124 |
+| Answer cites a passage holding the evidence | 85/124 | 95/124 |
 | Answered, but cited only other passages | 28/124 | 16/124 |
-| Refused a question it could have answered | 11/124 | 12/124 |
+| Refused a question it could have answered | 11/124 | 13/124 |
 | Correctly refused unanswerable questions | 23/45 | 39/45 |
-| Right passage in the top 5 | 106/124 | 108/124 |
-| Truthfulness (-1 to +1) | 0.343 | 0.669 |
-| Median latency on a laptop | 10 ms | 248 ms |
+| Right passage in the top 5 | 106/124 | 107/124 |
+| Truthfulness (-1 to +1) | 0.343 | 0.663 |
+| Median latency on a laptop | 10 ms | 270 ms |
 <!-- results:end -->
 
 The first run on the newest blind set, before the latest changes, was weaker: 57 of 96 answers showed the evidence, 13 cited only the wrong passages, and 25 of 34 unanswerable
@@ -65,7 +65,8 @@ written by an AI model that saw only the corpus. Method, targets and limits:
 
 On the live site, `gemini-3.5-flash-lite` gets the question and the first 25 passages of the search. It returns the
 numbers of up to 3 that answer it, or none, and says if they are complete and if they disagree. It writes no text. The
-results on the 130 questions of the newest set, which had been seen before:
+results of 25 December 2026 on the 130 questions of the newest set, which had been seen before (the built-in choice now
+refuses 26 of 34):
 
 | Metric | Built-in choice | Gemini chooses |
 |---|---|---|

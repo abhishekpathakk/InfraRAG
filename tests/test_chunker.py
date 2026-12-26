@@ -66,6 +66,13 @@ def test_code_fences_survive_verbatim_and_comments_are_not_headings():
     assert "```bash\n# list images first\ndocker images\ndocker system df\n```" in chunks[0].content
 
 
+@pytest.mark.parametrize("marks", ["```sudo iotop -P```\n\n```\n# iostat 1 3\n```", "```sh\nls\n\n```sh\n# iostat 1 3\n```"])
+def test_odd_code_marks_do_not_turn_the_rest_of_a_page_inside_out(marks):
+    """Three backticks around one line are code inside a text, and a mark with a language never ends a block."""
+    chunks = MarkdownChunker().chunk_text(f"# Disk\n\n{marks}\n\n## Next\n\nText\n", source_file="disk.md")
+    assert [c.section_title for c in chunks] == ["Disk", "Next"]
+
+
 def test_no_chunk_exceeds_the_token_budget_and_no_text_is_lost():
     code = "\n".join(f"kubectl get pod web-{i} -n production" for i in range(200))
     text = f"# Big\n\n```bash\n{code}\n```\n\n" + "word " * 2000

@@ -1,9 +1,11 @@
 """The CLI, web page and Streamlit app: refusals, confidence levels, escaping and the API key."""
 
+import html
 import json
 import re
 import shutil
 import subprocess
+from collections.abc import Iterator
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -12,6 +14,8 @@ import pytest
 from rich.console import Console
 
 import cli
+from src.chunker import FENCE, split_blocks
+from src.config import settings
 from src.generator import REFUSAL
 from src.models import Citation
 
@@ -130,6 +134,78 @@ def test_web_page_renders_runbook_markdown_without_its_html():
     assert "<pre><code>$ kubectl get pods -o go-template=&#39;{{.items}}&#39;</code></pre>" in shown  # nothing is cut out of a command
     assert 'href="https://example.com/a"' in shown and 'href="javascript' not in shown
     assert "Source: gitaly.md" in shown and "gitaly.md-c0" not in shown
+
+
+MARKDOWN = [
+    ("**Use `kubectl drain` here**", "<h3>Use <code>kubectl drain</code> here</h3>"),
+    ("Some **bold with `code` in it**, *one*, _two_ and __three__.",
+     "Some <strong>bold with <code>code</code> in it</strong>, <em>one</em>, <em>two</em> and <strong>three</strong>."),
+    ("- a **bold text on\n  two lines**", "<li>a <strong>bold text on two lines</strong></li>"),
+    ("[`df`](https://example.com/a_b_c) and [here](../x.md)", '<code>df</code></a> and here</p>'),
+    ("[log](https://example.com/?a=(b:!((c:(d:1)))))!", 'href="https://example.com/?a=(b:!((c:(d:1))))"'),
+    ("See <https://example.com/a_b>, or https://example.com/c.", 'rel="noopener noreferrer">https://example.com/c</a>.'),
+    ("![Alert firing](img/x.png)", "(Picture in the source: Alert firing)"),
+    ("> [!warning] Drain it", "<p><strong>Warning:</strong>  Drain it</p>"),
+    ("> [!NOTE]\n> Drain it", "<p><strong>Note:</strong> Drain it</p>"),
+    ("```sudo iotop -P```\n\nText", "<p><code>sudo iotop -P</code></p><p>Text</p>"),
+    ("```\na\n```sql\nb\n```", "<pre><code>a\n```sql\nb</code></pre>"),
+    ("Title\n=====\n\nText\n\n---", "<h3>Title</h3><p>Text</p>"),
+]
+UNCHANGED = ["0 5 * * * and */5 * * * *", "snake_case_name and /var/_data_/x", "*.a.com,*.b.com", "2 * 3 * 4", "a ** b ** c"]
+
+
+@pytest.mark.parametrize(("text", "html"), [*MARKDOWN, *((text, f"<p>{text}</p>") for text in UNCHANGED)])
+def test_web_page_shows_markdown_without_its_signs(text, html):
+    assert html in _render([text])[0]
+
+
+def _render(passages: list[str]) -> list[str]:
+    """Runs only the page's Markdown code."""
+    if not shutil.which("node"):
+        pytest.skip("node is not installed")
+    match = re.search(r"<script>(.*?)</script>", Path("ui/index.html").read_text(encoding="utf-8"), re.DOTALL)
+    assert match
+    harness = HARNESS.partition("let request;")[0] + """
+globalThis.fetch = async () => ({ ok: true, json: async () => ({}) });
+const markdown = new Function("document", "fetch", input.script + "; return markdown;")(document, fetch);
+process.stdout.write(JSON.stringify(input.passages.map(markdown)));
+"""
+    payload = json.dumps({"script": match.group(1), "passages": passages})
+    done = subprocess.run(["node", "-e", harness], input=payload, capture_output=True, text=True, timeout=60, check=True)
+    return json.loads(done.stdout)
+
+
+def _in_order(words: list[str], text: list[str]) -> bool:
+    rest = iter(text)
+    return all(word in rest for word in words)
+
+
+def _parts(source: str) -> Iterator[tuple[bool, str]]:
+    """Yields (is it code, text), read with the rules of the chunker. Quotes lose their > signs first."""
+    for block in split_blocks(source):
+        first, *lines = block.split("\n")
+        if FENCE.match(first):
+            yield True, "\n".join(lines[:-1] if lines and not lines[-1].strip(" `~") else lines)
+        elif re.search(r"^\s*>", block, re.MULTILINE):
+            yield from _parts(re.sub(r"^\s*> ?", "", block, flags=re.MULTILINE))
+        else:
+            yield False, block
+
+
+def test_web_page_loses_no_word_and_changes_no_command_of_any_passage():
+    # Not text on the page: names like img.png, the address behind a link, and step numbers, which the browser adds
+    hidden = re.compile(r"!\[(?:alt text|ima?ge?\S*)?\]\([^)]*\)|\]\([^\s)]*\)(?=s\b)|\]\(\s*\S*|https?://\S+|^\s*\d+[.)]\s", re.IGNORECASE | re.MULTILINE)
+    chunks = json.loads((settings.CACHE_DIR / "local_bge_small/chunks.json").read_text(encoding="utf-8"))
+    lost, changed = [], []
+    for chunk, page in zip(chunks, _render([chunk["content"] for chunk in chunks]), strict=True):
+        parts = list(_parts(chunk["content"]))
+        shown = [html.unescape(code) for code in re.findall(r"<pre><code>(.*?)</code></pre>", page, re.DOTALL)]
+        if [text.split() for is_code, text in parts if is_code] != [code.split() for code in shown]:
+            changed.append(chunk["chunk_id"])
+        words = re.findall(r"[^\W_]+", hidden.sub(lambda m: "" if m[0].endswith(")") else " ", "\n\n".join(text for is_code, text in parts if not is_code)).lower())
+        if not _in_order(words, re.findall(r"[^\W_]+", html.unescape(re.sub(r"<[^>]*>", " ", re.sub(r"</a>(?=s\b)", "", page))).lower())):
+            lost.append(chunk["chunk_id"])
+    assert (lost, changed) == ([], [])
 
 
 @pytest.mark.parametrize(("status", "text"), [(429, "Too many requests"), (500, "not working")])
@@ -262,7 +338,6 @@ def test_both_screens_say_when_an_answer_was_not_checked_or_sources_disagree():
 def test_the_drawing_of_the_pipeline_is_true():
     """Every number on it is read from the code, the documents and the index, so it cannot go stale unnoticed."""
     from src.chooser import MAX_PICKS
-    from src.config import settings
     from src.lambda_handlers.visitor_limit import BLOCK_SECONDS, FREE_QUESTIONS
     from src.vector_store import FUSION_DEPTH
 
