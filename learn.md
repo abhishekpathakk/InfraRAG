@@ -2178,3 +2178,21 @@ A second run without the pages shows what they change:
 - **Trade-off:** one word is never a "Strong" match, because it does not say what the reader wants to know.
 - **Benchmark:** no change. None of its 645 questions is a single word, which is why this was not seen before.
 - **Cost:** $0.00.
+
+### A page that shows how it works (26 Dec 2026)
+
+- **Why:** the old page was a search box and an answer. A visitor could not see what happens to a question, or that a real cloud system runs behind it.
+- **What was done:** the page draws the whole way of a question: browser, API Gateway, DynamoDB, Lambda, both searches, the merged list, the scoring, Gemini, and the quote or the refusal. After a search, the way that question took lights up, with its measured times.
+- **In plain words:** like the open kitchen of a restaurant. You see your order being cooked, not only the plate.
+- **Only real things:** each box is a part that really runs, with the official icon. If Gemini did not choose the answer, its box is dimmed and says why. If the answer was refused, the drawing says so.
+
+| Issue | Fix |
+| :--- | :--- |
+| The page said "Often 3 to 4 seconds". Nothing measured said that | 77 of 87 recorded live answers took under 6 seconds, so it says "Usually under 6 seconds" |
+| Numbers on a drawing go stale unnoticed, such as the count of pages or passages | A test reads each one from the code, the documents and the index, and compares it with the page |
+| Icons and logos belong to others | `NOTICE` names each source and its licence, and the footer names the trademarks |
+
+- **Trade-off:** the page grew from 23 KB to 86 KB, mostly icons. It is still one file, with no framework and no build step.
+- **Trade-off:** the drawing must change when the pipeline changes. The test catches wrong numbers, but not a missing box.
+- **Search quality:** not touched. Only the page changed.
+- **Cost:** $0.00.

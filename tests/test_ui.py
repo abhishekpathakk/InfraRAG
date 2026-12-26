@@ -257,3 +257,25 @@ def test_both_screens_say_when_an_answer_was_not_checked_or_sources_disagree():
     app.text_input[0].set_value("q").run()
     assert "Not checked" in app.warning[0].value
     assert "These documents disagree" in app.error[0].value
+
+
+def test_the_drawing_of_the_pipeline_is_true():
+    """Every number on it is read from the code, the documents and the index, so it cannot go stale unnoticed."""
+    from src.chooser import MAX_PICKS
+    from src.config import settings
+    from src.lambda_handlers.visitor_limit import BLOCK_SECONDS, FREE_QUESTIONS
+    from src.vector_store import FUSION_DEPTH
+
+    page = " ".join(re.sub(r"<[^>]+>", " ", Path("ui/index.html").read_text(encoding="utf-8")).split())
+    passages = len(json.loads((settings.CACHE_DIR / "local_bge_small/chunks.json").read_text(encoding="utf-8")))
+    pages = {kind: len(list(Path("data", kind).rglob("*.md"))) for kind in ("internal", "public/kubernetes", "public/gitlab", "public/istio")}
+    for fact in (
+        f"{passages:,} passages in memory, cut from {sum(pages.values()):,} pages",
+        f"Kubernetes {pages['public/kubernetes']} GitLab {pages['public/gitlab']} Istio {pages['public/istio']} Our own {pages['internal']}",
+        f"BGE-small embeddings, best {FUSION_DEPTH}",
+        f"BM25, best {FUSION_DEPTH}",
+        f"best {settings.CHOOSER_CANDIDATES} Score the first {settings.RERANK_CANDIDATES}",
+        f"picks up to {MAX_PICKS} that answer the question",
+        f"{FREE_QUESTIONS} in {BLOCK_SECONDS // 3600} hours",
+    ):
+        assert fact in page

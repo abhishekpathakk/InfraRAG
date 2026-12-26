@@ -5,217 +5,530 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>InfraRAG</title>
   <meta name="description" content="Search DevOps runbooks for an error, a symptom or a how-to.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%231c2529' d='M0 0h32v32H0z'/%3E%3Cpath fill='%232e9a80' d='M9 32c.6-6 1.5-10 1.300-15L24 14c1.800 5.500 3.600 11.500 4.500 18Z'/%3E%3Ccircle cx='16.500' cy='13' r='7.700' fill='%23aebac1'/%3E%3Cpath fill='%23e9eef0' d='M9.500 11.300 1.800 15.600l8 1.900Z'/%3E%3Ccircle cx='14.300' cy='11.600' r='2.200' fill='%23e8704b'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
-    /* Same colours as .streamlit/config.toml, so both apps look alike */
+    /* The colours of a pigeon: slate, neck green and orange feet. Product logos keep their own */
     :root {
       color-scheme: light dark;
-      --primary: #0b6e5b; --bg: #ffffff; --panel: #f4f6f5; --text: #1c2421; --muted: #66706c; --border: #d9dfdc;
-      --tint: #e6f1ee; --high-bg: #e6f9ec; --high: #177233; --medium-bg: #fff8e1; --medium: #7d5a00; --low-bg: #ffe9e9; --low: #b02a2a;
+      --page: #fff; --wash: #f1f4f5; --text: #161d21; --soft: #4b585f; --line: #d3dadd; --edge: #78868d;
+      --go: #0b6a56; --go-over: #084f40; --on-go: #fff;
+      --good: #0b6a56; --good-wash: #e5f2ee; --warn: #774900; --warn-wash: #fdf1da; --bad: #a12b1d; --bad-wash: #fbeae7;
+      --body: #8b99a1; --wing: #a5b2b9; --far: #c3ccd1; --dark: #2b353b; --neck: #0b6a56; --sheen: #4f6475; --feet: #e0623f; --letter: #fff; --cere: #d5dde0;
+      --sans: "Schibsted Grotesk", system-ui, sans-serif;
+      --mono: "Spline Sans Mono", ui-monospace, monospace;
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --primary: #3fae94; --bg: #141917; --panel: #1d2421; --text: #e4eae7; --muted: #9aa5a0; --border: #323b37;
-        --tint: #1b2f2a; --high-bg: #1c3f28; --high: #6fe08f; --medium-bg: #3d3416; --medium: #f2cf6b; --low-bg: #45201f; --low: #ff9d97;
+        --page: #12171a; --wash: #1a2125; --text: #e7ecee; --soft: #a9b5bb; --line: #2c363b; --edge: #6d7b83;
+        --go: #4db399; --go-over: #6cc7af; --on-go: #0c1412;
+        --good: #6cc7af; --good-wash: #16302a; --warn: #edc169; --warn-wash: #32280f; --bad: #ff9f92; --bad-wash: #3a1d19;
+        --body: #97a5ad; --wing: #b3bfc5; --far: #6a7880; --dark: #46535b; --neck: #3f9f86; --sheen: #5d7687; --feet: #ea7a58; --letter: #f1f4f5; --cere: #e7ecee;
       }
     }
     * { box-sizing: border-box; }
-    body { margin: 0; display: flex; min-height: 100vh; background: var(--bg); color: var(--text); font: 16px/1.6 "Source Sans 3", system-ui, sans-serif; }
-    aside { width: 300px; flex-shrink: 0; padding: 84px 20px 20px; background: var(--panel); border-right: 1px solid var(--border); }
-    main { flex: 1; min-width: 0; padding: 32px 24px 64px; }
-    .column { max-width: 704px; margin: 0 auto; }
-    h1 { margin: 0 0 8px; font-size: 44px; line-height: 1.2; }
-    h2 { margin: 32px 0 12px; font-size: 28px; line-height: 1.2; }
-    aside h2 { margin: 0 0 12px; font-size: 18px; }
-    .label { display: block; margin: 16px 0 6px; font-size: 14px; }
-    input { width: 100%; padding: 8px 12px; font: inherit; font-size: 15px; color: inherit; background: var(--panel); border: 1px solid var(--border); border-radius: 5px; }
-    input:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
-    button { font: inherit; font-size: 15px; color: inherit; background: var(--bg); border: 1px solid var(--border); cursor: pointer; }
-    button:hover { border-color: var(--primary); color: var(--primary); }
-    .ask { display: flex; gap: 8px; }
-    .ask button { padding: 0 18px; border-radius: 5px; background: var(--primary); border-color: var(--primary); color: var(--bg); font-weight: 600; }
-    .ask button:disabled { opacity: .6; cursor: wait; }
-    .privacy { margin-top: 6px; font-size: 14px; }
-    .scopes { display: inline-flex; }
-    .scopes button { padding: 3px 16px; margin-left: -1px; }
-    .scopes button:first-child { border-radius: 5px 0 0 5px; margin-left: 0; }
-    .scopes button:last-child { border-radius: 0 5px 5px 0; }
-    .scopes button[aria-pressed="true"] { position: relative; color: var(--primary); background: var(--tint); border-color: var(--primary); }
-    .examples { display: flex; flex-wrap: wrap; gap: 6px; }
-    .examples button { padding: 3px 12px; border-radius: 16px; text-align: left; }
-    details { margin-top: 16px; padding: 8px 14px; border: 1px solid var(--border); border-radius: 5px; }
-    summary { cursor: pointer; font-size: 15px; }
-    .muted, .source { color: var(--muted); }
-    .notice { margin: 20px 0; padding: 14px 16px; border-radius: 5px; }
-    .high { color: var(--high); background: var(--high-bg); }
-    .medium { color: var(--medium); background: var(--medium-bg); }
-    .low { color: var(--low); background: var(--low-bg); }
-    .card { margin-bottom: 14px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 5px; overflow-wrap: anywhere; }
-    .card ul { margin: 8px 0 0; padding-left: 22px; }
-    #answer { overflow-wrap: anywhere; }
-    .table { overflow-x: auto; }
-    table { border-collapse: collapse; font-size: 15px; }
-    th, td { padding: 6px 10px; border: 1px solid var(--border); text-align: left; vertical-align: top; overflow-wrap: normal; }
-    #answer li { margin: 4px 0; }
-    pre { padding: 14px 16px; overflow-x: auto; background: var(--panel); border-radius: 5px; line-height: 1.5; }
-    code, pre { font-family: "Source Code Pro", ui-monospace, monospace; font-size: 14px; }
-    :not(pre) > code { padding: 1px 4px; color: var(--high); background: var(--panel); border-radius: 3px; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--page); color: var(--text); font: 16px/1.6 var(--sans); }
+    h1, h2, h3, p, ul { margin: 0; padding: 0; }
+    ul { list-style: none; }
+    a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    a:hover { color: var(--go); }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--go); outline-offset: 2px; }
+    .wrap { width: min(100% - 48px, 1248px); margin-inline: auto; }
+    .icon { width: 20px; height: 20px; flex-shrink: 0; fill: currentColor; }
+
+    .bar { border-bottom: 1px solid var(--line); font-size: 15px; }
+    .bar .wrap { display: flex; align-items: center; gap: 28px; min-height: 60px; }
+    .bar a { display: flex; align-items: center; gap: 8px; min-height: 44px; white-space: nowrap; }
+    .bar nav { display: flex; gap: 28px; }
+    .bar .brand { gap: 12px; margin-right: auto; font-size: 19px; font-weight: 700; letter-spacing: -.01em; text-decoration: none; }
+    .brand svg { width: 32px; height: 32px; }
+    .by { color: var(--soft); }
+
+    /* The question */
+    .ask { display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 0 72px; padding-block: 44px 40px; }
+    h1 { max-width: 20em; font-size: 38px; line-height: 1.14; font-weight: 600; letter-spacing: -.02em; text-wrap: balance; }
+    .lead { max-width: 44em; margin-top: 14px; font-size: 17px; color: var(--soft); }
+    .lead strong { font-weight: 600; color: var(--text); }
+    form { margin-top: 30px; }
+    .label { font-size: 15px; font-weight: 600; line-height: 24px; }
+    .field { position: relative; display: flex; margin-top: 6px; background: var(--page); border: 2px solid var(--text); border-radius: 3px; }
+    .field:has(input:focus-visible) { outline: 3px solid var(--go); outline-offset: 1px; }
+    .field .icon { position: absolute; left: 16px; top: 18px; color: var(--soft); pointer-events: none; }
+    .field input { flex: 1; min-width: 0; height: 56px; padding: 0 16px 0 48px; font-size: 17px; background: none; border: 0; outline: 0; }
+    .field input::placeholder { color: var(--soft); opacity: 1; }
+    .field button { min-width: 132px; font-weight: 600; color: var(--on-go); background: var(--go); border: 0; }
+    .field button:hover { background: var(--go-over); }
+    .field button:focus-visible { outline-color: var(--on-go); outline-offset: -6px; }
+    .field button:disabled { cursor: wait; color: var(--text); background: var(--line); }
+    .perch { position: absolute; right: 24px; bottom: 100%; width: 64px; height: 55px; }
+    .privacy { display: flex; gap: 8px; max-width: 50em; margin-top: 10px; font-size: 15px; line-height: 22px; }
+    .privacy .icon { width: 18px; height: 18px; margin-top: 2px; }
+    .in { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 20px; }
+    .scopes { display: flex; border: 1px solid var(--edge); border-radius: 3px; }
+    .scopes button { min-height: 42px; padding: 0 18px; font-size: 15px; background: none; border: 0; }
+    .scopes button + button { border-left: 1px solid var(--edge); }
+    .scopes button:hover { background: var(--wash); }
+    .scopes [aria-pressed="true"], .scopes [aria-pressed="true"]:hover { color: var(--page); background: var(--text); }
+    .asked { display: block; padding-top: 44px; }
+    .asked h1, .asked .lead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .asked form { margin-top: 0; }
+    .examples h2 { font-size: 15px; font-weight: 600; line-height: 24px; }
+    .examples ul { margin-top: 8px; border-top: 1px solid var(--line); }
+    .examples li { position: relative; display: flex; align-items: center; gap: 14px; min-height: 47px; border-bottom: 1px solid var(--line); color: var(--soft); }
+    .examples button { padding: 0; font-size: 15px; line-height: 21px; text-align: left; color: var(--text); background: none; border: 0; outline: 0; }
+    .examples button::before { content: ""; position: absolute; inset: 0; }
+    .examples button:focus-visible::before { outline: 3px solid var(--go); }
+    .examples li:hover, .examples li:hover button { color: var(--go); }
+    .examples li:hover button { text-decoration: underline; text-underline-offset: 3px; }
+
     /* The pigeon that flies out for the answer while a search runs */
-    #loading { margin: 24px 0; }
-    #loading p { margin: 10px 0 0; text-align: center; }
-    .sky { position: relative; height: 104px; overflow: hidden; border-bottom: 2px solid var(--muted); }
-    .sky svg { display: block; shape-rendering: crispEdges; }
+    #loading { padding-bottom: 40px; }
+    #loading p { margin-top: 12px; }
+    .sky { position: relative; height: 128px; overflow: hidden; border-bottom: 2px solid var(--dark); }
     .sky > * { position: absolute; }
-    .cloud { top: 6px; color: var(--border); animation: drift 14s linear infinite; }
-    .server { right: 0; bottom: 0; color: var(--muted); }
-    .server .g { animation: blink 1s steps(1) infinite; }
-    .pigeon { top: 22px; left: 0; width: 72px; color: var(--muted); animation: trip 4s linear infinite; }
-    .pigeon .down { position: absolute; top: 0; opacity: 0; animation: blink .3s steps(1) infinite reverse; }
-    .pigeon .up { animation: blink .3s steps(1) infinite; }
-    .pigeon .letter { position: absolute; top: 24px; left: 52px; opacity: 0; color: var(--primary); animation: carry 4s steps(1) infinite; }
-    .g { fill: var(--primary); }
-    .b { fill: #e08a2e; }
-    .w { fill: var(--text); }
+    .rack { right: 24px; bottom: 0; width: 60px; height: 88px; }
+    .pigeon { top: 12px; left: 0; width: 92px; height: 84px; animation: trip 4s linear infinite; }
+    .pigeon svg { width: 92px; height: 84px; overflow: visible; animation: bob .36s ease-in-out infinite alternate; }
+    .pigeon .wing { transform-origin: 0 42px; animation: flap .36s ease-in-out infinite alternate; }
+    .pigeon .far { --wing: var(--far); --dark: var(--body); }
+    .pigeon .letter { animation: carry 4s steps(1) infinite; }
     @keyframes trip {
       0% { left: 0; transform: scaleX(1); }
-      48% { left: calc(100% - 118px); transform: scaleX(1); }
-      50% { left: calc(100% - 118px); transform: scaleX(-1); }
+      48% { left: calc(100% - 190px); transform: scaleX(1); }
+      50% { left: calc(100% - 190px); transform: scaleX(-1); }
       98% { left: 0; transform: scaleX(-1); }
       100% { left: 0; transform: scaleX(1); }
     }
     @keyframes carry { 0% { opacity: 0; } 49% { opacity: 1; } 99% { opacity: 0; } }
-    @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0; } }
-    @keyframes drift { from { left: 100%; } to { left: -60px; } }
-    @media (prefers-reduced-motion: reduce) {
-      .sky, .sky * { animation: none !important; }
-      .cloud { left: 60%; }
+    @keyframes flap { from { transform: scaleY(1); } to { transform: scaleY(-.8); } }
+    @keyframes bob { from { transform: translateY(5px); } to { transform: translateY(-3px); } }
+
+    /* The answer */
+    .notice { display: flex; gap: 14px; padding: 16px 18px; border-radius: 3px; }
+    .notice .icon { width: 24px; height: 24px; }
+    .notice strong { font-weight: 700; }
+    .high { background: var(--good-wash); }
+    .medium { background: var(--warn-wash); }
+    .low { background: var(--wash); }
+    .bad { background: var(--bad-wash); }
+    .high :is(.icon, strong) { color: var(--good); }
+    .medium :is(.icon, strong) { color: var(--warn); }
+    .bad :is(.icon, strong) { color: var(--bad); }
+    #notice.notice { margin-bottom: 28px; }
+    .sheet { display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 32px 72px; align-items: start; }
+    .sheet.refused { grid-template-columns: minmax(0, 804px); gap: 24px; }
+    #answer { overflow-wrap: anywhere; }
+    #answer:empty { display: none; }
+    #answer > * + *, .passage > * + * { margin-top: 16px; }
+    #answer .notice { padding: 11px 16px; }
+    #answer .medium { background: none; border: 1px solid var(--warn); }
+    .passage + .passage { margin-top: 26px; padding-top: 24px; border-top: 1px solid var(--line); }
+    .passage h3 { font-size: 19px; line-height: 27px; font-weight: 600; }
+    .passage ul { list-style: disc; }
+    .passage :is(ul, ol) { margin-bottom: 0; padding-left: 24px; }
+    .passage li + li { margin-top: 6px; }
+    .passage li::marker { font-variant-numeric: normal; }
+    .source { font: 13px/20px var(--mono); color: var(--soft); }
+    pre { margin: 0; padding: 14px 16px; overflow-x: auto; overflow-wrap: normal; background: var(--wash); border: 1px solid var(--line); border-radius: 3px; line-height: 21px; }
+    code { font-family: var(--mono); font-size: 14px; }
+    :not(pre) > code { padding: 1px 5px; background: var(--wash); border-radius: 3px; }
+    .table { overflow-x: auto; }
+    table { border-collapse: collapse; font-size: 15px; }
+    th, td { padding: 8px 12px; border: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: normal; }
+    th { font-weight: 600; background: var(--wash); }
+    details { border-block: 1px solid var(--line); }
+    summary { display: flex; align-items: center; gap: 12px; min-height: 48px; font-size: 15px; font-weight: 600; cursor: pointer; }
+    summary::-webkit-details-marker { display: none; }
+    summary::before { content: ""; width: 8px; height: 8px; margin-left: 4px; border: solid; border-width: 0 2px 2px 0; transform: rotate(-45deg); }
+    [open] > summary::before { transform: translateY(-2px) rotate(45deg); }
+    details > :last-child { padding-bottom: 20px; }
+    .side h2 { font-size: 19px; line-height: 27px; font-weight: 600; }
+    .file { padding-bottom: 16px; font-size: 15px; line-height: 22px; overflow-wrap: anywhere; }
+    .file:has(.origin) { padding-top: 12px; border-top: 1px solid var(--line); }
+    .file:first-child { margin-top: 10px; }
+    .origin { display: inline-flex; align-items: center; gap: 10px; min-height: 28px; font-weight: 600; }
+    .path { margin-top: 2px; font: 13px/20px var(--mono); color: var(--soft); }
+    .file li { margin-top: 8px; }
+    .muted, #timing { color: var(--soft); }
+    #timing { font-size: 15px; line-height: 23px; }
+
+    /* The pipeline: always dark. The lighter band is AWS, the frame inside it is one Lambda container */
+    .pipeline {
+      --page: #171e22; --wash: #212b30; --text: #eef2f3; --soft: #b0bcc2; --line: #313d43; --edge: #6f7e86; --go: #6cc7af;
+      --tile: #3d4b53; --wire: #788891;
+      margin-top: 32px; padding-top: 40px; overflow-x: clip; background: var(--page); color: var(--text);
     }
-    @media (max-width: 760px) {
-      body { flex-direction: column-reverse; }
-      aside { width: auto; padding: 20px; border-right: 0; border-top: 1px solid var(--border); }
-      main { padding: 24px 16px 40px; }
-      .scopes button { padding: 3px 11px; }
+    .ran { margin-top: 64px; }
+    .pipeline h2 { font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -.012em; }
+    .pipeline .wrap > p { margin-top: 4px; color: var(--soft); }
+    .after, .ran .before { display: none; }
+    .ran .after { display: revert; }
+    .flow { position: relative; display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; margin-top: 20px; }
+    .flow > * { position: relative; grid-column: 1 / -1; }
+    .band::before { content: ""; position: absolute; inset: 0 -50vw; border-top: 1px solid var(--line); }
+    .band.aws::before { background: var(--wash); }
+    .frame { background: var(--page); border: 1px solid var(--edge); }
+    .region { font-size: 15px; line-height: 20px; font-weight: 600; }
+    .flow small, .node, .store, .leaves, .backup-note, .clock, .ranked { font-size: 13px; line-height: 18px; color: var(--soft); }
+    .region small { display: block; font-weight: 400; }
+    .node { display: flex; align-items: center; justify-self: start; gap: 12px; }
+    .node b { display: block; font-size: 15px; line-height: 20px; }
+    .flow b { font-weight: 600; color: var(--text); }
+    .keep { white-space: nowrap; }
+    .node code { padding: 0; font-size: 13px; background: none; }
+    .tile { width: 48px; height: 48px; flex-shrink: 0; }
+    .step { padding: 9px; fill: #fff; background: var(--tile); }
+    .outside { padding: 8px; fill: var(--text); background: var(--page); border: 2px solid var(--text); }
+    .store { padding: 12px 14px 4px; background: var(--wash); border: 1px solid var(--line); }
+    .store p b { font-size: 15px; line-height: 20px; }
+    .store ul { display: grid; grid-template-columns: repeat(2, auto); justify-content: space-between; column-gap: 12px; margin-top: 4px; }
+    .store a { display: flex; align-items: center; gap: 8px; min-height: 44px; white-space: nowrap; }
+    .store svg { width: 22px; height: 22px; fill: var(--text); }
+    .ranked { width: 48px; height: 123px; background:
+      repeating-linear-gradient(var(--text) 0 3px, transparent 3px 5px) 0 0 / 100% 48px no-repeat,
+      repeating-linear-gradient(var(--wire) 0 3px, transparent 3px 5px) 0 50px / 100% 73px no-repeat; }
+    .ranked p { position: absolute; white-space: nowrap; }
+    .port { width: 9px; height: 9px; background: var(--wire); border-radius: 50%; }
+    .time { position: relative; display: flex; gap: 3px; height: 10px; margin-block: 6px; }
+    .time::before { content: ""; position: absolute; inset: 0; border: solid var(--wire); border-width: 0 2px; background: linear-gradient(var(--wire) 0 0) 0 4px / 100% 2px no-repeat; }
+    .time i, .ran .time::before { display: none; }
+    .ran .time i { display: block; }
+    .at-aws { background: var(--text); }
+    .at-google { border: 2px solid var(--text); }
+    .key { margin-right: 20px; white-space: nowrap; }
+    .key i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; }
+    .wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+    .wires > path { fill: none; stroke: var(--wire); stroke-width: 2; marker-end: url(#tip); }
+    .wires > .feed { stroke-dasharray: 1 5; stroke-linecap: round; marker-end: none; }
+    .wires > .backup { stroke-dasharray: 5 5; }
+    .wires > .count { marker-start: url(#tip); }
+    .wires > .enter { marker-end: none; }
+    #tip path { fill: var(--wire); }
+    #tip-way path { fill: var(--text); }
+
+    @media (max-width: 1247px) {
+      .flow > :is(.node, .ranked) { margin-left: 17px; }
+      .flow > :is(.region, .leaves, .backup-note, .clock) { margin-left: 77px; }
+      .page { grid-row: 1; margin-block: 16px 24px; }
+      .band.aws { grid-row: 2 / 9; }
+      .region { grid-row: 2; margin-block: 16px 24px; }
+      .gateway { grid-area: 3 / 1; }
+      .counter { grid-area: 3 / 2; align-self: start; }
+      .flow > .counter { margin-left: 0; }
+      .frame { grid-row: 4 / 9; margin-block: 44px 24px; }
+      .port { display: none; }
+      .host { grid-row: 4; margin: 60px 16px 16px 0; }
+      .store { grid-row: 5; margin-inline: 16px; }
+      .meaning { grid-area: 6 / 1; margin-block: 40px 54px; }
+      .words { grid-area: 6 / 2; margin-block: 40px 54px; }
+      .flow > .words { margin-left: 0; }
+      .merge { grid-row: 7; }
+      .ranked, .score { grid-row: 8; margin-block: 44px 48px; }
+      .ranked p { left: 60px; top: -4px; }
+      .flow > .score { align-self: center; margin-left: 105px; }
+      .band.google { grid-row: 9 / 11; }
+      .leaves { grid-row: 9; margin: 16px 28px 20px 0; }
+      .gemini { grid-row: 10; margin: 0 28px 40px 0; }
+      .band.aws.back { grid-row: 11 / 14; }
+      .region.back { grid-row: 11; margin-bottom: 20px; }
+      .quote { grid-row: 12; margin-right: 32px; }
+      .backup-note { grid-row: 13; margin: 12px 28px 28px 0; }
+      .band.you { grid-row: 14 / 16; }
+      .answer { grid-row: 14; margin-block: 48px 16px; }
+      .clock { grid-row: 15; margin-bottom: 32px; }
+    }
+    @media (min-width: 721px) and (max-width: 1247px) { .store ul { grid-template-columns: repeat(4, auto); } }
+    @media (max-width: 720px) {
+      .gateway, .counter, .meaning, .words { flex-direction: column; align-items: flex-start; }
+      .flow > .words { margin-right: 12px; }
+    }
+
+    @media (min-width: 1248px) {
+      .flow { column-gap: 0; align-items: center;
+        grid-template-columns: [side] 206px minmax(28px, 1fr) [frame] 44px [find] minmax(268px, 280px) 22px [merge] 144px minmax(24px, .8fr) [list] 48px minmax(28px, .9fr) [score] 152px minmax(32px, 1.1fr) [out] 178px 12px [end];
+        grid-template-rows: [you] 104px [aws] 24px [host] 60px [top] 76px [axis] 190px [low] 76px [foot] 16px 24px [google] 120px [end]; }
+      .band, .frame { align-self: stretch; }
+      .band.aws { grid-row: aws / google; }
+      .band.google { grid-row: google; }
+      .back { display: none; }
+      .frame { grid-area: host / frame / span 5 / end; }
+      .page { grid-area: you / side; }
+      .region { grid-area: host / side; margin-left: 60px; align-self: start; }
+      .gateway { grid-area: axis / side; }
+      .gateway p { width: 92px; }
+      .counter { grid-area: low / side; }
+      .host { grid-area: host / frame / auto / end; align-self: start; }
+      .port { grid-area: axis / frame; margin-left: -4px; }
+      .meaning { grid-area: top / find; }
+      .store { grid-area: axis / find; }
+      .words { grid-area: low / find; }
+      .merge { grid-area: axis / merge; }
+      .ranked { grid-area: axis / list; }
+      .ranked p { bottom: calc(100% + 6px); left: 0; }
+      .score { grid-area: axis / score; }
+      .quote { grid-area: axis / out; }
+      .backup-note { grid-area: low / score / auto / out; margin-right: 12px; align-self: start; }
+      .leaves { grid-area: google / find / auto / list; justify-self: end; max-width: 236px; margin-right: 24px; text-align: right; }
+      .gemini { grid-area: google / list / auto / out; }
+      .gemini p { width: 206px; }
+      .clock { grid-area: you / frame / auto / out; margin-right: 44px; }
+      .answer { grid-area: you / out / auto / end; }
+    }
+
+    /* After a reply: the way this question went is bright. It lights up step by step when it comes into view */
+    .ran .wires > path { opacity: .55; }
+    .seen .wires > :is(.start, .count), .seen:not(.limited) .wires > .in, .seen.by-gemini .wires > .gem, .seen.by-search .wires > .backup {
+      opacity: 1; stroke: var(--text); stroke-width: 3; marker-end: url(#tip-way); animation: light .2s calc(var(--i) * 90ms) backwards; }
+    .seen .wires > .count { marker-start: url(#tip-way); }
+    .seen .wires > .enter { marker-end: none; }
+    .seen .port { background: var(--text); }
+    .limited .clock { visibility: hidden; }
+    .by-search .gemini .tile, .limited :is(.step, .gemini .tile, .answer .tile, .ranked, .store) { opacity: .4; }
+    @keyframes light { from { opacity: .55; stroke: var(--wire); stroke-width: 2; marker-end: url(#tip); } }
+
+    footer { padding: 30px 0 40px; border-top: 1px solid var(--line); font-size: 14px; line-height: 22px; color: var(--soft); }
+    footer .wrap { display: grid; grid-template-columns: 260px minmax(0, 1fr) minmax(0, 1fr); gap: 20px 56px; }
+    footer b { font-weight: 600; color: var(--text); }
+
+    @media (max-width: 1099px) {
+      .ask, .sheet { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+      footer .wrap { grid-template-columns: minmax(0, 1fr); }
+      .examples ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); column-gap: 32px; }
+    }
+    @media (max-width: 640px) {
+      .wrap { width: calc(100% - 32px); }
+      .bar :is(.by, .how) { display: none; }
+      .ask { padding-block: 28px 32px; }
+      h1 { font-size: 30px; }
+      .lead { font-size: 16px; }
+      .field { flex-direction: column; }
+      .field input { flex: none; padding-left: 42px; padding-right: 8px; font-size: 16px; }
+      .field .icon { left: 13px; }
+      .field button { height: 48px; }
+      .scopes { width: 100%; }
+      .scopes button { flex: 1; padding: 0 4px; }
+    }
+    @media (forced-colors: active) { svg, .ranked, .time, .port { forced-color-adjust: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .sky *, .wires * { animation: none !important; }
+      .pigeon { left: calc(50% - 46px); }
     }
   </style>
 </head>
 <body>
-  <aside>
-    <h2>About</h2>
-    <p>InfraRAG answers from <strong>1,124 runbooks and docs</strong>: 15 of our own, and 1,109 public pages from Kubernetes, Istio and GitLab. It quotes them word for word.</p>
-    <p class="muted">Google Gemini helps to choose the passages. Your question may be sent to Google, which can use it to improve its products and may have people read it. Do not type passwords, names or company secrets.</p>
-    <p class="muted">Built by Abhishek Pathak. <a href="https://github.com/abhishekpathakk/InfraRAG" target="_blank" rel="noopener">Code on GitHub</a></p>
-    <p class="muted">Also by Abhishek: <a href="https://www.devopswithai.in/" target="_blank" rel="noopener">DevOpsWithAI.in</a></p>
-  </aside>
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+    <!-- icons -->
+    <symbol id="i-search" viewBox="0 0 32 32"><path d="M29,27.5859l-7.5521-7.5521a11.0177,11.0177,0,1,0-1.4141,1.4141L27.5859,29ZM4,13a9,9,0,1,1,9,9A9.01,9.01,0,0,1,4,13Z"/></symbol>
+    <symbol id="i-concept" viewBox="0 0 32 32"><path d="M20.8851,19.4711a5.9609,5.9609,0,0,0,0-6.9422L23,10.4141l1.293,1.2929a.9995.9995,0,0,0,1.414,0l4-4a.9994.9994,0,0,0,0-1.414l-4-4a.9994.9994,0,0,0-1.414,0l-4,4a.9994.9994,0,0,0,0,1.414L21.5859,9l-2.1148,2.1149a5.9609,5.9609,0,0,0-6.9422,0L10,8.5859V2H2v8H8.5859l2.529,2.5289a5.9609,5.9609,0,0,0,0,6.9422L9,21.5859,7.707,20.293a.9994.9994,0,0,0-1.414,0l-4,4a.9994.9994,0,0,0,0,1.414l4,4a.9995.9995,0,0,0,1.414,0l4-4a.9994.9994,0,0,0,0-1.414L10.4141,23l2.1148-2.1149a5.9609,5.9609,0,0,0,6.9422,0L22,23.4141V30h8V22H23.4141ZM25,4.4141,27.5859,7,25,9.5859,22.4141,7ZM7,27.5859,4.4141,25,7,22.4141,9.5859,25ZM8,8H4V4H8Zm4,8a4,4,0,1,1,4,4A4.0045,4.0045,0,0,1,12,16Zm12,8h4v4H24Z"/></symbol>
+    <symbol id="i-string-text" viewBox="0 0 32 32"><path d="M29,22H24a2.0027,2.0027,0,0,1-2-2V14a2.0023,2.0023,0,0,1,2-2h5v2H24v6h5Z"/><path d="M18,12H14V8H12V22h6a2.0027,2.0027,0,0,0,2-2V14A2.0023,2.0023,0,0,0,18,12Zm-4,8V14h4v6Z"/><path d="M8,12H3v2H8v2H4a2,2,0,0,0-2,2v2a2,2,0,0,0,2,2h6V14A2.0023,2.0023,0,0,0,8,12Zm0,8H4V18H8Z"/></symbol>
+    <symbol id="i-direction-merge" viewBox="0 0 32 32"><path d="M17.8784,15.4648A2.9821,2.9821,0,0,1,17,13.3433V7.8281l4.5859,4.586L23,11,16,4,9,11l1.4141,1.4141L15,7.8281v5.5152a2.9805,2.9805,0,0,1-.8784,2.1211l-2.6572,2.6567A4.9682,4.9682,0,0,0,10,21.6567V28h2V21.6567a2.9805,2.9805,0,0,1,.8784-2.1211l2.6572-2.6567A5.0021,5.0021,0,0,0,16,16.3135a5.0021,5.0021,0,0,0,.4644.5654l2.6572,2.6563A2.9821,2.9821,0,0,1,20,21.6567V28h2V21.6567a4.9682,4.9682,0,0,0-1.4644-3.5356Z"/></symbol>
+    <symbol id="i-meter" viewBox="0 0 32 32"><path d="M26,16a9.9283,9.9283,0,0,0-1.1392-4.6182l-1.4961,1.4961A7.9483,7.9483,0,0,1,24,16Z"/><path d="M23.4141,10,22,8.5859l-4.7147,4.7147A2.9659,2.9659,0,0,0,16,13a3,3,0,1,0,3,3,2.9659,2.9659,0,0,0-.3006-1.2853ZM16,17a1,1,0,1,1,1-1A1.0013,1.0013,0,0,1,16,17Z"/><path d="M16,8a7.9515,7.9515,0,0,1,3.1223.6353l1.4961-1.4961A9.9864,9.9864,0,0,0,6,16H8A8.0092,8.0092,0,0,1,16,8Z"/><path d="M16,30A14,14,0,1,1,30,16,14.0158,14.0158,0,0,1,16,30ZM16,4A12,12,0,1,0,28,16,12.0137,12.0137,0,0,0,16,4Z"/></symbol>
+    <symbol id="i-list-checked" viewBox="0 0 32 32"><rect x="16" y="22" width="14" height="2"/><polygon points="14,19.4 12.6,18 6,24.6 3.4,22 2,23.4 6,27.4"/><rect x="16" y="8" width="14" height="2"/><polygon points="14,5.4 12.6,4 6,10.6 3.4,8 2,9.4 6,13.4"/></symbol>
+    <symbol id="i-quotes" viewBox="0 0 32 32"><path d="M12,15H6.11A9,9,0,0,1,10,8.86l1.79-1.2L10.69,6,8.9,7.2A11,11,0,0,0,4,16.35V23a2,2,0,0,0,2,2h6a2,2,0,0,0,2-2V17A2,2,0,0,0,12,15Z"/><path d="M26,15H20.11A9,9,0,0,1,24,8.86l1.79-1.2L24.7,6,22.9,7.2A11,11,0,0,0,18,16.35V23a2,2,0,0,0,2,2h6a2,2,0,0,0,2-2V17A2,2,0,0,0,26,15Z"/></symbol>
+    <symbol id="i-document" viewBox="0 0 32 32"><path d="M25.7,9.3l-7-7C18.5,2.1,18.3,2,18,2H8C6.9,2,6,2.9,6,4v24c0,1.1,0.9,2,2,2h16c1.1,0,2-0.9,2-2V10C26,9.7,25.9,9.5,25.7,9.3 z M18,4.4l5.6,5.6H18V4.4z M24,28H8V4h8v6c0,1.1,0.9,2,2,2h6V28z"/><rect x="10" y="22" width="12" height="2"/><rect x="10" y="16" width="12" height="2"/></symbol>
+    <symbol id="i-document-unknown" viewBox="0 0 32 32"><circle cx="8.9999" cy="28.5" r="1.5"/><path d="M10,25H8V21h2a2,2,0,0,0,0-4H8a2.0023,2.0023,0,0,0-2,2v.5H4V19a4.0045,4.0045,0,0,1,4-4h2a4,4,0,0,1,0,8Z"/><path d="M27.7,9.3l-7-7A.9085.9085,0,0,0,20,2H10A2.0058,2.0058,0,0,0,8,4v8h2V4h8v6a2.0058,2.0058,0,0,0,2,2h6V28H14v2H26a2.0058,2.0058,0,0,0,2-2V10A.9092.9092,0,0,0,27.7,9.3ZM20,10V4.4L25.6,10Z"/></symbol>
+    <symbol id="i-data-base" viewBox="0 0 32 32"><path d="M24,3H8A2,2,0,0,0,6,5V27a2,2,0,0,0,2,2H24a2,2,0,0,0,2-2V5A2,2,0,0,0,24,3Zm0,2v6H8V5ZM8,19V13H24v6Zm0,8V21H24v6Z"/><circle cx="11" cy="8" r="1"/><circle cx="11" cy="16" r="1"/><circle cx="11" cy="24" r="1"/></symbol>
+    <symbol id="i-container-runtime" viewBox="0 0 32 32"><path d="m30,24v-2h-2.1c-.1-.6-.4-1.2-.7-1.8l1.5-1.5-1.4-1.4-1.5,1.5c-.5-.3-1.1-.6-1.8-.7v-2.1h-2v2.1c-.6.1-1.2.4-1.8.7l-1.5-1.5-1.4,1.4,1.5,1.5c-.3.5-.6,1.1-.7,1.8h-2.1v2h2.1c.1.6.4,1.2.7,1.8l-1.5,1.5,1.4,1.4,1.5-1.5c.5.3,1.1.6,1.8.7v2.1h2v-2.1c.6-.1,1.2-.4,1.8-.7l1.5,1.5,1.4-1.4-1.5-1.5c.3-.5.6-1.1.7-1.8h2.1Zm-7,2c-1.7,0-3-1.3-3-3s1.3-3,3-3,3,1.3,3,3-1.3,3-3,3Z"/><path d="m14,28H6c-1.1028,0-2-.8972-2-2V6c0-1.1028.8972-2,2-2h20c1.1028,0,2,.8972,2,2v8h-2V6H6v20h8v2Z"/></symbol>
+    <symbol id="i-container-software" viewBox="0 0 32 32"><path d="M28,12H20V4h8Zm-6-2h4V6H22Z"/><path d="M17,15V9H9V23H23V15Zm-6-4h4v4H11Zm4,10H11V17h4Zm6,0H17V17h4Z"/><path d="M26,28H6a2.0023,2.0023,0,0,1-2-2V6A2.0023,2.0023,0,0,1,6,4H16V6H6V26H26V16h2V26A2.0023,2.0023,0,0,1,26,28Z"/></symbol>
+    <symbol id="i-network-4" viewBox="0 0 32 32"><circle cx="21" cy="26" r="2"/><circle cx="21" cy="6" r="2"/><circle cx="4" cy="16" r="2"/><path d="M28,12a3.9962,3.9962,0,0,0-3.8579,3H19.8579a3.9655,3.9655,0,0,0-5.4914-2.6426L11.19,8.3872A3.9626,3.9626,0,0,0,12,6a4,4,0,1,0-4,4,3.96,3.96,0,0,0,1.6338-.3574l3.176,3.97a3.9239,3.9239,0,0,0,0,4.7744l-3.1758,3.97A3.96,3.96,0,0,0,8,22a4,4,0,1,0,4,4,3.9624,3.9624,0,0,0-.81-2.3872l3.1758-3.97A3.9658,3.9658,0,0,0,19.8579,17h4.2842A3.9934,3.9934,0,1,0,28,12ZM6,6A2,2,0,1,1,8,8,2.0023,2.0023,0,0,1,6,6ZM8,28a2,2,0,1,1,2-2A2.0023,2.0023,0,0,1,8,28Zm8-10a2,2,0,1,1,2-2A2.0023,2.0023,0,0,1,16,18Zm12,0a2,2,0,1,1,2-2A2.0023,2.0023,0,0,1,28,18Z"/></symbol>
+    <symbol id="i-branch" viewBox="0 0 32 32"><path d="m20,6c0,1.8587,1.2795,3.4109,3,3.858v4.142c0,1.6543-1.3457,3-3,3h-8c-1.1299,0-2.1617.391-3,1.0256v-8.1676c1.7203-.4471,3-1.9993,3-3.858,0-2.2061-1.7944-4-4-4s-4,1.7939-4,4c0,1.8587,1.2797,3.4108,3,3.858v12.142s0,.142,0,.142c-1.7203.4473-3,1.9997-3,3.858,0,2.2056,1.7944,4,4,4s4-1.7944,4-4c0-1.8583-1.2797-3.4107-3-3.858v-.142c0-1.6543,1.3457-3,3-3h8c2.7568,0,5-2.2432,5-5v-4.142c1.7205-.4471,3-1.9993,3-3.858,0-2.2061-1.7939-4-4-4s-4,1.7939-4,4Zm-14,0c0-1.1025.897-2,2-2s2,.8975,2,2c0,1.1025-.897,2-2,2s-2-.8975-2-2Zm4,20c0,1.103-.897,2-2,2s-2-.897-2-2,.897-2,2-2,2,.897,2,2ZM26,6c0,1.1025-.8975,2-2,2s-2-.8975-2-2c0-1.1025.8975-2,2-2s2,.8975,2,2Z"/></symbol>
+    <symbol id="i-decision-tree" viewBox="0 0 32 32"><path d="M30,12V4H22V7H18a2.0023,2.0023,0,0,0-2,2v6H10V12H2v8h8V17h6v6a2.0023,2.0023,0,0,0,2,2h4v3h8V20H22v3H18V9h4v3ZM8,18H4V14H8Zm16,4h4v4H24ZM24,6h4v4H24Z"/></symbol>
+    <symbol id="i-git-repo" viewBox="0 0 32 32"><path d="M27,2H8c-2.21,0-4,1.79-4,4v17c0,2.21,1.79,4,4,4h1v-2h-1c-1.1,0-2-.9-2-2s.9-2,2-2h18v4h-8v2h9c.55,0,1-.45,1-1V3c0-.55-.45-1-1-1ZM26,19H8c-.73,0-1.41.2-2,.54V6c0-1.1.9-2,2-2h18v15ZM11,23h5v7l-2.5-2-2.5,2v-7Z"/></symbol>
+    <symbol id="i-warning-alt-filled" viewBox="0 0 32 32"><path d="M16.002,6.1714h-.004L4.6487,27.9966,4.6506,28H27.3494l.0019-.0034ZM14.875,12h2.25v9h-2.25ZM16,26a1.5,1.5,0,1,1,1.5-1.5A1.5,1.5,0,0,1,16,26Z"/><path d="M29,30H3a1,1,0,0,1-.8872-1.4614l13-25a1,1,0,0,1,1.7744,0l13,25A1,1,0,0,1,29,30ZM4.6507,28H27.3493l.002-.0033L16.002,6.1714h-.004L4.6487,27.9967Z"/></symbol>
+    <symbol id="i-checkmark-filled" viewBox="0 0 32 32"><path d="M16,2A14,14,0,1,0,30,16,14,14,0,0,0,16,2ZM14,21.5908l-5-5L10.5906,15,14,18.4092,21.41,11l1.5957,1.5859Z"/></symbol>
+    <symbol id="i-error-filled" viewBox="0 0 32 32"><path d="M16,2A13.914,13.914,0,0,0,2,16,13.914,13.914,0,0,0,16,30,13.914,13.914,0,0,0,30,16,13.914,13.914,0,0,0,16,2Zm5.4449,21L9,10.5557,10.5557,9,23,21.4448Z"/></symbol>
+    <symbol id="i-help" viewBox="0 0 32 32"><path d="M16,2A14,14,0,1,0,30,16,14,14,0,0,0,16,2Zm0,26A12,12,0,1,1,28,16,12,12,0,0,1,16,28Z"/><circle cx="16" cy="23.5" r="1.5"/><path d="M17,8H15.5A4.49,4.49,0,0,0,11,12.5V13h2v-.5A2.5,2.5,0,0,1,15.5,10H17a2.5,2.5,0,0,1,0,5H15v4.5h2V17a4.5,4.5,0,0,0,0-9Z"/></symbol>
+    <symbol id="i-information" viewBox="0 0 32 32"><polygon points="17 22 17 14 13 14 13 16 15 16 15 22 12 22 12 24 20 24 20 22 17 22"/><path d="M16,8a1.5,1.5,0,1,0,1.5,1.5A1.5,1.5,0,0,0,16,8Z"/><path d="M16,30A14,14,0,1,1,30,16,14,14,0,0,1,16,30ZM16,4A12,12,0,1,0,28,16,12,12,0,0,0,16,4Z"/></symbol>
+    <symbol id="i-launch" viewBox="0 0 32 32"><path d="M26,28H6a2.0027,2.0027,0,0,1-2-2V6A2.0027,2.0027,0,0,1,6,4H16V6H6V26H26V16h2V26A2.0027,2.0027,0,0,1,26,28Z"/><polygon points="20 2 20 4 26.586 4 18 12.586 19.414 14 28 5.414 28 12 30 12 30 2 20 2"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 32 32"><polygon points="18 6 16.57 7.393 24.15 15 4 15 4 17 24.15 17 16.57 24.573 18 26 28 16 18 6"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 32 32"><polygon points="16,22 6,12 7.4,10.6 16,19.2 24.6,10.6 26,12"/></symbol>
+    <symbol id="i-security" viewBox="0 0 32 32"><polygon points="14 16.59 11.41 14 10 15.41 14 19.41 22 11.41 20.59 10 14 16.59"/><path d="M16,30,9.8242,26.7071A10.9818,10.9818,0,0,1,4,17V4A2.0021,2.0021,0,0,1,6,2H26a2.0021,2.0021,0,0,1,2,2V17a10.9818,10.9818,0,0,1-5.8242,9.7071ZM6,4V17a8.9852,8.9852,0,0,0,4.7656,7.9423L16,27.7333l5.2344-2.791A8.9852,8.9852,0,0,0,26,17V4Z"/></symbol>
+    <symbol id="i-amplify" viewBox="0 0 64 64"><rect width="64" height="64" fill="#DD344C"/><path d="M46.6366246,47.677 L32.3326246,17 L36.1266246,17 L50.4306246,47.677 L46.6366246,47.677 Z M52.9066246,48.255 L37.6696246,15.577 C37.5056246,15.225 37.1526246,15 36.7636246,15 L30.7636246,15 C30.4216246,15 30.1036246,15.174 29.9196246,15.463 C29.7366246,15.751 29.7126246,16.113 29.8576246,16.422 L45.0936246,49.099 C45.2576246,49.452 45.6116246,49.677 45.9996246,49.677 L51.9996246,49.677 C52.3416246,49.677 52.6596246,49.503 52.8436246,49.214 C53.0276246,48.926 53.0506246,48.564 52.9066246,48.255 L52.9066246,48.255 Z M36.6296246,47.677 L26.0936246,25.647 L28.4186246,21.801 L40.4336246,47.677 L36.6296246,47.677 Z M29.4426246,19.255 C29.2856246,18.92 28.9586246,18.698 28.5896246,18.677 C28.1896246,18.652 27.8696246,18.843 27.6796246,19.158 L24.1036246,25.073 C23.9286246,25.362 23.9106246,25.719 24.0566246,26.023 L35.0976246,49.109 C35.2636246,49.456 35.6156246,49.677 35.9996246,49.677 L41.9996246,49.677 C42.3416246,49.677 42.6586246,49.503 42.8426246,49.215 C43.0266246,48.927 43.0506246,48.566 42.9076246,48.256 L29.4426246,19.255 Z M12.7736246,47.677 L22.4116246,31.737 L24.0306246,34.973 L19.2486246,43.075 C19.0666246,43.384 19.0636246,43.767 19.2416246,44.079 C19.4196246,44.391 19.7506246,44.583 20.1106246,44.583 L28.8146246,44.583 L30.3746246,47.677 L12.7736246,47.677 Z M30.3226246,43.133 C30.1526246,42.796 29.8076246,42.583 29.4296246,42.583 L21.8616246,42.583 L26.0296246,35.521 C26.2006246,35.229 26.2136246,34.869 26.0626246,34.566 L23.3896246,29.219 C23.2266246,28.893 22.8996246,28.682 22.5346246,28.667 C22.1756246,28.644 21.8276246,28.837 21.6396246,29.149 L10.1446246,48.159 C9.95762465,48.469 9.95162465,48.854 10.1286246,49.168 C10.3066246,49.483 10.6386246,49.677 10.9996246,49.677 L31.9996246,49.677 C32.3476246,49.677 32.6696246,49.497 32.8516246,49.201 C33.0326246,48.906 33.0486246,48.536 32.8926246,48.226 L30.3226246,43.133 Z" fill-rule="evenodd" fill="#fff"/></symbol>
+    <symbol id="i-gateway" viewBox="0 0 64 64"><rect width="64" height="64" fill="#8C4FFF"/><path d="M28 43.9999H31V41.9999H28V43.9999ZM33 43.9999H36V41.9999H33V43.9999ZM28 21.9998H31V19.9998H28V21.9998ZM33 21.9998H36V19.9998H33V21.9998ZM22 12.7408L12 18.5738V46.382L22 51.382V12.7408ZM24 19.9998H26V21.9998H24V41.9999H26V43.9999H24V53C24 53.347 23.82 53.668 23.525 53.851C23.365 53.95 23.183 54 23 54C22.847 54 22.694 53.965 22.553 53.895L10.553 47.895C10.214 47.725 10 47.379 10 47V17.9998C10 17.6448 10.188 17.3148 10.496 17.1358L22.496 10.1358C22.805 9.95575 23.188 9.95475 23.498 10.1328C23.809 10.3108 24 10.6418 24 10.9998V19.9998ZM52 18.5738L42 12.7408V51.382L52 46.382V18.5738ZM54 17.9998V47C54 47.379 53.786 47.725 53.447 47.895L41.447 53.895C41.306 53.965 41.153 54 41 54C40.817 54 40.635 53.95 40.475 53.851C40.18 53.668 40 53.347 40 53V43.9999H38V41.9999H40V21.9998H38V19.9998H40V10.9998C40 10.6418 40.191 10.3108 40.502 10.1328C40.812 9.95575 41.195 9.95575 41.504 10.1358L53.504 17.1358C53.812 17.3148 54 17.6448 54 17.9998ZM34.939 27.3419L33.061 26.6578L29.061 37.6579L30.939 38.3419L34.939 27.3419ZM39.707 32.7069C40.098 32.3159 40.098 31.6839 39.707 31.2929L36.707 28.2929L35.293 29.7069L37.586 31.9999L35.293 34.2929L36.707 35.7069L39.707 32.7069ZM27.293 35.7069L24.293 32.7069C23.902 32.3159 23.902 31.6839 24.293 31.2929L27.293 28.2929L28.707 29.7069L26.414 31.9999L28.707 34.2929L27.293 35.7069Z" fill-rule="evenodd" fill="#fff"/></symbol>
+    <symbol id="i-lambda" viewBox="0 0 64 64"><rect width="64" height="64" fill="#ED7100"/><path d="M22.6794094,52 L13.5740701,52 L23.8376189,30.41 L28.3997494,39.861 L22.6794094,52 Z M24.7269406,27.667 C24.5606285,27.321 24.2120702,27.103 23.8306478,27.103 L23.8276601,27.103 C23.4452418,27.104 23.0966835,27.325 22.9323632,27.672 L11.0973143,52.569 C10.9499239,52.879 10.9708374,53.243 11.1540795,53.534 C11.3353298,53.824 11.6540117,54 11.9955989,54 L23.309802,54 C23.695208,54 24.0447622,53.777 24.2100784,53.428 L30.4044577,40.284 C30.5329264,40.01 30.5319305,39.692 30.3994783,39.42 L24.7269406,27.667 Z M51.0082382,52 L41.985557,52 L26.9547262,19.578 C26.7914017,19.226 26.4388599,19 26.0524581,19 L20.1279625,19 L20.1349337,12 L31.8146251,12 L46.7747483,44.42 C46.9380728,44.774 47.2906147,45 47.6790082,45 L51.0082382,45 L51.0082382,52 Z M52.0041191,43 L48.3143803,43 L33.354257,10.58 C33.1909326,10.226 32.8383907,10 32.450993,10 L19.1400486,10 C18.5913182,10 18.1451636,10.447 18.1441677,10.999 L18.1362006,19.999 C18.1362006,20.265 18.2407681,20.519 18.4269979,20.707 C18.6142235,20.895 18.8671772,21 19.1310857,21 L25.4170861,21 L40.4479168,53.422 C40.6112413,53.774 40.9627873,54 41.350185,54 L52.0041191,54 C52.5548412,54 53,53.552 53,53 L53,44 C53,43.448 52.5548412,43 52.0041191,43 L52.0041191,43 Z" fill-rule="evenodd" fill="#fff"/></symbol>
+    <symbol id="i-dynamodb" viewBox="0 0 64 64"><rect width="64" height="64" fill="#C925D1"/><path d="M46.5858287,25.2492763 L43.0008475,25.2492763 C42.6728493,25.2492763 42.3658509,25.086523 42.1788519,24.8145936 C41.9918528,24.5416533 41.9488531,24.1939071 42.0648525,23.8835638 L44.5578394,17.162156 L35.6448862,17.162156 L31.5539077,26.2601663 L36.0008843,26.2601663 C36.3218827,26.2601663 36.6238811,26.4158434 36.8128801,26.6806966 C36.9998791,26.943528 37.0518788,27.2821762 36.9488794,27.5904976 L33.2888986,38.6910812 L46.5858287,25.2492763 Z M49.7068123,24.9530855 L31.7079069,43.1491063 C31.5159079,43.3442081 31.2589093,43.4452971 31.0009106,43.4452971 C30.8189116,43.4452971 30.6379125,43.3957635 30.4759134,43.2946744 C30.0809155,43.0480173 29.9049164,42.5597574 30.0529156,42.1149658 L34.6128916,28.2819464 L30.0009159,28.2819464 C29.6609177,28.2819464 29.3449193,28.1070624 29.1599203,27.8189588 C28.9769213,27.5288333 28.9499214,27.1659238 29.0909207,26.8525479 L34.0908944,15.7327574 C34.2528935,15.3718697 34.6078917,15.1403759 35.0008896,15.1403759 L46.0008318,15.1403759 C46.32883,15.1403759 46.6358284,15.3031292 46.8228274,15.5750586 C47.0098265,15.8479989 47.0528262,16.1957451 46.9378268,16.5060883 L44.44384,23.2274962 L48.999816,23.2274962 C49.4038139,23.2274962 49.769812,23.4741534 49.9238111,23.8512154 C50.0788103,24.2292882 49.9928108,24.663971 49.7068123,24.9530855 L49.7068123,24.9530855 Z M41.0008581,44.2196388 C38.2908723,46.1059597 33.3138985,47.1016863 28.5329236,47.1016863 C23.7169489,47.1016863 18.6959753,46.0928181 15.9999895,44.1781923 L16.0009895,47.9943023 C16.0009895,49.6582273 20.7689644,51.9782199 28.5329236,51.9782199 C36.0278842,51.9782199 41.0008581,49.2761108 41.0008581,47.4888572 L41.0008581,44.2196388 Z M43.0648472,40.9504204 C43.0648472,41.1374351 43.0328474,41.3173735 43.0008475,41.4963011 L43.0008475,47.4888572 C43.0008475,51.0795387 36.5108817,54 28.5329236,54 C21.6299599,54 14.6619965,52.1106465 14.0599997,48.4997473 L14.001,48.4997473 L14,43.4452971 L14,30.3037265 L14,16.1512659 L14.001,16.1512659 C14.001,12.1552176 21.4879606,10 28.5329236,10 C32.4739029,10 36.262883,10.6398934 38.9298689,11.755916 L38.163873,13.6240408 C35.7318858,12.6050636 32.2209042,12.0217801 28.5329236,12.0217801 C20.7689644,12.0217801 16.0009895,14.4266875 16.0009895,16.1512659 C16.0009895,17.8758443 20.7689644,20.2807517 28.5329236,20.2807517 C28.7279226,20.2807517 28.9319215,20.2817626 29.1289205,20.2736755 L29.2069201,22.2934338 C28.9819212,22.3025318 28.7579224,22.3025318 28.5329236,22.3025318 C23.7159489,22.3025318 18.6959753,21.2936636 15.9999895,19.3790378 L15.9999895,23.7369848 L16.0009895,23.7369848 L16.0009895,23.7541699 C16.0059895,24.2838763 16.4899869,24.8974866 17.3649823,25.4736939 C19.3469719,26.7615678 22.9149531,27.642053 26.9039322,27.8250241 L26.8129326,29.8447824 C22.6869543,29.6547351 19.0629734,28.7762717 16.7269857,27.4287552 C16.4169873,27.7269678 16.0009895,28.4851353 16.0009895,28.8955567 C16.0009895,30.6201351 20.7689644,33.0250425 28.5329236,33.0250425 C29.2709197,33.0250425 29.9979159,32.9997703 30.6949122,32.9502366 L30.8359115,34.9669623 C30.0919154,35.0205394 29.3169195,35.0468226 28.5329236,35.0468226 C23.7159489,35.0468226 18.6959753,34.0379543 15.9999895,32.1233286 L15.9999895,35.7928594 L16.0009895,35.7928594 C16.0059895,36.339751 16.4899869,36.9533612 17.3649823,37.5295685 C19.6329704,39.0044571 23.9139479,39.9233562 28.5329236,39.9233562 L28.8629219,39.9233562 L28.8629219,41.9451362 L28.5329236,41.9451362 C23.7549487,41.9451362 18.6729754,40.9372789 16.0009895,39.4017369 C15.6789912,39.6999495 16.0009895,40.4126269 16.0009895,40.9504204 C16.0009895,42.6749989 20.7689644,45.0799063 28.5329236,45.0799063 C36.2978828,45.0799063 41.0648577,42.6749989 41.0648577,40.9504204 C41.0648577,40.3408537 40.4658609,39.7757662 39.9728635,39.4118458 C39.5638656,39.658503 39.113868,39.8950512 38.6008707,40.1113817 L37.8328747,38.2442678 C38.3638719,38.0208611 38.8228695,37.7812802 39.1968675,37.5326012 C40.2978617,36.798695 41.0008581,35.7544456 41.0008581,35.3581767 L43.0008475,35.3581767 C43.0008475,36.2983045 42.3798508,37.3051509 41.583855,38.1330699 C42.7758487,39.1732757 43.0648472,40.2114598 43.0648472,40.9504204 L43.0648472,40.9504204 Z M17.1419835,48.3885494 C17.9329793,48.796949 18.8579745,49.1608694 19.893969,49.4691908 L20.457966,47.5292928 C19.5419709,47.2573634 18.7319751,46.9399439 18.0519787,46.5881542 L17.1419835,48.3885494 Z M19.893969,37.3385103 L20.457966,35.3996232 C19.5419709,35.1266829 18.7319751,34.8102743 18.0519787,34.4584846 L17.1419835,36.2578689 C17.9329793,36.6672793 18.8579745,37.0301889 19.893969,37.3385103 L19.893969,37.3385103 Z M17.1419835,24.1281992 L18.0519787,22.3278041 C18.7319751,22.6795938 19.5419709,22.9960024 20.457966,23.2689427 L19.893969,25.2088407 C18.8579745,24.9005192 17.9329793,24.5365988 17.1419835,24.1281992 L17.1419835,24.1281992 Z" fill-rule="evenodd" fill="#fff"/></symbol>
+    <symbol id="i-kubernetes" viewBox="-0.17 0.08 230.10 223.35"><path d="M134.358 126.466a3.59 3.59 0 0 0-.855-.065 3.685 3.685 0 0 0-1.425.37 3.725 3.725 0 0 0-1.803 4.825l-.026.037 8.528 20.603a43.53 43.53 0 0 0 17.595-22.102l-21.976-3.714zm-34.194 2.92a3.72 3.72 0 0 0-3.568-2.894 3.656 3.656 0 0 0-.733.065l-.037-.045-21.785 3.698a43.695 43.695 0 0 0 17.54 21.946l8.442-20.4-.066-.08a3.683 3.683 0 0 0 .207-2.29zm18.245 8a3.718 3.718 0 0 0-6.557.008h-.018l-10.713 19.372a43.637 43.637 0 0 0 23.815 1.225q2.197-.5 4.292-1.2l-10.738-19.406zm33.914-45l-16.483 14.753.009.047a3.725 3.725 0 0 0 1.46 6.395l.02.089 21.35 6.15a44.278 44.278 0 0 0-6.356-27.432zM121.7 94.039a3.725 3.725 0 0 0 5.913 2.84l.065.027 18.036-12.788a43.85 43.85 0 0 0-25.287-12.19l1.253 22.105zm-19.1 2.921a3.72 3.72 0 0 0 5.904-2.85l.092-.043 1.253-22.14a44.682 44.682 0 0 0-4.501.776 43.467 43.467 0 0 0-20.937 11.409l18.154 12.869zm-9.678 16.729a3.72 3.72 0 0 0 1.462-6.396l.018-.088-16.574-14.824a43.454 43.454 0 0 0-6.168 27.51l21.245-6.13zm16.098 6.512l6.114 2.94 6.096-2.934 1.514-6.581-4.219-5.276h-6.79l-4.231 5.268z" fill="#326ce5"/><path d="M216.208 133.167l-17.422-75.675a13.602 13.602 0 0 0-7.293-9.073l-70.521-33.67a13.589 13.589 0 0 0-11.705 0L38.76 48.437a13.598 13.598 0 0 0-7.295 9.072l-17.394 75.673a13.315 13.315 0 0 0-.004 5.81 13.506 13.506 0 0 0 .491 1.718 13.1 13.1 0 0 0 1.343 2.726c.239.365.491.72.765 1.064l48.804 60.678c.213.264.448.505.681.75a13.423 13.423 0 0 0 2.574 2.133 13.924 13.924 0 0 0 3.857 1.677 13.298 13.298 0 0 0 3.43.473h.759l77.504-.018a12.993 12.993 0 0 0 1.41-.083 13.47 13.47 0 0 0 1.989-.378 13.872 13.872 0 0 0 1.381-.442c.353-.135.705-.27 1.045-.433a13.941 13.941 0 0 0 1.479-.822 13.303 13.303 0 0 0 3.237-2.865l1.488-1.85 47.299-58.84a13.185 13.185 0 0 0 2.108-3.785 13.67 13.67 0 0 0 .5-1.724 13.282 13.282 0 0 0-.004-5.81zm-73.147 29.432a14.516 14.516 0 0 0 .703 1.703 3.314 3.314 0 0 0-.327 2.49 39.372 39.372 0 0 0 3.742 6.7 35.06 35.06 0 0 1 2.263 3.364c.17.315.392.803.553 1.136a4.24 4.24 0 1 1-7.63 3.607c-.161-.33-.385-.77-.522-1.082a35.275 35.275 0 0 1-1.225-3.868 39.305 39.305 0 0 0-2.896-7.097 3.335 3.335 0 0 0-2.154-1.307c-.135-.233-.635-1.15-.903-1.623a54.617 54.617 0 0 1-38.948-.1l-.955 1.73a3.429 3.429 0 0 0-1.819.887 29.517 29.517 0 0 0-3.268 7.582 34.9 34.9 0 0 1-1.218 3.868c-.135.31-.361.744-.522 1.073v.009l-.007.008a4.238 4.238 0 1 1-7.619-3.616c.159-.335.372-.82.54-1.135a35.177 35.177 0 0 1 2.262-3.373 41.228 41.228 0 0 0 3.82-6.866 4.188 4.188 0 0 0-.376-2.387l.768-1.84a54.922 54.922 0 0 1-24.338-30.387l-1.839.313a4.68 4.68 0 0 0-2.428-.855 39.524 39.524 0 0 0-7.356 2.165 35.589 35.589 0 0 1-3.787 1.45c-.305.084-.745.168-1.093.244-.028.01-.052.022-.08.029a.605.605 0 0 1-.065.006 4.236 4.236 0 1 1-1.874-8.224l.061-.015.037-.01c.353-.083.805-.2 1.127-.262a35.27 35.27 0 0 1 4.05-.326 39.388 39.388 0 0 0 7.564-1.242 5.835 5.835 0 0 0 1.814-1.83l1.767-.516a54.613 54.613 0 0 1 8.613-38.073l-1.353-1.206a4.688 4.688 0 0 0-.848-2.436 39.366 39.366 0 0 0-6.277-4.41 35.25 35.25 0 0 1-3.499-2.046c-.256-.191-.596-.478-.874-.704l-.063-.044a4.473 4.473 0 0 1-1.038-6.222 4.066 4.066 0 0 1 3.363-1.488 5.03 5.03 0 0 1 2.942 1.11c.287.225.68.526.935.745a35.253 35.253 0 0 1 2.78 2.95 39.383 39.383 0 0 0 5.69 5.142 3.333 3.333 0 0 0 2.507.243q.754.55 1.522 1.082A54.289 54.289 0 0 1 102.86 61.89a55.052 55.052 0 0 1 7.63-1.173l.1-1.784a4.6 4.6 0 0 0 1.37-2.184 39.476 39.476 0 0 0-.47-7.654 35.466 35.466 0 0 1-.576-4.014c-.011-.307.006-.731.01-1.081 0-.04-.01-.08-.01-.118a4.242 4.242 0 1 1 8.441-.004c0 .37.022.86.009 1.2a35.109 35.109 0 0 1-.579 4.013 39.533 39.533 0 0 0-.478 7.656 3.344 3.344 0 0 0 1.379 2.11c.015.305.065 1.323.102 1.884a55.309 55.309 0 0 1 35.032 16.927l1.606-1.147a4.69 4.69 0 0 0 2.56-.278 39.532 39.532 0 0 0 5.69-5.148 35.004 35.004 0 0 1 2.787-2.95c.259-.222.65-.52.936-.746a4.242 4.242 0 1 1 5.258 6.598c-.283.229-.657.548-.929.75a35.095 35.095 0 0 1-3.507 2.046 39.495 39.495 0 0 0-6.277 4.41 3.337 3.337 0 0 0-.792 2.39c-.235.216-1.06.947-1.497 1.343a54.837 54.837 0 0 1 8.792 37.983l1.704.496a4.745 4.745 0 0 0 1.82 1.83 39.464 39.464 0 0 0 7.568 1.246 35.64 35.64 0 0 1 4.046.324c.355.065.868.207 1.23.29a4.236 4.236 0 1 1-1.878 8.223l-.061-.008c-.028-.007-.054-.022-.083-.03-.348-.075-.785-.151-1.09-.231a35.14 35.14 0 0 1-3.785-1.462 39.477 39.477 0 0 0-7.363-2.165 3.337 3.337 0 0 0-2.362.877q-.9-.171-1.804-.316a54.92 54.92 0 0 1-24.328 30.605z" fill="#326ce5"/><path d="M225.407 135.107L206.4 52.547a14.838 14.838 0 0 0-7.958-9.9l-76.935-36.73a14.825 14.825 0 0 0-12.771 0L31.808 42.669a14.838 14.838 0 0 0-7.961 9.895L4.873 135.129a14.668 14.668 0 0 0 1.995 11.185c.261.4.538.788.838 1.162l53.246 66.205a14.98 14.98 0 0 0 11.499 5.487l85.387-.02a14.986 14.986 0 0 0 11.5-5.48l53.227-66.211a14.72 14.72 0 0 0 2.842-12.347zm-9.197 3.866a13.677 13.677 0 0 1-.498 1.723 13.184 13.184 0 0 1-2.11 3.786l-47.299 58.838-1.486 1.852a13.305 13.305 0 0 1-3.24 2.865 13.945 13.945 0 0 1-1.474.822q-.513.237-1.045.43a13.873 13.873 0 0 1-1.383.445 13.473 13.473 0 0 1-1.989.379 12.988 12.988 0 0 1-1.41.082l-77.504.018h-.76a13.298 13.298 0 0 1-3.429-.472 13.925 13.925 0 0 1-3.855-1.679 13.424 13.424 0 0 1-2.576-2.132c-.233-.246-.468-.487-.68-.75l-48.805-60.679q-.408-.514-.765-1.066a13.102 13.102 0 0 1-1.343-2.726 13.505 13.505 0 0 1-.491-1.719 13.315 13.315 0 0 1 .004-5.809l17.394-75.675a13.598 13.598 0 0 1 7.295-9.07l70.508-33.685a13.589 13.589 0 0 1 11.705 0l70.519 33.67a13.602 13.602 0 0 1 7.293 9.073l17.422 75.674a13.282 13.282 0 0 1 .002 5.807z" fill="#fff"/><path d="M185.814 127.106c-.36-.083-.874-.225-1.227-.29a35.642 35.642 0 0 0-4.046-.326 39.464 39.464 0 0 1-7.57-1.242 4.745 4.745 0 0 1-1.82-1.832l-1.704-.496a54.837 54.837 0 0 0-8.79-37.983c.436-.396 1.262-1.127 1.495-1.342a3.338 3.338 0 0 1 .792-2.39 39.495 39.495 0 0 1 6.277-4.41 35.095 35.095 0 0 0 3.507-2.046c.272-.202.644-.522.929-.75a4.242 4.242 0 1 0-5.256-6.6c-.288.227-.68.525-.936.747a35.004 35.004 0 0 0-2.789 2.95 39.533 39.533 0 0 1-5.69 5.148 4.69 4.69 0 0 1-2.56.278l-1.606 1.147a55.309 55.309 0 0 0-35.032-16.927c-.039-.561-.087-1.577-.102-1.884a3.344 3.344 0 0 1-1.377-2.11 39.533 39.533 0 0 1 .478-7.656 35.112 35.112 0 0 0 .575-4.012c.013-.34-.007-.834-.007-1.201a4.242 4.242 0 1 0-8.441.004c0 .04.009.078.01.118-.004.35-.021.774-.01 1.08a35.476 35.476 0 0 0 .576 4.015 39.475 39.475 0 0 1 .47 7.654 4.601 4.601 0 0 1-1.37 2.182l-.1 1.786a55.052 55.052 0 0 0-7.63 1.173 54.289 54.289 0 0 0-27.574 15.754q-.77-.531-1.526-1.082a3.333 3.333 0 0 1-2.506-.243 39.383 39.383 0 0 1-5.69-5.141 35.255 35.255 0 0 0-2.777-2.95c-.257-.22-.65-.52-.938-.75a5.03 5.03 0 0 0-2.942-1.11 4.066 4.066 0 0 0-3.363 1.49 4.473 4.473 0 0 0 1.038 6.222l.065.046c.276.226.616.515.872.702a35.256 35.256 0 0 0 3.499 2.048 39.367 39.367 0 0 1 6.276 4.412 4.69 4.69 0 0 1 .849 2.434l1.351 1.208a54.613 54.613 0 0 0-8.611 38.073l-1.767.514a5.835 5.835 0 0 1-1.814 1.827 39.39 39.39 0 0 1-7.565 1.247 35.266 35.266 0 0 0-4.049.326c-.324.06-.774.174-1.127.262l-.037.008-.06.018a4.236 4.236 0 1 0 1.875 8.224l.063-.01c.028-.006.052-.02.08-.025.348-.08.786-.163 1.092-.246a35.59 35.59 0 0 0 3.786-1.451 39.527 39.527 0 0 1 7.358-2.165 4.68 4.68 0 0 1 2.426.857l1.84-.315a54.922 54.922 0 0 0 24.34 30.387l-.769 1.84a4.188 4.188 0 0 1 .377 2.387 41.228 41.228 0 0 1-3.82 6.864 35.183 35.183 0 0 0-2.263 3.372c-.168.318-.381.805-.542 1.138a4.238 4.238 0 1 0 7.621 3.616l.007-.008v-.01c.16-.33.387-.763.522-1.072a34.903 34.903 0 0 0 1.218-3.868 29.517 29.517 0 0 1 3.268-7.582 3.43 3.43 0 0 1 1.819-.888l.957-1.73a54.617 54.617 0 0 0 38.946.099c.268.478.768 1.392.9 1.623a3.335 3.335 0 0 1 2.155 1.31 39.306 39.306 0 0 1 2.898 7.096 35.275 35.275 0 0 0 1.225 3.868c.137.312.36.75.522 1.082a4.24 4.24 0 1 0 7.63-3.607c-.161-.333-.383-.82-.55-1.136a35.06 35.06 0 0 0-2.263-3.364 39.372 39.372 0 0 1-3.742-6.7 3.314 3.314 0 0 1 .324-2.49 14.519 14.519 0 0 1-.703-1.703 54.92 54.92 0 0 0 24.328-30.605c.546.087 1.497.253 1.806.316a3.337 3.337 0 0 1 2.36-.877 39.476 39.476 0 0 1 7.36 2.165 35.135 35.135 0 0 0 3.788 1.462c.305.08.74.156 1.09.233.029.008.055.02.083.028l.06.009a4.236 4.236 0 1 0 1.878-8.224zm-40.1-42.987l-18.037 12.787-.063-.03a3.723 3.723 0 0 1-5.913-2.838l-.02-.01-1.253-22.103a43.85 43.85 0 0 1 25.285 12.194zm-33.978 24.228h6.788l4.22 5.276-1.513 6.58-6.096 2.934-6.114-2.94-1.516-6.583zm-6.386-35.648a44.672 44.672 0 0 1 4.503-.774l-1.255 22.137-.092.044a3.72 3.72 0 0 1-5.904 2.852l-.035.02-18.154-12.872a43.467 43.467 0 0 1 20.937-11.407zm-27.52 19.68l16.574 14.824-.018.09a3.72 3.72 0 0 1-1.462 6.395l-.017.072-21.245 6.13a43.454 43.454 0 0 1 6.168-27.51zm22.191 39.38l-8.441 20.397a43.696 43.696 0 0 1-17.536-21.948l21.783-3.7.037.049a3.655 3.655 0 0 1 .73-.065 3.72 3.72 0 0 1 3.364 5.185zm24.916 26.23a43.637 43.637 0 0 1-23.815-1.223l10.713-19.372h.018a3.725 3.725 0 0 1 6.557-.006h.08l10.74 19.404q-2.091.698-4.293 1.199zm13.841-5.751l-8.528-20.605.026-.037a3.725 3.725 0 0 1 1.803-4.823 3.685 3.685 0 0 1 1.425-.37 3.59 3.59 0 0 1 .855.063l.037-.046 21.977 3.714a43.53 43.53 0 0 1-17.595 22.105zm19.903-32.42l-21.352-6.15-.02-.09a3.725 3.725 0 0 1-1.46-6.395l-.008-.043 16.482-14.751a44.279 44.279 0 0 1 6.357 27.43z" fill="#fff"/></symbol>
+    <symbol id="i-istio" viewBox="0 0 77.62745 102.5"><path d="m31.05548,54.44523v24.1773c.00065.04512-.03164.084-.07611.09164l-23.27949,3.99047c-.05091.0076-.09834-.02751-.10594-.07841-.00256-.01712-.0003-.03461.00653-.05051L30.87996,30.58635c.02242-.04633.07815-.06572.12449-.04331.0316.01529.05193.04704.05259.08214l-.00156,23.82005Zm3.92367-13.93321v38.21148c.00046.04691.03573.08617.08232.09164l34.87031,3.89415c.0512.00527.09698-.03196.10226-.08316.00167-.01616-.00092-.03247-.00751-.04732L35.15623,4.70041c-.02237-.04636-.07809-.0658-.12444-.04343-.03117.01504-.05144.04612-.05264.08071v35.77433Zm34.68546,45.76213l-38.57341,11.57218c-.02155.00797-.04524.00797-.06679,0l-23.309-11.57217c-.04636-.0203-.06749-.07435-.04719-.12071.01513-.03455.04988-.0563.08757-.05481h61.88241c.0508.00825.08531.05613.07706.10693-.00482.0297-.02369.05525-.05066.06859Z" fill="#516baa"/></symbol>
+    <symbol id="i-istio-white" viewBox="0 0 77.62745 102.5"><path d="m31.05548,54.44523v24.1773c.00065.04512-.03164.084-.07611.09164l-23.27949,3.99047c-.05091.0076-.09834-.02751-.10594-.07841-.00256-.01712-.0003-.03461.00653-.05051L30.87996,30.58635c.02242-.04633.07815-.06572.12449-.04331.0316.01529.05193.04704.05259.08214l-.00156,23.82005Zm3.92367-13.93321v38.21148c.00046.04691.03573.08617.08232.09164l34.87031,3.89415c.0512.00527.09698-.03196.10226-.08316.00167-.01616-.00092-.03247-.00751-.04732L35.15623,4.70041c-.02237-.04636-.07809-.0658-.12444-.04343-.03117.01504-.05144.04612-.05264.08071v35.77433Zm34.68546,45.76213l-38.57341,11.57218c-.02155.00797-.04524.00797-.06679,0l-23.309-11.57217c-.04636-.0203-.06749-.07435-.04719-.12071.01513-.03455.04988-.0563.08757-.05481h61.88241c.0508.00825.08531.05613.07706.10693-.00482.0297-.02369.05525-.05066.06859Z" fill="#fff"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path d="M10.226 17.284c-2.965-.36-5.054-2.493-5.054-5.256 0-1.123.404-2.336 1.078-3.144-.292-.741-.247-2.314.09-2.965.898-.112 2.111.36 2.83 1.01.853-.269 1.752-.404 2.853-.404 1.1 0 1.999.135 2.807.382.696-.629 1.932-1.1 2.83-.988.315.606.36 2.179.067 2.942.72.854 1.101 2 1.101 3.167 0 2.763-2.089 4.852-5.098 5.234.763.494 1.28 1.572 1.28 2.807v2.336c0 .674.561 1.056 1.235.786 4.066-1.55 7.255-5.615 7.255-10.646C23.5 6.188 18.334 1 11.978 1 5.62 1 .5 6.188.5 12.545c0 4.986 3.167 9.12 7.435 10.669.606.225 1.19-.18 1.19-.786V20.63a2.9 2.9 0 0 1-1.078.224c-1.483 0-2.359-.808-2.987-2.313-.247-.607-.517-.966-1.034-1.033-.27-.023-.359-.135-.359-.27 0-.27.45-.471.898-.471.652 0 1.213.404 1.797 1.235.45.651.921.943 1.483.943.561 0 .92-.202 1.437-.719.382-.381.674-.718.944-.943"/></symbol>
+    <!-- /icons -->
+    <symbol id="i-mark" viewBox="0 0 32 32"><path fill="#1c2529" d="M0 0h32v32H0z"/><path fill="#2e9a80" d="M9 32c.6-6 1.500-10 1.300-15L24 14c1.800 5.500 3.600 11.500 4.500 18Z"/><path fill="#5d7687" d="M9.400 28.500c5.600 1.500 12.400 1.200 18.200-1l.9 4.500H9Z"/><circle cx="16.500" cy="13" r="7.700" fill="#aebac1"/><path fill="#e9eef0" d="M9.500 11.300 1.800 15.600l8 1.900Z"/><circle cx="14.300" cy="11.600" r="2.200" fill="#e8704b"/><circle cx="14.100" cy="11.600" r="1" fill="#1c2529"/></symbol>
+    <symbol id="i-sitting" viewBox="4 5 72 62"><path d="M32 58v7.500m-3.500 0H34M40 57.500v8m-3.500 0H42" stroke="var(--feet)" stroke-width="2" stroke-linecap="round" fill="none"/><path fill="var(--body)" d="M50 44 74 55l-1.500 4.500L46 55Z"/><path fill="var(--dark)" d="M66 51.400 74 55l-1.500 4.500-8.600-1.500Z"/><path fill="var(--body)" d="M17 24C14 31 12 37 13 43c1.600 10 11 16 22 16 9 0 18-4 22-9-3-9-13-18-24-25Z"/><path fill="var(--neck)" d="M16.500 19c-1.200 6-3 11-3.500 17 6 3.200 13 3 19-.5.6-6 .3-12-1-17.500Z"/><path fill="var(--sheen)" d="M14.400 28.500c5.800 2.800 11.800 2.600 17.900-.1.100 2.400 0 4.800-.3 7.100-6 3.500-13 3.700-19 .5.300-2.600.8-5 1.400-7.500Z"/><circle cx="23" cy="15.500" r="9" fill="var(--body)"/><path fill="var(--dark)" d="M15 14 6.500 18.500l8.300 2Z"/><path fill="var(--cere)" d="M16.600 12.600c-1.900-.6-3.700.2-4 1.900l3.600 1.600Z"/><circle cx="20.500" cy="13.800" r="2.200" fill="var(--feet)"/><circle cx="20.300" cy="13.800" r="1" fill="var(--dark)"/><path fill="var(--wing)" d="M27 36c9-5 21-1 36 14-11 4.500-24 6-32 1-4.500-3-6.500-10-4-15Z"/><path fill="var(--dark)" d="M39 53.200 44.500 38l4.300 2.600-5 13ZM48.500 53l4-10 3.700 2.900-3.200 6.300Z"/></symbol>
+    <g id="i-bird"><path fill="var(--body)" d="M33 45 6 37l1 6-5 2 6 4-3 5 30-1Z"/><path fill="var(--dark)" d="m6 37 1 6-5 2 6 4-3 5 6-.2 2-7.800-1.600-7.600Z"/><path fill="var(--body)" d="M27 46c8-9 26-13 43-9 6 1.400 10 4 11 8-2 9-16 15-31 14-12-.8-20-6-23-13Z"/><path d="M44 58c-3 1-6 2-9 1.500M49 59c-3 1.500-6 2.500-9 2" stroke="var(--feet)" stroke-width="2" fill="none" stroke-linecap="round"/><path fill="var(--neck)" d="M65 36.200C72 35 77 31 79.500 25L91 31c-1 9-5 16-11.500 20.500C74 48 68 43 65 36.200Z"/><path fill="var(--sheen)" d="M70 44.500c5-2.500 9.500-7 11.500-13l5 4c-1.500 7-3.700 12.200-7 16-3.500-1.500-6.800-4-9.500-7Z"/><circle cx="86" cy="26" r="8.600" fill="var(--body)"/><path fill="var(--dark)" d="M93.500 24.500 101 28.500l-7.800 1.800Z"/><path fill="var(--cere)" d="M92 23c1.900-.6 3.600.2 3.900 1.900l-3.600 1.600Z"/><circle cx="88" cy="24.300" r="2.100" fill="var(--feet)"/><circle cx="88.200" cy="24.300" r="1" fill="var(--dark)"/></g>
+    <g id="i-wing"><path fill="var(--wing)" d="M42 42C38 30 30 16 15 4c-1.400-1.200.2-2.800 1.800-2C34 8 56 20 65 41c-6 4.500-17 5-23 1Z"/><path fill="var(--dark)" d="M15 4c-1.400-1.200.2-2.800 1.800-2 7 3.200 14.600 7.200 21.600 12.200l-8.200 8.300C26.400 16 21.400 9.300 15 4ZM35 31.500 47.500 20.700l3.300 3L37.500 37ZM40 41l15.500-13.200 2.700 3.200-13 12Z"/></g>
+    <symbol id="i-letter" viewBox="0 0 20 14"><path fill="var(--letter)" stroke="var(--dark)" stroke-width="1.500" d="M.75.75h18.500v12.500H.75zL10 8l9.250-7.250"/><circle cx="10" cy="8.300" r="2.200" fill="var(--feet)"/></symbol>
+    <symbol id="i-rack" viewBox="0 0 60 88"><path fill="var(--wash)" stroke="var(--dark)" stroke-width="2" d="M1 1h58v82H1zM8 83v5M52 83v5"/><path fill="var(--dark)" d="M7 8h13v13H7zM24 8h13v13H24zM41 8h12v13H41zM7 26h13v13H7zM24 26h13v13H24zM41 26h12v13H41zM7 44h13v13H7zM24 44h13v13H24zM41 44h12v13H41zM7 63h46v2H7zM7 70h30v2H7z"/><path fill="var(--letter)" d="M9 13h9v8H9zM26 11h9v10h-9zM43 31h8v8h-8zM9 30h9v9H9zM26 49h9v8h-9zM43 47h8v10h-8z"/><circle cx="46" cy="72" r="2.500" fill="var(--neck)"/><circle cx="53" cy="72" r="2.500" fill="var(--feet)"/></symbol>
+  </svg>
+
+  <header class="bar">
+    <div class="wrap">
+      <a class="brand" href="./"><svg aria-hidden="true"><use href="#i-mark"/></svg>InfraRAG</a>
+      <span class="by">Built by Abhishek Pathak</span>
+      <nav aria-label="Links">
+        <a class="how" href="#pipeline">How it works</a>
+        <a href="https://github.com/abhishekpathakk/InfraRAG" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>Code on GitHub</a>
+      </nav>
+    </div>
+  </header>
 
   <main>
-    <div class="column">
-      <h1>InfraRAG</h1>
-      <div>Search the runbooks for an error, a symptom or a how-to.</div>
+    <section class="wrap ask" id="ask">
+      <div>
+        <h1>Search DevOps runbooks for an error, a symptom or a how-to</h1>
+        <p class="lead">InfraRAG answers from <strong>1,124 runbooks and docs</strong>: 15 of our own, and 1,109 public pages from Kubernetes, Istio and GitLab. It quotes them word for word.</p>
 
-      <form id="form">
-        <label class="label" for="question">Your question</label>
-        <div class="ask">
-          <input id="question" type="text" maxlength="1000" autocomplete="off" placeholder="Paste an error or describe the problem">
-          <button id="submit" type="submit">Search</button>
-        </div>
-        <div class="muted privacy">Questions may be sent to Google Gemini. Do not type passwords or private details.</div>
-      </form>
+        <form id="form">
+          <label class="label" for="question">Your question</label>
+          <div class="field">
+            <svg class="perch" id="perch" aria-hidden="true"><use href="#i-sitting"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <input id="question" type="text" maxlength="1000" autocomplete="off" placeholder="Paste an error or describe the problem" aria-describedby="privacy">
+            <button id="submit" type="submit">Search</button>
+          </div>
+          <p class="privacy" id="privacy"><svg class="icon" aria-hidden="true"><use href="#i-information"/></svg><span>Google Gemini helps to choose the passages. Your question may be sent to Google, which can use it to improve its products and may have people read it. Do not type passwords, names or company secrets.</span></p>
+        </form>
 
-      <span class="label" id="scope-label">Search in</span>
-      <div class="scopes" role="group" aria-labelledby="scope-label">
-        <button type="button" data-scope="" aria-pressed="true">All sources</button>
-        <button type="button" data-scope="internal" aria-pressed="false">Our runbooks</button>
-        <button type="button" data-scope="public" aria-pressed="false">Public docs</button>
-      </div>
-
-      <div id="examples">
-        <span class="label">Or try one of these</span>
-        <div class="examples">
-          <button type="button" data-example>What causes container exit code 137?</button>
-          <button type="button" data-example>How do I increase storage in RDS?</button>
-          <button type="button" data-example>Docker host has no space left on device</button>
-          <button type="button" data-example>What does the UF flag mean in an Istio 503?</button>
-          <button type="button" data-example>What is a GitLab pipeline?</button>
-          <button type="button" data-example>How does this project work?</button>
-          <button type="button" data-example>How does this project avoid hallucination?</button>
+        <div class="in">
+          <span class="label" id="scope-label">Search in</span>
+          <div class="scopes" role="group" aria-labelledby="scope-label">
+            <button type="button" data-scope="" aria-pressed="true">All sources</button>
+            <button type="button" data-scope="internal" aria-pressed="false">Our runbooks</button>
+            <button type="button" data-scope="public" aria-pressed="false">Public docs</button>
+          </div>
         </div>
       </div>
 
-      <div id="results" aria-live="polite">
+      <div class="examples" id="examples">
+        <h2>Or try one of these</h2>
+        <ul>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-container-runtime"/></svg><button type="button" data-example>What causes container exit code 137?</button></li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-data-base"/></svg><button type="button" data-example>How do I increase storage in RDS?</button></li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-container-software"/></svg><button type="button" data-example>Docker host has no space left on device</button></li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-network-4"/></svg><button type="button" data-example>What does the UF flag mean in an Istio 503?</button></li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-branch"/></svg><button type="button" data-example>What is a GitLab pipeline?</button></li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-decision-tree"/></svg><button type="button" data-example>How does this project work?</button></li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-security"/></svg><button type="button" data-example>How does this project avoid hallucination?</button></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="wrap" id="results" aria-label="Answer">
+      <div aria-live="polite">
         <div id="loading" style="display: none;">
           <div class="sky" id="sky" aria-hidden="true"></div>
-          <p class="muted" id="loading-text"></p>
+          <p id="loading-text"></p>
         </div>
         <div id="notice"></div>
-        <div id="answer"></div>
-        <h2 id="passages-title" style="display: none;"></h2>
-        <div id="passages"></div>
-        <details id="details" style="display: none;">
-          <summary>Technical details</summary>
-          <p class="muted" id="timing"></p>
-        </details>
       </div>
-    </div>
+      <div class="sheet" id="sheet">
+        <div id="answer"></div>
+        <div class="side">
+          <h2 id="passages-title" style="display: none;"></h2>
+          <div id="passages"></div>
+          <details id="details" style="display: none;">
+            <summary>Technical details</summary>
+            <p id="timing"></p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="pipeline" id="pipeline" aria-labelledby="pipeline-title">
+      <div class="wrap">
+        <h2 id="pipeline-title"><span class="before">What happens to your question</span><span class="after">What happened to your question</span></h2>
+        <p class="before">After a search, the way it went and the measured times appear here.</p>
+        <p class="after" id="way"></p>
+
+        <div class="flow" id="flow">
+          <div class="band aws"></div><div class="band google"></div><div class="band aws back"></div><div class="band you back"></div>
+          <div class="frame" data-node="frame" data-any></div>
+          <svg class="wires" id="wires" aria-hidden="true"></svg>
+
+          <div class="node page" data-node="page"><svg class="tile" aria-hidden="true"><use href="#i-amplify"/></svg><p><b>Your browser</b> loads this page from AWS Amplify</p></div>
+          <h3 class="region">AWS <small>ap-south-1, Mumbai</small></h3>
+          <div class="node gateway" data-node="gateway"><svg class="tile" aria-hidden="true"><use href="#i-gateway"/></svg><p><b>Amazon API Gateway</b> <code>POST /ask</code></p></div>
+          <div class="node counter" data-node="counter"><svg class="tile" aria-hidden="true"><use href="#i-dynamodb"/></svg><p><b>Amazon DynamoDB</b> counts each visitor’s questions: 5 in 24 hours</p></div>
+          <div class="node host" data-node="host"><svg class="tile" aria-hidden="true"><use href="#i-lambda"/></svg><p><b>AWS Lambda</b> one container, with the models and the passages inside</p></div>
+          <div class="port" data-node="port"></div>
+          <div class="store" data-node="store" data-any>
+            <p><b>12,551 passages</b> in memory, <span class="keep">cut from 1,124 pages</span></p>
+            <ul>
+              <li><a href="https://kubernetes.io/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-kubernetes"/></svg><span>Kubernetes <b>381</b></span></a></li>
+              <li><a href="https://gitlab.com/gitlab-com/runbooks" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-git-repo"/></svg><span>GitLab <b>671</b></span></a></li>
+              <li><a href="https://istio.io/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-istio-white"/></svg><span>Istio <b>57</b></span></a></li>
+              <li><a href="https://github.com/abhishekpathakk/InfraRAG/tree/main/data/internal" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-mark"/></svg><span>Our own <b>15</b></span></a></li>
+            </ul>
+          </div>
+          <div class="node meaning" data-node="meaning"><svg class="tile step" aria-hidden="true"><use href="#i-concept"/></svg><p><b>Search by meaning</b> BGE-small embeddings, best 50</p></div>
+          <div class="node words" data-node="words"><svg class="tile step" aria-hidden="true"><use href="#i-string-text"/></svg><p><b>Search by exact words</b> BM25, best 50</p></div>
+          <div class="node merge" data-node="merge"><svg class="tile step" aria-hidden="true"><use href="#i-direction-merge"/></svg><p><b>Merge both lists</b> Reciprocal Rank Fusion</p></div>
+          <div class="ranked" data-node="ranked"><p>best 25</p></div>
+          <div class="node score" data-node="score"><svg class="tile step" aria-hidden="true"><use href="#i-meter"/></svg><p><b>Score the first 10</b> MiniLM <span class="keep">cross-encoder</span></p></div>
+          <p class="leaves">Only here does your question leave AWS, together with these passages.</p>
+          <div class="node gemini" data-node="gemini"><svg class="tile outside" aria-hidden="true"><use href="#i-list-checked"/></svg><p><b>Google Gemini</b> reads them all and picks up to 3 that answer the question, or none. It writes no text. <span class="after" id="gemini-note"></span></p></div>
+          <h3 class="region back">AWS <small>the same container</small></h3>
+          <div class="node quote" data-node="quote"><svg class="tile step" aria-hidden="true"><use href="#i-quotes"/></svg><p><b>Quote, or refuse</b> word for word, with the source</p></div>
+          <p class="backup-note">If Gemini is unavailable, the scores choose, and the answer is marked <span class="keep">“Not checked”.</span></p>
+          <div class="clock">
+            <p><span class="before">Usually under 6 seconds. The first question after a quiet time takes longer.</span><span class="after" id="clock-total"></span></p>
+            <div class="time"><i class="at-aws" id="clock-search"></i><i class="at-google" id="clock-choose"></i></div>
+            <p class="after" id="clock-parts"></p>
+          </div>
+          <div class="node answer" data-node="answer"><svg class="tile outside" aria-hidden="true"><use href="#i-document"/></svg><p><b>Your answer</b> <span class="before">or “Not enough evidence”</span><span class="after" id="answer-note"></span></p></div>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <footer>
+    <div class="wrap">
+      <div>
+        <p><b>Built by Abhishek Pathak</b></p>
+        <p><a href="https://github.com/abhishekpathakk/InfraRAG" target="_blank" rel="noopener">Code on GitHub</a></p>
+        <p>Also by Abhishek: <a href="https://www.devopswithai.in/" target="_blank" rel="noopener">DevOpsWithAI.in</a></p>
+      </div>
+      <p>The quoted documents keep their own licences: Kubernetes documentation CC BY 4.0, Istio documentation Apache 2.0, GitLab runbooks MIT. <a href="https://github.com/abhishekpathakk/InfraRAG/blob/main/NOTICE" target="_blank" rel="noopener">Notices and licences</a></p>
+      <p>Kubernetes and Istio are registered trademarks of The Linux Foundation. AWS and its service names are trademarks of Amazon.com, Inc. or its affiliates. GitLab is a trademark of GitLab Inc. Google and Gemini are trademarks of Google LLC. This is a personal project. None of them made it or endorses it.</p>
+    </div>
+  </footer>
 
   <script>
     const API = "https://37laxodpza.execute-api.ap-south-1.amazonaws.com";
     const MATCHES = {
-      high: ["Strong document match", "Gemini found that these passages answer the question. Check that they fit your system before acting."],
-      medium: ["Possible document match", "They may not answer everything you asked. Read them before acting."],
-      low: ["Not enough evidence", "Nothing in the runbooks answers this question well enough."],
-      unchecked: ["Not checked", "Found by search only. These passages match the topic, but may not answer your question."],
+      high: ["Strong document match", "Gemini found that these passages answer the question. Check that they fit your system before acting.", "checkmark-filled"],
+      medium: ["Possible document match", "They may not answer everything you asked. Read them before acting.", "help"],
+      low: ["Not enough evidence", "Nothing in the runbooks answers this question well enough.", "document-unknown"],
+      unchecked: ["Not checked", "Found by search only. These passages match the topic, but may not answer your question.", "help"],
     };
-    // Pixel art, one character per pixel: # main colour, g green, w dark wing, b beak
-    const SPRITES = {
-      up: [
-        "....ww............",
-        "....www...........",
-        ".....wwww....###..",
-        "......wwww..##.##.",
-        "##....wwwww.g####b",
-        "####.##wwww#ggg...",
-        ".#####wwww##gg....",
-        "...##########.....",
-        ".....######.......",
-        ".......b.b........",
-      ],
-      down: [
-        "..................",
-        "..................",
-        ".............###..",
-        "............##.##.",
-        "##..........g####b",
-        "####.#######ggg...",
-        ".#####wwww##gg....",
-        "...##wwwww###.....",
-        "....wwwww##.......",
-        "....www..b........",
-        "....ww............",
-      ],
-      letter: ["########", "##....##", "#.#..#.#", "#..##..#", "#......#", "########"],
-      cloud: ["....####......", "..########.##.", "##############", ".############."],
-      server: [
-        "##########", "#........#", "#.g.####.#", "#........#", "##########", "#........#", "#.g.####.#", "#........#",
-        "##########", "#........#", "#.g.####.#", "#........#", "##########", ".#......#.",
-      ],
+    // Where a document comes from. The rules for the Kubernetes and Istio logos allow them as a link to the project
+    const ORIGINS = {
+      internal: ["mark", "Our runbooks", "https://github.com/abhishekpathakk/InfraRAG/tree/main/data/internal"],
+      kubernetes: ["kubernetes", "Kubernetes documentation", "https://kubernetes.io/"],
+      istio: ["istio", "Istio documentation", "https://istio.io/"],
+      gitlab: ["git-repo", "GitLab runbooks", "https://gitlab.com/gitlab-com/runbooks"],
+    };
+    // The lines of the diagram: from one side of a node to a side of another, a class, and where the line bends
+    const LINES = {
+      wide: ["page b gateway t start", "gateway r port l start enter", "counter r frame l count", "port r meaning l in", "port r words l in",
+        "store t meaning b feed", "store b words t feed", "meaning r merge t in", "words r merge b in", "merge r ranked l in", "ranked r score l in",
+        "ranked b gemini t gem", "gemini r quote b gem", "score r quote l backup", "quote t answer b in"],
+      narrow: ["page b gateway t start", "gateway b host t start", "counter b frame t count", "store b meaning t in", "store b words t in",
+        "meaning b merge t in", "words b merge t in", "merge b ranked t in", "ranked r score l in", "ranked b gemini t gem", "gemini b quote t gem",
+        "score r quote r backup", "quote b answer t in"],
     };
     const RISKY = /\b(delete|destroy|drop|prune|purge|rm|reset|reboot|poweroff|shutdown|drain|truncate|restart|terminate)\b|--force\b/i;
     const RISKY_NOTE = "Some of these commands can delete, restart or reset things. Check that they are meant for your system first.";
     const byId = id => document.getElementById(id);
+    const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
     let scope = "";
     let latest = 0;
-
-    const sprite = name => {
-      const rows = SPRITES[name];
-      const pixels = rows.flatMap((row, y) => [...row].map((char, x) => char === "." ? ""
-        : `<rect x="${x}" y="${y}" width="1" height="1"${char === "#" ? "" : ` class="${char}"`}/>`));
-      const size = name === "letter" ? 3 : 4;
-      return `<svg class="${name}" viewBox="0 0 ${rows[0].length} ${rows.length}" width="${rows[0].length * size}"`
-        + ` height="${rows.length * size}" fill="currentColor">${pixels.join("")}</svg>`;
-    };
+    let inView = !globalThis.IntersectionObserver; // is the diagram on the screen?
 
     const escapeHtml = text => String(text ?? "").replace(/[&<>'"]/g,
       char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[char]);
@@ -236,9 +549,9 @@
     // The small part of Markdown that runbooks use: code blocks, tables, headings, lists and paragraphs
     function markdown(text) {
       const html = [];
-      let list = "", paragraph = [], code = null, wrapped = false;
+      let list = "", step = "", paragraph = [], code = null, wrapped = false;
       const flush = () => { if (paragraph.length) html.push(`<p>${inline(paragraph.join(" "))}</p>`); paragraph = []; };
-      const close = () => { flush(); if (list) html.push(`</${list}>`); list = ""; };
+      const close = () => { flush(); if (list) html.push(`</${list}>`); list = step = ""; };
       let rows = [];
       const table = () => {
         if (rows.length) html.push(`<div class="table"><table>${rows.map((row, i) =>
@@ -259,16 +572,19 @@
           continue;
         }
         const item = line.match(/^\s*(?:[-*+]|(\d+)[.)])\s+(.*)/);
-        if (fence || item || /^(#|SOURCE:)/.test(line)) wrapped = false;
+        const heading = line.match(/^#{1,6}\s+(.*)/) || line.match(/^\*\*([^*]+)\*\*$/);
+        if (fence || item || heading || /^SOURCE:/.test(line)) wrapped = false;
         if (fence) { flush(); code = { indent: fence[1], lines: [] }; }
         else if (item) {
           const kind = item[1] ? "ol" : "ul";
           flush();
           if (list !== kind) { close(); list = kind; html.push(`<${kind}>`); }
-          html.push(`<li${item[1] ? ` value="${item[1]}"` : ""}>${inline(item[2])}</li>`);
+          const number = line.match(/^\s*\w*/)[0]; // many documents write every step as "1.", then the browser counts
+          html.push(`<li${item[1] && number !== step ? ` value="${item[1]}"` : ""}>${inline(item[2])}</li>`);
+          step = number;
           wrapped = true; // the next line may continue this item
         }
-        else if (/^#{1,6}\s/.test(line)) { close(); html.push(`<p><strong>${inline(line.replace(/^#+\s+/, ""))}</strong></p>`); }
+        else if (heading) { close(); html.push(`<h3>${inline(heading[1])}</h3>`); }
         else if (/^SOURCE:/.test(line)) { close(); html.push(`<p class="source">Source: ${escapeHtml(line.slice(7))}</p>`); }
         else if (!line.trim()) { flush(); wrapped = false; }
         else if (wrapped) html[html.length - 1] = html[html.length - 1].replace(/<\/li>$/, ` ${inline(line.trim())}</li>`);
@@ -297,8 +613,8 @@
       const page = passage => (passage.match(/\n\nSOURCE:([^\n]*)/) || [])[1];
       const best = passages.filter(passage => page(passage) === page(passages[0]));
       const others = passages.filter(passage => !best.includes(passage));
-      return markdown(best.join("")) + (others.length
-        ? `<details><summary>More passages (${others.length})</summary>${markdown(others.join(""))}</details>` : "");
+      const show = list => list.map(passage => `<article class="passage">${markdown(passage)}</article>`).join("");
+      return show(best) + (others.length ? `<details><summary>More passages (${others.length})</summary>${show(others)}</details>` : "");
     }
 
     // Lists the matching sections under the file they come from
@@ -306,18 +622,24 @@
       const files = new Map();
       for (const p of passages) {
         const path = p.path || p.source_file;
-        const sections = files.get(path) || new Map();
-        sections.set(p.section_title, Math.max(p.relevance_score || 0, sections.get(p.section_title) || 0));
-        files.set(path, sections);
+        const file = files.get(path) || { origin: ORIGINS[p.type === "public" ? p.source : "internal"] || ORIGINS.internal, sections: new Map() };
+        file.sections.set(p.section_title, Math.max(p.relevance_score || 0, file.sections.get(p.section_title) || 0));
+        files.set(path, file);
       }
-      return [...files].map(([path, sections]) => `<div class="card"><strong>${escapeHtml(path)}</strong><ul>${
+      let before;
+      return [...files].map(([path, { origin, sections }]) => {
+        const [logo, name, url] = origin, first = origin !== before;
+        before = origin;
+        return `<div class="file">${first ? `<a class="origin" href="${url}" target="_blank" rel="noopener">${icon(logo)}${name}</a>` : ""}<p class="path">${
+          escapeHtml(path).replaceAll("/", "/<wbr>")}</p><ul>${
         [...sections].map(([title, score]) => `<li>${escapeHtml(title)}${chosenBy ? ` <span class="muted">(${chosenBy === "gemini" ? "chosen by Gemini" : score < 0.5 ? "next section" : `match ${score.toFixed(2)}`})</span>` : ""}</li>`).join("")
-      }</ul></div>`).join("");
+        }</ul></div>`;
+      }).join("");
     }
 
-    function show(kind, title, text) {
+    function show(kind, title, text, image = "warning-alt-filled") {
       byId("notice").className = `notice ${kind}`;
-      byId("notice").innerHTML = `<strong>${escapeHtml(title)}.</strong> ${escapeHtml(text)}`;
+      byId("notice").innerHTML = `${icon(image)}<p><strong>${escapeHtml(title)}.</strong> ${escapeHtml(text)}</p>`;
     }
 
     function clearResults() {
@@ -325,6 +647,7 @@
       for (const id of ["notice", "answer", "passages"]) byId(id).innerHTML = "";
       byId("passages-title").style.display = "none";
       byId("details").style.display = "none";
+      byId("pipeline").className = "pipeline";
     }
 
     function render(data) {
@@ -332,11 +655,13 @@
       const citations = level === "low" ? [] : data.citations || [];
       const passages = level === "low" ? data.related || [] : citations;
       show(level, ...MATCHES[level === "medium" && data.chosen_by !== "gemini" ? "unchecked" : level]);
+      byId("sheet").className = level === "low" ? "sheet refused" : "sheet";
       if (level !== "low") {
         const answer = readable(data.answer || "", citations);
         const commands = (answer.match(/```[\s\S]*?```|`[^`\n]+`/g) || []).join("\n");
-        const conflict = data.conflict ? `<p class="notice low"><strong>These documents disagree.</strong> Find out which one is current before you act.</p>` : "";
-        byId("answer").innerHTML = conflict + (RISKY.test(commands) ? `<p class="notice medium">${RISKY_NOTE}</p>` : "") + answerHtml(answer);
+        const warning = (kind, text) => `<div class="notice ${kind}">${icon("warning-alt-filled")}<p>${text}</p></div>`;
+        const conflict = data.conflict ? warning("bad", "<strong>These documents disagree.</strong> Find out which one is current before you act.") : "";
+        byId("answer").innerHTML = conflict + (RISKY.test(commands) ? warning("medium", RISKY_NOTE) : "") + answerHtml(answer);
       }
       if (passages.length) {
         byId("passages-title").innerText = level === "low" ? "Closest runbooks (may not answer your question)" : "Sources";
@@ -350,6 +675,69 @@
         + `Passages chosen by ${data.chosen_by === "gemini" ? "Google Gemini" : "the built-in search"}. `
         + `Estimated model cost: $${(m.estimated_cost_usd || 0).toFixed(4)}.`;
       byId("details").style.display = "";
+      explain(data.chosen_by === "gemini", citations, m);
+    }
+
+    // Shows the way of this question on the diagram. The reply comes in one piece, so nothing is shown before it
+    function explain(gemini, citations, m) {
+      const seconds = ms => `${((ms || 0) / 1000).toFixed(1)} s`;
+      const count = (number, word) => `${number.toLocaleString("en")} ${word}${number === 1 ? "" : "s"}`;
+      const waited = m.generation_latency_ms || 0;
+      byId("pipeline").className = `pipeline ran ${gemini ? "by-gemini" : "by-search"}${inView ? " seen" : ""}`;
+      byId("way").innerText = "The bright line is the way your question went. The times were measured on the server.";
+      byId("clock-total").innerText = `${seconds(m.latency_ms)} in all`;
+      byId("clock-search").style.flexGrow = m.retrieval_latency_ms || 0;
+      byId("clock-choose").style.flexGrow = waited;
+      byId("clock-choose").style.display = waited > 50 ? "" : "none";
+      byId("clock-parts").innerHTML = `<span class="key"><i class="at-aws"></i>Search and score ${seconds(m.retrieval_latency_ms)}</span>`
+        + (waited > 50 ? `<span class="key"><i class="at-google"></i>${gemini ? "Gemini" : "Waiting for Gemini"} ${seconds(waited)}</span>` : "");
+      byId("gemini-note").innerText = !gemini ? (waited > 50 ? "It gave no usable reply this time." : "Not used for this question.")
+        : `This time it read ${count(m.input_tokens || 0, "token")} and returned ${m.output_tokens || 0}.`;
+      byId("answer-note").innerText = citations.length ? `${count(citations.length, "passage")} quoted` : "Not enough evidence";
+    }
+
+    // Draws the lines between the nodes, wherever the layout has put them
+    let layout;
+    function drawLines() {
+      const flow = byId("flow"), wires = byId("wires"), origin = flow.getBoundingClientRect();
+      const now = matchMedia("(min-width: 1248px)").matches ? "wide" : "narrow";
+      if (layout !== now) {
+        layout = now;
+        wires.innerHTML = `<defs>${[["tip", 10], ["tip-way", 12]].map(([id, size]) => `<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="${size}" markerHeight="${size}" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 .5 9.500 5 0 9.500Z"/></marker>`).join("")}</defs>`
+          + LINES[layout].map((line, i) => `<path class="${line.split(" ").slice(4).join(" ")}" style="--i: ${i}"/>`).join("");
+      }
+      const side = (name, edge) => {
+        const node = flow.querySelector(`[data-node="${name}"]`), box = node.getBoundingClientRect();
+        const tile = (node.querySelector(".tile") || node).getBoundingClientRect(), column = getComputedStyle(node).flexDirection === "column";
+        const x = { l: tile.left, r: (column ? tile : box).right }[edge] ?? (tile.left + tile.right) / 2;
+        const y = { t: tile.top, b: (column ? box : tile).bottom }[edge] ?? (tile.top + tile.bottom) / 2;
+        return { x: x - origin.left, y: y - origin.top, flat: "lr".includes(edge), edge, any: "any" in node.dataset, apart: name === "port" ? 0 : 1 };
+      };
+      const step = { l: [-1, 0], r: [1, 0], t: [0, -1], b: [0, 1] };
+      const leave = (end, gap) => [end.x + step[end.edge][0] * gap * end.apart, end.y + step[end.edge][1] * gap * end.apart];
+      LINES[layout].forEach((line, i) => {
+        const [from, fromEdge, to, toEdge] = line.split(" ");
+        const a = side(from, fromEdge), b = side(to, toEdge), across = a.flat ? "y" : "x";
+        if (a.any) a[across] = b[across];
+        if (b.any) b[across] = a[across];
+        const start = leave(a, 4), stop = leave(b, 5);
+        const x = (start[0] + stop[0]) / 2, y = (start[1] + stop[1]) / 2, right = origin.width - 14;
+        const corners = fromEdge === toEdge ? [[right, start[1]], [right, stop[1]]]
+          : a.flat && b.flat ? [[x, start[1]], [x, stop[1]]]
+          : a.flat ? [[stop[0], start[1]]]
+          : b.flat ? [[start[0], stop[1]]] : [[start[0], y], [stop[0], y]];
+        const points = [start, ...corners, stop].map(point => point.map(Math.round));
+        wires.children[i + 1].setAttribute("d", `M${points[0]}${corners.map((_, n) => rounded(...points.slice(n, n + 3))).join("")}L${points.at(-1)}`);
+      });
+    }
+
+    // One corner of a line, with a radius of up to 8 pixels
+    function rounded(before, corner, after) {
+      const toward = point => {
+        const [x, y] = [point[0] - corner[0], point[1] - corner[1]], length = Math.hypot(x, y) || 1, r = Math.min(8, length / 2);
+        return [corner[0] + x / length * r, corner[1] + y / length * r];
+      };
+      return `L${toward(before)}Q${corner} ${toward(after)}`;
     }
 
     // After a quiet time the search needs up to 30 seconds to load. This starts it while the visitor is
@@ -369,12 +757,14 @@
       const question = byId("question").value.trim();
       if (!question) return;
       const run = ++latest;
+      byId("ask").className = "wrap ask asked";
       byId("examples").style.display = "none";
       byId("submit").disabled = true;
       byId("submit").innerText = "Searching...";
       clearResults();
       byId("loading-text").innerText = "The pigeon has gone to fetch your answer...";
       byId("loading").style.display = "";
+      byId("perch").style.display = "none";
       const slow = setTimeout(() => {
         if (run === latest) byId("loading-text").innerText = "Still working. Choosing the best passages can take about 10 seconds, and the first question after a quiet time longer.";
       }, 6000);
@@ -392,14 +782,21 @@
         else if (response.status === 429) {
           const { error } = await response.json().catch(() => ({})); // API Gateway's own limit sends no "error"
           show("medium", error ? "Question limit reached" : "Too many requests", error || "Wait a few seconds, then search again.");
+          if (error) {
+            byId("pipeline").className = `pipeline ran limited${inView ? " seen" : ""}`;
+            byId("way").innerText = "The count was over the limit, so this question was not searched.";
+            byId("gemini-note").innerText = "";
+            byId("answer-note").innerText = "none this time";
+          }
         }
-        else show("low", "The search service is not working", `It returned error ${response.status}. This is not about your question.`);
+        else show("bad", "The search service is not working", `It returned error ${response.status}. This is not about your question.`);
       } catch (error) {
-        if (run === latest) show("low", "The search service could not be reached", "Check your connection, then search again.");
+        if (run === latest) show("bad", "The search service could not be reached", "Check your connection, then search again.");
       } finally {
         clearTimeout(slow);
         if (run === latest) {
           byId("loading").style.display = "none";
+          byId("perch").style.display = "";
           byId("submit").disabled = false;
           byId("submit").innerText = "Search";
         }
@@ -407,8 +804,8 @@
     }
 
     wake();
-    byId("sky").innerHTML = sprite("cloud") + sprite("server")
-      + `<div class="pigeon">${sprite("up")}${sprite("down")}${sprite("letter")}</div>`;
+    byId("sky").innerHTML = `<svg class="rack"><use href="#i-rack"/></svg><div class="pigeon"><svg viewBox="0 0 110 100"><use class="wing far" href="#i-wing" x="7"/>`
+      + `<use href="#i-bird"/><use class="wing" href="#i-wing"/><use class="letter" href="#i-letter" x="91" y="30" width="22" height="16"/></svg></div>`;
     byId("form").addEventListener("submit", event => { event.preventDefault(); ask(); });
     document.querySelectorAll("[data-example]").forEach(button => button.addEventListener("click", () => {
       byId("question").value = button.innerText;
@@ -419,6 +816,16 @@
       document.querySelectorAll("[data-scope]").forEach(other => other.setAttribute("aria-pressed", String(other === button)));
       ask();
     }));
+    if (globalThis.ResizeObserver) {
+      const watch = new ResizeObserver(drawLines);
+      document.querySelectorAll("#flow, [data-node]").forEach(node => watch.observe(node));
+    }
+    if (globalThis.IntersectionObserver) {
+      new IntersectionObserver(entries => {
+        inView = entries.at(-1).isIntersecting;
+        if (inView) byId("pipeline").classList.add("seen");
+      }, { rootMargin: "0px 0px -35% 0px" }).observe(byId("flow"));
+    }
   </script>
 </body>
 </html>
