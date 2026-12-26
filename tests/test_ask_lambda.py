@@ -162,7 +162,7 @@ def test_ask_handler_health_check():
 
 
 def test_ask_handler_reports_malformed_input_as_client_error():
-    for event in ({"body": "{not json"}, {"body": "[1, 2]"}, {"body": "null"}, {"body": "%%%", "isBase64Encoded": True}):
+    for event in ({"body": "{not json"}, {"body": "[1, 2]"}, {"body": "null"}, {"body": "%%%", "isBase64Encoded": True}, {"body": "[" * 100_000}):
         assert ask.handler(event, None)["statusCode"] == 400, event
 
 

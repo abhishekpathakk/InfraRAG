@@ -5,8 +5,7 @@ license: CC BY 4.0, The Kubernetes Authors. Changed: website markup turned into 
 ---
 
 API-initiated eviction is the process by which you use the [Eviction API](/docs/reference/generated/kubernetes-api/v1.37/#create-eviction-pod-v1-core)
-to create an `Eviction` object that triggers graceful pod termination. </br>
-
+to create an `Eviction` object that triggers graceful pod termination.
 You can request eviction by calling the Eviction API directly, or programmatically
 using a client of the API server, like the `kubectl drain` command. This
 creates an `Eviction` object, which causes the API server to terminate the Pod.

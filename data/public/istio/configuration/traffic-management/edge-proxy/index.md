@@ -1,10 +1,7 @@
 ---
 title: Edge Proxy Configuration
-description: Configure Envoy edge proxy best-practice defaults for ingress gateways.
-weight: 65
-keywords: [traffic-management,ingress,gateway,edge,security,hardening]
-owner: istio/wg-networking-maintainers
-test: n/a
+source: https://istio.io/v1.32/docs/ops/configuration/traffic-management/edge-proxy/
+license: Apache 2.0, The Istio Authors. Changed: website markup turned into plain Markdown.
 ---
 
 When an Istio gateway is deployed as an edge proxy, directly exposed to untrusted
@@ -24,7 +21,7 @@ using a pod annotation.
 
 ### Global configuration
 
-{{< text syntax=yaml snip_id=none >}}
+```yaml
 apiVersion: install.istio.io/v1alpha1
 kind: IstioOperator
 spec:
@@ -32,15 +29,15 @@ spec:
     defaultConfig:
       connectionSettings:
         profile: EDGE
-{{< /text >}}
+```
 
 ### Per-gateway annotation
 
-{{< text syntax=yaml snip_id=none >}}
+```yaml
 metadata:
   annotations:
     "proxy.istio.io/config": '{"connectionSettings": {"profile": "EDGE"}}'
-{{< /text >}}
+```
 
 ### `EDGE` profile defaults
 
@@ -62,19 +59,18 @@ always takes precedence over profile defaults.
 | `httpMergeSlashes` | true |
 | `httpPathWithEscapedSlashesAction` | `UNESCAPE_AND_REDIRECT` |
 
-{{< tip >}}
+**Tip:**
 The `EDGE` profile defaults only apply to gateway (Router) proxies, even when the
 setting is applied globally via `MeshConfig`. However, explicitly set
 `connectionSettings` fields (without relying on profile defaults) apply to all
 proxy types, including sidecars.
-{{< /tip >}}
 
 ## Overriding profile defaults
 
 You can set `profile: EDGE` and override specific settings. For example, to raise
 the maximum concurrent streams limit:
 
-{{< text syntax=yaml snip_id=none >}}
+```yaml
 apiVersion: install.istio.io/v1alpha1
 kind: IstioOperator
 spec:
@@ -83,22 +79,22 @@ spec:
       connectionSettings:
         profile: EDGE
         httpMaxConcurrentStreams: 200
-{{< /text >}}
+```
 
 Or via pod annotation:
 
-{{< text syntax=yaml snip_id=none >}}
+```yaml
 metadata:
   annotations:
     "proxy.istio.io/config": '{"connectionSettings": {"profile": "EDGE", "httpMaxConcurrentStreams": 200}}'
-{{< /text >}}
+```
 
 ## Configuring individual settings without a profile
 
 You can set individual `connectionSettings` fields without using a profile. This is
 useful when you want specific connection tuning without the full set of edge defaults.
 
-{{< text syntax=yaml snip_id=none >}}
+```yaml
 apiVersion: install.istio.io/v1alpha1
 kind: IstioOperator
 spec:
@@ -107,7 +103,7 @@ spec:
       connectionSettings:
         httpIdleTimeout: 600s
         httpMaxConcurrentStreams: 50
-{{< /text >}}
+```
 
 When no profile is set, no additional defaults are applied. Only explicitly set
 fields take effect.
@@ -118,7 +114,7 @@ The `globalDownstreamConnectionLimit` field configures the maximum number of
 downstream connections the proxy will accept. This uses Envoy's overload manager
 in the bootstrap configuration.
 
-{{< text syntax=yaml snip_id=none >}}
+```yaml
 apiVersion: install.istio.io/v1alpha1
 kind: IstioOperator
 spec:
@@ -127,7 +123,7 @@ spec:
       connectionSettings:
         profile: EDGE
         globalDownstreamConnectionLimit: 10000
-{{< /text >}}
+```
 
 This field takes precedence over the `ISTIO_META_GLOBAL_DOWNSTREAM_MAX_CONNECTIONS`
 proxy metadata value, which in turn takes precedence over the deprecated

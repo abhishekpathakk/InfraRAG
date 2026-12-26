@@ -87,8 +87,8 @@ The DB duration usage described [above](#database-usage-indicators) can only be 
 
 1. Prepare a JSON file. Here's an example to update a single worker `Chaos::DbSleepWorker` to have its own limit on the main DB:
 
-   <details>
-   <summary>Click to expand</summary>
+   
+   **Click to expand**
 
    ```json
    ❯ cat rules.json
@@ -169,7 +169,7 @@ The DB duration usage described [above](#database-usage-indicators) can only be 
    }
    ```
 
-   </details>
+   
 
    > [!note]
    > The `selector` field follows the same [worker matching query](https://docs.gitlab.com/administration/sidekiq/processing_specific_job_classes/#worker-matching-query)

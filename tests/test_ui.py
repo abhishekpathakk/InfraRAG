@@ -121,13 +121,13 @@ def test_web_page_shows_match_strength_and_escapes_passages(confidence):
 def test_web_page_renders_runbook_markdown_without_its_html():
     answer = (
         "**Fix**\n\n1. Check `df -h` <script>alert(1)</script>\n\n   ```bash\n   kubectl get pods <name>\n   ```\n\n"
-        "{{< text bash >}}\n$ istioctl proxy-status\n{{< /text >}}\n\n"
+        "```\n$ kubectl get pods -o go-template='{{.items}}'\n```\n\n"
         "[bad](javascript:alert) [docs](https://example.com/a)\n[gitaly.md#gitaly.md-c0]"
     )
     shown = _run_page({**_api_body("high"), "answer": answer})["elements"]["answer"]["innerHTML"]
     assert '<li value="1">Check <code>df -h</code> &lt;script&gt;' in shown
     assert "<pre><code>kubectl get pods &lt;name&gt;</code></pre>" in shown
-    assert "<pre><code>$ istioctl proxy-status</code></pre>" in shown
+    assert "<pre><code>$ kubectl get pods -o go-template=&#39;{{.items}}&#39;</code></pre>" in shown  # nothing is cut out of a command
     assert 'href="https://example.com/a"' in shown and 'href="javascript' not in shown
     assert "Source: gitaly.md" in shown and "gitaly.md-c0" not in shown
 
@@ -242,16 +242,6 @@ def test_both_apps_use_the_same_words_and_risky_commands():
     assert re.findall(pattern, page) == re.findall(pattern, app) != []
     for words in ("Strong document match", "Possible document match", "Not enough evidence", "Not checked", "These documents disagree", "can delete, restart or reset things"):
         assert words in page and words in app
-
-
-def test_streamlit_turns_istio_site_markup_into_code_blocks():
-    response = _response("high")
-    response.answer = "Run:\n\n{{< text bash >}}\n$ istioctl proxy-status\n{{< /text >}}\n\n[gitaly.md#gitaly.md-c0]"
-    app = _run_app(lambda *args, **kwargs: response)
-    app.text_input[0].set_value("q").run()
-    shown = next(m.value for m in app.markdown if "proxy-status" in m.value)
-    assert "```bash\n$ istioctl proxy-status\n```" in shown
-    assert "{{<" not in shown and "Source: gitaly" in shown
 
 
 def test_both_screens_say_when_an_answer_was_not_checked_or_sources_disagree():

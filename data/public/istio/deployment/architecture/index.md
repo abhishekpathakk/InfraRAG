@@ -1,12 +1,7 @@
 ---
 title: Architecture
-description: Describes Istio's high-level architecture and design goals.
-weight: 10
-aliases:
-  - /docs/concepts/architecture
-  - /docs/ops/architecture
-owner: istio/wg-environments-maintainers
-test: n/a
+source: https://istio.io/v1.32/docs/ops/deployment/architecture/
+license: Apache 2.0, The Istio Authors. Changed: website markup turned into plain Markdown.
 ---
 
 An Istio service mesh is logically split into a **data plane** and a **control
@@ -21,11 +16,7 @@ plane**.
 
 The following diagram shows the different components that make up each plane:
 
-{{< image
-    link="./arch.svg"
-    alt="The overall architecture of an Istio-based application."
-    caption="Istio architecture in sidecar mode"
-    >}}
+Istio architecture in sidecar mode
 
 ## Components
 

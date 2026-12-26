@@ -1,15 +1,7 @@
 ---
 title: Protocol Selection
-description: Information on how to specify protocols.
-weight: 10
-keywords: [protocol,protocol sniffing,protocol selection,protocol detection]
-aliases:
-  - /help/ops/traffic-management/protocol-selection
-  - /help/ops/protocol-selection
-  - /help/tasks/traffic-management/protocol-selection
-  - /docs/ops/traffic-management/protocol-selection
-owner: istio/wg-networking-maintainers
-test: n/a
+source: https://istio.io/v1.32/docs/ops/configuration/traffic-management/protocol-selection/
+license: Apache 2.0, The Istio Authors. Changed: website markup turned into plain Markdown.
 ---
 
 Istio supports proxying any TCP traffic. This includes HTTP, HTTPS, gRPC, as well as raw TCP protocols.
@@ -22,9 +14,8 @@ any interception by the Istio proxy but cannot be used in proxy-only components 
 
 Istio can automatically detect HTTP and HTTP/2 traffic. If the protocol cannot automatically be determined, traffic will be treated as plain TCP traffic.
 
-{{< tip >}}
+**Tip:**
 Server First protocols, such as MySQL, are incompatible with automatic protocol selection. See [Server first protocols](/docs/ops/deployment/application-requirements#server-first-protocols) for more information.
-{{< /tip >}}
 
 ## Explicit protocol selection
 
@@ -53,7 +44,7 @@ The following protocols are supported:
 
 Below is an example of a Service that defines a `https` port by `appProtocol` and an `http` port by name:
 
-{{< text yaml >}}
+```yaml
 kind: Service
 metadata:
   name: myservice
@@ -64,7 +55,7 @@ spec:
     appProtocol: https
   - port: 80
     name: http-web
-{{< /text >}}
+```
 
 ## HTTP gateway protocol selection
 

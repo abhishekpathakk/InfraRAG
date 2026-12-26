@@ -37,7 +37,7 @@ def parse_body(event: dict[str, Any]) -> dict[str, Any]:
         if event.get("isBase64Encoded"):
             body = base64.b64decode(body, validate=True).decode("utf-8")
         parsed = json.loads(body) if isinstance(body, str) else body
-    except ValueError as e:  # covers malformed base64, UTF-8 and JSON
+    except (ValueError, RecursionError) as e:  # malformed base64, UTF-8 or JSON, or JSON nested too deeply
         raise BadRequest("Request body must be valid JSON.") from e
     if not isinstance(parsed, dict):
         raise BadRequest("Request body must be a JSON object.")

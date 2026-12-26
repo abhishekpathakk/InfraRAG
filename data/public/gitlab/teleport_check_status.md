@@ -16,8 +16,7 @@ after running `glsh kube use-cluster ops-central` command in a separate shell:
 $ kubectl exec --namespace=teleport-cluster-production --stdin --tty <teleport-production-auth-pod> -- tctl status
 ```
 
-<details>
-<summary>Example output</summary>
+**Example output**
 
 ```
 Cluster       production.teleport.gitlab.net
@@ -33,7 +32,5 @@ oidc_idp CA   never updated
 spiffe CA     never updated
 CA pin        sha256:d4ac1c9af5d25e6cf3c60c8078efe443c1186c071c99641dcd9b11eb0831f46d
 ```
-
-</details>
 
 Generally, if the pods are healthy, then the service is healthy.

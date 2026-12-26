@@ -28,7 +28,19 @@ ASKS = re.compile(
 )
 TASK = re.compile(r"\bhow (?:do|can|should|would|could) (?:i|we)\b|\bhow to\b|\b(?:my|our)\b(?! questions?\b| (?:\w+ ){0,2}(?:search|question|query|answer) here\b)", re.I)
 # In "what is S3 and when would I use it", the last word points at S3, not at the project
-POINTS_BACK = re.compile(r"^(?:(?!\b(?:this|you|your|here|it|its)\b).)*\b(?:and|or|but|if|when|because|while|after|before)\b(?:(?!\b(?:this|you|your|here|it|its)\b).)*\bits?\b", re.I)
+POINTS_BACK = re.compile(r"^(?:(?!\b(?:this|you|your|here|it|its)\b).)*\w\W+(?:and|or|but|if|when|because|while|after|before)\b(?:(?!\b(?:this|you|your|here|it|its)\b).)*\bits?\b", re.I)
+# "It keeps failing" asks nothing, and "why is it down" is about the visitor's own system, not about this project
+STATEMENT = re.compile(
+    r"(?:(?:so|and|but|ok|okay|hey|hi|hello|help|please|now|sorry)\W+)*(?:it|this)(?:['’]s)? "
+    r"(?:is|was|has|had|does|did|will|can|could|keeps?|just|still|always|never|not|gives?|says?|shows?|returns?|throws?|times?"
+    r"|goes|went|gets?|got|looks?|seems?|needs?|takes?|stops?|stopped|starts?|started|\w+n['’]?t)\b",
+    re.I,
+)
+TROUBLE = re.compile(
+    r"(?:\bnot|n['’]?t|\bstopped) (?:\w+ )?(?:work|start|load|respond|open|connect|run|boot|sync)(?:s|ing)?\b"
+    r"|\b(?:broken?|crash\w*|fail\w*|hang(?:s|ing)?|hung|stuck|down|dead|fix|time[sd]? out|wrong with)\b",
+    re.I,
+)
 INFRASTRUCTURE = re.compile(
     r"\b(?:pod|node|container|image|cluster|namespace|deployment|service|ingress|gateway|pipeline|job|runner|merge request|branch"
     r"|error|alert|volume|bucket|instance|kubernetes|k8s|istio|gitlab|docker|helm|eks|ec2|rds)s?\b",
@@ -42,6 +54,8 @@ def about_query(query: str) -> str | None:
     if NAME.search(text):
         return f"{text}?"
     if TASK.search(text) or INFRASTRUCTURE.search(text) or POINTS_BACK.search(text):
+        return None
+    if not SELF.search(text) and (STATEMENT.match(text) or TROUBLE.search(text)):
         return None
     if SELF.search(text):
         return SELF.sub("the InfraRAG project", text) + "?"

@@ -1,14 +1,7 @@
 ---
 title: Traffic Management Problems
-description: Techniques to address common Istio traffic management and network problems.
-force_inline_toc: true
-weight: 10
-aliases:
-  - /help/ops/traffic-management/troubleshooting
-  - /help/ops/troubleshooting/network-issues
-  - /docs/ops/troubleshooting/network-issues
-owner: istio/wg-networking-maintainers
-test: n/a
+source: https://istio.io/v1.32/docs/ops/common-problems/network-issues/
+license: Apache 2.0, The Istio Authors. Changed: website markup turned into plain Markdown.
 ---
 
 ## Requests are rejected by Envoy
@@ -17,9 +10,9 @@ Requests may be rejected for various reasons. The best way to understand why req
 by inspecting Envoy's access logs. By default, access logs are output to the standard output of the container.
 Run the following command to see the log:
 
-{{< text bash >}}
+```bash
 $ kubectl logs PODNAME -c istio-proxy -n NAMESPACE
-{{< /text >}}
+```
 
 In the default access log format, Envoy response flags are located after the response code,
 if you are using a custom log format, make sure to include `%RESPONSE_FLAGS%`.
@@ -57,9 +50,8 @@ order of seconds.
 
 ## 503 errors after setting destination rule
 
-{{< tip >}}
+**Tip:**
 You should only see this error if you disabled [automatic mutual TLS](/docs/tasks/security/authentication/authn-policy/#auto-mutual-tls) during install.
-{{< /tip >}}
 
 If requests to a service immediately start generating HTTP 503 errors after you applied a `DestinationRule`
 and the errors continue until you remove or revert the `DestinationRule`, then the `DestinationRule` is probably
@@ -67,11 +59,11 @@ causing a TLS conflict for the service.
 
 For example, if you configure mutual TLS in the cluster globally, the `DestinationRule` must include the following `trafficPolicy`:
 
-{{< text yaml >}}
+```yaml
 trafficPolicy:
   tls:
     mode: ISTIO_MUTUAL
-{{< /text >}}
+```
 
 Otherwise, the mode defaults to `DISABLE` causing client proxy sidecars to make plain HTTP requests
 instead of TLS encrypted requests. Thus, the requests conflict with the server proxy because the server proxy expects
@@ -84,7 +76,7 @@ Whenever you apply a `DestinationRule`, ensure the `trafficPolicy` TLS mode matc
 Let's assume you are using an ingress `Gateway` and corresponding `VirtualService` to access an internal service.
 For example, your `VirtualService` looks something like this:
 
-{{< text yaml >}}
+```yaml
 apiVersion: networking.istio.io/v1
 kind: VirtualService
 metadata:
@@ -103,11 +95,11 @@ spec:
         host: helloworld.default.svc.cluster.local
   - match:
     ...
-{{< /text >}}
+```
 
 You also have a `VirtualService` which routes traffic for the helloworld service to a particular subset:
 
-{{< text yaml >}}
+```yaml
 apiVersion: networking.istio.io/v1
 kind: VirtualService
 metadata:
@@ -120,7 +112,7 @@ spec:
     - destination:
         host: helloworld.default.svc.cluster.local
         subset: v1
-{{< /text >}}
+```
 
 In this situation you will notice that requests to the helloworld service via the ingress gateway will
 not be directed to subset v1 but instead will continue to use default round-robin routing.
@@ -132,7 +124,7 @@ helloworld `VirtualService` which directs traffic exclusively to subset v1.
 
 To control the traffic from the gateway, you need to also include the subset rule in the myapp `VirtualService`:
 
-{{< text yaml >}}
+```yaml
 apiVersion: networking.istio.io/v1
 kind: VirtualService
 metadata:
@@ -152,11 +144,11 @@ spec:
         subset: v1
   - match:
     ...
-{{< /text >}}
+```
 
 Alternatively, you can combine both `VirtualServices` into one unit if possible:
 
-{{< text yaml >}}
+```yaml
 apiVersion: networking.istio.io/v1
 kind: VirtualService
 metadata:
@@ -185,15 +177,15 @@ spec:
     - destination:
         host: helloworld.default.svc.cluster.local
         subset: v1
-{{< /text >}}
+```
 
 ## Envoy is crashing under load
 
 Check your `ulimit -a`. Many systems have a 1024 open file descriptor limit by default which will cause Envoy to assert and crash with:
 
-{{< text plain >}}
+```text
 [2017-05-17 03:00:52.735][14236][critical][assert] assert failure: fd_ != -1: external/envoy/source/common/network/connection_impl.cc:58
-{{< /text >}}
+```
 
 Make sure to raise your ulimit. Example: `ulimit -n 16384`
 
@@ -204,7 +196,7 @@ will need to set the [proxy_http_version](https://nginx.org/en/docs/http/ngx_htt
 
 Example configuration:
 
-{{< text plain >}}
+```text
 upstream http_backend {
     server 127.0.0.1:8080;
 
@@ -221,7 +213,7 @@ server {
         ...
     }
 }
-{{< /text >}}
+```
 
 ## 503 error while accessing headless services
 
@@ -232,7 +224,7 @@ Assume Istio is installed with the following configuration:
 
 Consider `nginx` is deployed as a `StatefulSet` in the default namespace and a corresponding `Headless Service` is defined as shown below:
 
-{{< text yaml >}}
+```yaml
 apiVersion: v1
 kind: Service
 metadata:
@@ -268,18 +260,18 @@ spec:
         ports:
         - containerPort: 80
           name: web
-{{< /text >}}
+```
 
 The port name `http-web` in the Service definition explicitly specifies the http protocol for that port.
 
-Let us assume we have a [curl]({{< github_tree >}}/samples/curl) pod `Deployment` as well in the default namespace.
+Let us assume we have a [curl](https://github.com/istio/istio/tree/release-1.32/samples/curl) pod `Deployment` as well in the default namespace.
 When `nginx` is accessed from this `curl` pod using its Pod IP (this is one of the common ways to access a headless service), the request goes via the `PassthroughCluster` to the server-side, but the sidecar proxy on the server-side fails to find the route entry to `nginx` and fails with `HTTP 503 UC`.
 
-{{< text bash >}}
+```bash
 $ export SOURCE_POD=$(kubectl get pod -l app=curl -o jsonpath='{.items..metadata.name}')
 $ kubectl exec -it $SOURCE_POD -c curl -- curl 10.1.1.171 -s -o /dev/null -w "%{http_code}"
   503
-{{< /text >}}
+```
 
 `10.1.1.171` is the Pod IP of one of the replicas of `nginx` and the service is accessed on `containerPort` 80.
 
@@ -289,11 +281,11 @@ Here are some of the ways to avoid this 503 error:
 
     The Host header in the curl request above will be the Pod IP by default. Specifying the Host header as `nginx.default` in our request to `nginx` successfully returns `HTTP 200 OK`.
 
-    {{< text bash >}}
+    ```bash
     $ export SOURCE_POD=$(kubectl get pod -l app=curl -o jsonpath='{.items..metadata.name}')
     $ kubectl exec -it $SOURCE_POD -c curl -- curl -H "Host: nginx.default" 10.1.1.171 -s -o /dev/null -w "%{http_code}"
       200
-    {{< /text >}}
+    ```
 
 1. Set port name to `tcp` or `tcp-web` or `tcp-<custom_name>`:
 
@@ -303,26 +295,26 @@ Here are some of the ways to avoid this 503 error:
 
     This is useful in certain scenarios where a client may not be able to include header information in the request.
 
-    {{< text bash >}}
+    ```bash
     $ export SOURCE_POD=$(kubectl get pod -l app=curl -o jsonpath='{.items..metadata.name}')
     $ kubectl exec -it $SOURCE_POD -c curl -- curl 10.1.1.171 -s -o /dev/null -w "%{http_code}"
       200
-    {{< /text >}}
+    ```
 
-    {{< text bash >}}
+    ```bash
     $ kubectl exec -it $SOURCE_POD -c curl -- curl -H "Host: nginx.default" 10.1.1.171 -s -o /dev/null -w "%{http_code}"
       200
-    {{< /text >}}
+    ```
 
 1. Use domain name instead of Pod IP:
 
     A specific instance of a headless service can also be accessed using just the domain name.
 
-    {{< text bash >}}
+    ```bash
     $ export SOURCE_POD=$(kubectl get pod -l app=curl -o jsonpath='{.items..metadata.name}')
     $ kubectl exec -it $SOURCE_POD -c curl -- curl web-0.nginx.default -s -o /dev/null -w "%{http_code}"
       200
-    {{< /text >}}
+    ```
 
     Here `web-0` is the pod name of one of the 3 replicas of `nginx`.
 
@@ -340,7 +332,7 @@ If your application sends an HTTPS request to a service declared to be HTTP,
 the Envoy sidecar will attempt to parse the request as HTTP while forwarding the request,
 which will fail because the HTTP is unexpectedly encrypted.
 
-{{< text yaml >}}
+```yaml
 apiVersion: networking.istio.io/v1
 kind: ServiceEntry
 metadata:
@@ -353,7 +345,7 @@ spec:
     name: http
     protocol: HTTP
   resolution: DNS
-{{< /text >}}
+```
 
 Although the above configuration may be correct if you are intentionally sending plaintext on port 443 (e.g., `curl http://httpbin.org:443`),
 generally port 443 is dedicated for HTTPS traffic.
@@ -364,15 +356,15 @@ The access logs may also show an error like `400 DPE`.
 
 To fix this, you should change the port protocol to HTTPS:
 
-{{< text yaml >}}
+```yaml
 spec:
   ports:
   - number: 443
     name: https
     protocol: HTTPS
-{{< /text >}}
+```
 
-### Gateway to virtual service TLS mismatch {#gateway-mismatch}
+### Gateway to virtual service TLS mismatch
 
 There are two common TLS mismatches that can occur when binding a virtual service to a gateway.
 
@@ -381,7 +373,7 @@ There are two common TLS mismatches that can occur when binding a virtual servic
 
 #### Gateway with TLS termination
 
-{{< text yaml >}}
+```yaml
 apiVersion: networking.istio.io/v1
 kind: Gateway
 metadata:
@@ -417,7 +409,7 @@ spec:
     route:
     - destination:
         host: httpbin.org
-{{< /text >}}
+```
 
 In this example, the gateway is terminating TLS (the `tls.mode` configuration of the gateway is `SIMPLE`,
 not `PASSTHROUGH`) while the virtual service is using TLS-based routing. Evaluating routing rules
@@ -430,7 +422,7 @@ You can confirm this using the `istioctl proxy-config routes` command.
 
 To fix this problem, you should switch the virtual service to specify `http` routing, instead of `tls`:
 
-{{< text yaml >}}
+```yaml
 spec:
   ...
   http:
@@ -438,11 +430,11 @@ spec:
     - headers:
         ":authority":
           regex: "*.example.com"
-{{< /text >}}
+```
 
 #### Gateway with TLS passthrough
 
-{{< text yaml >}}
+```yaml
 apiVersion: networking.istio.io/v1
 kind: Gateway
 metadata:
@@ -473,7 +465,7 @@ spec:
   - route:
     - destination:
         host: httpbin.org
-{{< /text >}}
+```
 
 In this configuration, the virtual service is attempting to match HTTP traffic against TLS traffic passed through the gateway.
 This will result in the virtual service configuration having no effect. You can observe that the HTTP route is not applied using
@@ -481,7 +473,7 @@ the `istioctl proxy-config listener` and `istioctl proxy-config route` commands.
 
 To fix this, you should switch the virtual service to configure `tls` routing:
 
-{{< text yaml >}}
+```yaml
 spec:
   tls:
   - match:
@@ -489,27 +481,27 @@ spec:
     route:
     - destination:
         host: httpbin.org
-{{< /text >}}
+```
 
 Alternatively, you could terminate TLS, rather than passing it through, by switching the `tls` configuration in the gateway:
 
-{{< text yaml >}}
+```yaml
 spec:
   ...
     tls:
       credentialName: sds-credential
       mode: SIMPLE
-{{< /text >}}
+```
 
-### Double TLS (TLS origination for a TLS request) {#double-tls}
+### Double TLS (TLS origination for a TLS request)
 
-When configuring Istio to perform {{< gloss >}}TLS origination{{< /gloss >}}, you need to make sure
+When configuring Istio to perform TLS origination, you need to make sure
 that the application sends plaintext requests to the sidecar, which will then originate the TLS.
 
 The following `DestinationRule` originates TLS for requests to the `httpbin.org` service,
 but the corresponding `ServiceEntry` defines the protocol as HTTPS on port 443.
 
-{{< text yaml >}}
+```yaml
 apiVersion: networking.istio.io/v1
 kind: ServiceEntry
 metadata:
@@ -532,7 +524,7 @@ spec:
   trafficPolicy:
     tls:
       mode: SIMPLE
-{{< /text >}}
+```
 
 With this configuration, the sidecar expects the application to send TLS traffic on port 443
 (e.g., `curl https://httpbin.org`), but it will also perform TLS origination before forwarding requests.
@@ -543,7 +535,7 @@ For example, sending a request like `curl https://httpbin.org` will result in an
 
 You can fix this example by changing the port protocol in the `ServiceEntry` to HTTP:
 
-{{< text yaml >}}
+```yaml
 spec:
   hosts:
   - httpbin.org
@@ -551,14 +543,14 @@ spec:
   - number: 443
     name: http
     protocol: HTTP
-{{< /text >}}
+```
 
 Note that with this configuration your application will need to send plaintext requests to port 443,
 like `curl http://httpbin.org:443`, because TLS origination does not change the port.
 However, starting in Istio 1.8, you can expose HTTP port 80 to the application (e.g., `curl http://httpbin.org`)
 and then redirect requests to `targetPort` 443 for the TLS origination:
 
-{{< text yaml >}}
+```yaml
 spec:
   hosts:
   - httpbin.org
@@ -567,7 +559,7 @@ spec:
     name: http
     protocol: HTTP
     targetPort: 443
-{{< /text >}}
+```
 
 ### 404 errors occur when multiple gateways configured with same TLS certificate
 
@@ -602,7 +594,7 @@ Then, simply bind both `VirtualServices` to it like this:
 An HTTPS `Gateway` that specifies the `hosts` field will perform an [SNI](https://en.wikipedia.org/wiki/Server_Name_Indication) match on incoming requests.
 For example, the following configuration would only allow requests that match `*.example.com` in the SNI:
 
-{{< text yaml >}}
+```yaml
 servers:
 - port:
     number: 443
@@ -610,7 +602,7 @@ servers:
     protocol: HTTPS
   hosts:
   - "*.example.com"
-{{< /text >}}
+```
 
 This may cause certain requests to fail.
 
@@ -631,7 +623,7 @@ An `EnvoyFilter` configuration that specifies an insert position relative to ano
 fragile because, by default, the order of evaluation is based on the creation time of the filters.
 Consider a filter with the following specification:
 
-{{< text yaml >}}
+```yaml
 spec:
   configPatches:
   - applyTo: NETWORK_FILTER
@@ -646,7 +638,7 @@ spec:
       operation: INSERT_BEFORE
       value:
         ...
-{{< /text >}}
+```
 
 To work properly, this filter configuration depends on the `istio.stats` filter having an older creation time
 than it. Otherwise, the `INSERT_BEFORE` operation will be silently ignored. There will be nothing in the
@@ -668,7 +660,7 @@ that it is processed after the `istio.stats` filter which has a default priority
 Currently, Istio does not support configuring fault injections and retry or timeout policies on the
 same `VirtualService`. Consider the following configuration:
 
-{{< text yaml >}}
+```yaml
 apiVersion: networking.istio.io/v1
 kind: VirtualService
 metadata:
@@ -695,7 +687,7 @@ spec:
         host: helloworld
         port:
           number: 5000
-{{< /text >}}
+```
 
 You would expect that given the configured five retry attempts, the user would almost never see any
 errors when calling the `helloworld` service. However since both fault and retries are configured on
@@ -703,7 +695,7 @@ the same `VirtualService`, the retry configuration does not take effect, resulti
 rate. To work around this issue, you may remove the fault config from your `VirtualService` and
 inject the fault to the upstream Envoy proxy using `EnvoyFilter` instead:
 
-{{< text yaml >}}
+```yaml
 apiVersion: networking.istio.io/v1alpha3
 kind: EnvoyFilter
 metadata:
@@ -731,7 +723,7 @@ spec:
             percentage:
               numerator: 50
               denominator: HUNDRED
-{{< /text >}}
+```
 
 This works because this way the retry policy is configured for the client proxy while the fault
 injection is configured for the upstream proxy.

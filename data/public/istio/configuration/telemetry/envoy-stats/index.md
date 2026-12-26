@@ -1,12 +1,7 @@
 ---
 title: Envoy Statistics
-description: Fine-grained control of Envoy statistics.
-weight: 10
-aliases:
-  - /help/ops/telemetry/envoy-stats
-  - /docs/ops/telemetry/envoy-stats
-owner: istio/wg-policies-and-telemetry-maintainers
-test: yes
+source: https://istio.io/v1.32/docs/ops/configuration/telemetry/envoy-stats/
+license: Apache 2.0, The Istio Authors. Changed: website markup turned into plain Markdown.
 ---
 
 The Envoy proxy keeps detailed statistics about network traffic.
@@ -17,9 +12,9 @@ statistics the Envoy proxies record can provide more information about specific 
 
 To see the statistics for a pod:
 
-{{< text syntax=bash snip_id=get_stats >}}
+```bash
 $ kubectl exec "$POD" -c istio-proxy -- pilot-agent request GET stats
-{{< /text >}}
+```
 
 Envoy generates statistics about its behavior, scoping the statistics by proxy function. Examples include:
 
@@ -43,20 +38,18 @@ To see the Envoy settings for statistics data collection use
 Envoy only collects statistical data on items matching the `inclusion_list` within
 the `stats_matcher` JSON element.
 
-{{< tip >}}
+**Tip:**
 Note: The names of Envoy statistics can vary based on the composition of Envoy configuration. As a result, the exposed names of statistics for Envoys managed by Istio are subject to the configuration behavior of Istio.
 If you build or maintain dashboards or alerts based on Envoy statistics, it is **strongly recommended** that you examine the
 statistics in a canary environment **before upgrading Istio**.
 See [Istio naming of Envoy resources](#istio-naming-of-envoy-resources) for how these names are built.
-{{< /tip >}}
 
 To configure Istio proxy to record additional statistics, you can add [`ProxyConfig.ProxyStatsMatcher`](/docs/reference/config/istio.mesh.v1alpha1/#ProxyStatsMatcher) to your mesh config. For example, to enable stats for circuit breakers, request retries, upstream connections, and request timeouts globally, you can specify stats matcher as follows:
 
-{{< tip >}}
+**Tip:**
 Proxy needs to restart to pick up the stats matcher configuration.
-{{< /tip >}}
 
-{{< text syntax=yaml snip_id=proxyStatsMatcher >}}
+```yaml
 apiVersion: install.istio.io/v1alpha1
 kind: IstioOperator
 spec:
@@ -69,11 +62,11 @@ spec:
           - ".*upstream_cx_.*"
         inclusionSuffixes:
           - "upstream_rq_timeout"
-{{< /text >}}
+```
 
 You can also override the global stats matching configuration per proxy by using the `proxy.istio.io/config` annotation. For example, to configure the same stats generation inclusion as above, you can add the annotation to a gateway proxy or a workload as follows:
 
-{{< text syntax=yaml snip_id=proxyIstioConfig >}}
+```yaml
 metadata:
   annotations:
     proxy.istio.io/config: |-
@@ -84,19 +77,17 @@ metadata:
         - ".*upstream_cx_.*"
         inclusionSuffixes:
         - "upstream_rq_timeout"
-{{< /text >}}
+```
 
-{{< tip >}}
+**Tip:**
 Note: If you are using `sidecar.istio.io/statsInclusionPrefixes`, `sidecar.istio.io/statsInclusionRegexps`, and `sidecar.istio.io/statsInclusionSuffixes`, consider switching to the `ProxyConfig`-based configuration as it provides a global default and a uniform way to override at the gateway and sidecar proxy.
-{{< /tip >}}
 
 ## Istio naming of Envoy resources
 
 Envoy scopes most statistics by the cluster, connection manager, or listener address they belong to. Istio generates the cluster and connection manager names when it translates the mesh configuration into Envoy configuration, so they also appear in statistic names, Prometheus labels, and access logs.
 
-{{< warning >}}
+**Warning:**
 The names below describe the current behavior of Istio. They are not a stable API and can change between releases. Examine the statistics in a canary environment before you upgrade. To keep cluster statistics independent of these names, [customize the cluster stat names](#customize-cluster-stat-names).
-{{< /warning >}}
 
 These names apply to sidecar proxies and gateways. Waypoint proxies in ambient mode use different cluster names, and ztunnel does not use Envoy.
 
@@ -115,10 +106,10 @@ The subset segment of an outbound cluster name is empty when no [`DestinationRul
 
 Istio ends most cluster and HTTP connection manager names used in statistics with a `;` delimiter, for example:
 
-{{< text syntax=plain snip_id=none >}}
+```text
 cluster.outbound|9080||reviews.default.svc.cluster.local;.upstream_rq_total
 http.outbound_0.0.0.0_9080;.downstream_rq_total
-{{< /text >}}
+```
 
 The proxy bootstrap configuration extracts these names into tags, which become labels in the Prometheus output of Envoy. For example, `envoy_cluster_upstream_rq_total` has a `cluster_name` label with the value `outbound|9080||reviews.default.svc.cluster.local`. The most commonly used tags are:
 
@@ -148,12 +139,12 @@ Istio appends the `;` delimiter to the result, so the `cluster_name` tag keeps w
 
 If a pattern leaves out `%SUBSET_NAME%`, the clusters of all subsets of a service share the same statistics. For example, to name the outbound cluster statistics after the service and port:
 
-{{< text syntax=yaml snip_id=outboundClusterStatName >}}
+```yaml
 apiVersion: install.istio.io/v1alpha1
 kind: IstioOperator
 spec:
   meshConfig:
     outboundClusterStatName: "%SERVICE%_%SERVICE_PORT%"
-{{< /text >}}
+```
 
 With this setting, the statistics for requests to the `httpbin` service on port `8000` in the `default` namespace start with `cluster.httpbin.default_8000;` instead of `cluster.outbound|8000||httpbin.default.svc.cluster.local;`.

@@ -1008,7 +1008,7 @@ These might be emails to be sent, frames to be rendered, files to be transcoded,
 ranges of keys in a NoSQL database to scan, and so on.
 
 In a complex system, there may be multiple different sets of work items. Here we are just
-considering one set of work items that the user wants to manage together &mdash; a *batch job*.
+considering one set of work items that the user wants to manage together — a *batch job*.
 
 There are several different patterns for parallel computation, each with strengths and weaknesses.
 The tradeoffs are:

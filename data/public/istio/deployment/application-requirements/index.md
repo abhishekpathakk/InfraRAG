@@ -1,26 +1,7 @@
 ---
 title: Application Requirements
-description: Requirements of applications deployed in an Istio-enabled cluster.
-weight: 40
-keywords:
-  - kubernetes
-  - sidecar
-  - sidecar-injection
-  - deployment-models
-  - pods
-  - setup
-aliases:
-  - /docs/setup/kubernetes/spec-requirements/
-  - /docs/setup/kubernetes/prepare/spec-requirements/
-  - /docs/setup/kubernetes/prepare/requirements/
-  - /docs/setup/kubernetes/additional-setup/requirements/
-  - /docs/setup/additional-setup/requirements
-  - /docs/ops/setup/required-pod-capabilities
-  - /help/ops/setup/required-pod-capabilities
-  - /docs/ops/prep/requirements
-  - /docs/ops/deployment/requirements
-owner: istio/wg-environments-maintainers
-test: n/a
+source: https://istio.io/v1.32/docs/ops/deployment/application-requirements/
+license: Apache 2.0, The Istio Authors. Changed: website markup turned into plain Markdown.
 ---
 
 Istio provides a great deal of functionality to applications with little or no impact on the application code itself.
@@ -46,17 +27,17 @@ To be part of a mesh, Kubernetes pods must satisfy the following requirements:
 
     To check the `pod-security.kubernetes.io/enforce` label on a namespace:
 
-    {{< text bash >}}
+    ```bash
     $ kubectl get namespace <your namespace> --show-labels
     NAME       STATUS   AGE   LABELS
     myapp      Active   3d    pod-security.kubernetes.io/enforce=privileged,...
-    {{< /text >}}
+    ```
 
     To set the namespace to `privileged` enforcement:
 
-    {{< text bash >}}
+    ```bash
     $ kubectl label namespace <your namespace> pod-security.kubernetes.io/enforce=privileged --overwrite
-    {{< /text >}}
+    ```
 
     If your security policy does not allow `privileged` enforcement on the namespace, use the
     [Istio CNI Plugin](/docs/setup/additional-setup/cni/) instead, which handles traffic
@@ -79,9 +60,8 @@ To be part of a mesh, Kubernetes pods must satisfy the following requirements:
 
 The following ports and protocols are used by the Istio sidecar proxy (Envoy).
 
-{{< warning >}}
+**Warning:**
 To avoid port conflicts with sidecars, applications should not use any of the ports used by Envoy.
-{{< /warning >}}
 
 | Port | Protocol | Description | Pod-internal only |
 |----|----|----|----|
@@ -90,7 +70,7 @@ To avoid port conflicts with sidecars, applications should not use any of the po
 | 15002 | TCP | Listen port for failure detection | Yes |
 | 15004 | HTTP | Debug port | Yes |
 | 15006 | TCP | Envoy inbound | No |
-| 15008 | HTTP2 | {{< gloss >}}HBONE{{</ gloss >}} mTLS tunnel port | No |
+| 15008 | HTTP2 | HBONE mTLS tunnel port | No |
 | 15020 | HTTP | Merged Prometheus telemetry from Istio agent, Envoy, and application | No |
 | 15021 | HTTP | Health checks | No |
 | 15053 | DNS  | DNS port, if capture is enabled | Yes |

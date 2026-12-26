@@ -18,10 +18,8 @@ This document highlights the basic onboarding steps to incident.io.
 - You can choose if you wish to block deployments/feature flags by selecting `yes` from the respective dropdown menu
 - You can also choose to keep the issue confidential by selecting `Yes` from the dropdown menu
 
-<details>
-  <summary>Click to expand image</summary>
+  **Click to expand image**
   ![Declare Incident](img/declare.png)
-</details>
 
 ## Creating a Retrospective Incident
 
@@ -58,26 +56,20 @@ You can still optionally enable announcements or post-incident flow when declari
 
 - Once you create an incident, you will be redirected to the incident Slack channel.
 
-<details>
-  <summary>Click to expand image</summary>
+  **Click to expand image**
   ![Incident Slack channel](img/incidentio-slackchannel.png)
-</details>
 
 - Whenever you create an incident, a GitLab issue will be created [here](https://gitlab.com/gitlab-com/gl-infra/production/-/issues/?sort=created_date&state=opened&first_page_size=100), as well as a Zoom incident call.
 - You can update the incident from Slack using the `/incident` command or via the incident dashboard. To go to the incident dashboard, click on `overview` and then `incident homepage`.
 
-<details>
-  <summary>Click to expand image</summary>
+  **Click to expand image**
   ![Incident Homepage](img/incidentio-dashboard.png)
-</details>
 
 - The dashboard provides a nice overview of the incident. To view the dashboard, you need to [log in](#login-to-the-incidentio-dashboard) to incident.io first.
 - Incident.io provides a variety of commands to update the incident from Slack.
 
-<details>
-  <summary>Click to expand image</summary>
+  **Click to expand image**
   ![Incident Commands](img/incidentio-options.png)
-</details>
 
 - You can move to the incident Slack channel and start debugging.
 - Periodically provide updates to folks following along on the incident by reacting to your slack message with a :mega: emoji. This will also update the public GitLab incident issue. Data that would be useful capturing for later analysis can be captured with a `:pushpin:` or `:star:` emoji. The `:pushpin:` will cause the message to be posted to the GitLab incident issue as a public comment, whereas the `:star:` will be posted as an internal comment. Images attached to the Slack message will not be posted to the GitLab issue. This is useful when trying to keep track of timestamps, as each pin activity is timestamped on the dashboard. You will need to view the Post-Incident tab or choose "All Activity" in the Overview tab to see pinned messages.

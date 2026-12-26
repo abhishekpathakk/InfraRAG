@@ -1,10 +1,7 @@
 ---
 title: Security Best Practices
-description: Best practices for securing applications using Istio.
-force_inline_toc: true
-weight: 30
-owner: istio/wg-security-maintainers
-test: n/a
+source: https://istio.io/v1.32/docs/ops/best-practices/security/
+license: Apache 2.0, The Istio Authors. Changed: website markup turned into plain Markdown.
 ---
 
 Istio security features provide strong identity, powerful policy, transparent TLS encryption, and authentication, authorization and audit (AAA) tools to protect your services and data.
@@ -56,7 +53,7 @@ Istio requires that policies which are bound to a `GatewayClass` reside in the r
 
 For waypoints, standard allow-nothing policy would be:
 
-{{< text yaml >}}
+```yaml
 apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
 metadata:
@@ -67,11 +64,10 @@ spec:
   - group: gateway.networking.k8s.io
     kind: GatewayClass
     name: istio-waypoint
-{{< /text >}}
+```
 
-{{< tip >}}
+**Tip:**
 When using the default-deny pattern with waypoints, the policy bound to the `istio-waypoint` `GatewayClass` should be used in addition to the "classic" default-deny policy. The "classic" default-deny policy will be enforced by ztunnel against the workloads in your mesh and still provides meaningful value.
-{{< /tip >}}
 
 #### Use `ALLOW-with-positive-matching` and `DENY-with-negative-match` patterns
 
@@ -87,7 +83,7 @@ and do not use any of the **positive** matching fields (e.g. `paths`, `values`).
 
 For example, the authorization policy below uses the `ALLOW-with-positive-matching` pattern to allow requests to path `/public`:
 
-{{< text yaml >}}
+```yaml
 apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
 metadata:
@@ -98,7 +94,7 @@ spec:
   - to:
     - operation:
         paths: ["/public"]
-{{< /text >}}
+```
 
 The above policy explicitly lists the allowed path (`/public`). This means the request path must be exactly the same as
 `/public` to allow the request. Any other requests will be rejected by default eliminating the risk
@@ -106,7 +102,7 @@ of unknown normalization behavior causing policy bypass.
 
 The following is an example using the `DENY-with-negative-matching` pattern to achieve the same result:
 
-{{< text yaml >}}
+```yaml
 apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
 metadata:
@@ -117,7 +113,7 @@ spec:
   - to:
     - operation:
         notPaths: ["/public"]
-{{< /text >}}
+```
 
 ### Understand path normalization in authorization policy
 
@@ -209,10 +205,9 @@ before evaluating against the authorization policies and routing the requests:
 | `MERGE_SLASHES` | Slashes are merged after the _BASE_ normalization. | `/a//b` is normalized to `/a/b`. |
 | `DECODE_AND_MERGE_SLASHES` | The most strict setting when you allow all traffic by default. This setting is recommended, with the caveat that you will need to thoroughly test your authorization policies routes. [Percent-encoded](https://tools.ietf.org/html/rfc3986#section-2.1) slash and backslash characters (`%2F`, `%2f`, `%5C` and `%5c`) are decoded to `/` or `\`, before the `MERGE_SLASHES` normalization. | `/a%2fb` is normalized to `/a/b`. |
 
-{{< tip >}}
+**Tip:**
 The configuration is specified via the [`pathNormalization`](/docs/reference/config/istio.mesh.v1alpha1/#MeshConfig-ProxyPathNormalization)
 field in the [mesh config](/docs/reference/config/istio.mesh.v1alpha1/).
-{{< /tip >}}
 
 To emphasize, the normalization algorithms are conducted in the following order:
 
@@ -220,10 +215,9 @@ To emphasize, the normalization algorithms are conducted in the following order:
 1. The [RFC 3986](https://tools.ietf.org/html/rfc3986) and other normalization implemented by the [`normalize_path`](https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/filters/network/http_connection_manager/v3/http_connection_manager.proto#envoy-v3-api-field-extensions-filters-network-http-connection-manager-v3-httpconnectionmanager-normalize-path) option in Envoy.
 1. Merge slashes
 
-{{< warning >}}
+**Warning:**
 While these normalization options represent recommendations from HTTP standards and common industry practices,
 applications may interpret a URL in any way it chooses to. When using denial policies, ensure that you understand how your application behaves.
-{{< /warning >}}
 
 For a complete list of supported normalizations, please refer to [authorization policy normalization](/docs/reference/config/security/normalization/).
 
@@ -248,13 +242,13 @@ The normalized URL paths, or the original URL paths if _NONE_ is selected, will 
 
 You can use `istioctl` to update the [mesh config](/docs/reference/config/istio.mesh.v1alpha1/):
 
-{{< text bash >}}
+```bash
 $ istioctl upgrade --set meshConfig.pathNormalization.normalization=DECODE_AND_MERGE_SLASHES
-{{< /text >}}
+```
 
 or by altering your operator overrides file
 
-{{< text bash >}}
+```bash
 $ cat <<EOF > iop.yaml
 apiVersion: install.istio.io/v1alpha1
 kind: IstioOperator
@@ -264,14 +258,14 @@ spec:
       normalization: DECODE_AND_MERGE_SLASHES
 EOF
 $ istioctl install -f iop.yaml
-{{< /text >}}
+```
 
 Alternatively, if you want to directly edit the mesh config,
 you can add the [`pathNormalization`](/docs/reference/config/istio.mesh.v1alpha1/#MeshConfig-ProxyPathNormalization)
 to the [mesh config](/docs/reference/config/istio.mesh.v1alpha1/), which is the `istio-<REVISION_ID>` configmap in the `istio-system` namespace.
 For example, if you choose the `DECODE_AND_MERGE_SLASHES` option, you modify the mesh config as the following:
 
-{{< text yaml >}}
+```yaml
 apiVersion: v1
   data:
     mesh: |-
@@ -279,7 +273,7 @@ apiVersion: v1
       pathNormalization:
         normalization: DECODE_AND_MERGE_SLASHES
       ...
-{{< /text >}}
+```
 
 ### Mitigation for unsupported normalization
 
@@ -303,7 +297,7 @@ For example, treating `https://myurl/get` and `https://myurl/GeT` as equivalent.
 In those cases, the `EnvoyFilter` shown below can be used to insert a Lua filter to normalize the path to lower case.
 This filter will change both the path used for comparison and the path presented to the application.
 
-{{< text syntax=yaml snip_id=ingress_case_insensitive_envoy_filter >}}
+```yaml
 apiVersion: networking.istio.io/v1alpha3
 kind: EnvoyFilter
 metadata:
@@ -329,7 +323,7 @@ spec:
                 local path = request_handle:headers():get(":path")
                 request_handle:headers():replace(":path", string.lower(path))
               end
-{{< /text >}}
+```
 
 #### Writing Host Match Policies
 
@@ -341,7 +335,7 @@ policies only match the exact string given for the `hosts` or `notHosts` fields.
 prefix matches instead of exact matches.  For example, for an `AuthorizationPolicy` matching the Envoy configuration generated
 for a hostname of `example.com`, you would use `hosts: ["example.com", "example.com:*"]` as shown in the below `AuthorizationPolicy`.
 
-{{< text yaml >}}
+```yaml
 apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
 metadata:
@@ -356,7 +350,7 @@ spec:
   - to:
     - operation:
         hosts: ["example.com", "example.com:*"]
-{{< /text >}}
+```
 
 Additionally, the `host` and `notHosts` fields should generally only be used on gateway for external traffic entering the mesh
 and not on sidecars for traffic within the mesh. This is because the sidecar on server side (where the authorization policy is enforced)
@@ -459,7 +453,7 @@ Specifying the `caCertificates` in a `DestinationRule` will take priority and th
 By default, egress traffic does not send SNI during the TLS handshake.
 SNI must be set in the `DestinationRule` to ensure the host properly handle the request.
 
-{{< warning >}}
+**Warning:**
 In order to verify the server's certificate it is important that both `caCertificates` and `subjectAltNames` be set.
 
 Verification of the certificate presented by the server against a CA is not sufficient, as the Subject Alternative Names must also be validated.
@@ -467,11 +461,10 @@ Verification of the certificate presented by the server against a CA is not suff
 If `VERIFY_CERTIFICATE_AT_CLIENT` is set, but `subjectAltNames` is not set then you are not verifying all credentials.
 
 If no CA certificate is being used, `subjectAltNames` will not be used regardless of it being set or not.
-{{< /warning >}}
 
 For example:
 
-{{< text yaml >}}
+```yaml
 apiVersion: networking.istio.io/v1
 kind: DestinationRule
 metadata:
@@ -485,7 +478,7 @@ spec:
       subjectAltNames:
       - "google.com"
       sni: "google.com"
-{{< /text >}}
+```
 
 ## Gateways
 
@@ -504,7 +497,7 @@ When possible, avoid overly broad `hosts` settings in `Gateway`.
 
 For example, this configuration will allow any `VirtualService` to bind to the `Gateway`, potentially exposing unexpected domains:
 
-{{< text yaml >}}
+```yaml
 servers:
 - port:
     number: 80
@@ -512,11 +505,11 @@ servers:
     protocol: HTTP
   hosts:
   - "*"
-{{< /text >}}
+```
 
 This should be locked down to allow only specific domains or specific namespaces:
 
-{{< text yaml >}}
+```yaml
 servers:
 - port:
     number: 80
@@ -526,7 +519,7 @@ servers:
   - "foo.example.com" # Allow only VirtualServices that are for foo.example.com
   - "default/bar.example.com" # Allow only VirtualServices in the default namespace that are for bar.example.com
   - "route-namespace/*" # Allow only VirtualServices in the route-namespace namespace for any host
-{{< /text >}}
+```
 
 ### Isolate sensitive services
 
@@ -535,12 +528,22 @@ It may be desired to enforce stricter physical isolation for sensitive services.
 shared gateway instance for less sensitive domains like `blog.example.com` and `store.example.com`.
 This can offer a stronger defense-in-depth and help meet certain regulatory compliance guidelines.
 
+### Gateway credentials in multicluster meshes
+
+In a multicluster mesh, a gateway running in a remote cluster can use a `credentialName` secret stored in the config cluster.
+If the secret is not found in the gateway's own cluster, istiod falls back to the config cluster. Access is authorized
+using the RBAC of the cluster where the gateway runs.
+
+This follows from namespace sameness: a namespace is expected to be
+owned by the same team in every cluster. Keep RBAC for secrets consistent across clusters for the same namespace,
+and avoid sharing a namespace name between clusters when it is owned by different teams.
+
 ### Explicitly disable all the sensitive http host under relaxed SNI host matching
 
 It is reasonable to use multiple `Gateway`s to define mutual TLS and simple TLS on different hosts.
 For example, use mutual TLS for SNI host `admin.example.com` and simple TLS for SNI host `*.example.com`.
 
-{{< text yaml >}}
+```yaml
 kind: Gateway
 metadata:
   name: guestgateway
@@ -572,11 +575,11 @@ spec:
     - admin.example.com
     tls:
       mode: MUTUAL
-{{< /text >}}
+```
 
 If the above is necessary, it's highly recommended to explicitly disable the http host `admin.example.com` in the `VirtualService` that attaches to `*.example.com`. The reason is that currently the underlying [envoy proxy does not require](https://github.com/envoyproxy/envoy/issues/6767) the http 1 header `Host` or the http 2 pseudo header `:authority` following the SNI constraints, an attacker can reuse the guest-SNI TLS connection to access admin `VirtualService`. The http response code 421 is designed for this `Host` SNI mismatch and can be used to fulfill the disable.
 
-{{< text yaml >}}
+```yaml
 apiVersion: networking.istio.io/v1
 kind: VirtualService
 metadata:
@@ -600,7 +603,7 @@ spec:
         port:
           number: 8000
         host: dest.default.cluster.local
-{{< /text >}}
+```
 
 ## Protocol detection
 
@@ -621,9 +624,8 @@ This provides various tools such as `bash` and `curl`, which trades off convenie
 
 Istio also offers a smaller image based on [distroless images](/docs/ops/configuration/security/harden-docker-images/) that reduces the dependencies in the image.
 
-{{< warning >}}
+**Warning:**
 Distroless images are currently an alpha feature.
-{{< /warning >}}
 
 ## Release and security policy
 
@@ -647,8 +649,6 @@ Because alpha and experimental features do not have as strong security guarantee
 Security issues found in these features may not be fixed immediately or otherwise not follow our standard [security vulnerability](/docs/releases/security-vulnerabilities/) process.
 
 To determine the feature status of features in use in your cluster, consult the [Istio features](/docs/releases/feature-stages/#istio-features) list.
-
-<!-- In the future, we should document the `istioctl` command to check this when available. -->
 
 ## Lock down ports
 
@@ -695,7 +695,7 @@ If you are using `istioctl` to install, support will be automatically detected. 
 
 To determine if your cluster supports third party tokens, look for the `TokenRequest` API. If this returns no response, then the feature is not supported:
 
-{{< text bash >}}
+```bash
 $ kubectl get --raw /api/v1 | jq '.resources[] | select(.name | index("serviceaccounts/token"))'
 {
     "name": "serviceaccounts/token",
@@ -708,7 +708,7 @@ $ kubectl get --raw /api/v1 | jq '.resources[] | select(.name | index("serviceac
         "create"
     ]
 }
-{{< /text >}}
+```
 
 While most cloud providers support this feature now, many local development tools and custom installations may not prior to Kubernetes 1.20. To enable this feature, please refer to the [Kubernetes documentation](https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/#service-account-token-volume-projection).
 
@@ -720,9 +720,9 @@ By default, Istio (and Envoy) have no limit on the number of downstream connecti
 
 The following configuration can be supplied during installation:
 
-{{< text yaml >}}
+```yaml
 meshConfig:
   defaultConfig:
     runtimeValues:
       "overload.global_downstream_max_connections": "100000"
-{{< /text >}}
+```

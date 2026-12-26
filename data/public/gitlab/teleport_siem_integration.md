@@ -23,8 +23,7 @@ The certificate authority, server key and certificate, and client key and certif
 
 For renewing the certificates, create the following files in a directory.
 
-<details>
-<summary>openssl.conf</summary>
+**openssl.conf**
 
 ```conf
 [req]
@@ -109,10 +108,7 @@ DNS.2 = teleport-production-fluentd-aggregator.teleport-cluster-production.svc.c
 DNS.3 = *.teleport-production-fluentd-aggregator.teleport-cluster-production.svc.cluster.local
 ```
 
-</details>
-
-<details>
-<summary>Makefile</summary>
+**Makefile**
 
 ```makefile
 key_len        := 4096
@@ -157,8 +153,6 @@ gen-production:
   openssl req -config openssl.conf -subj "/CN=fluentd-aggregator" -key $(production_dir)/server.key -new -out $(production_dir)/server.csr
   openssl x509 -req -in $(production_dir)/server.csr -CA $(production_dir)/ca.crt -CAkey $(production_dir)/ca.key -CAcreateserial -days 365 -out $(production_dir)/server.crt -extfile openssl.conf -extensions production_server_cert
 ```
-
-</details>
 
 Run the `make gen-staging` command for generating certificates for the `teleport-staging` cluster,
 and the `make gen-production` command for the `teleport-production` cluster.

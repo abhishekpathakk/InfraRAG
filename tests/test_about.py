@@ -30,6 +30,9 @@ ABOUT = DocumentChunk(
         "why did you choose lambda",
         "what are the limitations",
         "show me the architecture",
+        "when was it built",
+        "what problem does it solve",
+        "this project is not working",
     ],
 )
 def test_questions_about_the_project_are_recognised(query):
@@ -50,6 +53,15 @@ def test_questions_about_the_project_are_recognised(query):
         "our search index is red, is it safe to restart",
         "who built this image",
         "what are the limitations of network policies",
+        "it is not working",
+        "hey, it's down",
+        "it keeps failing",
+        "it returns 500",
+        "this doesn't work",
+        "why does it keep crashing",
+        "why is it not working",
+        "can you fix it",
+        "what is wrong with it",
     ],
 )
 def test_other_questions_are_left_alone(query):
@@ -94,3 +106,15 @@ def test_vague_words_are_never_a_strong_match(query, confidence):
     chain.chooser = AlwaysComplete()
     response = chain.answer_question(query)
     assert (response.confidence, [c.source_file for c in response.citations]) == (confidence, [ABOUT_FILE])
+
+
+@pytest.mark.parametrize(("score", "routed"), [(0.95, True), (0.5, False)])
+def test_the_about_page_must_fit_the_question_well(score, routed):
+    """Naming the project in the question raises every score, so an average one says nothing."""
+
+    class Fixed(StubReranker):
+        def score(self, query, passages):
+            return [score] * len(passages)
+
+    chain = build_chain([ABOUT], reranker=Fixed(""))
+    assert bool(chain._about_project("who built this", None)) is routed

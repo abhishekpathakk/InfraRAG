@@ -8,7 +8,18 @@ saying so (Kubernetes, Docker, Istio, GitLab, AWS, GCP, EKS and GKE).
 
 import re
 
-PRODUCTS = frozenset(
+# Tools that no document names and that are one letter away from a word that is there: Talos was read as "talks".
+# Found by running the CNCF landscape and lists of cloud services through the spelling repair. Prefect is left out,
+# because here it is more likely a typo of GitLab's Praefect
+LOOKALIKES = frozenset(
+    """
+    aspecto authentik bootc botkube chroma clair clusternet coder composer coroot databasus distr drone encore endee
+    entra eraser feast flipt garden gitness goose grain grype hango inngest instana keploy kitops koordinator kuadrant
+    kubero kueue logiq mirrord nacos netis nocalhost openio palette parsec perses pixie polly presto raftt sealer seata
+    semaphore sensu shifu skaffold slime solaris stacker teller tracee userver vertica voltdb wasmer
+    """.split()
+)
+PRODUCTS = LOOKALIKES | frozenset(
     """
     activemq airflow akamai aks alloydb ansible apigee argocd aurora azure bamboo bigquery bitbucket
     bigtable buildkite calico cassandra ceph certbot cilium circleci clickhouse cloudformation
@@ -24,12 +35,15 @@ PRODUCTS = frozenset(
     vmware vsphere weave wireguard zabbix zookeeper
     """.split()
 ) | {"app mesh", "argo rollouts", "cloud run", "cloud sql", "docker compose", "github actions", "sql server", "step functions"}
-MANAGED_KUBERNETES = {"eks", "gke", "aks"}
+# Each is Kubernetes with its own tools around it
+KUBERNETES_KINDS = {"eks", "gke", "aks", "talos", "k3s", "k0s", "rke2", "microk8s"}
+# "Aurora is not covered here" names Aurora, but holds no answer about it
+NOT_COVERED = re.compile(r"[^.!?\n]*\bnot covered\b[^.!?\n]*", re.IGNORECASE)
 ALIASES = {"postgresql": "postgres", "mongo": "mongodb", "cloudsql": "cloud sql"}
 
 
 def is_product(word: str) -> bool:
-    return word in PRODUCTS or word in ALIASES or word in MANAGED_KUBERNETES
+    return word in PRODUCTS or word in ALIASES or word in KUBERNETES_KINDS
 
 
 def named_products(text: str) -> set[str]:
@@ -41,8 +55,8 @@ def named_products(text: str) -> set[str]:
 
 def missing_products(question: str, passages: list[str]) -> set[str]:
     """Products the question names and no passage does."""
-    quoted = " ".join(passages)
+    quoted = NOT_COVERED.sub("", " ".join(passages))
     missing = named_products(question) - named_products(quoted)
     # Generic steps may answer an EKS question, but steps for GKE do not
-    asked, found = (MANAGED_KUBERNETES & set(re.findall(r"[a-z]+", text.lower())) for text in (question, quoted))
+    asked, found = (KUBERNETES_KINDS & set(re.findall(r"[a-z0-9]+", text.lower())) for text in (question, quoted))
     return missing | asked if found and not asked & found else missing

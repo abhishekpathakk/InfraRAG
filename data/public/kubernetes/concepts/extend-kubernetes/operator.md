@@ -92,7 +92,7 @@ kubectl get SampleDB                   # find configured databases
 kubectl edit SampleDB/example-database # manually change some settings
 ```
 
-&hellip;and that's it! The operator will take care of applying the changes
+…and that's it! The operator will take care of applying the changes
 as well as keeping the existing service in good shape.
 
 ## Writing your own operator

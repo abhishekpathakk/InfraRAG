@@ -10,7 +10,7 @@ import pytest
 from src.chain import RAGChain
 from src.embeddings import MockEmbeddingProvider
 from src.generator import MockLLMProvider
-from src.mcp_server import handle_jsonrpc_message, search_runbooks
+from src.mcp_server import handle_jsonrpc_message, search_runbooks, serve_stdio
 from src.models import Citation, DocumentChunk
 from src.vector_store import InMemoryVectorStore
 
@@ -149,6 +149,13 @@ def test_mcp_ping_and_malformed_messages_do_not_crash():
     assert handle_jsonrpc_message([1, 2])["error"]["code"] == -32600
     bad_args = {"id": 2, "method": "tools/call", "params": {"name": "search_runbooks", "arguments": [1]}}
     assert handle_jsonrpc_message(bad_args)["error"]["code"] == -32602
+
+
+def test_mcp_session_survives_input_nested_too_deeply(monkeypatch, capsys):
+    monkeypatch.setattr("sys.stdin", io.StringIO("[" * 100_000 + '\n{"jsonrpc": "2.0", "id": 1, "method": "ping"}\n'))
+    serve_stdio()
+    first, second = map(json.loads, capsys.readouterr().out.splitlines())
+    assert (first["error"]["code"], second["result"]) == (-32700, {})
 
 
 def test_mcp_unreachable_remote_is_reported_as_a_tool_error(monkeypatch):

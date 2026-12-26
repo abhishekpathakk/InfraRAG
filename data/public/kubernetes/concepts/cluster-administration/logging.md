@@ -219,9 +219,6 @@ However, by default, kubelet directs your container runtime to write logs within
 directory `C:\var\log\pods`.
 
 For more information on `kube-log-runner`, read [System Logs](/docs/concepts/cluster-administration/system-logs/#klog).
-
-<br />
-
 For Kubernetes cluster components that run in pods, these write to files inside
 the `/var/log` directory, bypassing the default logging mechanism (the components
 do not write to the systemd journal). You can use Kubernetes' storage mechanisms

@@ -10,6 +10,7 @@ import re
 import time
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 
 from src.config import settings
@@ -20,6 +21,10 @@ URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
 MAX_PICKS = 3
 PAUSE_SECONDS = 15.0  # after a failure, so an outage does not slow down every question. Most are over in seconds
 QUOTA_PAUSE_SECONDS = 60.0  # after HTTP 429, because the limit is counted per minute
+
+# The time limit of a connection starts again with every byte, so a reply that drips in could take minutes.
+# Waiting for a thread instead limits the whole request
+_REQUESTS = ThreadPoolExecutor(max_workers=4, thread_name_prefix="chooser")
 
 # The tested wording, see docs/RAG_BENCHMARK.md. Test again after changing it
 PROMPT = """You choose documentation passages for an engineer. Below are a question and numbered passages from runbooks and docs.
@@ -59,7 +64,7 @@ class GeminiChooser:
         if time.monotonic() < self._paused_until:
             return None
         try:
-            return self._ask(question, passages)
+            return _REQUESTS.submit(self._ask, question, passages).result(timeout=self._timeout)
         except Exception as e:  # a visitor must get an answer whatever goes wrong here
             code = e.code if isinstance(e, urllib.error.HTTPError) else None
             pause = QUOTA_PAUSE_SECONDS if code == 429 else PAUSE_SECONDS
@@ -88,13 +93,14 @@ class GeminiChooser:
         picks = list(dict.fromkeys(n - 1 for n in numbers if type(n) is int and 1 <= n <= len(passages)))[:MAX_PICKS]
         if numbers and not picks:
             raise ValueError("no valid passage number in the reply")
-        usage = reply.get("usage", {})
+        usage = reply.get("usage") or {}
+        used = {name: int(usage.get(f"total_{name}_tokens") or 0) for name in ("input", "output", "thought")}
         return Choice(
             picks,
             complete=answer.get("complete") is True,
             conflict=answer.get("conflict") is True and len(picks) > 1,
-            input_tokens=usage.get("total_input_tokens", 0),
-            output_tokens=usage.get("total_output_tokens", 0) + usage.get("total_thought_tokens", 0),
+            input_tokens=used["input"],
+            output_tokens=used["output"] + used["thought"],
         )
 
 

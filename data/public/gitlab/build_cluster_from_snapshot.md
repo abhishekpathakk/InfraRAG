@@ -8,7 +8,7 @@ Standby Clusters are physically replicated clusters, that stream or recover WALs
 
 This runbook describes the whole procedure and several takeaways to help you to create a new Patroni Standby Clusters from scratch.
 
-## 1. <a name='Pre-requisites'></a>Pre-requisites
+## 1. Pre-requisites
 
 1. Terraform should be installed and configured;
 2. Ansible should be installed and configured into your account into your workstation or a `console` node, you can use the following commands:
@@ -23,7 +23,7 @@ This runbook describes the whole procedure and several takeaways to help you to 
 
 3. Download/clone the [ops.gitlab.net/gitlab-com/gl-infra/config-mgmt](https://ops.gitlab.net/gitlab-com/gl-infra/config-mgmt) project into your workstation or a `console` node;
 
-## 2. <a name='ChefrolefortheTargetcluster'></a>Chef role for the Target cluster
+## 2. Chef role for the Target cluster
 
 Some `postgresql` settings need to be the SAME as the Source cluster for the physical replication to work, they are:
 
@@ -64,7 +64,7 @@ Notice that `host` should point to the endpoint of the Primary/Master node of th
   },
 ```
 
-## 3. <a name='DefinethenewStandbyClusterinTerraform'></a>Define the new Standby Cluster in Terraform
+## 3. Define the new Standby Cluster in Terraform
 
 Define a disk snapshot from the source cluster in Terraform, for example:
 
@@ -92,7 +92,7 @@ module "patroni-main-standby_cluster" {
 }
 ```
 
-## 4. <a name='StepstoDestroyaStandbyClusterifyouwanttorecreateit'></a>Steps to Destroy a Standby Cluster if you want to recreate it
+## 4. Steps to Destroy a Standby Cluster if you want to recreate it
 
 **IMPORTANT: make sure to review the MRs and commands or perform the execution with a peer**
 
@@ -107,15 +107,15 @@ knife node delete --yes patroni-main-standby_cluster-10{1..5}-db-$env.c.gitlab-$
 knife client delete --yes patroni-main-standby_cluster-10{1..5}-db-$env.c.gitlab-$gcp_project.internal
 ```
 
-## 5. <a name='CreatethePatroniCIStandbyClusterinstances'></a>Create the Patroni CI Standby Cluster instances
+## 5. Create the Patroni CI Standby Cluster instances
 
-### 5.1. <a name='CreatetheclusterwithTF'></a>Create the cluster with Terraform MR
+### 5.1. Create the cluster with Terraform MR
 
 If you are creating the nodes for the first time, **they should be created by our CI/CO pipeline** when you merge the changes in `main.tf` in the repository.
 
 Otherwise, create a new MR to revert the changes performed by the earlier MR that destroyed it. Again, as a standard practice, always rebase MR before merging it and review MR's Terraform plan job for accuracy. Merge the MR to create cluster nodes.
 
-### 5.2. <a name='StoppatroniandresetWALdirectoryfromoldfiles'></a>Stop patroni and reset WAL directory from old files
+### 5.2. Stop patroni and reset WAL directory from old files
 
 Before executing the playbook to create the standby cluster, you have to stop patroni service in all nodes of the new standby cluster.
 

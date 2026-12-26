@@ -73,58 +73,39 @@ performance, reduce management overhead, and avoid issues during version
 upgrades. The following table describes the mechanisms that let you mutate or
 validate resources during admission:
 
-<table>
-  <caption>Mutating and validating admission control in Kubernetes</caption>
-  <thead>
-    <tr>
-      <th>Mechanism</th>
-      <th>Description</th>
-      <th>Use cases</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><a href="/docs/reference/access-authn-authz/extensible-admission-controllers/">Mutating admission webhook</a></td>
-      <td>Intercept API requests before admission and modify as needed using
-        custom logic.</td>
-      <td><ul>
-        <li>Make critical modifications that must happen before resource
-          admission.</li>
-        <li>Make complex modifications that require advanced logic, like calling
-          external APIs.</li>
-      </ul></td>
-    </tr>
-    <tr>
-      <td><a href="/docs/reference/access-authn-authz/mutating-admission-policy/">Mutating admission policy</a></td>
-      <td>Intercept API requests before admission and modify as needed using
-        Common Expression Language (CEL) expressions.</td>
-      <td><ul>
-        <li>Make critical modifications that must happen before resource
-          admission.</li>
-        <li>Make simple modifications, such as adjusting labels or replica
-        counts.</li>
-      </ul></td>
-    </tr>
-    <tr>
-      <td><a href="/docs/reference/access-authn-authz/extensible-admission-controllers/">Validating admission webhook</a></td>
-      <td>Intercept API requests before admission and validate against complex
-        policy declarations.</td>
-      <td><ul>
-        <li>Validate critical configurations before resource admission.</li>
-        <li>Enforce complex policy logic before admission.</li>
-      </ul></td>
-    </tr>
-    <tr>
-      <td><a href="/docs/reference/access-authn-authz/validating-admission-policy/">Validating admission policy</a></td>
-      <td>Intercept API requests before admission and validate against CEL
-        expressions.</td>
-      <td><ul>
-        <li>Validate critical configurations before resource admission.</li>
-        <li>Enforce policy logic using CEL expressions.</li>
-      </ul></td>
-    </tr>
-  </tbody>
-</table>
+Mutating and validating admission control in Kubernetes
+
+**[Mutating admission webhook](/docs/reference/access-authn-authz/extensible-admission-controllers/)**
+
+Description: Intercept API requests before admission and modify as needed using custom logic.
+
+Use cases:
+- Make critical modifications that must happen before resource admission.
+- Make complex modifications that require advanced logic, like calling external APIs.
+
+**[Mutating admission policy](/docs/reference/access-authn-authz/mutating-admission-policy/)**
+
+Description: Intercept API requests before admission and modify as needed using Common Expression Language (CEL) expressions.
+
+Use cases:
+- Make critical modifications that must happen before resource admission.
+- Make simple modifications, such as adjusting labels or replica counts.
+
+**[Validating admission webhook](/docs/reference/access-authn-authz/extensible-admission-controllers/)**
+
+Description: Intercept API requests before admission and validate against complex policy declarations.
+
+Use cases:
+- Validate critical configurations before resource admission.
+- Enforce complex policy logic before admission.
+
+**[Validating admission policy](/docs/reference/access-authn-authz/validating-admission-policy/)**
+
+Description: Intercept API requests before admission and validate against CEL expressions.
+
+Use cases:
+- Validate critical configurations before resource admission.
+- Enforce policy logic using CEL expressions.
 
 In general, use _webhook_ admission control when you want an extensible way to
 declare or configure the logic. Use built-in CEL-based admission control when

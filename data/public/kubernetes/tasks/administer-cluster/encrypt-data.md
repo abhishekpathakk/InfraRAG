@@ -192,102 +192,83 @@ need to select which provider(s) you will use.
 
 The following table describes each available provider.
 
-<table class="complex-layout">
-<caption style="display: none;">Providers for Kubernetes encryption at rest</caption>
-<thead>
-  <tr>
-  <th>Name</th>
-  <th>Encryption</th>
-  <th>Strength</th>
-  <th>Speed</th>
-  <th>Key length</th>
-  </tr>
-</thead>
-<tbody id="encryption-providers-identity">
-  
-  <tr>
-  <th rowspan="2" scope="row"><tt>identity</tt></th>
-  <td><strong>None</strong></td>
-  <td>N/A</td>
-  <td>N/A</td>
-  <td>N/A</td>
-  </tr>
-  <tr>
-  <td colspan="4">Resources written as-is without encryption. When set as the first provider, the resource will be decrypted as new values are written. Existing encrypted resources are <strong>not</strong> automatically overwritten with the plaintext data.
-   The <tt>identity</tt> provider is the default if you do not specify otherwise.</td>
-  </tr>
-</tbody>
-<tbody id="encryption-providers-that-encrypt">
-  <tr>
-  <th rowspan="2" scope="row"><tt>aescbc</tt></th>
-  <td>AES-CBC with <a href="https://datatracker.ietf.org/doc/html/rfc2315">PKCS#7</a> padding</td>
-  <td>Weak</td>
-  <td>Fast</td>
-  <td>16, 24, or 32-byte</td>
-  </tr>
-  <tr>
-  <td colspan="4">Not recommended due to CBC's vulnerability to padding oracle attacks. Key material accessible from control plane host.</td>
-  </tr>
-  <tr>
-  <th rowspan="2" scope="row"><tt>aesgcm</tt></th>
-  <td>AES-GCM with random nonce</td>
-  <td>Must be rotated every 200,000 writes</td>
-  <td>Fastest</td>
-  <td>16, 24, or 32-byte</td>
-  </tr>
-  <tr>
-  <td colspan="4">Not recommended for use except when an automated key rotation scheme is implemented. Key material accessible from control plane host.</td>
-  </tr>
-  <tr>
-  <th rowspan="2" scope="row"><tt>kms</tt> v1 <em>(deprecated since Kubernetes v1.28)</em></th>
-  <td>Uses envelope encryption scheme with DEK per resource.</td>
-  <td>Strongest</td>
-  <td>Slow (<em>compared to <tt>kms</tt> version 2</em>)</td>
-  <td>32-bytes</td>
-  </tr>
-  <tr>
-  <td colspan="4">
-    Data is encrypted by data encryption keys (DEKs) using AES-GCM;
-    DEKs are encrypted by key encryption keys (KEKs) according to
-    configuration in Key Management Service (KMS).
-    Simple key rotation, with a new DEK generated for each encryption, and
-    KEK rotation controlled by the user.
-    <br />
-    Read how to <a href="/docs/tasks/administer-cluster/kms-provider#configuring-the-kms-provider-kms-v1">configure the KMS V1 provider</a>.
-    </td>
-  </tr>
-  <tr>
-  <th rowspan="2" scope="row"><tt>kms</tt> v2 </th>
-  <td>Uses envelope encryption scheme with DEK per API server.</td>
-  <td>Strongest</td>
-  <td>Fast</td>
-  <td>32-bytes</td>
-  </tr>
-  <tr>
-  <td colspan="4">
-    Data is encrypted by data encryption keys (DEKs) using AES-GCM; DEKs
-    are encrypted by key encryption keys (KEKs) according to configuration
-    in Key Management Service (KMS).
-    Kubernetes generates a new DEK per encryption from a secret seed.
-    The seed is rotated whenever the KEK is rotated.<br/>
-    A good choice if using a third party tool for key management.
-    Available as stable from Kubernetes v1.29.
-    <br />
-    Read how to <a href="/docs/tasks/administer-cluster/kms-provider#configuring-the-kms-provider-kms-v2">configure the KMS V2 provider</a>.
-    </td>
-  </tr>
-  <tr>
-  <th rowspan="2" scope="row"><tt>secretbox</tt></th>
-  <td>XSalsa20 and Poly1305</td>
-  <td>Strong</td>
-  <td>Faster</td>
-  <td>32-byte</td>
-  </tr>
-  <tr>
-  <td colspan="4">Uses relatively new encryption technologies that may not be considered acceptable in environments that require high levels of review. Key material accessible from control plane host.</td>
-  </tr>
-</tbody>
-</table>
+`identity`
+
+Encryption: **None**
+
+Strength: N/A
+
+Speed: N/A
+
+Key length: N/A
+
+Resources written as-is without encryption. When set as the first provider, the resource will be decrypted as new values are written. Existing encrypted resources are **not** automatically overwritten with the plaintext data. The `identity` provider is the default if you do not specify otherwise.
+
+`aescbc`
+
+Encryption: AES-CBC with [PKCS#7](https://datatracker.ietf.org/doc/html/rfc2315) padding
+
+Strength: Weak
+
+Speed: Fast
+
+Key length: 16, 24, or 32-byte
+
+**Not recommended due to CBC's vulnerability to padding oracle attacks. Key material accessible from control plane host.**
+
+`aesgcm`
+
+Encryption: AES-GCM with random nonce
+
+Strength: Must be rotated every 200,000 writes
+
+Speed: Fastest
+
+Key length: 16, 24, or 32-byte
+
+**Not recommended for use except when an automated key rotation scheme is implemented. Key material accessible from control plane host.**
+
+`kms` v1 (deprecated since Kubernetes v1.28)
+
+Encryption: Uses envelope encryption scheme with DEK per resource.
+
+Strength: Strongest
+
+Speed: Slow (compared to `kms` version 2)
+
+Key length: 32-bytes
+
+**Data is encrypted by data encryption keys (DEKs) using AES-GCM; DEKs are encrypted by key encryption keys (KEKs) according to configuration in Key Management Service (KMS). Simple key rotation, with a new DEK generated for each encryption, and KEK rotation controlled by the user.
+
+Read how to [configure the KMS V1 provider](/docs/tasks/administer-cluster/kms-provider#configuring-the-kms-provider-kms-v1).**
+
+`kms` v2
+
+Encryption: Uses envelope encryption scheme with DEK per API server.
+
+Strength: Strongest
+
+Speed: Fast
+
+Key length: 32-bytes
+
+**Data is encrypted by data encryption keys (DEKs) using AES-GCM; DEKs are encrypted by key encryption keys (KEKs) according to configuration in Key Management Service (KMS). Kubernetes generates a new DEK per encryption from a secret seed. The seed is rotated whenever the KEK is rotated.
+
+A good choice if using a third party tool for key management. Available as stable from Kubernetes v1.29.
+
+Read how to [configure the KMS V2 provider](/docs/tasks/administer-cluster/kms-provider#configuring-the-kms-provider-kms-v2).**
+
+`secretbox`
+
+Encryption: XSalsa20 and Poly1305
+
+Strength: Strong
+
+Speed: Faster
+
+Key length: 32-byte
+
+**Uses relatively new encryption technologies that may not be considered acceptable in environments that require high levels of review. Key material accessible from control plane host.**
 
 The `identity` provider is the default if you do not specify otherwise. **The `identity` provider does not
 encrypt stored data and provides _no_ additional confidentiality protection.**

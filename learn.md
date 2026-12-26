@@ -70,7 +70,7 @@ A common question is: *"If AWS Bedrock is our target LLM provider, why aren't we
    - Initial [learn.md](learn.md) to record all technical learnings, trade-offs, and architectural review notes.
 5. Implemented the **Autonomous Loop Engineer**:
    - [AGENTS.md](AGENTS.md): Project agent directive enforcing zero-cost guardrails, automated test loops, and continuous logging.
-   - [scripts/loop_engineer.py](scripts/loop_engineer.py): Automated CLI loop runner for self-checks, cost verification, and automated testing.
+   - `scripts/loop_engineer.py`: Automated CLI loop runner for self-checks, cost verification, and automated testing.
    - [.github/workflows/ci.yml](.github/workflows/ci.yml): GitHub Actions CI pipeline running ruff, pytest, and terraform validate.
 6. Populated realistic incident runbooks in `data/runbooks/`:
    - [kubernetes_crashloopbackoff.md](data/runbooks/kubernetes_crashloopbackoff.md)
@@ -98,7 +98,7 @@ A common question is: *"If AWS Bedrock is our target LLM provider, why aren't we
 ### Achievements
 - Established clean separation of concerns (`chunker`, `embeddings`, `vector_store`, `generator`).
 - Designed an offline local development flow and a zero-idle-cost AWS architecture (<$5/month, $0 idle).
-- Created the autonomous loop engineer runner ([scripts/loop_engineer.py](scripts/loop_engineer.py)) and GitHub Actions CI.
+- Created the autonomous loop engineer runner (`scripts/loop_engineer.py`) and GitHub Actions CI.
 
 ### Architectural Decisions & Engineering Rationale
 - *"As a DevOps engineer, cost and operational simplicity are primary constraints. Instead of paying $70-$150/month for an always-on vector database like OpenSearch Serverless or Pinecone, I engineered InfraRAG using FAISS serialized to S3 and served via AWS Lambda. For an internal DevOps runbook library (<50,000 chunks), this yields sub-second retrieval at essentially $0 idle cost."*
@@ -698,7 +698,7 @@ GitHub Actions CI Run [40473494328](https://github.com/abhishekpathakk/InfraRAG/
    - Added an explicit `RuntimeError` guard in `load_local()` when `faiss.index` exists but `faiss-cpu` is missing and no fallback `vectors.npy` is present, preventing silent zero-vector retrieval degradations.
 3. **Fixed Ingestion & Deployment Script Path Divergence**:
    - Fixed [`scripts/deploy_index_to_s3.py`](scripts/deploy_index_to_s3.py) to dynamically ingest from `settings.DATA_DIR` and bind target bucket dynamically to `settings.S3_BUCKET_NAME` via CLI flags.
-   - Fixed [`scripts/loop_engineer.py`](scripts/loop_engineer.py) to scan `settings.DATA_DIR`, accurately discovering 819 operational documents (8 internal incident runbooks + 811 public corpus docs).
+   - Fixed `scripts/loop_engineer.py` to scan `settings.DATA_DIR`, accurately discovering 819 operational documents (8 internal incident runbooks + 811 public corpus docs).
 4. **Optimized CI/CD Lambda Packaging**:
    - Updated [`.github/workflows/ci.yml`](.github/workflows/ci.yml) to package only `src/`, excluding the raw `data/` corpus from `lambda_payload.zip`. Serverless containers now only package runtime logic, keeping deployment artifacts minimal.
    - Removed stale macOS Darwin binary extensions (`_pydantic_core...darwin.so`) in `terraform/build/` to prevent cross-platform binary contamination.
@@ -834,7 +834,7 @@ GitHub Actions CI Run [40473494328](https://github.com/abhishekpathakk/InfraRAG/
    - Authored [`scripts/build_titan_index.py`](scripts/build_titan_index.py) to generate production neural embeddings via `BedrockTitanEmbeddingProvider` in `us-west-2`.
    - Documented quota behavior and on-demand throttling boundaries.
 4. **Automated Documentation Metric Synchronization**:
-   - Authored [`scripts/sync_readme_metrics.py`](scripts/sync_readme_metrics.py) and integrated it into [`scripts/loop_engineer.py`](scripts/loop_engineer.py). README benchmark tables now update directly from [`evaluation/eval_report.json`](evaluation/eval_report.json) on every evaluation run.
+   - Authored [`scripts/sync_readme_metrics.py`](scripts/sync_readme_metrics.py) and integrated it into `scripts/loop_engineer.py`. README benchmark tables now update directly from [`evaluation/eval_report.json`](evaluation/eval_report.json) on every evaluation run.
 5. **Added Known Limitations & Immutable Governance Directive**:
    - Added a "Known Limitations" section in [`README.md`](README.md) detailing mock mode defaults, extractive vs. generative synthesis, and synthetic vector space vs. neural embeddings.
    - Added Directive #4 in [`AGENTS.md`](AGENTS.md) barring modifications to evaluation datasets, ground-truth labels, or retrieval vocabularies post-freeze without an explicit git tag and changelog.

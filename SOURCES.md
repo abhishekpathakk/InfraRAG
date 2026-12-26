@@ -3,9 +3,11 @@
 Where the runbooks in `data/` come from, and their licences.
 
 - The public licences below are as stated upstream on 24 December 2026. Copies of the texts are in [licenses/](licenses/).
-- The upstream commits were not recorded, so the exact versions are unknown.
-- Changes made to the copies: `scripts/fetch_sources.sh` keeps only Markdown files and replaces the
-  sample Slack webhook host in the GitLab files. Other edits, if any, were not recorded.
+- The Kubernetes and Istio pages come from the commits named below. The GitLab commit was not recorded, so its exact
+  version is unknown.
+- Changes made to the GitLab copies: `scripts/fetch_sources.sh` keeps only Markdown files, replaces the sample Slack
+  webhook host and converts HTML inside the Markdown to Markdown (18 pages, `scripts/plain_html.py`). Other edits, if
+  any, were not recorded.
 - The internal runbooks are licensed under [Apache 2.0](LICENSE).
 
 ---
@@ -55,7 +57,8 @@ Where the runbooks in `data/` come from, and their licences.
 - **Upstream Documentation:** [https://istio.io/latest/docs/](https://istio.io/latest/docs/)
 - **License:** [Apache 2.0](https://github.com/istio/istio.io/blob/master/LICENSE)
 - **Ingestion Scope:**
-  - `content/en/docs/ops/` (Operational tools, diagnostic commands, envoy access log analysis, MTLS troubleshooting)
+  - `content/en/docs/ops/`, 57 pages from commit `bb21194dc67459ce629fec5b65c565737215a0c3` (the released 1.32 documentation)
+  - Changed: Hugo markup converted to plain Markdown, with the versions and addresses that the website fills in. Pages without text left out (`scripts/fetch_istio_docs.py`)
 
 ---
 

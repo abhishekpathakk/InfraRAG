@@ -1,9 +1,7 @@
 ---
 title: Security policy examples
-description: Shows common examples of using Istio security policy.
-weight: 60
-owner: istio/wg-security-maintainers
-test: yes
+source: https://istio.io/v1.32/docs/ops/configuration/security/security-policy-examples/
+license: Apache 2.0, The Istio Authors. Changed: website markup turned into plain Markdown.
 ---
 
 ## Background
@@ -27,7 +25,7 @@ hosts. You can use the authorization policy for fine grained JWT validation in a
 Use the following policy if you want to allow access to the given hosts if JWT principal matches. Access to other hosts
 will always be denied.
 
-{{< text yaml >}}
+```yaml
 apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
 metadata:
@@ -53,13 +51,13 @@ spec:
     to:
     - operation:
         hosts: [".another.org", "*.another.org"]
-{{< /text >}}
+```
 
 ## Namespace isolation
 
 The following two policies enable strict mTLS on namespace `foo`, and allow traffic from the same namespace.
 
-{{< text yaml >}}
+```yaml
 apiVersion: security.istio.io/v1
 kind: PeerAuthentication
 metadata:
@@ -80,14 +78,14 @@ spec:
   - from:
     - source:
         namespaces: ["foo"]
-{{< /text >}}
+```
 
 ## Namespace isolation with ingress exception
 
 The following two policies enable strict mTLS on namespace `foo`, and allow traffic from the same namespace and also
 from the ingress gateway.
 
-{{< text yaml >}}
+```yaml
 apiVersion: security.istio.io/v1
 kind: PeerAuthentication
 metadata:
@@ -110,7 +108,7 @@ spec:
         namespaces: ["foo"]
     - source:
         principals: ["cluster.local/ns/istio-system/sa/istio-ingressgateway-service-account"]
-{{< /text >}}
+```
 
 ## Require mTLS in authorization layer (defense in depth)
 
@@ -121,7 +119,7 @@ The following policy denies the request if the principal is empty. The principal
 In other words, the policy allows requests if the principal is non-empty.
 `"*"` means non-empty match and using with `notPrincipals` means matching on empty principal.
 
-{{< text yaml >}}
+```yaml
 apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
 metadata:
@@ -133,7 +131,7 @@ spec:
   - from:
     - source:
         notPrincipals: ["*"]
-{{< /text >}}
+```
 
 ## Require mandatory authorization check with `DENY` policy
 
@@ -146,7 +144,7 @@ The policy denies the request if the request principal is empty. The request pri
 In other words, the policy allows requests if the request principal is non-empty.
 `"*"` means non-empty match and using with `notRequestPrincipals` means matching on empty request principal.
 
-{{< text yaml >}}
+```yaml
 apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
 metadata:
@@ -161,13 +159,13 @@ spec:
   - from:
     - source:
         notRequestPrincipals: ["*"]
-{{< /text >}}
+```
 
 Similarly, Use the following policy to require mandatory namespace isolation and also allow requests from ingress gateway.
 The policy denies the request if the namespace is not `foo` and the principal is not `cluster.local/ns/istio-system/sa/istio-ingressgateway-service-account`.
 In other words, the policy allows the request only if the namespace is `foo` or the principal is `cluster.local/ns/istio-system/sa/istio-ingressgateway-service-account`.
 
-{{< text yaml >}}
+```yaml
 apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
 metadata:
@@ -180,4 +178,4 @@ spec:
     - source:
         notNamespaces: ["foo"]
         notPrincipals: ["cluster.local/ns/istio-system/sa/istio-ingressgateway-service-account"]
-{{< /text >}}
+```

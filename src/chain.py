@@ -73,6 +73,20 @@ class RAGChain:
     def save_index(self, directory: Path | str) -> None:
         self.vector_store.save_local(directory, embedding_model_id=self.embedding_provider.model_id)
 
+    def cut_directory(
+        self, runbook_dir: Path | str, recursive: bool = True, source: str | None = None, doc_type: str | None = None
+    ) -> list[DocumentChunk]:
+        """Every passage of the Markdown files in a directory, without repeats."""
+        dir_path = Path(runbook_dir)
+        md_files = sorted(f for f in dir_path.glob("**/*.md" if recursive else "*.md") if f.is_file() and not f.name.startswith("."))
+        if not md_files:
+            logger.warning(f"No .md files found in {dir_path}")
+        chunks = dedupe_chunks(
+            chunk for file in md_files for chunk in self.chunker.chunk_markdown_file(file, source=source, doc_type=doc_type)
+        )
+        logger.info(f"Generated {len(chunks)} chunks from {len(md_files)} documents in {dir_path}.")
+        return chunks
+
     def ingest_directory(
         self,
         runbook_dir: Path | str,
@@ -86,28 +100,9 @@ class RAGChain:
         Returns total number of chunks indexed.
         """
         start = time.perf_counter()
-        dir_path = Path(runbook_dir)
-        if not dir_path.exists():
-            logger.warning(f"Directory not found: {dir_path}")
+        all_chunks = self.cut_directory(runbook_dir, recursive, source, doc_type)
+        if not all_chunks:
             return 0
-
-        pattern = "**/*.md" if recursive else "*.md"
-        md_files = sorted(f for f in dir_path.glob(pattern) if f.is_file() and not f.name.startswith("."))
-        if not md_files:
-            logger.warning(f"No .md files found in {dir_path}")
-            return 0
-
-        all_chunks: list[DocumentChunk] = []
-        for file_path in md_files:
-            chunks = self.chunker.chunk_markdown_file(
-                file_path=file_path,
-                source=source,
-                doc_type=doc_type,
-            )
-            all_chunks.extend(chunks)
-        all_chunks = dedupe_chunks(all_chunks)
-
-        logger.info(f"Generated {len(all_chunks)} chunks from {len(md_files)} documents in {dir_path}.")
 
         # Batch embed chunks
         contents = [c.content for c in all_chunks]

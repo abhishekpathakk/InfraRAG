@@ -28,8 +28,8 @@ use informers and react to failures of API requests with exponential
 back-off, and other clients that also work this way.
 
 **Caution:**
-Some requests classified as "long-running"&mdash;such as remote
-command execution or log tailing&mdash;are not subject to the API
+Some requests classified as "long-running"—such as remote
+command execution or log tailing—are not subject to the API
 Priority and Fairness filter. This is also true for the
 `--max-requests-inflight` flag without the API Priority and Fairness
 feature enabled. API Priority and Fairness _does_ apply to **watch**

@@ -1,10 +1,7 @@
 ---
 title: Kiali
-description: Information on how to integrate with Kiali.
-weight: 29
-keywords: [integration,kiali]
-owner: istio/wg-environments-maintainers
-test: no
+source: https://istio.io/v1.32/docs/ops/integrations/kiali/
+license: Apache 2.0, The Istio Authors. Changed: website markup turned into plain Markdown.
 ---
 
 [Kiali](https://kiali.io/) is an observability console for Istio with service mesh configuration and validation capabilities.
@@ -18,17 +15,16 @@ Distributed tracing is provided by integration with [Jaeger](/docs/ops/integrati
 
 Istio provides a basic sample installation to quickly get Kiali up and running:
 
-{{< text bash >}}
-$ kubectl apply -f {{< github_file >}}/samples/addons/kiali.yaml
-{{< /text >}}
+```bash
+$ kubectl apply -f https://raw.githubusercontent.com/istio/istio/release-1.32/samples/addons/kiali.yaml
+```
 
 This will deploy Kiali into your cluster. This is intended for demonstration only, and is not tuned for performance or security.
 
-{{< idea >}}
+**Idea:**
 If you use this sample YAML and plan to publicly expose the resulting Kiali
 installation, be sure to change the `signing_key` in Kiali's ConfigMap when using an
 authentication strategy other than `anonymous`.
-{{< /idea >}}
 
 ### Option 2: Customizable install
 

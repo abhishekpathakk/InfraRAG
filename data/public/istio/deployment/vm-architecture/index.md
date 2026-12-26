@@ -1,11 +1,7 @@
 ---
 title: Virtual Machine Architecture
-description: Describes Istio's high-level architecture for virtual machines.
-weight: 25
-keywords:
-- virtual-machine
-test: n/a
-owner: istio/wg-environments-maintainers
+source: https://istio.io/v1.32/docs/ops/deployment/vm-architecture/
+license: Apache 2.0, The Istio Authors. Changed: website markup turned into plain Markdown.
 ---
 
 Before reading this document, be sure to review [Istio's architecture](/docs/ops/deployment/architecture/) and [deployment models](/docs/ops/deployment/deployment-models/).
@@ -19,41 +15,23 @@ Istio enables these features for workloads running on virtual machines, and in a
 
 The following diagram shows the architecture of a mesh with virtual machines:
 
-{{< tabset category-name="network-mode" >}}
-
-{{< tab name="Single-Network" category-value="single" >}}
+**Single-Network**
 
 In this mesh, there is a single [network](/docs/ops/deployment/deployment-models/#network-models), where pods and virtual machines can communicate directly with each other.
 
 Control plane traffic, including XDS configuration and certificate signing, are sent through a Gateway in the cluster.
 This ensures that the virtual machines have a stable address to connect to when they are bootstrapping. Pods and virtual machines can communicate directly with each other without requiring any intermediate Gateway.
 
-{{< image width="75%"
-    link="single-network.svg"
-    alt="A service mesh with a single network and virtual machines"
-    title="Single network"
-    caption="A service mesh with a single network and virtual machines"
-    >}}
+A service mesh with a single network and virtual machines
 
-{{< /tab >}}
-
-{{< tab name="Multi-Network" category-value="multiple" >}}
+**Multi-Network**
 
 In this mesh, there are multiple [networks](/docs/ops/deployment/deployment-models/#network-models), where pods and virtual machines are not able to communicate directly with each other.
 
 Control plane traffic, including XDS configuration and certificate signing, are sent through a Gateway in the cluster.
 Similarly, all communication between pods and virtual machines goes through the gateway, which acts as a bridge between the two networks.
 
-{{< image width="75%"
-    link="multi-network.svg"
-    alt="A service mesh with multiple networks and virtual machines"
-    title="Multiple networks"
-    caption="A service mesh with multiple networks and virtual machines"
-    >}}
-
-{{< /tab >}}
-
-{{< /tabset >}}
+A service mesh with multiple networks and virtual machines
 
 ## Service association
 
@@ -67,7 +45,7 @@ Rather, these resources just reference these workloads and inform Istio how to c
 
 When adding a virtual machine workload to the mesh, you will need to create a `WorkloadGroup` that acts as template for each `WorkloadEntry` instance:
 
-{{< text yaml >}}
+```yaml
 apiVersion: networking.istio.io/v1
 kind: WorkloadGroup
 metadata:
@@ -81,12 +59,12 @@ spec:
   probe:
     httpGet:
       port: 8080
-{{< /text >}}
+```
 
 Once a virtual machine has been [configured and added to the mesh](/docs/setup/install/virtual-machine/#configure-the-virtual-machine), a corresponding `WorkloadEntry` will be automatically created by the Istio control plane.
 For example:
 
-{{< text yaml >}}
+```yaml
 apiVersion: networking.istio.io/v1
 kind: WorkloadEntry
 metadata:
@@ -100,7 +78,7 @@ spec:
   labels:
     app: product
   serviceAccount: default
-{{< /text >}}
+```
 
 This `WorkloadEntry` resource describes a single instance of a workload, similar to a pod in Kubernetes. When the workload is removed from the mesh, the `WorkloadEntry` resource will
 be automatically removed.  Additionally, if any probes are configured in the `WorkloadGroup` resource, the Istio control plane automatically updates the health status of associated `WorkloadEntry` instances.
@@ -111,10 +89,7 @@ Any Kubernetes service can transparently select workloads across both pods and v
 
 For example, a `Service` named `product` is composed of a `Pod` and a `WorkloadEntry`:
 
-{{< image width="30%"
-    link="service-selector.svg"
-    title="Service Selection"
-    >}}
+Service Selection
 
 With this configuration, requests to `product` would be load-balanced across both the pod and virtual machine workload instances.
 

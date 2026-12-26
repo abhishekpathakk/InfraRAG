@@ -103,7 +103,7 @@
 <body>
   <aside>
     <h2>About</h2>
-    <p>InfraRAG answers from <strong>1,138 runbooks and docs</strong>: 15 of our own, and 1,123 public pages from Kubernetes, Istio and GitLab. It quotes them word for word.</p>
+    <p>InfraRAG answers from <strong>1,124 runbooks and docs</strong>: 15 of our own, and 1,109 public pages from Kubernetes, Istio and GitLab. It quotes them word for word.</p>
     <p class="muted">Google Gemini helps to choose the passages. Your question may be sent to Google, which can use it to improve its products and may have people read it. Do not type passwords, names or company secrets.</p>
     <p class="muted">Built by Abhishek Pathak. <a href="https://github.com/abhishekpathakk/InfraRAG" target="_blank" rel="noopener">Code on GitHub</a></p>
     <p class="muted">Also by Abhishek: <a href="https://www.devopswithai.in/" target="_blank" rel="noopener">DevOpsWithAI.in</a></p>
@@ -283,14 +283,12 @@
       return html.join("");
     }
 
-    // Shows file names instead of chunk references, and turns the Istio site's own tags into Markdown
+    // Shows file names instead of chunk references
     function readable(answer, citations) {
       for (const c of citations) {
         answer = answer.replaceAll(`[${c.source_file}#${c.chunk_id}]`, `\n\nSOURCE:${c.path || c.source_file}\n\n`);
       }
-      return answer
-        .replace(/\{\{<\s*text[^>]*>\}\}/g, "```").replace(/\{\{<\s*\/text\s*>\}\}/g, "```")
-        .replace(/\{\{[<%][\s\S]*?[%>]\}\}/g, "");
+      return answer;
     }
 
     // Passages from the best matching page come first. The rest fold away, because they are often about something else

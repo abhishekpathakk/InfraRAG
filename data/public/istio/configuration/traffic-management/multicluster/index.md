@@ -1,17 +1,14 @@
 ---
 title: Multi-cluster Traffic Management
-description: How to configure how traffic is distributed among clusters in the mesh.
-weight: 70
-keywords: [traffic-management,multicluster]
-owner: istio/wg-networking-maintainers
-test: no
+source: https://istio.io/v1.32/docs/ops/configuration/traffic-management/multicluster/
+license: Apache 2.0, The Istio Authors. Changed: website markup turned into plain Markdown.
 ---
 
 Within a multicluster mesh, traffic rules specific to the cluster topology may be desirable. This document describes
 a few ways to manage traffic in a multicluster mesh. Before reading this guide:
 
 1. Read [Deployment Models](/docs/ops/deployment/deployment-models/#multiple-clusters)
-1. Make sure your deployed services follow the concept of {{< gloss "namespace sameness" >}}namespace sameness{{< /gloss >}}.
+1. Make sure your deployed services follow the concept of namespace sameness.
 
 ## Keeping traffic in-cluster
 
@@ -21,49 +18,39 @@ using [`MeshConfig.serviceSettings`](/docs/reference/config/istio.mesh.v1alpha1/
 
 For example, you can enforce cluster-local traffic for an individual service, all services in a particular namespace, or globally for all services in the mesh, as follows:
 
-{{< tabset category-name="meshconfig" >}}
+**per-service**
 
-{{< tab name="per-service" category-value="service" >}}
-
-{{< text yaml >}}
+```yaml
 serviceSettings:
 - settings:
     clusterLocal: true
   hosts:
   - "mysvc.myns.svc.cluster.local"
-{{< /text >}}
+```
 
-{{< /tab >}}
+**per-namespace**
 
-{{< tab name="per-namespace" category-value="namespace" >}}
-
-{{< text yaml >}}
+```yaml
 serviceSettings:
 - settings:
     clusterLocal: true
   hosts:
   - "*.myns.svc.cluster.local"
-{{< /text >}}
+```
 
-{{< /tab >}}
+**global**
 
-{{< tab name="global" category-value="global" >}}
-
-{{< text yaml >}}
+```yaml
 serviceSettings:
 - settings:
     clusterLocal: true
   hosts:
   - "*"
-{{< /text >}}
-
-{{< /tab >}}
-
-{{< /tabset >}}
+```
 
 You can also refine service access down by setting a global cluster-local rule and adding explicit exceptions, which can be specific or wildcard. In the following example, all services in the cluster will be kept cluster-local, except any service in the `myns` namespace:
 
-{{< text yaml >}}
+```yaml
 serviceSettings:
 - settings:
     clusterLocal: true
@@ -73,16 +60,16 @@ serviceSettings:
     clusterLocal: false
   hosts:
   - "*.myns.svc.cluster.local"
-{{< /text >}}
+```
 
-## Partitioning Services {#partitioning-services}
+## Partitioning Services
 
 [`DestinationRule.subsets`](/docs/reference/config/networking/destination-rule/#Subset) allows partitioning a service
 by selecting labels. These labels can be the labels from Kubernetes metadata, or from [built-in labels](/docs/reference/config/labels/).
 One of these built-in labels, `topology.istio.io/cluster`, in the subset selector for a `DestinationRule` allows
 creating per-cluster subsets.
 
-{{< text yaml >}}
+```yaml
 apiVersion: networking.istio.io/v1
 kind: DestinationRule
 metadata:
@@ -96,14 +83,14 @@ spec:
   - name: cluster-2
     labels:
       topology.istio.io/cluster: cluster-2
-{{< /text >}}
+```
 
 Using these subsets you can create various routing rules based on the cluster such as [mirroring](/docs/tasks/traffic-management/mirroring/)
 or [shifting](/docs/tasks/traffic-management/traffic-shifting/).
 
 This provides another option to create cluster-local traffic rules by restricting the destination subset in a `VirtualService`:
 
-{{< text yaml >}}
+```yaml
 apiVersion: networking.istio.io/v1
 kind: VirtualService
 metadata:
@@ -128,7 +115,7 @@ spec:
     - destination:
         host: mysvc.myns.svc.cluster.local
         subset: cluster-2
-{{< /text >}}
+```
 
 Using subset-based routing this way to control cluster-local traffic, as opposed to
 [`MeshConfig.serviceSettings`](/docs/reference/config/istio.mesh.v1alpha1/#MeshConfig-ServiceSettings-Settings),

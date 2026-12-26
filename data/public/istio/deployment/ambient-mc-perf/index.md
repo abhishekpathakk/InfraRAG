@@ -1,14 +1,7 @@
 ---
 title: Ambient Multicluster Performance
-description: Ambient Multicluster performance and scalability summary.
-weight: 30
-keywords:
-  - performance
-  - scalability
-  - scale
-  - multicluster
-owner: istio/wg-environments-maintainers
-test: n/a
+source: https://istio.io/v1.32/docs/ops/deployment/ambient-mc-perf/
+license: Apache 2.0, The Istio Authors. Changed: website markup turned into plain Markdown.
 ---
 
 Multicluster deployments with ambient mode enable you to offer truly globally resilient applications at scale with minimal overhead. In addition to its normal functions, the Istio control plane creates watches on all remote clusters to keep an up-to-date listing of what global services each cluster offers. The Istio data plane can route traffic to these remote global services, either as a part of normal traffic distribution, or specifically when the local service is unavailable.
@@ -25,6 +18,6 @@ When traffic is routed to a remote cluster, the originating data plane establish
 
 This double encryption does carry some overhead, however. The data plane load test measures the response latency of traffic between pods in the same cluster, versus those in two different clusters, to understand the impact of double encryption on latency. Additionally, double encryption requires double handshakes, which disproportionately affects the latency of new connections to the remote cluster. As you can see below, our initial connections observed an average of 2.2 milliseconds (346%) additional latency, while requests using existing connections observed an increase of 0.13 milliseconds (72%). While these numbers appear significant, it is expected that most multicluster traffic will cross availability zones or regions, and the observed increase in overhead latency will be minimal compared to the overall transit latency between data centers.
 
-{{< image link="./ambient-mc-dataplane-reconnect.png" caption="request latency with reconnect" width="90%" >}}
+request latency with reconnect
 
-{{< image link="./ambient-mc-dataplane-existing.png" caption="request latency without reconnect" width="90%" >}}
+request latency without reconnect

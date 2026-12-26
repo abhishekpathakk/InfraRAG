@@ -1,6 +1,6 @@
 {
   "embedding_model_id": "fastembed:BAAI/bge-small-en-v1.5@51f1bd0addd6",
   "dimension": 384,
-  "total_chunks": 12582,
-  "timestamp": "2026-12-26T13:32:17Z"
+  "total_chunks": 12551,
+  "timestamp": "2026-12-26T17:41:10Z"
 }

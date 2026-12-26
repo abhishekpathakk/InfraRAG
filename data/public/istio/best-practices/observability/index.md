@@ -1,10 +1,7 @@
 ---
 title: Observability Best Practices
-description: Best practices for observing applications using Istio.
-force_inline_toc: true
-weight: 50
-owner: istio/wg-policies-and-telemetry-maintainers
-test: no
+source: https://istio.io/v1.32/docs/ops/best-practices/observability/
+license: Apache 2.0, The Istio Authors. Changed: website markup turned into plain Markdown.
 ---
 
 ## Using Prometheus for production-scale monitoring
@@ -21,22 +18,16 @@ quick-start Prometheus deployment is also configured to collect metrics from eac
 running in the mesh, augmenting each metric with a set of labels about their origin (`instance`,
 `pod`, and `namespace`).
 
-{{< image width="80%"
-    link="./production-prometheus.svg"
-    alt="Architecture for production monitoring of Istio using Prometheus."
-    caption="Production-scale Istio monitoring with Istio"
-    >}}
+Production-scale Istio monitoring with Istio
 
 ### Workload-level aggregation via recording rules
 
 In order to aggregate metrics across instances and pods, update the default Prometheus configuration with
 the following recording rules:
 
-{{< tabset category-name="workload-metrics-aggregation" >}}
+**Plain Prometheus Rules**
 
-{{< tab name="Plain Prometheus Rules" category-value="prom-rules" >}}
-
-{{< text yaml >}}
+```yaml
 groups:
 - name: "istio.recording-rules"
   interval: 5s
@@ -81,6 +72,14 @@ groups:
     expr: |
       sum without(instance, kubernetes_namespace, kubernetes_pod_name) (istio_response_bytes_bucket)
 
+  - record: "workload:istio_request_messages_total"
+    expr: |
+      sum without(instance, kubernetes_namespace, kubernetes_pod_name) (istio_request_messages_total)
+
+  - record: "workload:istio_response_messages_total"
+    expr: |
+      sum without(instance, kubernetes_namespace, kubernetes_pod_name) (istio_response_messages_total)
+
   - record: "workload:istio_tcp_sent_bytes_total"
     expr: |
       sum without(instance, kubernetes_namespace, kubernetes_pod_name) (istio_tcp_sent_bytes_total)
@@ -96,13 +95,11 @@ groups:
   - record: "workload:istio_tcp_connections_closed_total"
     expr: |
       sum without(instance, kubernetes_namespace, kubernetes_pod_name) (istio_tcp_connections_closed_total)
-{{< /text >}}
+```
 
-{{< /tab >}}
+**Prometheus Operator Rules CRD**
 
-{{< tab name="Prometheus Operator Rules CRD" category-value="prom-operator-rules" >}}
-
-{{< text yaml >}}
+```yaml
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
@@ -138,6 +135,11 @@ spec:
     - record: "workload:istio_response_bytes_bucket"
       expr: "sum without(instance, kubernetes_namespace, kubernetes_pod_name) (istio_response_bytes_bucket)"
 
+    - record: "workload:istio_request_messages_total"
+      expr: "sum without(instance, kubernetes_namespace, kubernetes_pod_name) (istio_request_messages_total)"
+    - record: "workload:istio_response_messages_total"
+      expr: "sum without(instance, kubernetes_namespace, kubernetes_pod_name) (istio_response_messages_total)"
+
     - record: "workload:istio_tcp_sent_bytes_total"
       expr: "sum without(instance, kubernetes_namespace, kubernetes_pod_name) (istio_tcp_sent_bytes_total)"
     - record: "workload:istio_tcp_received_bytes_total"
@@ -146,13 +148,9 @@ spec:
       expr: "sum without(instance, kubernetes_namespace, kubernetes_pod_name) (istio_tcp_connections_opened_total)"
     - record: "workload:istio_tcp_connections_closed_total"
       expr: "sum without(instance, kubernetes_namespace, kubernetes_pod_name) (istio_tcp_connections_closed_total)"
-{{< /text >}}
+```
 
-{{< /tab >}}
-
-{{< /tabset >}}
-
-{{< tip >}}
+**Tip:**
 The recording rules above only aggregate across pods and instances. They still preserve the full set of
 [Istio Standard Metrics](/docs/reference/config/metrics/), including all Istio dimensions. While this
 will help with controlling metrics cardinality via federation, you may want to further optimize the recording rules
@@ -160,7 +158,6 @@ to match your existing dashboards, alerts, and ad-hoc queries.
 
 For more information on tailoring your recording rules, see the section on
 [Optimizing metrics collection with recording rules](/docs/ops/best-practices/observability/#optimizing-metrics-collection-with-recording-rules).
-{{< /tip >}}
 
 ### Federation using workload-level aggregated metrics
 
@@ -169,7 +166,7 @@ scrape the federation endpoint of the Istio Prometheus.
 
 Add the following job to your configuration:
 
-{{< text yaml >}}
+```yaml
 - job_name: 'istio-prometheus'
   honor_labels: true
   metrics_path: '/federate'
@@ -186,11 +183,11 @@ Add the following job to your configuration:
     'match[]':
     - '{__name__=~"workload:(.*)"}'
     - '{__name__=~"pilot(.*)"}'
-{{< /text >}}
+```
 
 If you are using the [Prometheus Operator](https://github.com/coreos/prometheus-operator), use the following configuration instead:
 
-{{< text yaml >}}
+```yaml
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
@@ -219,9 +216,9 @@ spec:
       regex: 'workload:(.*)'
       targetLabel: "__name__"
       action: replace
-{{< /text >}}
+```
 
-{{< tip >}}
+**Tip:**
 The key to the federation configuration is matching on the job in the Istio-deployed Prometheus that is collecting
 [Istio Standard Metrics](/docs/reference/config/metrics/) and renaming any metrics collected by removing
 the prefix used in the workload-level recording rules (`workload:`). This will allow existing dashboards and
@@ -230,7 +227,6 @@ queries to seamlessly continue working when pointed at the production Prometheus
 You can also include additional metrics (for example, envoy, go, etc.) when setting up federation.
 
 Control plane metrics are also collected and federated up to the production Prometheus.
-{{< /tip >}}
 
 ### Optimizing metrics collection with recording rules
 
@@ -243,17 +239,17 @@ For example, imagine a custom monitoring dashboard that used the following Prome
 
 * Total rate of requests averaged over the past minute by destination service name and namespace
 
-    {{< text plain >}}
+    ```text
     sum(irate(istio_requests_total{reporter="source"}[1m]))
     by (
         destination_canonical_service,
         destination_workload_namespace
     )
-    {{< /text >}}
+    ```
 
 * P95 client latency averaged over the past minute by source and destination service names and namespace
 
-    {{< text plain >}}
+    ```text
     histogram_quantile(0.95,
       sum(irate(istio_request_duration_milliseconds_bucket{reporter="source"}[1m]))
       by (
@@ -264,12 +260,12 @@ For example, imagine a custom monitoring dashboard that used the following Prome
         le
       )
     )
-    {{< /text >}}
+    ```
 
 The following set of recording rules could be added to the Istio Prometheus configuration, using the `istio` prefix
 to make identifying these metrics for federation simple.
 
-{{< text yaml >}}
+```yaml
 groups:
 - name: "istio.recording-rules"
   interval: 5s
@@ -293,7 +289,7 @@ groups:
           le
         )
       )
-{{< /text >}}
+```
 
 The production instance of Prometheus would then be updated to federate from the Istio instance with:
 
@@ -307,7 +303,6 @@ The original queries would then be replaced with:
 
 * `avg(istio_request_duration_milliseconds_bucket:p95:rate1m)`
 
-{{< tip >}}
+**Tip:**
 A detailed write-up on [metrics collection optimization in production at AutoTrader](https://karlstoney.com/2020/02/25/federated-prometheus-to-reduce-metric-cardinality/)
 provides a more fleshed out example of aggregating directly to the queries that power dashboards and alerts.
-{{< /tip >}}

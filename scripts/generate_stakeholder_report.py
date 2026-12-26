@@ -422,8 +422,6 @@ def render_plain_text(digest: dict[str, Any]) -> str:
 
     lines.extend([
         "",
-        "-" * 78,
-        "FinOps Guardrail: $0.00 Total Cloud Spend. All operations within AWS Free Tier.",
         "=" * 78,
     ])
 

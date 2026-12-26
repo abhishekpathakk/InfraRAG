@@ -369,8 +369,7 @@ kubectl config view
 
 ## Clean up
 
-Return your `KUBECONFIG` environment variable to its original value. For example:<br>
-
+Return your `KUBECONFIG` environment variable to its original value. For example:
 ### Linux
 
 ```shell

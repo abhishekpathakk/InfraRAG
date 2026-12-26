@@ -95,7 +95,7 @@ installation instructions. The list does not try to be exhaustive.
   be [installed](https://github.com/coredns/helm)
   as the in-cluster DNS for pods.
 
-## Visualization &amp; Control
+## Visualization & Control
 
 * [Dashboard](https://github.com/kubernetes/dashboard#kubernetes-dashboard)
   is a dashboard web interface for Kubernetes.

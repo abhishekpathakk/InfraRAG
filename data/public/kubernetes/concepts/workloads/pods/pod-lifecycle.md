@@ -972,7 +972,7 @@ Pod termination flow, illustrated with an example:
    condition `serving`.  You can find more details on how to implement connections draining in the
    tutorial [Pods And Endpoints Termination Flow](/docs/tutorials/services/pods-and-endpoint-termination-flow/)
 
-   <a id="pod-termination-beyond-grace-period" />
+   
 
 1. The kubelet ensures the Pod is shut down and terminated
 

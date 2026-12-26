@@ -38,24 +38,8 @@ echo "📦 [1/3] Importing the Kubernetes how-to and concept pages..."
 # ------------------------------------------------------------------------------
 # 2. Istio.io (Diagnostic Tools, Common Ops Problems, Traffic Management)
 # ------------------------------------------------------------------------------
-echo "📦 [2/3] Shallow cloning istio/istio.io (ops docs only)..."
-ISTIO_TMP="${TMP_DIR}/istio"
-git clone --depth 1 --filter=blob:none --sparse https://github.com/istio/istio.io.git "${ISTIO_TMP}" 2>/dev/null || \
-git clone --depth 1 https://github.com/istio/istio.io.git "${ISTIO_TMP}"
-
-(
-  cd "${ISTIO_TMP}"
-  if git sparse-checkout init --cone 2>/dev/null; then
-    git sparse-checkout set content/en/docs/ops
-  fi
-)
-
-echo "📂 Extracting Istio operational diagnostics Markdown docs..."
-if [ -d "${ISTIO_TMP}/content/en/docs/ops" ]; then
-  cp -R "${ISTIO_TMP}/content/en/docs/ops/"* "${PUBLIC_DIR}/istio/" 2>/dev/null || true
-fi
-# Remove any non-markdown assets to keep only Markdown docs
-find "${PUBLIC_DIR}/istio" -type f ! -name "*.md" -delete 2>/dev/null || true
+echo "📦 [2/3] Importing the Istio operations pages..."
+"${PYTHON:-python3}" "${REPO_ROOT}/scripts/fetch_istio_docs.py"
 
 # ------------------------------------------------------------------------------
 # 3. GitLab Runbooks (Production SRE Incident & Component Runbooks)
@@ -77,6 +61,7 @@ if [ -d "${GITLAB_TMP}/docs" ]; then
   find "${GITLAB_TMP}/docs" -type f -name "*.md" -maxdepth 3 -exec cp {} "${PUBLIC_DIR}/gitlab/" \; 2>/dev/null || true
   # Neutralize dummy sample webhook URLs that trigger GitHub Push Protection
   find "${PUBLIC_DIR}/gitlab" -type f -name "*.md" -exec perl -pi -e 's|https://hooks\.slack\.com/services/|https://hooks.slack.example.com/services/|g' {} +
+  "${PYTHON:-python3}" "${REPO_ROOT}/scripts/plain_html.py" "${PUBLIC_DIR}/gitlab"
 fi
 
 # ------------------------------------------------------------------------------

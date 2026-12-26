@@ -1,11 +1,7 @@
 ---
 title: Understanding TLS Configuration
-linktitle: TLS Configuration
-description: How to configure TLS settings to secure network traffic.
-weight: 30
-keywords: [traffic-management,proxy]
-owner: istio/wg-networking-maintainers
-test: n/a
+source: https://istio.io/v1.32/docs/ops/configuration/traffic-management/tls-configuration/
+license: Apache 2.0, The Istio Authors. Changed: website markup turned into plain Markdown.
 ---
 
 One of Istio's most important features is the ability to lock down and secure network traffic to, from,
@@ -19,12 +15,7 @@ for a summary of some the most common TLS configuration problems.
 
 Sidecar traffic has a variety of associated connections. Let's break them down one at a time.
 
-{{< image width="100%"
-    link="sidecar-connections.svg"
-    alt="Sidecar proxy network connections"
-    title="Sidecar connections"
-    caption="Sidecar proxy network connections"
-    >}}
+Sidecar proxy network connections
 
 1. **External inbound traffic**
     This is traffic coming from an outside client that is captured by the sidecar.
@@ -72,12 +63,7 @@ This means that without any configuration, all inter-mesh traffic will be mTLS e
 
 Any given request to a gateway will have two connections.
 
-{{< image width="100%"
-    link="gateway-connections.svg"
-    alt="Gateway network connections"
-    title="Gateway connections"
-    caption="Gateway network connections"
-    >}}
+Gateway network connections
 
 1. The inbound request, initiated by some client such as `curl` or a web browser. This is often called the "downstream" connection.
 
@@ -96,7 +82,7 @@ As part of the inbound request, the gateway must decode the traffic in order to 
 This is done based on the server configuration in a [`Gateway` resource](/docs/reference/config/networking/gateway/).
 For example, if an inbound connection is plaintext HTTP, the port protocol is configured as `HTTP`:
 
-{{< text yaml >}}
+```yaml
 apiVersion: networking.istio.io/v1
 kind: Gateway
 ...
@@ -105,7 +91,7 @@ kind: Gateway
       number: 80
       name: http
       protocol: HTTP
-{{< /text >}}
+```
 
 Similarly, for raw TCP traffic, the protocol would be set to `TCP`.
 
@@ -118,7 +104,7 @@ For TLS connections, there are a few more options:
 1. Is the TLS connection terminated or passed through?
     For passthrough traffic, configure the TLS mode field to `PASSTHROUGH`:
 
-    {{< text yaml >}}
+    ```yaml
     apiVersion: networking.istio.io/v1
     kind: Gateway
     ...
@@ -129,7 +115,7 @@ For TLS connections, there are a few more options:
           protocol: HTTPS
         tls:
           mode: PASSTHROUGH
-    {{< /text >}}
+    ```
 
     In this mode, Istio will route based on SNI information and forward the connection as-is to the destination.
 
@@ -137,7 +123,7 @@ For TLS connections, there are a few more options:
     Mutual TLS can be configured through the TLS mode `MUTUAL`. When this is configured, a client certificate will be
     requested and verified against the configured `caCertificates` or `credentialName`:
 
-    {{< text yaml >}}
+    ```yaml
     apiVersion: networking.istio.io/v1
     kind: Gateway
     ...
@@ -149,7 +135,7 @@ For TLS connections, there are a few more options:
         tls:
           mode: MUTUAL
           caCertificates: ...
-    {{< /text >}}
+    ```
 
 ### Outbound
 

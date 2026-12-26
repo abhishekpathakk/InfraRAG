@@ -20,8 +20,8 @@ passages, and the text comes word for word from the documents.
 
 ### How it works
 
-1. **Split:** 1,138 runbooks and pages (Kubernetes, Istio, GitLab and internal guides) become about 12,500 passages. Code
-   blocks stay whole.
+1. **Split:** 1,124 runbooks and pages (Kubernetes, Istio, GitLab and internal guides) become about 12,500 passages. A code
+   block is split only when it is longer than a passage.
 2. **Search:** BGE-small embeddings find passages by meaning, and BM25 finds exact words such as error codes. Reciprocal
    Rank Fusion merges both lists.
 3. **Rank:** a MiniLM cross-encoder scores the best 10 against the question.
@@ -136,7 +136,7 @@ Other ways to use it:
 ```mermaid
 flowchart LR
     subgraph Index
-        D[1,138 Markdown files] --> C[Chunker<br/>whole blocks, max 400 tokens]
+        D[1,124 Markdown files] --> C[Chunker<br/>whole blocks, max 400 tokens]
         C --> E[BGE-small vectors + BM25]
     end
     subgraph Query
@@ -213,11 +213,11 @@ covered by code but not verified live.
 
 The code and the internal runbooks are licensed under [Apache 2.0](LICENSE). The public documents keep their own licences, listed in [NOTICE](NOTICE).
 
-Sources are listed in [SOURCES.md](SOURCES.md). The upstream commits were not recorded.
+Sources are listed in [SOURCES.md](SOURCES.md). The Kubernetes and Istio pages come from recorded commits. The GitLab commit was not recorded.
 
 1. **`internal`** ([data/internal/](data/internal/)): 15 pages written for this project: 11 runbooks (OOMKilled, CrashLoopBackOff, NodeDiskPressure, 504 Timeout, Istio 503 UF/UC, STRICT mTLS bypass, Docker out-of-space, AWS NLB unhealthy hosts, AWS RDS storage and snapshots, stuck Kubernetes namespaces and volumes, and this RAG pipeline), and 4 pages on cloud, DevOps and GitLab basics and on the project itself. Licensed under [Apache 2.0](LICENSE).
 2. **`kubernetes`** ([data/public/kubernetes/](data/public/kubernetes/)): 381 pages (the Tasks and Concepts sections, converted to plain Markdown by `scripts/fetch_kubernetes_docs.py`) from [kubernetes/website](https://github.com/kubernetes/website). Licensed under [CC BY 4.0](licenses/kubernetes-website-CC-BY-4.0.txt).
-3. **`istio`** ([data/public/istio/](data/public/istio/)): 71 Markdown docs from [istio/istio.io](https://github.com/istio/istio.io). Licensed under [Apache 2.0](licenses/istio-io-Apache-2.0.txt).
+3. **`istio`** ([data/public/istio/](data/public/istio/)): 57 pages (the Operations section, converted to plain Markdown by `scripts/fetch_istio_docs.py`) from [istio/istio.io](https://github.com/istio/istio.io). Licensed under [Apache 2.0](licenses/istio-io-Apache-2.0.txt).
 4. **`gitlab`** ([data/public/gitlab/](data/public/gitlab/)): 671 Markdown production runbooks from [gitlab-com/runbooks](https://gitlab.com/gitlab-com/runbooks). Licensed under the [MIT License](licenses/gitlab-runbooks-MIT.txt).
 
 The public licences are as stated upstream on 24 December 2026. Copies of the licence texts are in [licenses/](licenses/).

@@ -63,8 +63,8 @@ pending the investigation into the target Deployment that appears unhealthy.
      (`Revision Number` minus 1) is the "failed" revision that Helm tried to
      roll back from. Document that revision number too.
 
-   <details>
-   <summary>Example: a failed revision followed by a pending-rollback revision, seen with `helm history`</summary>
+   
+   **Example: a failed revision followed by a pending-rollback revision, seen with `helm history`**
 
    ```
    ➜  ~ helm history gitlab --namespace gitlab | tail -3
@@ -73,7 +73,7 @@ pending the investigation into the target Deployment that appears unhealthy.
    1832        Fri Aug 14 12:49:06 2026    pending-rollback    gitlab-10.2.0    master         Rollback to 1830
    ```
 
-   </details>
+   
 1. Find the secret object(s) associated with the failed and/or pending-rollback
    release(s) and delete them
    * Example: The `gitlab-cny` release with revision `1234` is stuck, we'd run

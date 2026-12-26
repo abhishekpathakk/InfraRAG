@@ -208,7 +208,6 @@ Namespace with the label `role=client`, *or* from any Pod in any namespace with 
 
 When in doubt, use `kubectl describe` to see how Kubernetes has interpreted the policy.
 
-<a name="behavior-of-ipblock-selectors"></a>
 **ipBlock**: This selects particular IP CIDR ranges to allow as ingress sources or egress
 destinations. These should be cluster-external IPs, since Pod IPs are ephemeral and unpredictable.
 

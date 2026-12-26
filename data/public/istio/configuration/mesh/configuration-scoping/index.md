@@ -1,10 +1,7 @@
 ---
 title: Configuration Scoping
-description: Shows how to scope configuration in Istio, for operational and performance benefits.
-weight: 60
-keywords: [scalability]
-owner: istio/wg-networking-maintainers
-test: no
+source: https://istio.io/v1.32/docs/ops/configuration/mesh/configuration-scoping/
+license: Apache 2.0, The Istio Authors. Changed: website markup turned into plain Markdown.
 ---
 
 In order to program the service mesh, the Istio control plane (Istiod) reads a variety of configurations, including core Kubernetes types like `Service` and `Node`,
@@ -36,7 +33,7 @@ Only configurations matching the specified criteria will be seen by sidecars imp
 
 For example:
 
-{{< text yaml >}}
+```yaml
 apiVersion: networking.istio.io/v1
 kind: Sidecar
 metadata:
@@ -47,7 +44,7 @@ spec:
     - "./*" # Import all configuration from our own namespace
     - "bookinfo/*" # Import all configuration from the bookinfo namespace
     - "external-services/example.com" # Import only 'example.com' from the external-services namespace
-{{< /text >}}
+```
 
 ### `exportTo`
 
@@ -59,7 +56,7 @@ their own service's visibility.
 
 For example, this configuration makes the `details` `Service` only visible to its own namespace, and the `client` namespace:
 
-{{< text yaml >}}
+```yaml
 apiVersion: v1
 kind: Service
 metadata:
@@ -67,15 +64,14 @@ metadata:
   annotations:
     networking.istio.io/exportTo: ".,client"
 spec: ...
-{{< /text >}}
+```
 
-{{< tip >}}
+**Tip:**
 Because `exportTo` is declared by the author of each resource, it lets service owners scope their own configuration,
 but it does not give a mesh administrator control over what others publish. Beginning with Istio 1.31, a mesh
 administrator can control the visibility of `ServiceEntry` resources with
 [`meshConfig.serviceEntryVisibility`](/docs/ambient/usage/serviceentry-visibility/), which the ambient data plane
 always honors.
-{{< /tip >}}
 
 ### `DiscoverySelectors`
 
@@ -85,7 +81,7 @@ Any namespaces not matching are ignored by the control plane entirely.
 
 This can be configured as part of `meshConfig` during installation. For example:
 
-{{< text yaml >}}
+```yaml
 meshConfig:
   discoverySelectors:
     - matchLabels:
@@ -94,12 +90,11 @@ meshConfig:
     - matchLabels:
         # Allow "kube-system"; Kubernetes automatically adds this label to each namespace
         kubernetes.io/metadata.name: kube-system
-{{< /text >}}
+```
 
-{{< warning >}}
+**Warning:**
 Istiod will always open a watch to Kubernetes for all namespaces.
 However, discovery selectors will ignore objects that are not selected very early in its processing, minimizing costs.
-{{</ warning >}}
 
 ## Frequently asked questions
 

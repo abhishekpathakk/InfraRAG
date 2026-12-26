@@ -1,14 +1,14 @@
 ---
 title: Pull Policy for WebAssembly Modules
-description: Describes how Istio determines whether to pull Wasm modules or use cached versions.
-weight: 10
-keywords: [extensibility,Wasm,WebAssembly]
-owner: istio/wg-policies-and-telemetry-maintainers
-test: n/a
-status: Alpha
+source: https://istio.io/v1.32/docs/ops/configuration/extensibility/wasm-pull-policy/
+license: Apache 2.0, The Istio Authors. Changed: website markup turned into plain Markdown.
 ---
 
-{{< boilerplate alpha >}}
+---
+---
+**Warning:**
+This feature is targeted at developers / expert users and is considered
+[Alpha](https://github.com/istio/community/blob/master/FEATURE-LIFECYCLE.md).
 
 The [WasmPlugin API](/docs/reference/config/proxy_extensions/wasm-plugin) provides a method for [distributing Wasm modules](/docs/tasks/extensibility/wasm-modules) to proxies.
 Since each proxy will pull Wasm modules from a remote registry or an HTTP server, understanding how Istio chooses to pull modules is important in terms of usability as well as performance.

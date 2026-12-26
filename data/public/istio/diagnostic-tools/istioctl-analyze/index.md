@@ -1,10 +1,7 @@
 ---
 title: Diagnose your Configuration with Istioctl Analyze
-description: Shows you how to use istioctl analyze to identify potential issues with your configuration.
-weight: 40
-keywords: [istioctl, debugging, kubernetes]
-owner: istio/wg-user-experience-maintainers
-test: yes
+source: https://istio.io/v1.32/docs/ops/diagnostic-tools/istioctl-analyze/
+license: Apache 2.0, The Istio Authors. Changed: website markup turned into plain Markdown.
 ---
 
 `istioctl analyze` is a diagnostic tool that can detect potential issues with your
@@ -16,37 +13,37 @@ apply changes to a cluster.
 
 You can analyze your current live Kubernetes cluster by running:
 
-{{< text syntax=bash snip_id=analyze_all_namespaces >}}
+```bash
 $ istioctl analyze --all-namespaces
-{{< /text >}}
+```
 
 And that’s it! It’ll give you any recommendations that apply.
 
 For example, if you forgot to enable Istio injection (a very common issue), you would get the following 'Info' message:
 
-{{< text syntax=plain snip_id=analyze_all_namespace_sample_response >}}
+```text
 Info [IST0102] (Namespace default) The namespace is not enabled for Istio injection. Run 'kubectl label namespace default istio-injection=enabled' to enable it, or 'kubectl label namespace default istio-injection=disabled' to explicitly mark it as not needing injection.
-{{< /text >}}
+```
 
 Fix the issue:
 
-{{< text syntax=bash snip_id=fix_default_namespace >}}
+```bash
 $ kubectl label namespace default istio-injection=enabled
-{{< /text >}}
+```
 
 Then try again:
 
-{{< text syntax=bash snip_id=try_with_fixed_namespace >}}
+```bash
 $ istioctl analyze --namespace default
 ✔ No validation issues found when analyzing namespace: default.
-{{< /text >}}
+```
 
 ## Analyzing live clusters, local files, or both
 
 Analyze the current live cluster, simulating the effect of applying additional yaml files
 like `bookinfo-gateway.yaml` and `destination-rule-all.yaml` in the `samples/bookinfo/networking` directory:
 
-{{< text syntax=bash snip_id=analyze_sample_destrule >}}
+```bash
 $ istioctl analyze @samples/bookinfo/networking/bookinfo-gateway.yaml@ @samples/bookinfo/networking/destination-rule-all.yaml@
 Error [IST0101] (Gateway default/bookinfo-gateway samples/bookinfo/networking/bookinfo-gateway.yaml:9) Referenced selector not found: "istio=ingressgateway"
 Error [IST0101] (VirtualService default/bookinfo samples/bookinfo/networking/bookinfo-gateway.yaml:41) Referenced host not found: "productpage"
@@ -55,20 +52,20 @@ Warning [IST0174] (DestinationRule default/productpage samples/bookinfo/networki
 Warning [IST0174] (DestinationRule default/ratings samples/bookinfo/networking/destination-rule-all.yaml:29) The host ratings defined in the DestinationRule does not match any services in the mesh.
 Warning [IST0174] (DestinationRule default/reviews samples/bookinfo/networking/destination-rule-all.yaml:12) The host reviews defined in the DestinationRule does not match any services in the mesh.
 Error: Analyzers found issues when analyzing namespace: default.
-See https://istio.io/v{{< istio_version >}}/docs/reference/config/analysis for more information about causes and resolutions.
-{{< /text >}}
+See https://istio.io/v1.32/docs/reference/config/analysis for more information about causes and resolutions.
+```
 
 Analyze the entire `networking` folder:
 
-{{< text syntax=bash snip_id=analyze_networking_directory >}}
+```bash
 $ istioctl analyze samples/bookinfo/networking/
-{{< /text >}}
+```
 
 Analyze all yaml files in the `networking` folder:
 
-{{< text syntax=bash snip_id=analyze_all_networking_yaml >}}
+```bash
 $ istioctl analyze samples/bookinfo/networking/*.yaml
-{{< /text >}}
+```
 
 The above examples are doing analysis on a live cluster. The tool also supports performing analysis
 of a set of local Kubernetes yaml configuration files, or on a combination of local files and a
@@ -78,9 +75,9 @@ to a cluster. To use this feature, simply add the `--use-kube=false` flag.
 
 Analyze all yaml files in the `networking` folder:
 
-{{< text syntax=bash snip_id=analyze_all_networking_yaml_no_kube >}}
+```bash
 $ istioctl analyze --use-kube=false samples/bookinfo/networking/*.yaml
-{{< /text >}}
+```
 
 You can run `istioctl analyze --help` to see the full set of options.
 
@@ -88,7 +85,11 @@ You can run `istioctl analyze --help` to see the full set of options.
 
 ### Enabling validation messages for resource status
 
-{{< boilerplate experimental-feature-warning >}}
+---
+---
+**Warning:**
+The following information describes an experimental feature, which is intended
+for evaluation purposes only.
 
 Starting with v1.5, Istio can be set up to perform configuration analysis alongside
 the configuration distribution that it is primarily responsible for, via the `istiod.enableAnalysis` flag.
@@ -98,7 +99,7 @@ Validation messages from the analysis are written to the status subresource of t
 For example. if you have a misconfigured gateway on your "ratings" virtual service,
 running `kubectl get virtualservice ratings` would give you something like:
 
-{{< text syntax=yaml snip_id=vs_yaml_with_status >}}
+```yaml
 apiVersion: networking.istio.io/v1
 kind: VirtualService
 ...
@@ -111,11 +112,11 @@ spec:
 status:
   observedGeneration: "1"
   validationMessages:
-  - documentationUrl: https://istio.io/v{{< istio_version >}}/docs/reference/config/analysis/ist0101/
+  - documentationUrl: https://istio.io/v1.32/docs/reference/config/analysis/ist0101/
     level: ERROR
     type:
       code: IST0101
-{{< /text >}}
+```
 
 `enableAnalysis` runs in the background, and will keep the status field of a resource up to date
 with its current validation status. Note that this isn't a replacement for `istioctl analyze`:
@@ -129,51 +130,51 @@ with its current validation status. Note that this isn't a replacement for `isti
 
 You can enable this feature with:
 
-{{< text syntax=bash snip_id=install_with_custom_config_analysis >}}
+```bash
 $ istioctl install --set values.global.istiod.enableAnalysis=true
-{{< /text >}}
+```
 
 ### Ignoring specific analyzer messages via CLI
 
 Sometimes you might find it useful to hide or ignore analyzer messages in certain cases.
 For example, imagine a situation where a message is emitted about a resource you don't have permissions to update:
 
-{{< text syntax=bash snip_id=analyze_k_frod >}}
+```bash
 $ istioctl analyze -k --namespace frod
 Info [IST0102] (Namespace frod) The namespace is not enabled for Istio injection. Run 'kubectl label namespace frod istio-injection=enabled' to enable it, or 'kubectl label namespace frod istio-injection=disabled' to explicitly mark it as not needing injection.
-{{< /text >}}
+```
 
 Because you don't have permissions to update the namespace, you cannot resolve the message
 by annotating the namespace. Instead, you can direct `istioctl analyze` to suppress the above message on the resource:
 
-{{< text syntax=bash snip_id=analyze_suppress0102 >}}
+```bash
 $ istioctl analyze -k --namespace frod --suppress "IST0102=Namespace frod"
 ✔ No validation issues found when analyzing namespace: frod.
-{{< /text >}}
+```
 
 The syntax used for suppression is the same syntax used throughout `istioctl` when referring to
 resources: `<kind> <name>.<namespace>`, or just `<kind> <name>` for cluster-scoped resources like
 `Namespace`. If you want to suppress multiple objects, you can either repeat the `--suppress` argument or use wildcards:
 
-{{< text syntax=bash snip_id=analyze_suppress_frod_0107_baz >}}
+```bash
 $ # Suppress code IST0102 on namespace frod and IST0107 on all pods in namespace baz
 $ istioctl analyze -k --all-namespaces --suppress "IST0102=Namespace frod" --suppress "IST0107=Pod *.baz"
-{{< /text >}}
+```
 
 ### Ignoring specific analyzer messages via annotations
 
 You can also ignore specific analyzer messages using an annotation on the resource.
 For example, to ignore code IST0107 (`MisplacedAnnotation`) on resource `deployment/my-deployment`:
 
-{{< text syntax=bash snip_id=annotate_for_deployment_suppression >}}
+```bash
 $ kubectl annotate deployment my-deployment galley.istio.io/analyze-suppress=IST0107
-{{< /text >}}
+```
 
 To ignore multiple codes for a resource, separate each code with a comma:
 
-{{< text syntax=bash snip_id=annotate_for_deployment_suppression_107 >}}
+```bash
 $ kubectl annotate deployment my-deployment galley.istio.io/analyze-suppress=IST0107,IST0002
-{{< /text >}}
+```
 
 ## Helping us improve this tool
 
@@ -199,7 +200,7 @@ kind of information you should provide.
     that matches the version deployed in your cluster.
 
     For the time being, analysis is generally backwards compatible, so that you can,
-    for example, run the {{< istio_version >}} version of `istioctl analyze` against
+    for example, run the 1.32 version of `istioctl analyze` against
     a cluster running an older Istio 1.x version and expect to get useful feedback.
     Analysis rules that are not meaningful with an older Istio release will be skipped.
 
@@ -210,7 +211,7 @@ kind of information you should provide.
 - **What analyzers are supported today?**
 
     We're still working to documenting the analyzers. In the meantime, you can see
-    all the analyzers in the [Istio source]({{< github_tree >}}/pkg/config/analysis/analyzers).
+    all the analyzers in the [Istio source](https://github.com/istio/istio/tree/release-1.32/pkg/config/analysis/analyzers).
 
     You can also see what [configuration analysis messages](/docs/reference/config/analysis/)
     are supported to get an idea of what is currently covered.

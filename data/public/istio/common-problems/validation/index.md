@@ -1,14 +1,7 @@
 ---
 title: Configuration Validation Problems
-description: Describes how to resolve configuration validation problems.
-force_inline_toc: true
-weight: 50
-aliases:
-    - /help/ops/setup/validation
-    - /help/ops/troubleshooting/validation
-    - /docs/ops/troubleshooting/validation
-owner: istio/wg-user-experience-maintainers
-test: no
+source: https://istio.io/v1.32/docs/ops/common-problems/validation/
+license: Apache 2.0, The Istio Authors. Changed: website markup turned into plain Markdown.
 ---
 
 ## Seemingly valid configuration is rejected
@@ -29,7 +22,7 @@ Verify that a `validatingwebhookconfiguration` named `istio-validator-` followed
 The `apiVersion`, `apiGroup`, and `resource` of the
 invalid configuration should be listed in the `webhooks` section of the `validatingwebhookconfiguration`.
 
-{{< text bash yaml >}}
+```bash
 $ kubectl get validatingwebhookconfiguration istio-validator-istio-system -o yaml
 apiVersion: admissionregistration.k8s.io/v1
 kind: ValidatingWebhookConfiguration
@@ -87,7 +80,7 @@ webhooks:
     scope: '*'
   sideEffects: None
   timeoutSeconds: 10
-{{< /text >}}
+```
 
 If the `istio-validator-` webhook does not exist, verify
 the `global.configValidation` installation option is
@@ -111,24 +104,24 @@ used the `istio-validation` `configmap` and root certificate.
 
 1. Verify the `istiod` pod(s) are running:
 
-    {{< text bash >}}
+    ```bash
     $  kubectl -n istio-system get pod -lapp=istiod
     NAME                            READY     STATUS    RESTARTS   AGE
     istiod-5dbbbdb746-d676g   1/1       Running   0          2d
-    {{< /text >}}
+    ```
 
 1. Check the pod logs for errors. Failing to patch the
        `caBundle` should print an error.
 
-    {{< text bash >}}
+    ```bash
     $ for pod in $(kubectl -n istio-system get pod -lapp=istiod -o jsonpath='{.items[*].metadata.name}'); do \
         kubectl -n istio-system logs ${pod} \
     done
-    {{< /text >}}
+    ```
 
 1. If the patching failed, verify the RBAC configuration for Istiod:
 
-    {{< text bash yaml >}}
+    ```bash
     $ kubectl get clusterrole istiod-istio-system -o yaml
     apiVersion: rbac.authorization.k8s.io/v1
     kind: ClusterRole
@@ -140,7 +133,7 @@ used the `istio-validation` `configmap` and root certificate.
       - validatingwebhookconfigurations
       verbs:
       - '*'
-    {{< /text >}}
+    ```
 
     Istio needs `validatingwebhookconfigurations` write access to
     create and update the `validatingwebhookconfiguration`.
@@ -153,30 +146,30 @@ an error about `no endpoints available`.
 
 Verify the `istiod` pod(s) are running and endpoints are ready.
 
-{{< text bash >}}
+```bash
 $  kubectl -n istio-system get pod -lapp=istiod
 NAME                            READY     STATUS    RESTARTS   AGE
 istiod-5dbbbdb746-d676g   1/1       Running   0          2d
-{{< /text >}}
+```
 
-{{< text bash >}}
+```bash
 $ kubectl -n istio-system get endpoints istiod
 NAME           ENDPOINTS                          AGE
 istiod         10.48.6.108:15014,10.48.6.108:443   3d
-{{< /text >}}
+```
 
 If the pods or endpoints aren't ready, check the pod logs and
 status for any indication about why the webhook pod is failing to start
 and serve traffic.
 
-{{< text bash >}}
+```bash
 $ for pod in $(kubectl -n istio-system get pod -lapp=istiod -o jsonpath='{.items[*].metadata.name}'); do \
     kubectl -n istio-system logs ${pod} \
 done
-{{< /text >}}
+```
 
-{{< text bash >}}
+```bash
 $ for pod in $(kubectl -n istio-system get pod -lapp=istiod -o name); do \
     kubectl -n istio-system describe ${pod} \
 done
-{{< /text >}}
+```

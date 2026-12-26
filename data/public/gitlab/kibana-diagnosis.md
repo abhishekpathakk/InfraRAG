@@ -20,8 +20,6 @@
 Take a look at the list of indices in Kibana and try to find out which indices
 correspond to which service.
 
-<details>
-
 - `pubsub-rails-inf-gprd*` web, git and api traffic
 - `pubsub-consul-inf-gprd*` service discovery, DB failover
 - `pubsub-gitaly-inf-gprd-*` Git repository Storage
@@ -43,8 +41,6 @@ correspond to which service.
 - `pubsub-system-inf-gprd*` - Host-level syslog
 - `pubsub-workhorse-inf-gprd-*` - Proxy in front of rails. All traffic.
 - `release_tools-*` Deployer (owned by Delivery).
-
-</details>
 
 ### Explore the schema of the most important indices
 

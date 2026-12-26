@@ -44,7 +44,8 @@ FLOORS = {
 
 
 def normalize(text: str) -> str:
-    return re.sub(r"\s+", " ", text)
+    """Joins lines, and reads the HTML code tags of one older label as the Markdown that the pages use now."""
+    return re.sub(r"\s+", " ", re.sub(r"</?code>", "`", text))
 
 
 def wilson(successes: int, total: int, z: float = 1.96) -> list[float]:

@@ -2,6 +2,7 @@
 
 import io
 import json
+import time
 import urllib.error
 
 import pytest
@@ -64,6 +65,33 @@ def test_request_is_not_stored_and_keeps_the_key_out_of_the_body(google):
     assert "why did it stop" in body["input"] and "[1] passage text" in body["input"]
     assert "secret-key" not in request.data.decode() + request.full_url
     assert timeout == settings.CHOOSER_TIMEOUT_SECONDS
+
+
+def test_a_reply_that_drips_in_is_given_up_in_time(monkeypatch):
+    """The time limit of a connection starts again with every byte, so it alone would wait for all of them."""
+
+    class Dripping(io.BytesIO):
+        def read(self, size=-1):
+            time.sleep(0.6)
+            return super().read(size)
+
+    monkeypatch.setattr(chooser_module.urllib.request, "urlopen", lambda request, timeout: Dripping(b"{}"))
+    started = time.perf_counter()
+    assert GeminiChooser("key", timeout=0.1).choose("why", ["a"]) is None
+    assert time.perf_counter() - started < 0.5
+
+
+def test_two_silent_models_leave_time_for_the_search():
+    """API Gateway gives up after 30 seconds, and then the visitor gets an error instead of an answer."""
+    assert 2 * settings.CHOOSER_TIMEOUT_SECONDS + 5 <= 30
+
+
+def test_missing_token_counts_are_zero(monkeypatch):
+    steps = [{"type": "model_output", "content": [{"text": '{"passages": [1]}'}]}]
+    for usage in (None, {"total_input_tokens": None, "total_output_tokens": None}):
+        reply = json.dumps({"steps": steps, "usage": usage}).encode()
+        monkeypatch.setattr(chooser_module.urllib.request, "urlopen", lambda request, timeout, reply=reply: io.BytesIO(reply))
+        assert GeminiChooser("key").choose("why", ["a"]) == Choice([0], input_tokens=0, output_tokens=0)
 
 
 @pytest.mark.parametrize(

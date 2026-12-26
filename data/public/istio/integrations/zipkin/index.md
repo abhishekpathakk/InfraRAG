@@ -1,10 +1,7 @@
 ---
 title: Zipkin
-description: How to integrate with Zipkin.
-weight: 32
-keywords: [integration,zipkin,tracing]
-owner: istio/wg-environments-maintainers
-test: n/a
+source: https://istio.io/v1.32/docs/ops/integrations/zipkin/
+license: Apache 2.0, The Istio Authors. Changed: website markup turned into plain Markdown.
 ---
 
 [Zipkin](https://zipkin.io/) is a distributed tracing system. It helps gather timing data needed to troubleshoot latency problems in service architectures. Features include both the collection and lookup of this data.
@@ -15,9 +12,9 @@ test: n/a
 
 Istio provides a basic sample installation to quickly get Zipkin up and running:
 
-{{< text bash >}}
-$ kubectl apply -f {{< github_file >}}/samples/addons/extras/zipkin.yaml
-{{< /text >}}
+```bash
+$ kubectl apply -f https://raw.githubusercontent.com/istio/istio/release-1.32/samples/addons/extras/zipkin.yaml
+```
 
 This will deploy Zipkin into your cluster. This is intended for demonstration only, and is not tuned for performance or security.
 

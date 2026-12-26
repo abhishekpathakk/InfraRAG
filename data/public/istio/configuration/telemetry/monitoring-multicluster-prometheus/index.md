@@ -1,12 +1,7 @@
 ---
 title: Monitoring Multicluster Istio with Prometheus
-description: Configure Prometheus to monitor multicluster Istio.
-weight: 10
-aliases:
-  - /help/ops/telemetry/monitoring-multicluster-prometheus
-  - /docs/ops/telemetry/monitoring-multicluster-prometheus
-owner: istio/wg-policies-and-telemetry-maintainers
-test: no
+source: https://istio.io/v1.32/docs/ops/configuration/telemetry/monitoring-multicluster-prometheus/
+license: Apache 2.0, The Istio Authors. Changed: website markup turned into plain Markdown.
 ---
 
 ## Overview
@@ -34,11 +29,11 @@ way of federation to a production-ready instance of Prometheus that runs externa
 
 Validate that you have an instance of Prometheus running in each cluster:
 
-{{< text bash >}}
+```bash
 $ kubectl -n istio-system get services prometheus
 NAME         TYPE        CLUSTER-IP   EXTERNAL-IP   PORT(S)    AGE
 prometheus   ClusterIP   10.8.4.109   <none>        9090/TCP   20h
-{{< /text >}}
+```
 
 ## Configure Prometheus federation
 
@@ -49,17 +44,12 @@ Perhaps you want long-term monitoring disjoint from the cluster being monitored.
 separate meshes in a single place. Or maybe you have other motivations. Whatever your reason is, you’ll need some special
 configurations to make it all work.
 
-{{< image width="80%"
-    link="./external-production-prometheus.svg"
-    alt="Architecture of external Production Prometheus for monitoring multicluster Istio."
-    caption="External Production Prometheus for monitoring multicluster Istio"
-    >}}
+External Production Prometheus for monitoring multicluster Istio
 
-{{< warning >}}
+**Warning:**
 This guide demonstrates connectivity to cluster-local Prometheus instances, but does not address security considerations.
 For production use, secure access to each Prometheus endpoint with HTTPS. In addition, take precautions, such as using an
 internal load-balancer instead of a public endpoint and the appropriate configuration of firewall rules.
-{{< /warning >}}
 
 Istio provides a way to expose cluster services externally via [Gateways](/docs/reference/config/networking/gateway/).
 You can configure an ingress gateway for the cluster-local Prometheus, providing external connectivity to the in-cluster
@@ -71,7 +61,7 @@ Also note that you **SHOULD** establish secure (HTTPS) access.
 Next, configure your external Prometheus instance to access the cluster-local Prometheus instances using a configuration
 like the following (replacing the ingress domain and cluster name):
 
-{{< text yaml >}}
+```yaml
 scrape_configs:
 - job_name: 'federate-{{CLUSTER_NAME}}'
   scrape_interval: 15s
@@ -88,7 +78,7 @@ scrape_configs:
       - 'prometheus.{{INGRESS_DOMAIN}}'
       labels:
         cluster: '{{CLUSTER_NAME}}'
-{{< /text >}}
+```
 
 Notes:
 
@@ -108,24 +98,20 @@ the other cluster-local Prometheus instances in the mesh.
 This is really just a variation of the configuration for external federation. In this case the configuration on the
 cluster running the production Prometheus is different from the configuration for remote cluster Prometheus scraping.
 
-{{< image width="80%"
-    link="./in-mesh-production-prometheus.svg"
-    alt="Architecture of in-mesh Production Prometheus for monitoring multicluster Istio."
-    caption="In-mesh Production Prometheus for monitoring multicluster Istio"
-    >}}
+In-mesh Production Prometheus for monitoring multicluster Istio
 
 Configure your production Prometheus to access both of the *local* and *remote* Prometheus instances.
 
 First execute the following command:
 
-{{< text bash >}}
+```bash
 $ kubectl -n istio-system edit cm prometheus -o yaml
-{{< /text >}}
+```
 
 Then add configurations for the *remote* clusters (replacing the ingress domain and cluster name for each cluster) and
 add one configuration for the *local* cluster:
 
-{{< text yaml >}}
+```yaml
 scrape_configs:
 - job_name: 'federate-{{REMOTE_CLUSTER_NAME}}'
   scrape_interval: 15s
@@ -160,4 +146,4 @@ scrape_configs:
     'match[]':
     - '{__name__=~"istio_(.*)"}'
     - '{__name__=~"pilot(.*)"}'
-{{< /text >}}
+```
