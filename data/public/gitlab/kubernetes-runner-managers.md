@@ -1,15 +1,15 @@
 # Kubernetes runner managers
 
-A growing share of the runner fleet's managers runs as Kubernetes
-Deployments on GKE, managed by ArgoCD. Nothing on this page involves Chef,
-knife, or SSH to a
-manager: the manager is a pod, its configuration is Helm values in git, and
-all changes go through merge requests.
+All Linux runner managers run as Kubernetes Deployments on GKE, managed by
+ArgoCD. Nothing on this page involves Chef, knife, or SSH to a manager: the
+manager is a pod, its configuration is Helm values in git, and all changes go
+through merge requests. The [macOS managers](../macos/README.md) are the
+only Chef-managed VMs.
 
-The ephemeral job VMs are unchanged: the manager pod runs the same
-`docker+machine` executor and provisions the same COS VMs as the Chef-based
-managers. Everything in the [debugging guide](debugging.md) about job VMs and
-their connectivity still applies once you are inside the manager pod.
+The manager pod runs the `docker+machine` executor and provisions COS VMs in
+the per-shard `gitlab-r-*` projects. Everything in the
+[debugging guide](debugging.md) about job VMs and their connectivity applies
+once you are inside the manager pod.
 
 Background and rationale live in the
 [design document](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/runner_managers_kubernetes/)
@@ -43,14 +43,16 @@ inventory; examples of the naming pattern:
 
 | Shard | Runner | VM projects |
 | --- | --- | --- |
-| `p-s` | `k8s.private...gitlab.com/gitlab-org` | `gitlab-r-saas-l-p-amd64-{1..9}` |
-| `p-com` | `k8s.private...gitlab.com/gitlab-com` | `gitlab-r-saas-l-p-amd64-{1..9}` |
-| `l-s-amd64` | `k8s.saas-linux-small-amd64...default` | `gitlab-r-saas-l-s-amd64-{1..9}` |
-| `l-m-arm64` | `k8s.saas-linux-medium-arm64...default` | `gitlab-r-saas-l-m-arm64-{1..5}` |
+| `p-s` | `k8s.private...gitlab.com/gitlab-org` | `gitlab-r-saas-l-p-amd64-<n>` |
+| `p-com` | `k8s.private...gitlab.com/gitlab-com` | `gitlab-r-saas-l-p-amd64-<n>` |
+| `l-s-amd64` | `k8s.saas-linux-small-amd64...default` | `gitlab-r-saas-l-s-amd64-<n>` |
+| `l-m-arm64` | `k8s.saas-linux-medium-arm64...default` | `gitlab-r-saas-l-m-arm64-<n>` |
 
-The private shards keep their deployed shorthand names. New shards are named
-after their ephemeral project family minus the `saas-` prefix (`l-s-amd64`,
-`l-m-arm64`, ...).
+`<n>` runs from 1 to the shard-cluster's `projectCount` in `projects.yaml`.
+
+The private and shared-gitlab-org shards keep their shorthand names
+(`p-*`, `org-*`). The SaaS shards are named after their ephemeral project
+family minus the `saas-` prefix (`l-s-amd64`, `l-m-arm64`, ...).
 
 | What | Where |
 | --- | --- |
@@ -100,14 +102,14 @@ Sizing a shard's runner config:
   docker+machine, `limit` caps total machines including ones being created
   and removed, and jobs are only accepted when a warm machine exists. At
   `MaxBuilds` 1 every job replaces its machine, so a steady share of
-  `limit` is always mid-lifecycle: Chef sizes that at about 8 percent. At
-  `MaxBuilds` 40 churn is a fortieth of that, and IdleCount-sized slack is
-  plenty.
+  `limit` is always mid-lifecycle: the amd64 shards size that at about 8
+  percent. At `MaxBuilds` 40 churn is a fortieth of that, and
+  IdleCount-sized slack is plenty.
 - `request_concurrency` decides the job share against other managers
   polling the same token, independent of capacity. Keep it proportional
   when splitting capacity across fleets.
-- `IdleCount` is the warm pool per pod. Copy the legacy shard's value; they
-  were tuned per worker.
+- `IdleCount` is the warm pool per pod, tuned per worker. Start from the
+  closest existing shard's value.
 
 ## Mapping a job to a manager pod
 
@@ -219,8 +221,12 @@ published, which breaks the boot_verify canary.
   [admin runners list](https://gitlab.com/admin/runners?runner_type%5B%5D=INSTANCE_TYPE):
   new job assignment stops within one poll interval, running jobs finish.
   One runner record covers all of a shard's deployments and replicas, so
-  this pauses the whole shard at once. While the Chef fleet exists, its
-  runners share the queue and take the jobs.
+  this pauses the whole shard at once.
+- **Tags, `run untagged` and job timeout** are on the same runner record
+  and take effect on the next poll, with no deploy. They are not in the
+  argocd/apps values, so there is no git history for them: note changes in
+  an issue. See [Duo workload runners](README.md#duo-workload-runners) for
+  the tags that route Duo flows.
 - **Scale to zero**: `replicas: 0` in the shard-cluster values, per
   shard-project deployment. Graceful (pods drain jobs and delete their
   machines) and git-tracked, but takes an MR plus up to the shard's job
@@ -233,15 +239,9 @@ published, which breaks the boot_verify canary.
   [CI Runners dashboards](https://dashboards.gitlab.net/dashboards/f/ci-runners/)
   in Grafana and manager logs in Kibana (`pubsub-runner-inf-gprd-*`,
   filter on `json.shard`); see [health signals](#health-signals).
-- **During the migration**: the Chef runners carry `<family>-legacy` tags
-  (`saas-linux-small-amd64-legacy`), letting a job pin itself to the Chef
-  fleet. Useful as a customer-facing workaround when a k8s-side regression
-  is suspected. The tags are removed together with the Chef managers.
 
-Pausing or scaling to zero removes the k8s share of the shard's capacity.
-Where Chef limits were reduced to make room for k8s raises, the Chef
-managers cannot serve the full load: raise their `limit` and `concurrent`
-back to match, or jobs may queue.
+Pausing or scaling to zero removes that capacity from the shard with nothing
+else to pick up the jobs: they queue until the pods are back.
 
 ## Secrets
 
@@ -264,18 +264,20 @@ the risk applies to anything copied from older definitions.
 - Pod ready = boot_verify passed. `kubectl get pods -n gitlab-runner`. But
   see "Ready does not mean polling" above.
 - `gitlab_runner_jobs` vs `gitlab_runner_limit` per instance: pinned at limit
-  means the deployment is saturated (harmless for shards still sharing a
-  token with Chef managers: the shared queue sends excess jobs there).
+  means the deployment is saturated and jobs queue.
 - `gitlab_runner_worker_processing_failures_total{failure_type="no_free_executor"}`:
   poll attempts that found no warm machine. Routine at low rates; sustained
   high rates during steady state mean the idle pool cannot keep up.
 - `gitlab_runner_autoscaling_machine_states`: warm pool depth per state.
-- Shard-level saturation: `gitlab_component_saturation:ratio{component="private_runners"}`
-  (jobs over limits summed across the shard, VM and k8s managers together).
+- Utilization saturation: `gitlab_component_saturation:ratio{component=~".*_runners|shared_runners_gitlab"}`
+  (jobs over limit per worker, one series per shard and worker, defined in
+  `libsonnet/saturation-monitoring/saas_runners.libsonnet`). The gVisor
+  workers have no `limit` and are in `component="runner_job_slots"`
+  instead (jobs over `concurrent`, one series per gVisor worker).
 
 Metrics flow through the monitoring stack on the cluster to the
 environment's Mimir tenant (`gitlab-gprd` for gprd), stamped with the same
-labels as the VM fleet (`environment`, `shard`, `worker`, plus `cluster`).
+labels (`environment`, `shard`, `worker`, plus `cluster`).
 The [CI Runners dashboards](https://dashboards.gitlab.net/dashboards/f/ci-runners/)
 graph all of the above; deploy annotations mark k8s rollouts on the
 overview. k8s-monitoring-stack rolls out through RollingSync like the
@@ -283,30 +285,27 @@ runner service; sync it in the UI to expedite a scrape config change.
 
 ## Adding a project to a shard
 
-The cheap operation, once the VM project itself exists: the project half
-of [provisioning a new shard](new-shards.md) (quota, CIDRs, network,
-`env-projects` module) is unchanged.
+The cheap operation, once the VM project itself exists: see
+[scaling an existing shard](scale-existing-shards.md) for the project half
+(quota, CIDRs, network, `env-projects` module).
 
 1. Bump `projectCount` in the shard's `projects.yaml`.
 2. Bump the family's count in the reaper manifest
    (`services/reaper/manifests/main.jsonnet`): its project list is
    separate from `projectCount`, and a project missing there gets no
    orphaned-VM cleanup.
-3. If Chef managers still serve the shard, reduce their capacity for the
-   same project by the amount added, keeping the project total level.
-   Merge the k8s change first.
-4. Verify the new deployment before relying on it: a real job completed,
+3. Verify the new deployment before relying on it: a real job completed,
    Mimir series carry `shard` and `worker` labels, logs in Elasticsearch.
 
 ## Adding a shard
 
 1. Store the shard's runner token in Vault. When creating the runner in
-   Rails, copy the cost factors from the equivalent Chef runner: they
-   default to 1.0, which undercharges every family above small.
+   Rails, set the cost factors: they default to 1.0, which undercharges
+   every family above small.
 2. New directory under `services/gitlab-runner/env/gprd-ci/shards/`, named
    after the ephemeral project family minus `saas-`. Copy the closest
-   existing shard and diff every setting against its current source of truth
-   (the Chef shard config, or the donor shard), justifying each difference.
+   existing shard and diff every setting against the donor, justifying each
+   difference.
 3. `projects.yaml` with the chart version, `projectPrefix`, and
    `projectCount: 1`, plus the token ExternalSecret in
    `values-vault-secrets.yaml`.
@@ -366,6 +365,91 @@ environment needs all of those created first.
    and `worker` labels, logs queryable in Elasticsearch, vector and wiz
    error-free. None of these alert when broken. Vector drops what it cannot
    publish, so log gaps do not backfill.
+
+## gVisor workloads clusters
+
+The private shard's gVisor managers (`services/gitlab-runner-gvisor/`,
+shards `p-s`, `p-m`, `p-l`) run on `runner-managers-gprd-1` like the
+docker+machine managers, but their jobs are pods on a separate
+`runner-workloads` GKE cluster per private VM project, in that project:
+
+| Cluster | Project | glsh context | Argo CD environment |
+| --- | --- | --- | --- |
+| `runner-workloads` | `gitlab-r-saas-l-p-amd64-1` | `runner-workloads-private-1` | `gprd-ci-workloads` |
+| `runner-workloads` | `gitlab-r-saas-l-p-amd64-2` | `runner-workloads-private-2` | `gprd-ci-workloads` |
+| `runner-workloads` | `gitlab-r-saas-l-p-amd64-3` | `runner-workloads-private-3` | `gprd-ci-workloads` |
+| `runner-workloads` | `gitlab-r-saas-l-p-amd64-4` | `runner-workloads-private-4` | `gprd-ci-workloads` |
+| `runner-workloads` | `gitlab-r-saas-l-p-amd64-5` | `runner-workloads-private-5` | `gprd-ci-workloads` |
+| `runner-workloads` | `gitlab-r-saas-l-p-amd64-6` | `runner-workloads-private-6` | `gprd-ci-workloads` |
+| `runner-workloads` | `gitlab-r-saas-l-p-amd64-7` | `runner-workloads-private-7` | `gprd-ci-workloads` |
+| `runner-workloads` | `gitlab-r-saas-l-p-amd64-8` | `runner-workloads-private-8` | `gprd-ci-workloads` |
+| `runner-workloads` | `gitlab-r-saas-l-p-amd64-9` | `runner-workloads-private-9` | `gprd-ci-workloads` |
+| `runner-workloads` | `gitlab-r-saas-l-p-amd64-10` | `runner-workloads-private-10` | `gprd-ci-workloads` |
+| `runner-workloads` | `gitlab-r-saas-l-p-amd64-11` | `runner-workloads-private-11` | `gprd-ci-workloads` |
+| `runner-workloads` | `gitlab-r-saas-l-p-amd64-12` | `runner-workloads-private-12` | `gprd-ci-workloads` |
+| `runner-workloads` | `gitlab-r-saas-l-p-amd64-13` | `runner-workloads-private-13` | `gprd-ci-workloads` |
+| `runner-workloads` | `gitlab-r-saas-l-p-amd64-14` | `runner-workloads-private-14` | `gprd-ci-workloads` |
+| `runner-workloads` | `gitlab-r-saas-l-p-amd64-15` | `runner-workloads-private-15` | `gprd-ci-workloads` |
+| `runner-workloads` | `gitlab-r-saas-l-p-amd64-16` | `runner-workloads-private-16` | `gprd-ci-workloads` |
+| `runner-workloads` | `gitlab-r-saas-l-p-amd64-17` | `runner-workloads-private-17` | `gprd-ci-workloads` |
+| `runner-workloads` | `gitlab-r-saas-l-p-amd64-18` | `runner-workloads-private-18` | `gprd-ci-workloads` |
+| `runner-workloads` | `gitlab-r-saas-l-p-amd64-19` | `runner-workloads-private-19` | `gprd-ci-workloads` |
+| `runner-workloads` | `gitlab-r-saas-l-p-amd64-20` | `runner-workloads-private-20` | `gprd-ci-workloads` |
+
+The clusters are one map entry each in
+[`config-mgmt/environments/r-saas-l-p-amd64`](https://ops.gitlab.net/gitlab-com/gl-infra/config-mgmt/-/blob/main/environments/r-saas-l-p-amd64/gke-clusters.tf)
+(`runner_workloads_clusters`, keyed by project), built by the
+`ci-runners/gke-clusters` module. The module needs no `kubernetes`
+provider (Argo CD gets `roles/container.admin` on the project through IAM
+instead of a ClusterRoleBinding), which is what allows `for_each`.
+
+The gVisor managers reuse the `projectCount` mechanism: with
+`remoteWorkloads` enabled in the service, each generated manager runs a
+`gcloud container clusters get-credentials runner-workloads
+--project=<prefix><n>` init container and the executor targets that
+cluster. In a project that has a workloads cluster, the docker+machine
+managers are scaled to zero (`replicas: 0` in the `gitlab-runner` shard's
+`projects/<n>/values.yaml`) so the project's capacity moves rather than
+doubles.
+
+### Adding a workloads cluster
+
+Each step is its own MR and applies before the next. Project 2 was added
+in [production-engineering#30397](https://gitlab.com/gitlab-com/gl-infra/production-engineering/-/issues/30397).
+
+1. **Ranges.** Pods `/16` and services `/20` for the new cluster in the
+   [subnet allocations registry](../../uncategorized/subnet-allocations.md),
+   then in **config-mgmt `environments/ci`** add the project to
+   `runner_workloads.clusters` on the shard network (secondary ranges
+   `pods-<n>`/`services-<n>` on the `runner-workloads` subnetwork plus the
+   `compute.networkUser` grants), and the pods range in the gprd
+   `ci-gateway-allow-runners` firewall. The workloads clusters serve
+   gitlab.com only, so gstg's rule is not involved.
+2. **Cluster.** Add the project to `runner_workloads_clusters` in
+   `environments/r-saas-l-p-amd64` with its range names. The module creates
+   the cluster, node pools, Argo CD registration (committed to
+   argocd/config), Vault cluster-info secret, log exclusion and IAM.
+   Quotas: the gvisor pools draw from the generic `CPUS` quota, which is
+   already 5000 in every private project; check `SSD_TOTAL_GB` and
+   `IN_USE_ADDRESSES` against the VM fleet's usage.
+3. **Vault.** Add the project to `runner_workloads_projects` in
+   `environments/vault-production/locals.tf` (reads the cluster-info
+   secret, so after step 2 applies).
+4. **Argo CD.** Nothing to add: the `runner-workloads` AppProject
+   destinations wildcard on `gke--gitlab-r-saas-*--*` and the services
+   select on the `gprd-ci-workloads` label. On a fresh cluster the
+   `external-secrets` Application may not sync on its own; sync it by hand,
+   then re-sync `runner-workloads-commons` and [`dejavu`](../../dejavu/README.md), which fail
+   dry-run with `Resource not found in cluster:
+   external-secrets.io/v1/SecretStore` until the CRDs exist and are not
+   retried on the same revision.
+5. **runbooks**: a `kubernetes/clusters.json` entry
+   (`runner-workloads-private-<n>`) for `glsh kube use-cluster`.
+6. **argocd/apps**, once `SecretStore`s on the new cluster are `Ready`:
+   bump `projectCount` in the `gitlab-runner-gvisor` shards and add
+   `replicas: 0` for the same project in the `gitlab-runner` shards, in one
+   MR. Verify the `--<n>` manager pods' `kubeconfig` init container
+   succeeds and job pods appear in `runner-workloads` on the new cluster.
 
 ## Removing a deployment or cluster
 

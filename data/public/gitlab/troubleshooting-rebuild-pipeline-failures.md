@@ -20,7 +20,7 @@ expected to be **already running**:
 | Stage         | Playbook              | Where it runs  | What it does                                                                          |
 | ------------- | --------------------- | -------------- | ------------------------------------------------------------------------------------- |
 | `replacedisk` | `disableservices.yml` | on the VM      | Wait for SSH (1200s timeout), stop patroni/pgbouncer                                  |
-| `replacedisk` | `gcpdiskreplace.yml`  | on `localhost` | Stop VM, detach `…-data` disk, delete it, create from snapshot, attach, start VM      |
+| `replacedisk` | `gcpdiskreplace.yml`  | on `localhost` | Validate snapshot size, then swap `…-data` disk from snapshot and restart the VM      |
 | `postscript`  | `rebuild.yml`         | on the VM      | Wait for SSH, reset patroni state, start postgres, promote out of standby             |
 
 Only `gcpdiskreplace.yml` ever stops or starts the VM. No playbook is designed
@@ -49,9 +49,12 @@ below:
 * `Target GCE VM '…' is in state 'TERMINATED' (expected: RUNNING)` —
   preflight refusing to wait for SSH (same cause; the fast-fail variant
   after [MR !100][mr-100]).
-* `Invalid value for field 'resource.sizeGb': 'XXX'. Requested disk size
-  cannot be smaller than the snapshot size (YYY GB)` — `vars.yml` size
-  mismatch (see [Disk size smaller than snapshot](#disk-size-smaller-than-snapshot)).
+* `data_disk_size ... is smaller than snapshot` or `Could not read diskSizeGb
+  for snapshot`. A size check failed before anything was stopped or deleted
+  (see [Disk size checks fail](#disk-size-checks-fail)).
+* `Task '<name>' failed:` followed by the data disk state and next steps.
+  The disk swap failed partway and the rescue ran (see
+  [Rescue message after a failed disk swap](#rescue-message-after-a-failed-disk-swap)).
 * `Could not translate host name "master.patroni.service.consul" to
   address` — patroni stuck trying to reach a deleted primary (see
   [Patroni stuck on standby's missing primary DNS](#patroni-stuck-on-standbys-missing-primary-dns)).
@@ -81,7 +84,28 @@ If `status` is `TERMINATED` (or `STOPPING`/`STAGING`), this is the cause.
 
 ### Resolution
 
-Start the VM and re-run the failing job:
+First check the data disk. A previous `replacedisk` attempt may have left it
+detached or still restoring, and a VM started without its data disk boots into
+an emergency shell that GCE still reports as `RUNNING`:
+
+```sh
+gcloud --project=gitlab-db-benchmarking compute disks describe \
+  <instance-name>-data --zone=us-east1-c --format='value(status,users)'
+```
+
+If the disk is `READY` but has no users, attach it before starting the VM:
+
+```sh
+gcloud --project=gitlab-db-benchmarking compute instances attach-disk \
+  <instance-name> --disk=<instance-name>-data \
+  --device-name=persistent-disk-1 --zone=us-east1-c
+```
+
+If it is `CREATING` or `RESTORING`, wait for `READY`. The preflight failure
+message prints both commands, and the first attempt's `replacedisk` log holds
+the rescue message with the full next steps.
+
+Once the disk is `READY` and attached, start the VM:
 
 ```sh
 gcloud --project=gitlab-db-benchmarking compute instances start \
@@ -93,65 +117,80 @@ recreated by the pipeline. Starting the VM is non-destructive: its old data
 disk (if still attached) will be wiped and replaced as part of
 `gcpdiskreplace.yml`.
 
-After the VM reaches `RUNNING`, retry the failing pipeline job. The
-`replacedisk` stage will pick up where it left off; `gcpdiskreplace.yml`'s
-detach/delete steps are idempotent (`failed_when` guards on `"is not
-attached to instance"` and `"was not found"`).
+After the VM reaches `RUNNING`, what to run depends on how far the previous
+attempt got. Read the rescue message in the first attempt's `replacedisk`
+log. If it says the old disk is gone and the swap is done, start a new
+pipeline with `DEPLOY=true`, `SKIP_REPLACEDISK=true` and the right
+`DB_SHARD`. Retrying `replacedisk` in that state would delete the new disk
+and redo the swap. If it says the old disk was never deleted, or there is no
+rescue message because the pipeline never reached `gcpdiskreplace.yml`,
+retry the failing `replacedisk` job. Its detach and delete steps are
+idempotent (`failed_when` guards on `"is not attached to instance"` and
+`"was not found"`).
 
 **NOTE:** Retrying the failing job alone will not start the VM. The
 pipeline has no logic to start a `TERMINATED` VM, so each retry hits the
 same 1200s SSH timeout until the VM is up.
 
-## Disk size smaller than snapshot
+## Disk size checks fail
 
-GCE refuses to create a disk smaller than its source snapshot. If
-production disks are resized but `vars.yml` is not updated for every shard
-that sources from them, the next rebuild fails at the
-`create "<instance>-data" disk` task with:
+Since [MR !110][mr-110] the pipeline reads `diskSizeGb` from the source
+snapshot and uses it as the data disk size. The hand-maintained
+`snapshot_source_disk_size` map no longer exists, so a production disk resize
+needs no change in `vars.yml`. This replaced the
+`Requested disk size cannot be smaller than the snapshot size` failure, which
+used to happen after the old disk had already been deleted
+([INC-14493](https://app.incident.io/gitlab/incidents/14493)).
 
-```
-ERROR: (gcloud.compute.disks.create) Could not fetch resource:
- - Invalid value for field 'resource.sizeGb': 'XXX'.
-   Requested disk size cannot be smaller than the snapshot size (YYY GB)
-```
+Three checks run before the VM is stopped. Each one fails the play with
+nothing destroyed. The message ends with a reminder that
+`disableservices.yml` has already stopped patroni and pgbouncer, so the
+replica is offline until the pipeline is re-run.
 
-### Identify
-
-Compare `snapshot_source_disk_size[shard]` in `vars.yml` to the actual
-source snapshot size:
-
-```sh
-# Find the source snapshot the pipeline uses
-SOURCE_DISK="$(yq '.snapshot_source_disks.<shard>' vars.yml)"  # e.g. patroni-sec-v17-02-db-gprd
-
-# Get the latest READY snapshot for that source disk
-gcloud compute snapshots list --project=gitlab-production \
-  --filter="status~READY AND sourceDisk~${SOURCE_DISK}" \
-  --sort-by=~creationTimestamp --limit=1 \
-  --format='value(name,diskSizeGb)'
-```
-
-If the snapshot's `diskSizeGb` exceeds the configured shard size in
-`vars.yml`, this is the cause.
-
-**NOTE:** `test` shard sources from `sec`'s gprd disk, so resizing `sec`
-requires bumping both `sec` and `test` entries in `vars.yml`.
+* `Could not read diskSizeGb for snapshot ...`. The `gcloud compute snapshots
+  describe` call failed or returned something that is not a positive integer.
+  Check that the snapshot still exists and that the CI service account can
+  read it.
+* `data_disk_size '...' must be a whole number followed by GB` and
+  `data_disk_size ... is smaller than snapshot`. Only reachable when someone
+  passed `-e data_disk_size=...` on the command line, which outranks the
+  derived value. Drop the override or fix it.
 
 ### Resolution
 
-1. Open an MR bumping the affected shard's
-   `snapshot_source_disk_size[<shard>]` to match (or exceed) the snapshot
-   size. See [MR !101][mr-101] for an example.
-2. Merge and re-run the pipeline.
+Fix the cause above and re-run the `replacedisk` job. No disk was changed,
+so the full pipeline is safe to retry.
 
-**IMPORTANT:** If `create` failed, the pipeline already ran `stop`,
-`detach`, and `delete`. The VM is now `TERMINATED` and its `…-data` disk is
-gone. Re-running the failing `replacedisk` job specifically will succeed
-past those steps (idempotent guards) and create the new disk at the
-corrected size. Do not re-run the whole pipeline from
-`disableservices.yml`: the VM will still be `TERMINATED` until
-`gcpdiskreplace.yml`'s final `start` step, so a re-run from the top would
-immediately hit the `TERMINATED VM` cause above.
+## Rescue message after a failed disk swap
+
+The stop, detach, delete, create, wait, attach and start steps run inside a
+block. If any of them fails, the rescue checks the data disk's state, attaches
+it and starts the VM only when the disk is `READY`, and then either continues
+the play or fails it with a message that names the failed task, the disk state,
+the exact `gcloud` commands to run, and one of three closing instructions:
+
+* **The old disk is gone.** Finish the recovery by hand, wait for the serial
+  console to show `Bootstrap finished in`, then run a new pipeline with
+  `DEPLOY=true`, `SKIP_REPLACEDISK=true` and the right `DB_SHARD`. That runs
+  only `ansible-deploy`. Do not retry `replacedisk`, it would redo the swap.
+* **The old disk was never deleted.** Fix the cause and retry `replacedisk`.
+  Do not run `ansible-deploy` alone, the data has not been refreshed.
+* **Unknown.** The delete reported an error and the disk state could not be
+  read. Check the disk with the `disks describe` command in the message. If
+  it is `READY` and attached, treat it as never deleted. If it is gone or not
+  `READY`, treat the swap as done.
+
+Two things to know when reading the job:
+
+* `replacedisk` has `retry: 2`, so GitLab re-runs it twice on its own. If the
+  rescue could not recover, read the **first** attempt's log. When the VM is
+  not `RUNNING`, the retries stop at the preflight, whose message does not
+  repeat the rescue steps.
+* If the rescue did recover, the play continues and the pipeline goes green
+  with `rescued=1` in the recap. Nothing to do.
+
+The repository [README](https://gitlab.com/gitlab-com/gl-infra/data-server-rebuild-ansible/-/blob/main/README.md)
+has the current wording and the `SKIP_REPLACEDISK` usage.
 
 ## Patroni stuck on standby's missing primary DNS
 
@@ -212,4 +251,4 @@ gcloud compute instances list --project=gitlab-db-benchmarking \
 * Pipeline schedules: <https://gitlab.com/gitlab-com/gl-infra/data-server-rebuild-ansible/-/pipeline_schedules>
 
 [mr-100]: https://gitlab.com/gitlab-com/gl-infra/data-server-rebuild-ansible/-/merge_requests/100
-[mr-101]: https://gitlab.com/gitlab-com/gl-infra/data-server-rebuild-ansible/-/merge_requests/101
+[mr-110]: https://gitlab.com/gitlab-com/gl-infra/data-server-rebuild-ansible/-/merge_requests/110

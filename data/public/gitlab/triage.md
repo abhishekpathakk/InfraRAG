@@ -11,6 +11,7 @@ Related runbooks:
 - [Duo Chat](../duo-chat/README.md)
 - [AI gateway](../ai-gateway/README.md)
 - [Cloud Connector](../cloud_connector/README.md)
+- [Duo dependencies on GitLab.com authentication](gitlab-com-auth-dependencies.md)
 
 Related issues:
 

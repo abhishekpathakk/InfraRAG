@@ -7,7 +7,7 @@ This page covers two alerts about the per-token job request limit:
 
 ## Overview
 
-Rails limits job requests per runner token. The setting is `runner_jobs_request_api_limit`, 2,000 requests per minute by default, which is about 33 per second in a fixed one-minute window. The rule is `limit_runner_job_requests_by_runner_token`.
+Rails limits job requests per runner token. The setting is `runner_jobs_request_api_limit`, 2,000 requests per minute by default, about 33 per second. The rule is `limit_runner_job_requests_by_runner_token`.
 
 On GitLab.com every manager of an instance runner shard shares one token, and a busy shard sends more job requests than the limit allows. GitLab-operated managers are therefore exempt. HAProxy main sets the rate-limit bypass header for requests whose source is one of the manager NAT subnets of the [Private Service Connect paths](../ci-runner-networking.md#private-service-connect-for-runner-manager-traffic):
 

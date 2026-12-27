@@ -309,10 +309,10 @@ We have alerts that fire when patroni is deemed to be down. Since this is an int
 
 1. Find which instance is the database cluster Backup Node
 
-- GSTG Main: `knife search 'roles:gstg-base-db-patroni-backup-replica AND roles:gstg-base-db-patroni-main' --id-only`
-- GSTG CI: `knife search 'roles:gstg-base-db-patroni-ci-backup-replica AND roles:gstg-base-db-patroni-ci' --id-only`
-- GPRD Main: `knife search 'roles:gprd-base-db-patroni-backup-replica AND roles:gprd-base-db-patroni-v12' --id-only`
-- GPRD CI: `knife search 'roles:gprd-base-db-patroni-ci-backup-replica AND roles:gprd-base-db-patroni-ci' --id-only`
+- GSTG Main: `knife search 'roles:gstg-base-db-patroni-main-v18-backup-replica' --id-only`
+- GSTG CI: `knife search 'roles:gstg-base-db-patroni-ci-v18-backup-replica' --id-only`
+- GPRD Main: `knife search 'roles:gprd-base-db-patroni-main-v17-backup-replica' --id-only`
+- GPRD CI: `knife search 'roles:gprd-base-db-patroni-ci-backup-replica AND roles:gprd-base-db-patroni-ci-v17' --id-only`
 
 2. Log into the Backup Node and execute a gcs-snapshot:
 

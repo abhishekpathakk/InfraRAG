@@ -84,7 +84,7 @@ sudo gitlab-patronictl list
 
 Work from cluster health inwards to the individual node.
 
-1. Establish the cluster's state with `sudo gitlab-patronictl list` on a surviving member. If there is no `Leader`, that is the priority — the cluster is not accepting writes.
+1. Establish the cluster's state with `sudo gitlab-patronictl list` on a surviving member. If there is no `Leader`, that is the priority: either the cluster is not accepting writes, or the old primary is still taking writes that no replica receives. Follow [Primary unresponsive or no Leader: recover it without losing data](../primary-unresponsive-assess-before-failover.md).
 2. Establish whether the affected node is reachable. If SSH and `up{}` both fail, treat it as a host failure and follow [PatroniScrapeFailures](PatroniScrapeFailures.md).
 3. If the node is reachable, check whether Patroni was killed or failed to start:
 
@@ -111,8 +111,8 @@ df -h /var/opt/gitlab
 
 - If Patroni was killed but the host is otherwise healthy, restart it and watch it rejoin: `sudo systemctl start patroni` then `watch -n 30 'gitlab-patronictl list'`. Expect the member to move through `starting` into `streaming`.
 - If the node was intentionally stopped for maintenance, silence the alert and record the silence on the change issue. Do not restart Patroni on a node that is mid-rebuild.
-- If the cluster has lost its leader and will not elect one, follow the failover guidance in [Patroni cluster management](../patroni-management.md) and escalate — do not force a promotion without a second pair of eyes.
-- If the host is unresponsive, remove it from service and rebuild rather than trying to recover Patroni in place.
+- If the cluster has lost its leader and will not elect one, or the leader is unresponsive and no replica has been promoted, follow [Primary unresponsive or no Leader: recover it without losing data](../primary-unresponsive-assess-before-failover.md) first. The old primary may have writes the replicas don't, so recover it in place rather than failing over. Do not force a promotion without a second pair of eyes.
+- If a **replica** host is unresponsive, remove it from service and rebuild rather than trying to recover Patroni in place. For the **primary**, use the runbook above.
 
 ## Dependencies
 
@@ -139,4 +139,5 @@ df -h /var/opt/gitlab
 - [Related alerts](./)
 - [PatroniScrapeFailures](PatroniScrapeFailures.md) — fires instead of this alert when the node stops being scraped altogether
 - [PostgresSplitBrain](PostgresSplitBrain.md) — can follow a mishandled failover
+- [Primary unresponsive or no Leader: recover it without losing data](../primary-unresponsive-assess-before-failover.md) — when the leader is unresponsive or the cluster has no `Leader`
 - [Postgres runbook docs](../postgres.md)

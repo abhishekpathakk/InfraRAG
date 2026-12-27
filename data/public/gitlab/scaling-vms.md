@@ -291,6 +291,7 @@ Direct SSH access to CustomersDot VMs is restricted due to audit requirements. N
 ## Related Documentation
 
 - [CustomersDot Overview](./overview.md)
+- [CustomersDot Service Recovery](./service-recovery.md) — restart Puma/NGINX, handle a failed Puma restart, and manually redeploy during an incident
 - [CustomersDot Ansible Documentation](https://gitlab.com/gitlab-org/customersdot-ansible/-/blob/master/doc/readme.md)
 - [Fulfillment Escalation Process](https://handbook.gitlab.com/handbook/engineering/development/fulfillment/#escalation-process-for-incidents-or-outages)
 - [Infrastructure Change Management](https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/change-management/)

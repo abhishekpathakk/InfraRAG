@@ -4,8 +4,8 @@
 
 Gitaly on one node is being OOM-killed and restarted repeatedly: the kernel has
 killed at least one process on the node and the Gitaly process has started at
-least twice, both within ten minutes. Each restart brings the process back into
-the same demand, so without intervention the loop continues for hours.
+least twice, both within thirty minutes. Each restart brings the process back
+into the same demand, so without intervention the loop continues for hours.
 
 Nothing else pages for this pattern. Each kill costs 60 to 150 seconds of
 downtime, so `GitalyFileServerDown` (which needs five minutes of continuous
@@ -32,27 +32,37 @@ The alert joins two series on the node (`fqdn`); they carry different `job`
 labels, hence the `on (fqdn)`:
 
 ```promql
-(increase(node_vmstat_oom_kill{env="gprd", type="gitaly"}[10m]) >= 1)
+(increase(node_vmstat_oom_kill{env="gprd", type="gitaly"}[30m]) >= 1)
 and on (fqdn)
-(changes(process_start_time_seconds{job="scrapeConfig/monitoring/prometheus-agent-gitaly", env="gprd", type="gitaly"}[10m]) >= 2)
+(changes(process_start_time_seconds{job="scrapeConfig/monitoring/prometheus-agent-gitaly", env="gprd", type="gitaly"}[30m]) >= 2)
 ```
 
 - `node_vmstat_oom_kill` counts kernel OOM kills on the node, including kills
   inside a cgroup. It is in the "OOM Kills on Node" panel of the host detail
   dashboard.
 - `process_start_time_seconds` for the Gitaly scrape job changes every time the
-  Gitaly process starts; `changes(...[10m]) >= 2` means at least two restarts in
-  ten minutes.
-- `for: 10m`. In a replay of INC-14259 the expression first held at 19:47 UTC,
-  six minutes after the first kill, and a ten-minute `for` fires at 19:57.
+  Gitaly process starts; `changes(...[30m]) >= 2` means at least two restarts in
+  thirty minutes. A loop whose process lives up to about 15 minutes still shows
+  two starts in that window; a ten-minute window needed a process living under
+  five.
+- `for: 10m`. In a replay of INC-14259 the ten-minute form of the expression
+  first held at 19:47 UTC, six minutes after the first kill, and a ten-minute
+  `for` fires at 19:57. A wider window is true wherever the narrower one was,
+  so the thirty-minute form holds no later than 19:47 on that replay.
 
 ## Alert Behavior
 
+- The alert looks back 30 minutes, so it stays firing for up to 30 minutes
+  after the last kill or restart. A firing alert shortly after the loop has
+  stopped does not mean the loop continues: check "OOM Kills on Node" and the
+  restart count on the host detail dashboard.
 - Kills alone are not a signal: `git` child processes are killed inside their
   cgroups routinely (up to 88 in ten minutes on one node in a 26-day sample)
   with no Gitaly restart. Restarts alone are deploys and single restarts (never
   more than two in ten minutes in the same sample). The two together on the
-  same node did not occur once in 26 days outside the incident.
+  same node within ten minutes did not occur once in 26 days outside the
+  incident. These figures are per ten-minute window; the sizing of the
+  thirty-minute form is on the merge request that widened the window.
 - During INC-14259 the node showed 2 to 3 kills and 2 to 3 Gitaly restarts per
   ten minutes, steadily, for 12.5 hours.
 - `GitalyRequestsDropped` (s3, not paging) usually fires first, within minutes

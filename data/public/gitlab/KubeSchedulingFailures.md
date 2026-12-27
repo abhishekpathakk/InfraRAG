@@ -154,7 +154,8 @@ Expected normal behavior:
 
 Dashboards:
 
-- [`kube-overview`](https://dashboards.gitlab.net/d/kube-main/kube-overview): filter by `environment` and `stage` from the alert labels.
+- [`kube: Pod Scheduling`](https://dashboards.gitlab.net/d/kube-scheduling/kube-pod-scheduling): unschedulable pods and their owners, autoscaler scale-up attempts and failures, node pool size and max-nodes saturation, and per-node request headroom. The `KubePodsUnschedulable` and `KubeDaemonSetPodsUnschedulable` alert links open it on the firing tenant's datasource and GCP project with `environment`, `cluster` and `namespace` set. If you open it by hand, set `PROMETHEUS_DS` to the tenant first (for example `Mimir - Gitlab Ops` for `ops-central`), otherwise it shows gprd data, and set `gcp_project` so the Cloud Logging links open the right project.
+- [`kube-overview`](https://dashboards.gitlab.net/d/kube-main/kube-overview): service-level SLIs, including `cluster_scaleups`. Filter by `environment` and `stage` from the alert labels.
 
 ## Alert Behavior
 
@@ -192,7 +193,7 @@ Confirm the alert reflects a real, ongoing problem before deep diagnosis.
 
 ### KubePodsUnschedulable
 
-1. Break down by cluster and namespace to identify which workloads are blocked:
+1. Open the [`kube: Pod Scheduling` dashboard](https://dashboards.gitlab.net/d/kube-scheduling/kube-pod-scheduling) from the alert link. Its pending pods row lists the affected pods and owners. To query directly, break down by cluster and namespace to identify which workloads are blocked:
 
     ```promql
     sum by (cluster, namespace) (
@@ -211,7 +212,7 @@ Confirm the alert reflects a real, ongoing problem before deep diagnosis.
 
 ### KubeServiceClusterScaleupsErrorSLOViolation
 
-1. Open the [`kube-overview` dashboard](https://dashboards.gitlab.net/d/kube-main/kube-overview) (the link is also in the alert annotation) filtered to the firing `environment` and `stage`.
+1. Open the [`kube-overview` dashboard](https://dashboards.gitlab.net/d/kube-main/kube-overview) (the link is also in the alert annotation) filtered to the firing `environment` and `stage`. The [`kube: Pod Scheduling` dashboard](https://dashboards.gitlab.net/d/kube-scheduling/kube-pod-scheduling) breaks scale-up failures down per cluster.
 2. Confirm the SLI ratio is elevated:
 
     ```promql

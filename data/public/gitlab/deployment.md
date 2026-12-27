@@ -1,13 +1,13 @@
 # macOS runner fleet deployments
 
-Generally, we follow the standard runner [blue/green deployment process](../linux/blue-green-deployment.md).
+Generally, we follow the standard runner [blue/green deployment process](./blue-green-deployment.md).
 
 However, given the nature of [dedicated hosts](./dedicated_hosts.md) and potential capacity issues we try to do so in periods of lower utilization, such as weekends.
 Peak utilization seems to be EMEA weekdays.
 
 View the current job and historic utlization on the [CI runners dashboard](https://dashboards.gitlab.net/d/ci-runners-deployment/ci-runners3a-deployment-overview?orgId=1&from=now-12h%2Fm&to=now%2Fm&timezone=utc&var-PROMETHEUS_DS=mimir-gitlab-gprd&var-environment=gprd&var-stage=main&var-type=ci-runners&var-shard=saas-macos-medium-m1&var-shard=saas-macos-large-m2pro&var-runner_job_failure_reason=$__all&var-project_jobs_running=$__all).
 
-Further, given we maintain a number of components for macOS (host image, job images, nesting etc), it is sensible to test any changes in our staging shard `saas-macos-staging` first. Once this is deployed to, test pipelines can be run [in the saas-macos-staging test project](https://gitlab.com/gitlab-org/ci-cd/tests/saas-runners-tests/macos-platform/saas-macos-staging-basic-test/-/pipelines).
+Further, given we maintain a number of components for macOS (host image, job images, nesting etc), it is sensible to test any changes in our staging shard `saas-macos-staging` first. Staging runs from Kubernetes rather than blue/green, so its runner changes go through the [`gitlab-runner-macos` ArgoCD service](https://gitlab.com/gitlab-com/gl-infra/argocd/apps/-/tree/main/services/gitlab-runner-macos). Once this is deployed to, test pipelines can be run [in the saas-macos-staging test project](https://gitlab.com/gitlab-org/ci-cd/tests/saas-runners-tests/macos-platform/saas-macos-staging-basic-test/-/pipelines).
 
 Due to the number of steps involved in macOS we follow the [change request workflow process](https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/change-management/#change-request-workflows).
 See [an example macOS CR](https://gitlab.com/gitlab-com/gl-infra/production/-/work_items/22321) that updates both the runner and job/host images.

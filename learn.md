@@ -2262,3 +2262,23 @@ A second run without the pages shows what they change:
 - **Trade-off:** the list of names is written by hand. It is easy to read and test, but it only knows what we put in.
 - **Trade-off:** more refused questions now use the second search, with two more Gemini requests each.
 - **Cost:** $0.00.
+
+### Fresh GitLab pages, and a name that is not a typo (27 Dec 2026)
+
+- **Why:** an outside reviewer asked how to recover a lost WAL receiver slot. GitLab has a page for it, but our copy was two months old. Also, the typo repair turned "KRaft" (a part of Kafka) into "draft".
+- **What was done:** 63 new and 90 changed GitLab pages, from a recorded commit. "KRaft" is now on the list of names that are not repaired.
+- **In plain words:** the library got this month's books, and the helpful clerk stopped "correcting" a name he had never heard.
+- **Result, without Gemini, on questions seen before:** 328 of 442 right (325 before), 50 wrong (53), 64 refused by mistake (64), 168 of 203 rightly refused (168). The headline set went from 95 to 97 of 124.
+- **With Gemini:** the lost slot question now gets the right page and steps, and the KRaft question is still refused.
+
+| Issue | Fix |
+| :--- | :--- |
+| GitLab removed 17 pages, and locked questions refer to some of them | Those pages stay, and `SOURCES.md` lists them |
+| GitLab replaced the sentence that `bench-blind-v2-006` is about | The question stays locked and now counts as a miss. The test names it |
+| `blind-013` was refused before and now gets a wrong page without Gemini | With Gemini, as on the live site, it gets the right page. Left as it is |
+| Several GitLab folders use the same file name, and our copy has one folder | The page most like the one we had was taken, so a refresh does not swap services |
+
+- **Trade-off:** keeping 17 old pages keeps the results comparable, but a visitor can be shown a page GitLab has retired.
+- **Trade-off:** one page per file name leaves out 267 upstream pages. Keeping the folders would add them, but changes every GitLab path in the locked questions.
+- **Trade-off:** the list of names is written by hand, so another unknown name can still be "repaired".
+- **Cost:** $0.00.

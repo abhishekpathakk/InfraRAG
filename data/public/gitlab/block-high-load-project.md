@@ -31,5 +31,5 @@ want to block the owner of the project. For example:
     project.owner.block!
     ```
 
-1. Blocking the owner does **not** stop imports they have already started, and those keep generating load.
-Cancel them by following [Canceling running imports](../importers/cancel-running-imports.md).
+1. Blocking the owner cancels the imports of projects they created. Verify the import stopped, and cancel any the block did not cover,
+by following [Canceling running imports](../importers/cancel-running-imports.md).

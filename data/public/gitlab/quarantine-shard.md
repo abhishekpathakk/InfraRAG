@@ -93,8 +93,19 @@ the ExternalSecret `gitlab-memorystore-redis-sidekiq-quarantine-credential-v1`. 
 pinned with `SIDEKIQ_MIGRATED_SHARDS` rather than left on the
 `sidekiq_route_to_queues_shard_quarantine` feature flag.
 
-`AuditEvents::AuditEventStreamingWorker` and `Analytics::SnowplowEmitterWorker` are the
-workers routed to the shard.
+These workers are routed to the shard, in the first `worker_name=` rule of the Sidekiq
+routing rules (`k8s-workloads/gitlab-com` and `chef-repo`):
+
+* `AuditEvents::AuditEventStreamingWorker`
+* `Analytics::SnowplowEmitterWorker`
+* `Ai::DuoWorkflows::ProcessAuditEventsWorker`
+* `Security::StoreScansWorker`
+* `Security::StoreSecurityReportsByProjectWorker`
+* `AuditEvents::Streaming::NatsConsumerWorker` (cron scheduler, one job per minute)
+* `AuditEvents::Streaming::NatsPartitionConsumerWorker` (partition drainer)
+
+The two NATS workers were moved here from `catchall-b` in
+[production#23419](https://gitlab.com/gitlab-com/gl-infra/production/-/work_items/23419).
 
 ## Why the shard runs 8 threads per pod, not 15
 
@@ -110,17 +121,28 @@ total thread pool than `catchall_b` also shrank its effective limit.
 The retry halved threads per pod and doubled the pod ceiling, spreading roughly the same
 total thread budget across more, smaller pods:
 
-| Setting | First attempt | After retry |
-| --- | --- | --- |
-| `concurrency` (threads per pod) | 15 | 8 |
-| `keda.minReplicaCount` | 10 | 20 |
-| `keda.maxReplicaCount` | 200 | 400 |
+| Setting | First attempt | After retry | Current |
+| --- | --- | --- | --- |
+| `concurrency` (threads per pod) | 15 | 8 | 8 |
+| `keda.minReplicaCount` | 10 | 20 | 20 |
+| `keda.maxReplicaCount` | 200 | 400 | 600 |
 
-The current values and a comment recording the reason are in
-`releases/gitlab/values/gprd.yaml.gotmpl` in `k8s-workloads/gitlab-com`.
+The ceiling was raised to 600 after the HPA saturated while a backlog remained. The current
+values and a comment recording the reason are in
+`releases/gitlab/values-sidekiq/shards/quarantine/gprd.yaml.gotmpl` in
+`k8s-workloads/gitlab-com`.
 
 **The general lesson: for a CPU-bound Sidekiq worker, add pods rather than threads.** Packing
 threads into fewer pods trades GVL contention for no extra throughput.
+
+The 8 threads per pod was sized for `AuditEvents::AuditEventStreamingWorker`, the CPU-bound
+worker that drove the incidents above and still the largest load on the shard. Every other
+worker routed here shares the same pods and threads, so the shard's thread budget is shared,
+not dedicated to that one worker. Before routing another worker to the shard, check the
+headroom on both sides: busy threads (`sidekiq_running_jobs`) against total
+(`sidekiq_concurrency`), and current HPA replicas against `maxReplicaCount`. A new worker with
+a different profile, for example one that holds a thread for seconds while waiting on I/O,
+consumes threads in a way the CPU-bound sizing does not account for.
 
 ## How the shard is observed
 
@@ -149,18 +171,28 @@ The shard is **idle by design** whenever no worker is routed to it, so an absent
 signal is frequently benign here in a way it is not for other Redis instances. See
 [MemorystoreRedisSkQuarantineServicePrimaryServerTrafficAbsent](../memorystore-redis-sk-quarantine/alerts/MemorystoreRedisSkQuarantineServicePrimaryServerTrafficAbsent.md).
 
-### Why the queueing apdex target is 0.95
+### Why the queueing apdex target is 0.8
 
-The `sidekiq_queueing` apdex target for this shard is held at `0.95`, below the service
+The `sidekiq_queueing` apdex target for this shard is held at `0.8`, well below the service
 default of `0.995`. The override is in
 `metrics-catalog/services/sidekiq.jsonnet` under
 `monitoring.shard.overrides.sidekiq_queueing.thresholds`.
 
-The strict default paged repeatedly on expected behaviour (INC-12509, INC-12576). The shard
-holds bursty workers by design; it is pinned at its HPA ceiling, so there is no headroom to
-absorb a burst faster, and it runs a single worker, so one worker's burst is the whole
-shard's apdex. A backlog alone is not an incident here. `0.95` still catches the case that
+The target was lowered in two steps. The strict default paged repeatedly on expected
+behaviour (INC-12509, INC-12576), so it was first set to `0.95`. Spiky queues kept paging at
+that value, so it was lowered to `0.8` on 2026-08-07. See
+[production-engineering#29459](https://gitlab.com/gitlab-com/gl-infra/production-engineering/-/work_items/29459).
+
+The shard holds bursty workers by design, and several workers share it, so a burst from any
+one of them lowers the queueing apdex of the whole shard until the queue drains. During a
+burst it can reach its HPA ceiling, and then there is no headroom to absorb the burst faster.
+A backlog alone is not an incident here, because the queue lives on the shard's dedicated
+MemoryStore instance and cannot affect other shards. `0.8` still catches the case that
 matters — jobs not being picked up at all.
+
+Because the apdex is per shard, a low value does not say which worker caused it. Break it
+down by `worker` using `gitlab_sli_sidekiq_queueing_apdex_total` and
+`gitlab_sli_sidekiq_queueing_apdex_success_total` with `shard="quarantine"`.
 
 ## Known open defects
 

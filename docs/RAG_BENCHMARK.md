@@ -59,20 +59,20 @@ is held to it too. `scripts/sync_readme_metrics.py` writes this section from the
 
 | Area | Metric | Target | Result | 95% interval | Verdict |
 |---|---|---|---|---|---|
-| Answers | **Evidence visible on the first screen** | at least 75% | 70.2% (87/124) | 61.6% to 77.5% | **missed** |
-| Answers | Evidence anywhere in the answer, folded passages included | at least 75% | 76.6% (95/124) | 68.4% to 83.2% | met |
-| Answers | Cites a passage holding the evidence ("correct") | at least 75% | 76.6% (95/124) | 68.4% to 83.2% | met |
-| Answers | Precision when answering | at least 90% | 85.6% (95/111) | 77.9% to 90.9% | **missed** |
+| Answers | **Evidence visible on the first screen** | at least 75% | 71.0% (88/124) | 62.4% to 78.2% | **missed** |
+| Answers | Evidence anywhere in the answer, folded passages included | at least 75% | 78.2% (97/124) | 70.2% to 84.6% | met |
+| Answers | Cites a passage holding the evidence ("correct") | at least 75% | 78.2% (97/124) | 70.2% to 84.6% | met |
+| Answers | Precision when answering | at least 90% | 87.4% (97/111) | 79.9% to 92.3% | **missed** |
 | Refusal | Negative rejection | at least 90% | 86.7% (39/45) | 73.8% to 93.7% | **missed** |
-| Overall | Truthfulness | at least 0.70 | 0.663 | - | **missed** |
-| Retrieval | Recall@5 | at least 85% | 86.3% (107/124) | 79.1% to 91.3% | met |
-| Retrieval | nDCG@10 | at least 0.75 | 0.773 | - | met |
-| Speed | p95 latency on a laptop | under 1000 ms | 396 ms | - | met |
+| Overall | Truthfulness | at least 0.70 | 0.686 | - | **missed** |
+| Retrieval | Recall@5 | at least 85% | 87.9% (109/124) | 81.0% to 92.5% | met |
+| Retrieval | nDCG@10 | at least 0.75 | 0.779 | - | met |
+| Speed | p95 latency on a laptop | under 1000 ms | 341 ms | - | met |
 
 | Confidence | Questions | Answered | First screen shows the evidence | Cites the right passage |
 |---|---|---|---|---|
 | high | 0 | 0 | 0/0 | 0/0 |
-| medium | 117 | 117 | 87/117 | 95/117 |
+| medium | 117 | 117 | 88/117 | 97/117 |
 | low | 52 | 0 | 0/0 | 0/0 |
 
 Wrongly refused questions whose evidence was among the related passages: 7/13. Rightly refused questions that still showed related passages: 25/39.
@@ -199,3 +199,17 @@ count as Postgres. A passage that fails the check now leads to the second search
 - The built-in choice gives the same counts on all six sets.
 - **Tried and dropped:** one more Gemini request that checks if a "possible" answer is about the same component. It kept all 18
   good answers, but stopped only 1 of the 4 wrong ones that visitors or reviewers had seen.
+
+### GitLab pages refreshed (27 December 2026)
+
+63 pages were added and 90 changed. 17 pages that GitLab removed were kept, because locked questions refer to some of them. No question set changed.
+
+| All six sets, seen before, without Gemini | Before | After |
+|---|---|---|
+| Right, of 442 | 325 | 328 |
+| Answered from other passages only | 53 | 50 |
+| Refused by mistake, of 442 | 64 | 64 |
+| Rightly refused, of 203 | 168 | 168 |
+
+- `bench-blind-v2-006` can no longer be answered as written, because GitLab replaced the sentence it is about. It counts as a miss.
+- `blind-013` was refused before and is now answered from the wrong page. With Gemini it gets the right one.

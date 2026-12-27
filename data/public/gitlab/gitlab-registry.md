@@ -55,17 +55,17 @@ GitLab Container Registry is not responding or returns not 200 OK statuses.
 
 From the error logs, you should see a URI in the form `/v2/<group>/<nestedgroup>/<project>/<imagename>/manifests/<tag>`.
 
-You can also check the haproxy logs on the frontend load balancers `fe-registry-0[1|2]-lb-gprd.c.gitlab-production.internal` for the paths which are returning 5xx errors, sorted by frequency.
+You can also check the HAProxy logs of the `registry` release in BigQuery for the paths which are returning 5xx errors, sorted by frequency. See [HAProxy on Kubernetes](../haproxy/haproxy-kubernetes.md#logs).
 
-```
-$ sudo su -
-# cd /var/log
-# grep ' 500 ' haproxy.log <(zcat haproxy.log.1.gz)|sed 's/.*} "GET \(.*\) HTTP.*$/\1/'|sort|uniq -c|sort -nr|head -5
-    174 /v2/someuser/really-awesome-project/manifests/even-awesomer-build
-    141 /v2/otheruser/backend/backup/manifests/latest
-     80 /v2/popular-opensource-project/app-name/other-qualifier/manifests/latest
-     67 /v2/anotheruser/dev/image/manifests/ecec8e83437ef4bf5a161eb47cce4cdfe285b87e
-     40 /v2/fakeorg/fakeproject/fakeimage/manifests/8feaca0e4ac8710fc8e966fcaaf038f656db4571
+```sql
+SELECT jsonPayload.path, COUNT(*) AS n
+FROM `gitlab-production.haproxy_logs.stdout`
+WHERE timestamp > TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 1 HOUR)
+  AND labels.k8s_pod_shard = 'registry'
+  AND jsonPayload.status_code >= 500
+GROUP BY 1
+ORDER BY n DESC
+LIMIT 5
 ```
 
 Once the failing image is identified, there are two ways to fix it:

@@ -12,11 +12,9 @@ We now generally use Cloudflare for that — see the [Cloudflare blocking and ma
 In this case we can still use the old way by managing those IP addresses in the file
 [deny-403-ips.lst](https://gitlab.com/gitlab-com/security-tools/front-end-security/-/blob/master/deny-403-ips.lst) in the
 [security-tools/front-end](https://gitlab.com/gitlab-com/security-tools/front-end-security) repository. Updates to this file
-are distributed to the HA Proxy nodes on each chef run by the [gitlab-haproxy](https://gitlab.com/gitlab-cookbooks/gitlab-haproxy) cookbook.
+reach the [HAProxy pods](haproxy-kubernetes.md#deny-lists-and-other-lists) through a pipeline on `master` that publishes the lists to Vault. The pods have them about 10 minutes after the merge.
 
 **Even if it's called `deny-403-ips.lst` - it will also block non-HTTP traffic!**
-
-**The gitlab.com repo is mirrored by the <https://ops.gitlab.net/infrastructure/lib/front-end-security/> instance and the `gitlab-haproxy` role is picking up changes from there!**
 
 ## How do I
 
@@ -24,7 +22,7 @@ are distributed to the HA Proxy nodes on each chef run by the [gitlab-haproxy](h
 
 Open [deny-403-ips.lst](https://gitlab.com/gitlab-com/security-tools/front-end-security/-/blob/master/deny-403-ips.lst).
 
-Or, on a haproxy node, look into `/etc/haproxy/front-end-security/deny-403-ips.lst`.
+Or, in the `haproxy` container of a pod, look into `/etc/haproxy/lists/deny-403-ips.lst`.
 
 ### Add a netblock to the list
 
@@ -33,16 +31,7 @@ Just like Santa Clause, you want to check your list twice before you sort the na
 - Edit and commit [deny-403-ips.lst](https://gitlab.com/gitlab-com/security-tools/front-end-security/-/blob/master/deny-403-ips.lst).
   - All IP addresses must have a subnet mask, even if it's a single address (/32).
   - There are also automations (e.g. [`geoblockr`](https://gitlab.com/gitlab-com/gl-infra/geoblockr)) adding to/removing from the list, so take special note of any comments in the file.
-- Wait for changes to be mirrored to the ops.gitlab.net instance and for the next chef run to pick them up and reload haproxy on the LBs.
-
-How can we make this go faster?
-
-- Manually force the mirror sync in the [repo settings](https://ops.gitlab.net/infrastructure/lib/front-end-security/settings/repository)
-- run chef client on the haproxy nodes:
-
-```
-knife ssh 'roles:gprd-base-lb' sudo chef-client
-```
+- The pods need nothing further: the `publish` job of the pipeline on `master` writes the lists to Vault, External Secrets syncs within 5 minutes and Reloader restarts the pods.
 
 ### Remove a netblock from the list
 

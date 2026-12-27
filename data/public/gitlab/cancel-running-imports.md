@@ -1,23 +1,28 @@
 # Canceling running imports
 
 > **When to use this runbook:** a user (or their project) is generating load through an import, typically during an abuse-driven incident, and you have blocked or are about to block the user.
-> **Blocking or banning a user does not stop their imports.**
 
 ## Summary
 
-Imports keep running after the user who started them is blocked or banned.
-
 To stop an import, cancel it. Canceling marks the import as `canceled`. Jobs that have not started yet exit when they run, and no further stages are scheduled.
 
-> [gitlab-org/gitlab#631166](https://gitlab.com/gitlab-org/gitlab/-/work_items/631166) tracks canceling imports automatically when a user is blocked or banned.
-> Until that change is deployed to GitLab.com, follow the manual steps below. Once it is deployed, use them to verify that the cancel happened.
+Blocking or banning a user cancels their in-flight imports automatically ([gitlab-org/gitlab!262867](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/262867)). The block or ban enqueues `Users::CancelImportsForBlockedUserWorker`, which cancels:
+
+- Project imports in `scheduled` or `started` state for projects **created by** the user (pull mirrors are skipped).
+- Direct Transfer migrations in `created` or `started` state **owned by** the user.
+
+Use the manual steps below when:
+
+- You need to verify the automatic cancel happened. The worker is low urgency, so allow it a moment to run. Its result is logged in the Sidekiq logs as `json.extra.users_cancel_imports_for_blocked_user_worker.canceled_project_imports` and `json.extra.users_cancel_imports_for_blocked_user_worker.canceled_bulk_imports`. In Kibana, filter on `json.class: Users::CancelImportsForBlockedUserWorker`. A count of 0 can be correct.
+- The import is not covered by the worker, for example the project was created by a different user than the one you blocked, or you are canceling an import without blocking anyone.
+- The user was deactivated or LDAP-blocked rather than blocked or banned. Those do not trigger the worker.
 
 ## What canceling does and does not do
 
 - **Queued jobs stay in Sidekiq.** They exit when they run, so queue depth only drops as they drain.
 - **GitHub, Bitbucket Cloud, Bitbucket Server and Direct Transfer imports stop shortly after.** Their workers check the import state between units of work.
 - **Repository by URL, manifest, FogBugz, Gitea and file-based imports are not interrupted once running.** Each runs inside a single `RepositoryImportWorker` that does not check the import state after it starts, so a clone or fetch in progress keeps loading Gitaly until it finishes. If the load continues after canceling, find and kill the job, see the [Sidekiq survival guide for SREs](../sidekiq/sidekiq-survival-guide-for-sres.md).
-- **Canceling cannot be undone.** The project's `import_data` is deleted and a canceled import cannot be rescheduled, so unblocking the user does not resume it. The partially imported project stays. Deleting it is a separate decision.
+- **Canceling cannot be undone.** The project's `import_data` is deleted and a canceled import cannot be rescheduled, so unblocking the user does not resume it, whether the import was canceled manually or by the block. The partially imported project stays. Deleting it is a separate decision.
 
 ## Prerequisites
 

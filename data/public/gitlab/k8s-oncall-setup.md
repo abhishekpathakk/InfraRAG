@@ -10,6 +10,10 @@ CI jobs on `ops.gitlab.net` apply changes. Deployer changes some cluster state o
 
 Our GKE clusters are private. Access requires either the corporate VPN or an SSH tunnel via bastion.
 
+> [!tip] Teleport is the recommended option
+>
+> Teleport is the recommended, secure way to reach the regional GKE clusters, with short-lived, Okta-backed credentials. See [GKE Cluster Access via Teleport](../teleport/gke_access.md) for who has access and which clusters are enrolled. The VPN and SOCKS5 options below still work, and they're still needed for zonal clusters and for pod logs.
+
 ### Prerequisites
 
 1. [Set up Yubikey SSH keys](../uncategorized/yubikey.md).
@@ -84,7 +88,7 @@ All other platform workloads (Vault, Prometheus, Mimir, KEDA, cert-manager, and 
 
 ## HAProxy state for zonal clusters
 
-Draining a zonal cluster from HAProxy is destructive to that zone's traffic. Use only in extreme circumstances (for example, evacuating traffic before a rebuild). Server state is set through consul KV and applied by [gitlab-haproxy-agent](../frontend/agent.md) on every load balancer; from a console node, one key per backend row of the zone:
+Draining a zonal cluster from HAProxy is destructive to that zone's traffic. Use only in extreme circumstances (for example, evacuating traffic before a rebuild). Server state is set through consul KV and applied by [gitlab-haproxy-agent](../haproxy/agent.md) on every load balancer; from a console node, one key per backend row of the zone:
 
 ```sh
 consul kv get -recurse gitlab-haproxy-agent/state/

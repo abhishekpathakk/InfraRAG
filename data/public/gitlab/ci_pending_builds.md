@@ -7,7 +7,7 @@ The most comment problem is that we get a report that we have a large number of 
 1. Check `CI dashboard` and verify that we have a large number of CI builds,
 2. Verify graphs and potential outcomes out of the graphs as described in [CI graphs](../ci_graphs.md),
 3. Verify the number of errors (the high number of errors),
-4. Verify that machines are created on `shared-runners-manager-X.gitlab.com`,
+4. Verify that the manager pods are creating machines,
 5. Verify that docker machine valid operation,
 
 ## 1. Check `CI dashboard` and verify that we have a large number of CI builds
@@ -27,7 +27,7 @@ To understand what can be wrong, you need to find a cause.
 4. Verify workhorse queueing: [Workhorse queueing graphs](../ci_graphs.md#workhorse-queueing).
    If you see a large number of requests ending up in the queue it may indicate that CI API is degraded.
    Verify the performance of `builds/register` endpoint: <https://dashboards.gitlab.net/dashboard/db/grape-endpoints?var-action=Grape%23POST%20%2Fbuilds%2Fregister&var-database=Production>,
-5. Verify runners uptime. If you see that runners uptime is varying it does indicate that most likely Runners Manager does die, because of the crash. It will be shown in runners manager logs: `grep panic /var/log/messages`.
+5. Verify runners uptime. If you see that runners uptime is varying it does indicate that most likely Runners Manager does die, because of the crash. It will be shown as pod restarts (`kubectl get pods -n gitlab-runner`) and in the previous container's logs (`kubectl logs --previous`).
 
 ## 3. Verify the number of errors (the high number of errors)
 
@@ -36,45 +36,41 @@ Generally, it is not a big problem, but it generates a lot of noise in logs. It 
 You should also be aware that you should then cross-check state between digital ocean and runners manager as described in
 that issue: <https://gitlab.com/gitlab-com/gl-infra/production-engineering/-/issues/921> (this should be moved to script and runbook).
 
-## 5. Verify that machines are created on `shared-runners-manager-X.gitlab.com`
+## 5. Verify that the manager pods are creating machines
 
-Login to runners manager and execute:
+The Linux managers are pods on the `runner-managers-<env>-1` clusters, see
+[access and logs](../linux/kubernetes-runner-managers.md#access-and-logs).
+Pick a deployment of the affected shard and follow its logs:
 
 ```bash
-journalctl -xef | grep "Machine created"
+glsh kube use-cluster runner-managers-gprd-1
+kubectl logs -n gitlab-runner deploy/gitlab-runner-l-s-amd64-1 --since=10m -f | grep "Machine created"
 ```
 
 You should see a constant stream of machines being created:
 
 ```
-Mar 20 13:16:36 shared-runners-manager-2 gitlab-ci-multi-runner[19931]: time="2017-03-20T13:16:36Z" level=info msg="Machine created" fields.time=43.913563388s name=runner-4e4528ca-machine-1490015752-629c75cb-digital-ocean-4gb now=2017-03-20 13:16:36.246859005 +0000 UTC retries=0 time=43.913563388s
+{"fields.time":43913563388,"level":"info","msg":"Machine created","name":"runner-j2nyww-sk-s-l-s-amd64-1759673243-5f16ceff","retries":0,"time":"2026-10-05T13:16:36Z"}
 ```
 
-If you don't see it, try to debug logs from docker machine:
+If you don't see it, look at the create operations:
 
 ```bash
-journalctl -xef | grep operation=create
+kubectl logs -n gitlab-runner deploy/gitlab-runner-l-s-amd64-1 --since=10m | grep 'operation=create\|"operation":"create"'
 ```
 
-```
-Mar 20 13:17:56 shared-runners-manager-2 gitlab-runner[19931]: time="2017-03-20T13:17:56Z" level=info msg="Running pre-create checks..." driver=digitalocean name=runner-4e4528ca-machine-1490015876-441093ee-digital-ocean-4gb operation=create
-Mar 20 13:17:57 shared-runners-manager-2 gitlab-runner[19931]: time="2017-03-20T13:17:57Z" level=info msg="Creating machine..." driver=digitalocean name=runner-4e4528ca-machine-1490015876-441093ee-digital-ocean-4gb operation=create
-Mar 20 13:17:57 shared-runners-manager-2 gitlab-runner[19931]: time="2017-03-20T13:17:57Z" level=info msg="(runner-4e4528ca-machine-1490015876-441093ee-digital-ocean-4gb) Creating SSH key..." driver=digitalocean name=runner-4e4528ca-machine-1490015876-441093ee-digital-ocean-4gb operation=create
-Mar 20 13:17:58 shared-runners-manager-2 gitlab-runner[19931]: time="2017-03-20T13:17:58Z" level=info msg="(runner-4e4528ca-machine-1490015876-441093ee-digital-ocean-4gb) Creating Digital Ocean droplet..." driver=digitalocean name=runner-4e4528ca-machine-1490015876-441093ee-digital-ocean-4gb operation=create
-Mar 20 13:18:03 shared-runners-manager-2 gitlab-runner[19931]: time="2017-03-20T13:18:03Z" level=info msg="(runner-4e4528ca-machine-1490015876-441093ee-digital-ocean-4gb) Waiting for IP address to be assigned to the Droplet..." driver=digitalocean name=runner-4e4528ca-machine-1490015876-441093ee-digital-ocean-4gb operation=create
-Mar 20 13:18:04 shared-runners-manager-2 gitlab-runner[19931]: time="2017-03-20T13:18:04Z" level=info msg="(runner-4e4528ca-machine-1490015876-441093ee-digital-ocean-4gb) Created droplet ID 42980631, IP address 159.203.179.170" driver=digitalocean name=runner-4e4528ca-machine-1490015876-441093ee-digital-ocean-4gb operation=create
-Mar 20 13:18:34 shared-runners-manager-2 gitlab-runner[19931]: time="2017-03-20T13:18:34Z" level=info msg="Waiting for machine to be running, this may take a few minutes..." driver=digitalocean name=runner-4e4528ca-machine-1490015876-441093ee-digital-ocean-4gb operation=create
-```
-
-If it fails to create you will see a message here.
+If it fails to create you will see a message here. The same logs are in
+Kibana (`pubsub-runner-inf-gprd-*`, filter on `json.shard`), and
+`gitlab_runner_autoscaling_machine_creation_duration_seconds` /
+`gitlab_runner_autoscaling_machine_states{state="creating"}` on the
+[autoscaling dashboards](https://dashboards.gitlab.net/dashboards/f/ci-runners/)
+show it per shard.
 
 ## 6. Verify that docker machine valid operation
 
-You should try to create machine manually:
-
-```bash
-docker-machine create -d google test-machine --google-project=gitlab-ci-155816 --google-disk-size=25 --google-machine-type=n1-standard-1 --google-username=core --google-operation-backoff-initial-interval=2 --google-subnetwork=shared-runners --google-zone=us-east1-d --engine-opt=mtu=1460 --engine-opt=ipv6 --engine-opt=fixed-cidr-v6=fc00::/7 --google-scopes=https://www.googleapis.com/auth/logging.write,https://www.googleapis.com/auth/monitoring.write --google-machine-image=gitlab-ci-155816/global/images/runners-coreos-stable-v20190822-0
-```
+You should try to create a machine manually from inside a manager pod, with
+the `MachineOptions` of that pod's `config.toml`; see
+[testing ephemeral VM creation](../linux/debugging.md#part-1-testing-ephemeral-vm-creation).
 
 This method should succeed. If it does not. You have to verify it.
 
@@ -106,5 +102,5 @@ If it fails at any of the commands it can mean any of that:
 You may need to:
 
 1. verify if it's a problem of `docker version`,
-1. verify if it's a problem of `coreos-stable`,
+1. verify if it's a problem of the `runners-cos-*` image,
 2. verify if it's a problem of networking out of the container: DNS?

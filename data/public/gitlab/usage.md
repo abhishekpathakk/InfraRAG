@@ -739,6 +739,8 @@ serviceAccount:
 
 For a safe and controlled rollout and to ensure that the pods are rotated each time a secret is updated, the secret's name should preferably be prefixed with the version, for example `my-secret-v1`, incrementing the version with each update.
 
+Do not edit the `data` of an existing external secret in place. Most of our external secrets set `refreshInterval: 0` without a `refreshPolicy`, so External Secrets Operator syncs each one once, when it is created, and never again. An in-place edit updates the `ExternalSecret` resource but not the Kubernetes secret, and pods keep the old values. Add a new `-vN+1` external secret instead.
+
 The following instructions are for rotating secrets managed in a Helmfile-based repository based on the examples from the [section above](#gitlab-com-helmfile):
 
 * update the secret in place in Vault, creating a new version:

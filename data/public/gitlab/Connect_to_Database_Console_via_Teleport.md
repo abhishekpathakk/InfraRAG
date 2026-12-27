@@ -42,6 +42,8 @@ the [web UI](https://production.teleport.gitlab.net/web/cluster/production.telep
 > Otherwise your request will be rejected
 > (see [Teleport Approver Workflow](./teleport_approval_workflow.md)).
 
+Access can be requested for either an individual database resource or a role. However, read-write access must be requested as a role ([teleport docs](https://goteleport.com/docs/connect-your-client/teleport-clients/request-access/) for reference).
+
 1. Identify the role you need:
 
    For all read/write access (both prod & non-prod), review the
@@ -72,13 +74,26 @@ the [web UI](https://production.teleport.gitlab.net/web/cluster/production.telep
    tsh login --proxy=production.teleport.gitlab.net
    ```
 
-3. Request the role:
+3. Request the resource or role:
+
+   For read-only access to a single database, request the database resource.
+   `tsh request search` prints the resource ID and the full command:
+
+   ```bash
+   tsh request search --kind=db --search=<db>
+   tsh request create \
+     --resource=/production.teleport.gitlab.net/db/<db> \
+     --reason="<GitLab issue URL / ZenDesk ticket URL>"
+   ```
+
+   For read-write access, or read-only access to every database a role covers,
+   request the role:
 
    ```bash
    tsh request create \
      --roles=<Role> \
      --reason="<GitLab issue URL / ZenDesk ticket URL>"
-   ```
+     ```
 
 4. An automated message will appear in the
    [#teleport-requests](https://gitlab.enterprise.slack.com/archives/C06Q2JK3YPM)

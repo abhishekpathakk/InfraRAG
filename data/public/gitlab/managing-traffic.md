@@ -10,7 +10,7 @@ GitLab Pages and the GitLab registry are not yet fronted by Cloudflare, so these
 
 ### Creating new WAF rules
 
-:warning: Note that WAF rules apply to HTTP/S traffic only. To apply blocks to other traffic (e.g. SSH), you'll need to use [IP Access Rules](https://developers.cloudflare.com/waf/tools/ip-access-rules/), which are a lot less flexible. If you need greater flexibility than what IP Access Rules offer (for example, blocking IP ranges that aren't `/16` or `/24`), consider [blocking in HAProxy](../frontend/ban-netblocks-on-haproxy.md). :warning:
+:warning: Note that WAF rules apply to HTTP/S traffic only. To apply blocks to other traffic (e.g. SSH), you'll need to use [IP Access Rules](https://developers.cloudflare.com/waf/tools/ip-access-rules/), which are a lot less flexible. If you need greater flexibility than what IP Access Rules offer (for example, blocking IP ranges that aren't `/16` or `/24`), consider [blocking in HAProxy](../haproxy/ban-netblocks-on-haproxy.md). :warning:
 
 #### via Merge Request to Terraform
 
@@ -232,8 +232,8 @@ If a rule is intended to be temporary, please remove it via Merge Request when i
 
 Cloudflare is the **preferred first option for blocking HTTP/S traffic** on GitLab.com. For traffic Cloudflare does not cover (SSH, Pages, the Container Registry) or for finer-grained controls, the following runbooks document other blocking and rate-limiting mechanisms:
 
-- [Blocking individual IPs and net blocks on HAProxy](../frontend/ban-netblocks-on-haproxy.md) — use for SSH, GitLab Pages, and the Container Registry, which are not fronted by Cloudflare.
-- [Blocking and disabling things in HAProxy](../frontend/block-things-in-haproxy.md) — use for path/method blocks at the load balancer (e.g. DELETE on a specific path) and for taking a single backend out of rotation.
+- [Blocking individual IPs and net blocks on HAProxy](../haproxy/ban-netblocks-on-haproxy.md) — use for SSH, GitLab Pages, and the Container Registry, which are not fronted by Cloudflare.
+- [Blocking and disabling things in HAProxy](../haproxy/block-things-in-haproxy.md) — use for path/method blocks at the load balancer (e.g. DELETE on a specific path) and for taking a single backend out of rotation.
 - [Blocking specific Pages domains through HAProxy](../pages/block-pages-domain.md) — use when a single abusive `*.gitlab.io` custom domain is saturating the Pages service.
 - [Application-layer rate limiting](../rate-limiting/README.md) (Rack Attack and friends) — use for authenticated user limits and per-endpoint throttling inside the Rails application.
 - [Blocking a project causing high load](../uncategorized/block-high-load-project.md) — use when the abuse originates from a specific GitLab project or user and needs to be mitigated via the Rails admin interface.

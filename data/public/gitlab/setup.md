@@ -665,3 +665,7 @@ variable "google_impersonated_account" {
    - Ensure the variable `google_impersonated_account` is properly set in the service account configuration
    - Verify that the hardcoded service account email matches the actual Atlantis service account
    - Check that the service account exists and has proper permissions
+
+6. **`atlantis apply` fails because the plan file or workspace does not exist**
+   - The `cleanup-stale-workspaces` step removes MR workspaces that are idle for 14 days, or the least recently used ones when the data PVC runs low on inodes
+   - Comment `atlantis plan` on the MR to re-plan, then apply again

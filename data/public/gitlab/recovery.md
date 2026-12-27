@@ -63,7 +63,7 @@ These are short overviews for some of the components and how we can change them 
 HAProxy traffic is divided into multiple Kubernetes clusters by zone.
 Services like `web`, `api`, `registry`, `pages` run in these clusters and do not require any data recovery since they are stateless.
 In the case of a zonal outage, it is expected that checks will fail on the corresponding cluster and traffic will be routed to the unaffected zones which will trigger a scaling event.
-To ensure that traffic does not reach the failed zone, it is recommended to divert traffic away from it by [draining the zone's servers through consul KV](../frontend/agent.md#draining-a-server).
+To ensure that traffic does not reach the failed zone, it is recommended to divert traffic away from it by [draining the zone's servers through consul KV](../haproxy/agent.md#changing-server-state).
 
 ### Reconfigure regional node pools to exclude the affected zone
 

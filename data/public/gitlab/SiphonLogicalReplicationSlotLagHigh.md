@@ -150,15 +150,15 @@ The recommended order of operations is:
    ```shell
    glsh kube use-cluster orbit-prd --no-proxy
    kubectl get pods -n siphon -o wide
-   kubectl logs -n siphon -l app=postgres-producer-<db> --tail=200
+   kubectl logs -n siphon -l app=postgres-<db>-producer --tail=200
    ```
 
 4. **Try bouncing the producer.** Scaling the deployment to 0 and
    then back to 1 quickly often unsticks a wedged producer:
 
    ```shell
-   kubectl scale deployment postgres-producer-<db> --replicas=0 -n siphon
-   kubectl scale deployment postgres-producer-<db> --replicas=1 -n siphon
+   kubectl scale deployment postgres-<db>-producer --replicas=0 -n siphon
+   kubectl scale deployment postgres-<db>-producer --replicas=1 -n siphon
    ```
 
 5. **If bouncing doesn't help, disconnect the active session holding
@@ -195,7 +195,7 @@ Additional dashboards:
 
 ## Dependencies
 
-- Siphon producer (`postgres-producer-*` pods in the `siphon`
+- Siphon producer (`postgres-*-producer` pods in the `siphon`
   namespace).
 - NATS JetStream — Siphon's pub/sub layer.
 - Patroni primary of the affected cluster (`patroni`, `patroni-ci`,

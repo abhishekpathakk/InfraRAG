@@ -44,7 +44,7 @@ To review Wait events in more details and from various point of views, please us
 Verify problem symptoms observed on the ASH panel by reviewing the Host Stats section:
 
 - CPU:
-  - "CPU usage" and "Load average" panels to understand CPU consumption on the host.
+  - "CPU usage" and "Load average" panels to understand CPU consumption on the host. A load average of about 4.29 billion is a [kernel counter bug](performance-degradation-troubleshooting.md#load-average-reads-about-429-billion), not CPU pressure.
   - "User vs. System time from pg_stat_kcache" to review CPU time consumed by queries. Work with [Postgres single query performance analysis](https://dashboards.gitlab.net/d/postgres-ai-NEW_postgres_ai_03) to review main contributors to CPU consumption.
 - IO:
   - Disk read and write latency panel and Disk read and write throughput to understand IO consumption and compare with other periods;

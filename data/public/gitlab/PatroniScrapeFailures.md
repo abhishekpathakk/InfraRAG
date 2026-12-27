@@ -5,6 +5,7 @@
 - This alert fires when a configured Prometheus scrape target is not responding.
 - System load, a node or the exporter processes being offline, or otherwise unresponsive may be contributing factors that result in this alert.
 - When this alert fires, it may indicate a severe problem with the host, or that we are blind to future problem detection due to lack of metrics.
+- **If the failing host is the primary**, this can be the first sign of a half-dead primary: its exporters, Patroni or Consul agent are stuck, while Postgres may still be committing writes that the replicas no longer receive. Check whether the cluster still has a `Leader` and whether the replicas are streaming, and if not, follow [Primary unresponsive or no Leader: recover it without losing data](../primary-unresponsive-assess-before-failover.md).
 
 ## Services
 
@@ -40,7 +41,8 @@
 ## Possible Resolutions
 
 - Attempt to restart the exporter services on the machine if the host is responsive and handling query traffic normally.
-- If the machine is locked up or unresponsive, a reboot may be necessary.
+- If a **replica** is locked up or unresponsive, a reboot may be necessary.
+- If the **primary** is locked up or unresponsive, don't reboot it directly: with the cluster unpaused, a replica that is behind can be promoted and the writes only the primary has are lost. Follow [Primary unresponsive or no Leader: recover it without losing data](../primary-unresponsive-assess-before-failover.md), which pauses the cluster first.
 
 ## Escalation
 
@@ -56,3 +58,4 @@
 ## Related Links
 
 - > [Related alerts](./)
+- [Primary unresponsive or no Leader: recover it without losing data](../primary-unresponsive-assess-before-failover.md)

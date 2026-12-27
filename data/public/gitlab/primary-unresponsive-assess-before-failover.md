@@ -191,6 +191,9 @@ primary's disk. Nothing is lost while you troubleshoot.
 > **A failover is out of scope for this runbook.** It loses every write that only the old primary
 > has, so it's a data-loss decision: don't make it alone. It needs a second DBRE to review and
 > agree, with the Incident Manager informed.
+>
+> If the cluster has a WAL receiver, it may have those writes: then fail over with
+> [WAL receiver: hand over to a new primary](walrecv-handover.md), which gives them to the new primary first.
 
 ## Step 5: After recovery
 

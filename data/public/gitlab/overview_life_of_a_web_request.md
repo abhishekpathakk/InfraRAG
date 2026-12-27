@@ -147,6 +147,8 @@ In practice, each service in the above diagram has multiple nodes and supporting
 
 TODO: This section is incomplete and still needs to be finished.
 
+The map of GitLab.com follows one captured request to [gitlab-org/gitlab](https://gitlab.com/gitlab-org/gitlab) from the browser to the logs, with its figures at each place: [The Tale of the Web Request](https://runbooks.gitlab.com/map/#quest=web-request/1).
+
 Possible methods for observing a request:
 
 * Browser debug toolbar, fetch correlation ID from response headers

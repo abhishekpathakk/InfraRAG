@@ -3,8 +3,8 @@
 Where the runbooks in `data/` come from, and their licences.
 
 - The public licences below are as stated upstream on 24 December 2026. Copies of the texts are in [licenses/](licenses/).
-- The Kubernetes and Istio pages come from the commits named below. The GitLab commit was not recorded, so its exact
-  version is unknown.
+- The Kubernetes and Istio pages come from the commits named below. The GitLab pages were refreshed on
+  27 December 2026 from the commit named below, except 17 older pages listed there.
 - Changes made to the GitLab copies: `scripts/fetch_sources.sh` keeps only Markdown files, replaces the sample Slack
   webhook host and converts HTML inside the Markdown to Markdown (18 pages, `scripts/plain_html.py`). Other edits, if
   any, were not recorded.
@@ -68,6 +68,11 @@ Where the runbooks in `data/` come from, and their licences.
 - **License:** [MIT License](https://gitlab.com/gitlab-com/runbooks/-/blob/master/LICENSE)
 - **Ingestion Scope:**
   - `docs/` (High-availability database failovers, background worker queue saturation, network partition mitigations)
+  - 717 pages from commit `4fec93ac89a4ccb819058d9ead88f1b24cf9183d` (24 December 2026). When folders share a file name, one page is kept
+  - 17 pages that GitLab has since removed are kept from the earlier copy, whose commit was not recorded, because the locked
+    question sets refer to some of them: six `Orbit*.md` alerts, `asset-proxy-down.md`, `gkg-dispatcher.md`, `gkg-indexer-code.md`,
+    `gkg-indexer-sdlc.md`, `haproxy-backend-no-active-servers.md`, `manual-deployment.md`, `nats-jetstream.md`, `nats-server.md`,
+    `orbit-query.md`, `sdlc-freshness.md` and `ssh-maxstartups-breach.md`
 
 ---
 

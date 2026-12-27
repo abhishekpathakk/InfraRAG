@@ -15,6 +15,36 @@ The active node can be found with the label `vault-active=true`:
 kubectl -n vault get pods -l app.kubernetes.io/name=vault -l vault-active=true
 ```
 
+### Reading Vault logs in Logs Explorer
+
+In GCP Logs Explorer every Vault server log line has severity `ERROR`, including routine `info` lines, so don't use the
+severity to find real errors. This applies to Vault in both `gitlab-ops` and `gitlab-pre`.
+
+The `vault` container writes two streams:
+
+- `stdout` is the audit log, which shows as `INFO`.
+- `stderr` is the server log, in JSON. Vault puts the real level in `jsonPayload."@level"`. GKE only reads a JSON
+  field named `severity`, which Vault doesn't write, so it marks everything on `stderr` as `ERROR`.
+
+To find real warnings and errors, filter on `@level`:
+
+```text
+resource.type="k8s_container"
+resource.labels.namespace_name="vault"
+resource.labels.container_name="vault"
+logName:"stderr"
+jsonPayload."@level"=("warn" OR "error")
+```
+
+Or from the command line, using `--project gitlab-pre` for pre:
+
+```shell
+gcloud logging read --project gitlab-ops --freshness 1h --limit 50 \
+  'resource.type="k8s_container" AND resource.labels.namespace_name="vault" AND resource.labels.container_name="vault" AND logName:"stderr" AND jsonPayload."@level"=("warn" OR "error")'
+```
+
+`jsonPayload."@module"` shows which part of Vault logged the line, for example `core` or `storage.raft`.
+
 ## Determining status of Vault from Vault itself
 
 You can use a SOCKS5 proxy or forward the port `8200` and run Vault locally (see [CLI](usage.md#cli)):

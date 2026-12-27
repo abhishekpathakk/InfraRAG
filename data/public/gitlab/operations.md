@@ -26,6 +26,10 @@ If auto-sync is disabled (or a merged change did not sync), trigger a sync from 
 
 NATS ConfigMaps are watched by [Stakater Reloader](https://github.com/stakater/Reloader), which by default **rolling-restarts the NATS StatefulSet** on a ConfigMap change — so a config change is disruptive. Recovery pauses this by annotating the StatefulSet `reloader.stakater.com/auto=false`. Note that not all settings are hot-reloadable via SIGHUP (e.g. JetStream `max_file_store` needs a restart). Confirm the [authoritative config in `argocd/apps`](https://gitlab.com/gitlab-com/gl-infra/argocd/apps/-/tree/main/services/nats) before assuming any config change applies without a restart.
 
+## Planned restarts and upgrades
+
+Restarting the NATS servers for an upgrade or a StatefulSet spec change can take replicated streams offline, or make a server rebuild its streams on start, unless the leaders are moved off first and each server shuts down cleanly. Follow [Planned NATS restarts and rollouts](planned-restart.md), which uses [`scripts/nats/leader-handoff.sh`](../../scripts/nats/leader-handoff.sh).
+
 ## Scaling and storage
 
 ### Scaling replicas

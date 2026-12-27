@@ -32,7 +32,7 @@ on Google Cloud KMS and automatic backups.
 ### Firestore
 
 The `(default)` Firestore database used by the Teleport cluster is backed up
-[daily](https://ops.gitlab.net/gitlab-com/gl-infra/config-mgmt/-/blob/7cfb8a1cd38bc16c01c0fb0f436e9297357c2867/modules/teleport-project/firestore.tf#L29). These daily backups have a retention period of `30` days for Teleport staging cluster and `90` days for Teleport production cluster.
+[daily](https://ops.gitlab.net/gitlab-com/gl-infra/config-mgmt/-/blob/main/modules/teleport-backup/backup.tf). These daily backups have a retention period of `30` days for Teleport staging cluster and `90` days for Teleport production cluster.
 
 To list the current backup schedules, run the following command:
 
@@ -67,6 +67,26 @@ The combination of multi-region storage, versioning, and soft deletion provide h
 
 #### Restore a Backup
 
+`(default)` is the Firestore database Teleport uses as its storage backend,
+so restoring into it replaces the cluster's live state.
+A restore can't write into a database ID that already exists,
+and `(default)` has [delete protection](https://docs.cloud.google.com/firestore/docs/manage-databases#update-dp) enabled,
+so it has to be deleted first.
+
+> [!warning]
+> Deleting `(default)` takes Teleport offline until the restore finishes.
+> Choose the backup to restore with `gcloud firestore backups list` (see [Firestore](#firestore)) before deleting anything.
+> Don't apply Terraform for this environment until the restore finishes.
+
+1. Turn off delete protection and delete `(default)` (use `gitlab-teleport-staging` for staging):
+
+   ```bash
+   $ gcloud firestore databases update --project="gitlab-teleport-production" --database="(default)" --no-delete-protection
+   $ gcloud firestore databases delete --project="gitlab-teleport-production" --database="(default)"
+   ```
+
+1. Wait about 5 minutes for the `(default)` ID to become reusable, then run the restore command below.
+
 To restore a backup, run the following command:
 
 ```bash
@@ -92,16 +112,37 @@ $ gcloud firestore operations describe --project="gitlab-teleport-production" "p
 $ gcloud firestore operations describe --project="gitlab-teleport-staging" "projects/PROJECT_ID/databases/DATABASE/operations/OPERATION_ID"
 ```
 
+After restoring into `(default)`, wait for the restore operation to finish,
+then run a Terraform apply for the environment through Atlantis or CI.
+The apply turns delete protection back on and recreates the daily backup schedule, which is deleted along with `(default)`.
+
 For more details on how to backup and restore Firestore database,
 please see the official [documentation](https://firebase.google.com/docs/firestore/backups).
 
 ## Automated Testing of Backups
 
-We automatically verify our daily Firestore backups by running a daily job
+We automatically verify our daily Firestore backups by running a quarterly job
 that restores the latest backup to a new database and checks if the restoration was successful.
 This process is implemented using Google [Cloud Functions](https://docs.cloud.google.com/functions/docs/concepts/overview)
 and managed as infrastructure-as-code in the
 [teleport-backup](https://ops.gitlab.net/gitlab-com/gl-infra/config-mgmt/-/tree/main/modules/teleport-backup) Terraform module.
+
+To run a test outside the schedule, open Cloud Scheduler in
+[staging](https://console.cloud.google.com/cloudscheduler?project=gitlab-teleport-staging) or
+[production](https://console.cloud.google.com/cloudscheduler?project=gitlab-teleport-production):
+
+1. Force run the `invoke-firestore-restore-function` job.
+1. Wait for the restore to finish.
+   Find the new `restore-test-` database with `gcloud firestore databases list`,
+   then check its operation with the `gcloud firestore operations` commands in [Restore a Backup](#restore-a-backup).
+   The restore is finished when the operation shows `done: true`.
+   Check that `metadata.operationState` is `SUCCESSFUL`, because `done: true` is also set when a restore fails.
+1. Force run the `invoke-firestore-verify-function` job.
+
+> [!warning]
+> Don't run the verify job before the restore finishes.
+> The verify function tries to delete every `restore-test-` database without a failed restore,
+> including one that's still being restored.
 
 ### Restore
 
@@ -115,9 +156,9 @@ The new database's name starts with `restore-test-`, followed by the execution I
 
 #### Schedule
 
-The restore function is scheduled to run daily at `6:00` AM Eastern Time (UTC-05:00).
+The restore function is scheduled to run quarterly at `6:00` AM Eastern Time on the first day of January, April, July, and October.
 The schedule is defined using a [Cron](https://crontab.guru) pattern
-[here](https://ops.gitlab.net/gitlab-com/gl-infra/config-mgmt/-/blob/077c5ad2d2ebb2e7a217e965bb30da506bbb5907/modules/teleport-backup/restore.tf#L63).
+in [`restore.tf`](https://ops.gitlab.net/gitlab-com/gl-infra/config-mgmt/-/blob/main/modules/teleport-backup/restore.tf).
 
 #### Monitoring
 
@@ -142,10 +183,11 @@ Finally, it cleans up the test databases created for restoration.
 
 #### Schedule
 
-The verify function is scheduled to run daily at `10:00` AM Eastern Time (UTC-05:00), which is four hours after the restore function.
-The restoration operations are expected to be completed within this timeframe.
+The verify function is scheduled to run at `10:00` AM Eastern Time on the same days, which is four hours after the restore function.
+The restore is expected to finish within that window.
+It takes about 20 to 30 minutes in staging and 1 to 1.5 hours in production.
 The schedule is defined using a [Cron](https://crontab.guru) pattern
-[here](https://ops.gitlab.net/gitlab-com/gl-infra/config-mgmt/-/blob/077c5ad2d2ebb2e7a217e965bb30da506bbb5907/modules/teleport-backup/verify.tf#L77).
+in [`verify.tf`](https://ops.gitlab.net/gitlab-com/gl-infra/config-mgmt/-/blob/main/modules/teleport-backup/verify.tf).
 
 #### Monitoring
 
@@ -201,13 +243,17 @@ This setup is done manually for ease of access,
 though you can also store these keys in Vault and replicate them in Google Secret Manager using Terraform.
 If you regenerate any Mailgun API keys, you must manually update the `mailgun_api_key` secret in Google Secret Manager and
 then update the secret version for the Cloud Function
-[here](https://ops.gitlab.net/gitlab-com/gl-infra/config-mgmt/-/blob/077c5ad2d2ebb2e7a217e965bb30da506bbb5907/modules/teleport-backup/verify.tf#L67).
+in [`verify.tf`](https://ops.gitlab.net/gitlab-com/gl-infra/config-mgmt/-/blob/main/modules/teleport-backup/verify.tf).
 
 ### Troubleshooting
 
-**Functions are Not Updated After Terraform is Applied**
+**Restore Function is Not Updated After Terraform is Applied**
 
-If you make changes to the function source code and apply them in your merge request (using Atlantis or Terraform in pipelines),
+This only affects the restore function.
+The verify function redeploys when its source changes
+([config-mgmt!16136](https://ops.gitlab.net/gitlab-com/gl-infra/config-mgmt/-/merge_requests/16136)).
+
+If you make changes to the restore function source code and apply them in your merge request (using Atlantis or Terraform in pipelines),
 you may find that in the Google Cloud Console, your changes are not reflected.
 
 To resolve this issue, go to Cloud Storage and delete the `gitlab-teleport-staging-cloud-functions` bucket

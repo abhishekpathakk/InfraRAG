@@ -43,3 +43,9 @@ For more detailed information about slow queries, see the [runbook for collectin
 ### Abuse
 
 Often abuse can be the source of DB degradation, to see if there might be abuse happening reference the [abuse runbook](../ci-runners/troubleshooting-guide.md#how-to-detect-ci-abuse)
+
+### CI partition sync
+
+If the alert is for `patroni-ci` and comes in short, repeating dips, often during deployments, check whether the
+partition sync is trying to attach the next CI partition. See
+[CI partition sync lock contention on `p_ci_builds`](../patroni-ci/ci-partition-attach-lock-contention.md).

@@ -53,7 +53,7 @@ The `pulp_app_api` SLI monitors the Pulp API service, which handles administrati
 
 **[Apdex Thresholds:](https://gitlab.com/gitlab-com/runbooks/-/blob/master/metrics-catalog/services/pulp.jsonnet#L178-179)**
 
-- [Satisfied: <= 2s](https://gitlab.com/gitlab-com/runbooks/-/blob/master/metrics-catalog/services/pulp.jsonnet#L179)
+- [Satisfied: <= 2.5s](https://gitlab.com/gitlab-com/runbooks/-/blob/master/metrics-catalog/services/pulp.jsonnet#L179)
 - [Tolerated: <= 10s](https://gitlab.com/gitlab-com/runbooks/-/blob/master/metrics-catalog/services/pulp.jsonnet#L178)
 
 **Significant Labels:**

@@ -1,11 +1,17 @@
-# Linux CI/CD Runners fleet graceful shutdown procedure
+# macOS runner managers: graceful shutdown procedure
+
+This applies to the macOS runner managers (`runners-manager-saas-macos-*`
+VMs in `gitlab-ci-155816`). On the
+[Kubernetes runner managers](../linux/kubernetes-runner-managers.md) the
+pod's termination grace period is the graceful shutdown and no manual
+procedure exists.
 
 ## Preflight checklist
 
 Before you will start any work
 
-1. [ ] Make sure that you meet [Administrator prerequisites](README.md#administrator-prerequisites) before you will
-   start any work.
+1. [ ] Make sure that you have [access to the macOS runner infrastructure](access.md) and a working `knife`
+   setup for [chef-repo](https://gitlab.com/gitlab-com/gl-infra/chef-repo).
 1. [ ] [Not in a PCL time window](../README.md#production-change-lock-pcl).
 1. [ ] [Change Management](https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/change-management/) issue was
    created for the change that requires the usage of Graceful Shutdown.
@@ -43,18 +49,12 @@ after 7200 seconds, which should be enough for most of the legitimate jobs to ex
 To handle Runner termination, configuration changes and new version deployments we have dedicated scripting
 that orchestrates all required commands.
 
-### Graceful Shutdown and different Runner Manager types (srm, gsrm, prm, gdsrm etc.)
+### Graceful Shutdown and the blue/green deployments
 
-As [it's described](../README.md#runner-types), we maintain different types of Runner Managers. All managers
-from within one group share the same execution environment setting, capacity etc. As running  Graceful Shutdown
-means that a Runner doesn't request new jobs, it's important to remember that we can shutdown only one runner from
-within a group at once.
-
-For example, let's consider we have two `shared-runners-manager-X` (`srm1` and `srm2`) and two
-`private-runners-manager-X` (`prm1` and `prm2`). When shutting down Runner processes for whatever reason, we can
-terminate for example both `srm1` and `prm1` at once. Or `srm1` and `prm2`. But we can't never terminate both `srm1`
-and `srm2` or both `prm1` and `prm2`. Only one `srmX` and only one `prmX` can be down (or in the process of going
-down with the Graceful Shutdown) at once.
+Each macOS shard has a `blue` and a `green` deployment. As running Graceful Shutdown means that a Runner
+doesn't request new jobs, only one deployment of a shard may be shut down at a time: never stop both
+`runners-manager-saas-macos-medium-m1-blue-*` and `runners-manager-saas-macos-medium-m1-green-*` at once. See
+[blue-green-deployment.md](blue-green-deployment.md).
 
 ## Graceful Shutdown scripting
 
@@ -72,9 +72,9 @@ All commands that are described bellow can be executed either directly on the ho
 
 With node selector remember to match only one node of a specific type at once.
 
-With role selector, always try to use the less general role. For example, instead of using `gitlab-runner-base`,
-use `gitlab-runner-srm` or `gitlab-runner-prm` role. Also always use the `-C 1` flag to instruct `knife ssh` to
-run the command on only one runner at a time.
+With role selector, always use the shard and colour role, for example `runners-manager-saas-macos-medium-m1-blue`
+rather than `runners-manager`. Also always use the `-C 1` flag to instruct `knife ssh` to run the command on only
+one runner at a time.
 
 ### How to stop Runner Manager with Graceful Shutdown
 
@@ -140,4 +140,4 @@ run the command on only one runner at a time.
 ### How to proceed Runner Manager configuration changes with Graceful Shutdown
 
 If your [configuration change](configuration.md) requires a shutdown of the Runner, it's easiest to follow
-the [deployment procedure](../macos/deployment.md).
+the [deployment procedure](deployment.md).
