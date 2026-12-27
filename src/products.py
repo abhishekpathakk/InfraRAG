@@ -39,6 +39,8 @@ PRODUCTS = LOOKALIKES | frozenset(
 KUBERNETES_KINDS = {"eks", "gke", "aks", "talos", "k3s", "k0s", "rke2", "microk8s"}
 # "Aurora is not covered here" names Aurora, but holds no answer about it
 NOT_COVERED = re.compile(r"[^.!?\n]*\bnot covered\b[^.!?\n]*", re.IGNORECASE)
+# A passage about these is about Postgres, also when it does not say so. "Postgres WAL receiver" was refused for that
+POSTGRES_PARTS = re.compile(r"\b(?:patroni\w*|pgbouncer|(?:gitlab-)?psql|pg_[a-z]\w+|wal-[eg])\b", re.IGNORECASE)
 ALIASES = {"postgresql": "postgres", "mongo": "mongodb", "cloudsql": "cloud sql"}
 
 
@@ -57,6 +59,8 @@ def missing_products(question: str, passages: list[str]) -> set[str]:
     """Products the question names and no passage does."""
     quoted = NOT_COVERED.sub("", " ".join(passages))
     missing = named_products(question) - named_products(quoted)
+    if POSTGRES_PARTS.search(quoted):
+        missing.discard("postgres")
     # Generic steps may answer an EKS question, but steps for GKE do not
     asked, found = (KUBERNETES_KINDS & set(re.findall(r"[a-z0-9]+", text.lower())) for text in (question, quoted))
     return missing | asked if found and not asked & found else missing

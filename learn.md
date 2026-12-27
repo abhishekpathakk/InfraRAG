@@ -2251,3 +2251,14 @@ A second run without the pages shows what they change:
 - **Trade-off:** the second list is not scored by the reranker, which is the slowest part. Only the picked passages are.
 - **Trade-off:** a second search for every question would find a little more, but it could also change answers that are right today.
 - **Cost:** $0.00.
+
+### The right passage, thrown away at the door (27 Dec 2026)
+
+- **Why:** a question about the Postgres WAL receiver was refused, although Gemini had picked a fitting passage. Our own check threw it away, because the passage says "Patroni" and `pg_stat_wal_receiver`, but never "Postgres".
+- **What was done:** passages about Patroni, PgBouncer, `psql` or `pg_...` count as Postgres. The check also runs earlier, so a rejected passage leads to the second search.
+- **In plain words:** the guard at the door sent a guest away because the name tag had the nickname on it. Now the guard knows the nickname, and asks once more before saying no.
+- **Issue:** an outside reviewer got steps for a different Postgres machine as a "possible" match. **Tried:** a second look by Gemini at every possible match. **Result:** it stopped 1 of 4 wrong answers that had really been shown, and not that one, so it was not built. The page with the answer is newer than our copy of the GitLab runbooks.
+- **Benchmark:** the same counts on all six sets.
+- **Trade-off:** the list of names is written by hand. It is easy to read and test, but it only knows what we put in.
+- **Trade-off:** more refused questions now use the second search, with two more Gemini requests each.
+- **Cost:** $0.00.

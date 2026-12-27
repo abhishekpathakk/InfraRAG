@@ -147,6 +147,11 @@ class RAGChain:
             for chunk, score in [match for match in matches[:3] if match[1] >= floor] or picked
         ]
 
+    @staticmethod
+    def _other_product(question: str, passages: Sequence[tuple[DocumentChunk, float]]) -> bool:
+        """True when the question names a product and none of the passages does."""
+        return bool(passages) and bool(missing_products(question, [f"{c.path} {c.content}" for c, _ in passages]))
+
     def _search_again(
         self, question: str, type_filter: str | None, hybrid: bool
     ) -> tuple[list[str], Choice, list[tuple[DocumentChunk, float]]] | None:
@@ -225,6 +230,8 @@ class RAGChain:
             choice = self.chooser.choose(question, [chunk.content for chunk, _ in candidates + further])
         chosen_by: Literal["search", "gemini"] = "gemini" if choice else "search"
         picked = [(candidates + further)[i] for i in choice.picks] if choice else []
+        if self._other_product(search_query, picked):
+            picked = []
         # The reranker scores the topic, not the answer: at any cutoff, about a quarter of its passages
         # missed the point. So only a model that read the passages can call an answer complete
         complete = choice is not None and choice.complete and not choice.conflict and not is_topic(query)
@@ -254,7 +261,7 @@ class RAGChain:
                 again.input_tokens += choice.input_tokens
                 again.output_tokens += choice.output_tokens
                 sure = again.complete and not again.conflict
-                if found and (sure or max(score for _, score in found) >= settings.RELATED_THRESHOLD):
+                if found and not self._other_product(search_query, found) and (sure or max(score for _, score in found) >= settings.RELATED_THRESHOLD):
                     picked, complete, answered = found, sure, True
                 choice = again
         choice_latency_ms = (time.perf_counter() - choice_start) * 1000.0

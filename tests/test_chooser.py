@@ -363,3 +363,12 @@ def test_the_backup_model_can_find_the_words_too(google):
             return Reworded(["words"])
 
     assert ChooserChain([first, Backup()]).reword("why") == Reworded(["words"])
+
+
+def test_a_passage_about_another_product_leads_to_the_second_search():
+    """It used to be thrown away after the point where a second search could start."""
+    names = {"nomad": 0.2, "alpha": 0.2}
+    response, chooser = ask_twice(pick("nomad", complete=True), scores=names, question="drain the nomad client", first=pick("alpha"))
+    assert [c.source_file for c in response.citations] == ["nomad.md"] and len(chooser.reworded) == 1
+    refused, chooser = ask_twice(pick("alpha", complete=True), scores=names, question="drain the nomad client", first=pick("alpha"))
+    assert (refused.answer, refused.citations) == (REFUSAL, []) and len(chooser.asked) == 2
