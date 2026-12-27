@@ -99,6 +99,8 @@ Instead use:
 
 ### Should a block need to be removed
 
+For a Git authentication ban on GitLab.com, see [Remove a Git authentication ban](#remove-a-git-authentication-ban).
+
 Removing blocks is as simple as removing the key in Redis.
 
 ```
@@ -113,3 +115,72 @@ Banned ip addresses are stored as names of keys.
 These keys are of type string.
 Storing the value of "1" will block the ip address.
 The namespaces used for storing those keys is `cache:gitlab:rack::attack:allow2ban:ban`
+
+### Git authentication bans (Labkit)
+
+GitLab bans an IP after repeated failed Git HTTP or container registry authentications.
+On GitLab.com, Labkit stores this ban, not `Rack::Attack::Allow2Ban`.
+The `cache:gitlab:rack::attack:allow2ban:*` keys above apply only when the `use_labkit_git_basic_auth_ban` feature flag is disabled.
+While that flag is enabled, GitLab does not read those keys, so to add or remove one has no effect on Git authentication.
+
+The keys are on the `redis-cluster-ratelimiting` instance:
+
+| Key | Content |
+| --- | --- |
+| `labkit:rl:{git_basic_auth:failed_auth_ban_by_ip:ip:<bucket>}` | Failure counter |
+| `labkit:rl:{git_basic_auth:failed_auth_ban_by_ip:ip:<bucket>}:ban` | Ban, with a TTL of `bantime` |
+
+`<bucket>` is the address that the rule counts:
+
+* For an IPv4 address, the bucket is the exact address, for example `192.168.0.1`.
+* For an IPv6 address, the bucket is the exact address while the `rate_limiter_bucket_ipv6_by_prefix` feature flag is disabled.
+  When the flag is enabled, the bucket is the network at the `ipv6_rate_limit_prefix_length` application setting (default `64`), for example `2001:db8:1:2::`.
+  One ban then applies to all addresses in that network.
+
+The `Rack_Attack` lines with `env: blocklist` in `auth_json.log` show the client address in `remote_ip`.
+They do not show the bucket.
+
+#### Remove a Git authentication ban
+
+Use the Rails console.
+These commands remove the counter and the ban for both buckets that an address can have: the exact address and its network.
+To clear both is safe in every flag state.
+It also covers a partial rollout of `rate_limiter_bucket_ipv6_by_prefix`, when one client can be banned under both buckets.
+
+```ruby
+ip = '2001:db8:1:2:3:4:5:6' # the client address, from remote_ip
+# IpBucket.mask ignores the feature flag, unlike IpBucket.for, so this gives both buckets in every flag state.
+buckets = [ip, Gitlab::RateLimit::IpBucket.mask(ip, Gitlab::CurrentSettings.ipv6_rate_limit_prefix_length)].uniq
+
+buckets.map { |bucket| Gitlab::Auth::GitBasicAuthBan.clear!(bucket) }
+# => number of keys removed for each bucket (0, 1, or 2)
+```
+
+`0` means that there was no counter and no ban for that bucket, or that the Redis call failed.
+Labkit logs a failed call to the application log and does not raise an error.
+To confirm that the ban is gone, run the check below.
+
+To check a ban without changing it:
+
+```ruby
+buckets.map { |bucket| Gitlab::Auth::GitBasicAuthBan.banned?(bucket) }
+# => all false when no ban is left
+```
+
+If you cannot use the Rails console, use `gitlab-redis-cli` on a `redis-cluster-ratelimiting` node.
+Do not use a bare `redis-cli`: authentication fails on these nodes.
+For more information, see [Redis Cluster](redis-cluster.md).
+The two keys share a hash slot, so one `DEL` in cluster mode (`-c`) removes both:
+
+```shell
+sudo gitlab-redis-cli -c del \
+  'labkit:rl:{git_basic_auth:failed_auth_ban_by_ip:ip:2001:db8:1:2::}' \
+  'labkit:rl:{git_basic_auth:failed_auth_ban_by_ip:ip:2001:db8:1:2::}:ban'
+```
+
+Replace `2001:db8:1:2::` with the bucket.
+For IPv4, or while `rate_limiter_bucket_ipv6_by_prefix` is disabled, the bucket is `remote_ip`.
+Otherwise, mask `remote_ip` to `ipv6_rate_limit_prefix_length`.
+During a partial rollout of the flag, delete the keys for both buckets.
+
+Do not use `KEYS`, and do not use `SCAN` to search for bans: on a cluster, `SCAN` reads only the node that you are connected to.

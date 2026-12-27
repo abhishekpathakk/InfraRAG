@@ -76,3 +76,6 @@ pulp repository list --name-contains '<partial-name>'
 - **Auto-publish**: Our repositories are configured to auto-publish on content
   change. A new publication pointing to the new repository version will be
   created automatically after the content modify operation completes.
+- **Cloudflare cache**: You do not need to purge the
+  [package file cache](./package-cache.md) after a delete. The Worker asks
+  Pulp first on every request, and Pulp returns 404 for the deleted package.

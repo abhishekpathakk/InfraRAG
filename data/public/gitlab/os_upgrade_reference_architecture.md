@@ -71,8 +71,6 @@ tf apply patroni-ci.plan
 * [db-benchmarking-base-db-patroni-main-pg12-2004](https://gitlab.com/gitlab-com/gl-infra/chef-repo/-/blob/master/roles/db-benchmarking-base-db-patroni-main-pg12-2004.json)
 * [db-benchmarking-base-db-patroni-ci-pg12-1604](https://gitlab.com/gitlab-com/gl-infra/chef-repo/-/blob/master/roles/db-benchmarking-base-db-patroni-ci-pg12-1604.json)
 * [db-benchmarking-base-db-patroni-ci-pg12-2004]( https://gitlab.com/gitlab-com/gl-infra/chef-repo/-/blob/master/roles/db-benchmarking-base-db-patroni-ci-pg12-2004.json)
-* [db-benchmarking-base-db-pgbouncer-main](https://gitlab.com/gitlab-com/gl-infra/chef-repo/-/blob/master/roles/db-benchmarking-base-db-pgbouncer-main.json)
-* [db-benchmarking-base-db-pgbouncer-main-sidekiq](https://gitlab.com/gitlab-com/gl-infra/chef-repo/-/blob/master/roles/db-benchmarking-base-db-pgbouncer-main-sidekiq.json)
 * [db-benchmarking-base-db-pgbouncer-ci](https://gitlab.com/gitlab-com/gl-infra/chef-repo/-/blob/master/roles/db-benchmarking-base-db-pgbouncer-ci.json)
 * [db-benchmarking-base-db-pgbouncer-ci-sidekiq](https://gitlab.com/gitlab-com/gl-infra/chef-repo/-/blob/master/roles/db-benchmarking-base-db-pgbouncer-ci-sidekiq.json)
 

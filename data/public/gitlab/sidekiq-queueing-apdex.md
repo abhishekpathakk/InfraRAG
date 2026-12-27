@@ -20,6 +20,23 @@ These targets are defined in
 An alert will fire if more than 0.1% of jobs don't start within their
 set target.
 
+### Affected stage groups
+
+While the shard alert fires, a companion `SidekiqQueueingStageGroupAffected`
+alert fires once for each stage group that owns at least 10% of the shard's
+over-target jobs over the last 30 minutes. It carries the `stage_group` and
+`product_stage` labels, so the incident for the shard can list the affected
+teams without anyone reading Kibana first.
+
+- It is an `s4` alert without a `pager` label. It never pages and is sent
+  only to incident.io, not to `#alerts` or the stage groups' Slack channels.
+- It resolves when the shard alert resolves, or when the stage group's share
+  drops below 10%.
+- Its `kibana_dashboard_link` annotation opens the
+  [customer impact dashboard](#customer-impact) filtered to the shard.
+- Jobs in the `not_owned` feature category have no stage group and are
+  never reported.
+
 ## Debugging
 
 1. Check inflight workers for a specific shard: <https://dashboards.gitlab.net/d/sidekiq-shard-detail/sidekiq3a-shard-detail?orgId=1&viewPanel=11>
@@ -112,7 +129,9 @@ It could be that this is a new worker that started running hopefully behind a fe
 ### Drop worker jobs
 
 [Drop all jobs](disabling-a-worker.md#dropping-jobs-using-feature-flags-via-chatops),
-be sure that droping the jobs is safe and won't leave the application in a weird state.
+be sure that dropping the jobs is safe and won't leave the application in a weird state:
+involve the owning team and the IMOC (see [Find the owning team](disabling-a-worker.md#find-the-owning-team)) and use the
+[decision gate](disabling-a-worker.md#decision-gate-defer-or-drop) if the Redis shard is filling up.
 
 ### Mail queue
 

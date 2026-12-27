@@ -248,6 +248,10 @@ errors for the end-user, so plan ahead carefully.
 It is important to disable `chef-client` before pausing the cluster,
 otherwise a regular `chef-client` can revert the pause status.
 
+> If you are pausing because the primary is unresponsive or the cluster has no `Leader`, follow
+> [Primary unresponsive or no Leader: recover it without losing data](primary-unresponsive-assess-before-failover.md)
+> instead. It covers the pause, recovering the old primary in place, and when it's safe to resume.
+
 To pause the cluster, run the following commands:
 
 ```sh

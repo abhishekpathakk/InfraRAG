@@ -44,9 +44,9 @@ elevated Gitaly shard error rates.
   * Consider taking the relevant project private and/or blocking the owner
     and engaging support to contact them. Engage support to contact the user
     after this.
-  * Blocking the owner does not stop imports they have already started. If the
-    project, or the owner, has an import running (for example a GitHub import),
-    [cancel it](../importers/cancel-running-imports.md).
+  * Blocking the owner cancels the imports they started. If the project still
+    has an import running (for example a GitHub import), or the import was
+    started by someone else, [cancel it](../importers/cancel-running-imports.md).
   * If abuse is suspected (e.g. if the repository contains copyrighted media
     files) then engage the abuse team.
 * Check if the repository [cgroup](./gitaly-repos-cgroup.md) is reaching it's

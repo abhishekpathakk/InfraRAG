@@ -3,7 +3,7 @@
 This alert indicates that a GitLab Runner Manager (`{{ $labels.runner_manager }}`, shard `{{ $labels.shard }}`) in a hosted-runners stack (`{{ $labels.stack }}`) has been unhealthy for more than 5 minutes. It fires in one of two situations:
 
 - the host is alive (node exporter is scraped) but the runner metrics endpoint is not: the runner process crashed, hung, or its metrics listener is blocked
-- the runner process is up but has made no GitLab API requests for 10 minutes: a healthy runner polls for jobs continuously, so this points at a network path, DNS, or PrivateLink failure between the manager and the instance
+- the runner process is up but has made no GitLab API requests for 10 minutes: a healthy runner polls for jobs continuously, so this points at a network path, DNS, or PrivateLink failure between the manager and the instance. To tell this case from a manager that is down, and to check the network path, see the [HostedRunnersServiceRunnerManagerDown runbook](https://gitlab.com/gitlab-com/gl-infra/gitlab-dedicated/team/-/blob/main/runbooks/hosted-runners-runner-manager-down.md) in the team repo.
 
 Job capacity for the stack is reduced while a manager is down. If every manager in the stack fires at once, new pipeline jobs cannot be picked up until at least one recovers. Jobs that were already running when the manager disappeared need their outcome checked separately, after recovery.
 

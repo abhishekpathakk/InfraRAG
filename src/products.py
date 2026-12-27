@@ -15,7 +15,7 @@ LOOKALIKES = frozenset(
     """
     aspecto authentik bootc botkube chroma clair clusternet coder composer coroot databasus distr drone encore endee
     entra eraser feast flipt garden gitness goose grain grype hango inngest instana keploy kitops koordinator kuadrant
-    kubero kueue logiq mirrord nacos netis nocalhost openio palette parsec perses pixie polly presto raftt sealer seata
+    kraft kubero kueue logiq mirrord nacos netis nocalhost openio palette parsec perses pixie polly presto raftt sealer seata
     semaphore sensu shifu skaffold slime solaris stacker teller tracee userver vertica voltdb wasmer
     """.split()
 )

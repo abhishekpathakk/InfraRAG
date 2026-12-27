@@ -1,13 +1,16 @@
 # Provisioning a new shard
 
+This page covers the GCP side of a new Linux shard: quota, projects, networks.
+The manager side (runner token, argocd/apps shard directory, first job,
+capacity) is in
+[kubernetes-runner-managers.md](kubernetes-runner-managers.md#adding-a-shard).
+
 ## Access requirements
 
 - [ ]  [GPRD admin account access](https://handbook.gitlab.com/handbook/security/corporate/services/access-requests/#working-on-access-requests)
-- [ ]  Chef server admin
 - [ ]  Write access in repos:
-  - [ ]  [chef-repo](https://gitlab.com/gitlab-com/gl-infra/chef-repo)
   - [ ]  [config-mgmt](https://ops.gitlab.net/gitlab-com/gl-infra/config-mgmt)
-  - [ ]  [deployer](https://gitlab.com/gitlab-com/gl-infra/ci-runners/deployer)
+  - [ ]  [argocd/apps](https://gitlab.com/gitlab-com/gl-infra/argocd/apps)
   - [ ]  [infra-mgmt](https://gitlab.com/gitlab-com/gl-infra/infra-mgmt)
   - [ ]  [runbooks](https://gitlab.com/gitlab-com/runbooks)
 
@@ -49,7 +52,7 @@ https://console.cloud.google.com/iam-admin/quotas?project=gitlab-r-saas-l-m-amd6
 [reference issue](https://gitlab.com/gitlab-org/ci-cd/shared-runners/infrastructure/-/issues/110)
 [reference docs](https://ops.gitlab.net/gitlab-com/gl-infra/config-mgmt/-/blob/main/HOWTO.md#create-an-environment)
 
-Create the projects for the ephemeral VMs in the [config-mgmt](https://ops.gitlab.net/gitlab-com/gl-infra/config-mgmt) repo. Each runner manager will point to one of the projects created here.
+Create the projects for the ephemeral VMs in the [config-mgmt](https://ops.gitlab.net/gitlab-com/gl-infra/config-mgmt) repo. Each manager Deployment will point to one of the projects created here.
 
 1. Add a new module in [environments/env-projects/saas-runners.tf](https://ops.gitlab.net/gitlab-com/gl-infra/config-mgmt/-/blob/main/environments/env-projects/saas-runners.tf)
 2. Add the shard name to [atlantis.yaml](https://ops.gitlab.net/gitlab-com/gl-infra/config-mgmt/-/blob/main/atlantis.yaml)
@@ -63,81 +66,30 @@ Create the projects for the ephemeral VMs in the [config-mgmt](https://ops.gitla
 1. Run `make new-environment env=my-new-env`
 2. Run `make generate-ci-config`. (This will auto-generate everything in `.gitlab/ci`)
 3. Create a new shard entry under `ephemeral_project_networks` in [environments/ci/variables.tf](https://ops.gitlab.net/gitlab-com/gl-infra/config-mgmt/-/blob/main/environments/ci/variables.tf)
-4. Peer the new shard's network with GPRD under `ci-gateway-network-peers` in [environments/gprd/variables.tf](https://ops.gitlab.net/gitlab-com/gl-infra/config-mgmt/-/blob/main/environments/gprd/variables.tf#L231)
-5. Add the CIDRs under `ci-gateway-allow-runners` in [environments/gprd/main.tf](https://ops.gitlab.net/gitlab-com/gl-infra/config-mgmt/-/blob/main/environments/gprd/main.tf) (using values set in the Document CIDRs step above)
+4. Peer the new shard's network with GPRD under `ci-gateway-network-peers` in [environments/gprd/variables.tf](https://ops.gitlab.net/gitlab-com/gl-infra/config-mgmt/-/blob/main/environments/gprd/variables.tf), and with GSTG in [environments/gstg/variables.tf](https://ops.gitlab.net/gitlab-com/gl-infra/config-mgmt/-/blob/main/environments/gstg/variables.tf) if the shard serves staging. The `ci` side alone leaves the peering `INACTIVE`: VMs then time out connecting to `ci-gateway` on 8989.
+5. Add the CIDRs under `ci-gateway-allow-runners` in [environments/gprd/main.tf](https://ops.gitlab.net/gitlab-com/gl-infra/config-mgmt/-/blob/main/environments/gprd/main.tf) (and `environments/gstg/main.tf` for staging), using values set in the Document CIDRs step above
 6. Add a new directory with the shard name in `environments/`
    1. This will contain the configuration for each GCP project. If we are adding a shard that is similar to another (e.g. `2XL` when we already have `XL`), copy the pre-existing shard and modify configuration as needed.
 7. At the root of `config-mgmt`, run `terraform fmt -recursive`
 8. Submit an MR with your changes.
 
-## ****Add chef-repo configs****
+## Add the shard in argocd/apps
 
-[reference issue](https://gitlab.com/gitlab-org/ci-cd/shared-runners/infrastructure/-/issues/112)
+Follow [adding a shard](kubernetes-runner-managers.md#adding-a-shard): the
+runner token in Vault, the shard directory with `projectCount` set to the
+number of projects created above, and the first deployment at `concurrent = 1`.
+The manager clusters' pod ranges already have firewall access to every shard
+network created through `ephemeral_project_networks`, so no manager-side
+network work is needed.
 
-Add the chef configs for the new runner shard. This will associate with `config.toml` settings on the runner managers, as well as some other settings (secrets config, analytics, etc).
+## Add projects to the reaper
 
-1. Add a config for the global settings of the shard in `roles/`, `shard-name.json`
-2. Add a config for the global `green` settings of the shard in `roles/`, `shard-name-green.json`
-3. Add a config for the global `blue` settings of the shard in `roles/`, `shard-name-blue.json`
-4. For each runner manager add a `json` file for both `green` and `blue` runners:
-   1. `shard-name-green-1.json`
-   2. `shard-name-blue-1.json`
-   3. continue numerically for each runner manager
-
-Note: initial `concurrent` setting should be `0` until we are ready to enable the runners
-
-## ****Add secrets to vault****
-
-[reference issue](https://gitlab.com/gitlab-org/ci-cd/shared-runners/infrastructure/-/issues/114)
-
-1. Add secrets in vault, which will reflect what similar runners have in [this location](https://vault.gitlab.net/ui/vault/secrets/chef/list/env/ci/cookbook/cookbook-gitlab-runner/).
-
-## Add projects to deployer
-
-[reference issue](https://gitlab.com/gitlab-com/gl-infra/production-engineering/-/issues/24133)
-
-In the [deployer](https://gitlab.com/gitlab-com/gl-infra/ci-runners/deployer) repo:
-
-1. add the new shard name in `bin/ci`
-
-## Run chef-client on runner managers
-
-[reference issue](https://gitlab.com/gitlab-org/ci-cd/shared-runners/infrastructure/-/issues/115)
-
-Note: will need chef server admin user and secrets in vault!
-
-:warning: Ensure `concurrent` settings for any runners is set to `0`.
-
-In #production Slack channel, initiate a `chef` run on the new machines:
-
-```bash
-# /runner run chef <new shard name> green
-/runner run chef saas-linux-2xlarge-amd64 green
-/runner run chef saas-linux-2xlarge-amd64 blue
-```
-
-## Set up TLS for each runner manager
-
-[reference issue](https://gitlab.com/gitlab-com/gl-infra/production-engineering/-/issues/24011)
-
-In #production Slack channel, initiate a tls-certificate test on the new machines:
-
-```bash
-# /runner run ensure-tls-certificate <new shard name> green
-/runner run ensure-tls-certificate saas-linux-2xlarge-amd64 green
-/runner run ensure-tls-certificate saas-linux-2xlarge-amd64 blue
-```
-
-If the run fails for any of the machines, manually `ssh` into it, and attempt running the `/tmp/create-machine.sh` and the `/tmp/test-machine.sh` to find out the root cause.
-
-```bash
-export VM_MACHINE=docker-machine-tls-test-vm-01
-/tmp/create-machine.sh && /tmp/test-machine.sh
-```
-
-## Don't forget to remove any machines you manually created
-
-docker-machine rm -f $VM_MACHINE
+The [reaper](https://gitlab.com/gitlab-com/gl-infra/reaper) deletes orphaned
+ephemeral VMs. Its project list is in
+`services/reaper/manifests/main.jsonnet` in `argocd/apps`: add a family for
+the new project prefix. The reaper's service account gets the `reaper` role
+in every project created through the `ephemeral-vms-project` module in
+config-mgmt, so no IAM change is needed.
 
 ## Add projects to cleaner
 
@@ -156,34 +108,14 @@ In the [infra-mgmt](https://gitlab.com/gitlab-com/gl-infra/infra-mgmt) repo:
 
 [reference issue](https://gitlab.com/gitlab-com/gl-infra/production-engineering/-/issues/24144)
 
-1. Update the `default_attributes.cookbook-gitlab-runner.global_config.concurrent` value to match max capacity in the json file for the entire shard in chef-repo.
+Once a real job has completed on the new shard and its metrics and logs
+arrive with the right `shard` and `worker` labels, raise `concurrent`,
+`limit` and `IdleCount` in the shard's cluster values to the sized capacity
+(see [sizing](kubernetes-runner-managers.md#layout)).
 
-## Enable the runners on the new shard
+## Unpause the runner
 
-[reference issue](https://gitlab.com/gitlab-com/gl-infra/production-engineering/-/issues/24134)
-
-:warning: Ensure `concurrent` settings for the runners are production ready, usually set to `1200`.
-
-In #production Slack channel, initiate a `start` run on one fleet:
-
-```bash
-/runner run start saas-linux-2xlarge-amd64 green
-```
-
-After ensuring the runner process is up, enable the new runner-manager VMs through a GitLab Admin account:
-
-1. Login as an Admin.
-2. Go to [the admin console](https://gitlab.com/admin/runners)
-3. Filter using the shard's tag, for example:
-
-    ![img.png](img.png)
-
-4. Click the play button to enable each of the new machines.
-
-    ![img_1.png](img_1.png)
-
-## Unpause the new runners in GPRD
-
-[reference issue](https://gitlab.com/gitlab-com/gl-infra/production/-/issues/16104)
-
-1. In the gitlab admin account, unpause the runners (only needs to be done once)
+The shard has one runner record per GitLab instance it serves, shared by all
+of its deployments and replicas. Create it paused, and unpause it in the
+instance's admin area (<https://gitlab.com/admin/runners> for gitlab.com)
+once the shard is ready to take jobs.

@@ -6,18 +6,26 @@
 
 There are a wide range of possibilities, although uncommon, for when the runners manager is failing to process jobs.
 
-The reason could be anywhere between the GitLab instance and the runner-manager VM itself.
+The reason could be anywhere between the GitLab instance and the runner-manager itself. The Linux managers are pods
+(see [kubernetes-runner-managers.md](linux/kubernetes-runner-managers.md)); the macOS managers are VMs
+(see [macos/debugging.md](macos/debugging.md)).
 
 #### Possible checks
 
-1. Try to login to the problematic node and run `sudo gitlab-runner status`. If the `gitlab-runner` process is not running (output is `gitlab-runner: Service is not running!`), then check that `chef-client` is enabled before attempting to start the process again.
-1. Is the issue occurring in only one VM in a given shard? This could indicate the issue is local to that specific runner-manager.
-1. Is the issue widespread in all the VMs in a particular shard? This could indicate a faulty configuration, either in Terraform or Chef.
+1. `kubectl get pods -n gitlab-runner` on the environment's manager cluster. A pod that is not `Ready` failed its
+   boot_verify canary (it cannot create a VM); a pod with restarts crashed, `kubectl logs --previous` has the panic.
+   A `Ready` pod that runs no jobs may still be unable to reach the ci-gateway, check its logs for job request errors.
+1. Is the issue occurring in only one pod or one project's deployment of a shard? This could indicate the issue is
+   local to that replica or that VM project (quota, subnet, IAM).
+1. Is the issue widespread in all deployments of a particular shard? This could indicate a faulty configuration in
+   the shard's values in argocd/apps, or in the shard's network in config-mgmt.
 1. Is the issue widespread in all .com hosted shards? This indicates an issue with the GitLab instance, or some other intermediate component; for example, the HAProxy nodes.
 
 #### Resolution
 
-Depending on the cause, the resolution can range anywhere between restarting the `gitlab-runner` process, to reverting a recent change.
+Depending on the cause, the resolution can range anywhere between deleting a pod (never force-delete, see the
+[pitfalls](linux/kubernetes-runner-managers.md#pitfalls)) so the Deployment replaces it, to reverting a recent change
+in argocd/apps.
 
 ### CI runner manager report a high number of errors
 
@@ -27,20 +35,16 @@ Depending on the cause, the resolution can range anywhere between restarting the
 2. Check the Failures by instance and reason in [this dashboard](https://dashboards.gitlab.net/goto/D8gWNgAHg?orgId=1).
 3. Check [.com runner logs](https://log.gprd.gitlab.net/app/r/s/f7x01) for unexpected increase in a particular error.
 4. Examine a failed job in detail.
-5. SSH into one of the runner-manager VMs experiencing the errors, for example:
+5. Exec into one of the manager pods experiencing the errors, for example:
 
    ```bash
-   ssh runners-manager-private-blue-1.c.gitlab-ci-155816.internal
+   glsh kube use-cluster runner-managers-gprd-1
+   kubectl exec -it -n gitlab-runner deploy/gitlab-runner-p-s-1 -- sh
    ```
 
-6. Check the status of machines:
-
-   ```bash
-   $ sudo gitlab-runner status
-   $ sudo su
-   # /root/machines_operations.sh list
-   # /root/machines_operations.sh count
-   ```
+6. Check the machine states for the pod on the
+   [autoscaling dashboards](https://dashboards.gitlab.net/dashboards/f/ci-runners/)
+   (`gitlab_runner_autoscaling_machine_states` by `instance`).
 
 7. You can also do a check using Docker Machine:
 
@@ -50,8 +54,7 @@ Depending on the cause, the resolution can range anywhere between restarting the
    > we're approaching any of the quota limits for an affected project.
 
    ```bash
-   $ sudo su
-   # docker-machine ls
+   docker-machine ls
    ```
 
    Save this output for later troubleshooting.
@@ -209,10 +212,10 @@ In the case of a scheduled pipeline surge triggering the alert, it should resolv
 
 ### GitLab.com usage has outgrown it's surge capacity
 
-Each runner manager tries to maintain a [pool of idle virtual machines](https://gitlab.com/gitlab-com/gl-infra/chef-repo/-/blob/master/roles/gitlab-runner-srm-gce.json#L19)
+Each runner manager tries to maintain a pool of idle virtual machines (`idleCount` in the shard's values in [argocd/apps](https://gitlab.com/gitlab-com/gl-infra/argocd/apps/-/tree/main/services/gitlab-runner/env/gprd-ci/shards))
 to assign to new jobs. This allows jobs to start as soon as they're assigned without waiting for the VM spin-up time. However, if the idle pool is exhausted and new jobs keep coming in, the new jobs will have to wait for availble VMs.
 
-This scenario actually describes the above two scenarios as well, however because the idle count is a hard coded value per runner manager, over time it will need to be updated as usage on GitLab.com grows.
+This scenario actually describes the above two scenarios as well, however because the idle count is a hard coded value per manager pod, over time it will need to be updated as usage on GitLab.com grows.
 
 #### How to identify active accounts (namespaces) with large number of pending CI jobs?
 

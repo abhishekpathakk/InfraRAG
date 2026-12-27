@@ -12,6 +12,24 @@ Check if values are getting close to `1`
 You can also take a look on [this graph](https://dashboards.gitlab.net/d/000000144/postgresql-overview?orgId=1&from=1594050133725&to=1594060933725&var-prometheus=Global&var-environment=gprd&var-type=patroni&viewPanel=9) - part of the [Patroni Overview](https://dashboards.gitlab.net/d/000000144/postgresql-overview?orgId=1) panel - to check the host load.
 ![](img/patroni-load.png)
 
+#### Load average reads about 4.29 billion
+
+If a host's load average is around `4294967296` (2^32) plus a normal-looking number, it is a kernel counter bug, not CPU pressure. Ignore the load average on that host and use CPU utilization, iowait and CPU scheduling delay instead.
+
+The load average counts tasks in uninterruptible sleep through the per-CPU `rq->nr_uninterruptible` counter, and only the sum across CPUs is meaningful. Upstream commit [`e6fe3f422be1`](https://github.com/torvalds/linux/commit/e6fe3f422be128b7d65de607f6ae67bedc55f0ca) (Linux 5.14) made that counter 32-bit, so the sum can come out offset by exactly 2^32. The offset stays until the host reboots.
+
+- Fixed upstream by [`36569780b0d6`](https://github.com/torvalds/linux/commit/36569780b0d64de283f9d6c2195fd1a43e221ee8) ("sched: Change nr_uninterruptible type to unsigned long").
+- Fixed in Ubuntu `linux-gcp` `6.8.0-1047` and later ([changelog](https://changelogs.ubuntu.com/changelogs/pool/main/l/linux-gcp/linux-gcp_6.8.0-1047.50/changelog), "Noble update: upstream stable patchset 2025-12-15", LP: #2136221). Hosts on `6.8.0-1045-gcp` or older are affected.
+
+To find affected hosts and their kernel:
+
+```promql
+max by (fqdn) (node_load1{env="gprd", type=~"patroni.*"} > 2^32)
+  * on (fqdn) group_left (release) max by (fqdn, release) (node_uname_info{env="gprd"})
+```
+
+The fix is to upgrade the kernel and reboot the host. During [INC-14518](https://gitlab.com/gitlab-com/gl-infra/production/-/work_items/23018), this artifact on the primary briefly sent the investigation in the wrong direction ([corrective action](https://gitlab.com/gitlab-com/gl-infra/production/-/work_items/23157)).
+
 ### Check for memory utilization
 
 Check [this graph](https://dashboards.gitlab.net/d/000000144/postgresql-overview?orgId=1&from=now-3h&to=now&var-prometheus=Global&var-environment=gprd&var-type=patroni&viewPanel=12) for an overview of memory utilization:

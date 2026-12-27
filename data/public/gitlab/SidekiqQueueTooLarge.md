@@ -105,6 +105,8 @@ Feature.disable(:"run_sidekiq_jobs_Example::SlowWorker")
 
 The action will cause sidekiq workers to defer (rather than execute) all jobs of that class, including jobs currently waiting in the queue.  This should provide some immediate relief. For more details [Disabling a worker](../disabling-a-worker.md)
 
+Deferring does not free Redis memory. If a `redis-sidekiq` shard is under memory pressure, check the [decision gate](../disabling-a-worker.md#decision-gate-defer-or-drop) before choosing between deferring and dropping.
+
 ### Examples of disabling workers via ChatOps
 
 When the feature flag is set to true, 100% of the jobs will be deferred. But, we can also use **percentage of actors** rollout (an actor being each execution of job)
@@ -194,6 +196,7 @@ Check the output of each call:
 
 1. It will report how many jobs were deleted.  0 may mean your conditions (queue, user, project etc) do not match anything.
 1. This API endpoint is bound by the HTTP request time limit, so it will delete as many jobs as it can before terminating. If the `completed` key in the response is `false`, then the whole queue was not processed, so we can try again with the same command to remove further jobs.
+1. This endpoint needs a healthy Redis. If it returns HTTP 500, stop retrying and see [Redis is degraded](../runaway-sidekiq-backlog.md#redis-is-degraded).
 
 ## Metrics
 

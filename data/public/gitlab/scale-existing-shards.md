@@ -1,11 +1,16 @@
+# Scaling an existing shard
+
+Scaling a shard means adding ephemeral VM projects to its family; the
+manager side is then a `projectCount` bump, see
+[adding a project to a shard](kubernetes-runner-managers.md#adding-a-project-to-a-shard).
+Raising capacity within the existing projects (`concurrent`, `replicas`) is a
+values change only and needs none of this.
+
 ## Access requirements
 
-- [ ]  [GPRD admin account access](https://handbook.gitlab.com/handbook/security/corporate/services/access-requests/#working-on-access-requests)
-- [ ]  Chef server admin
 - [ ]  Write access in repos:
-  - [ ]  [chef-repo](https://gitlab.com/gitlab-com/gl-infra/chef-repo)
   - [ ]  [config-mgmt](https://ops.gitlab.net/gitlab-com/gl-infra/config-mgmt)
-  - [ ]  [deployer](https://gitlab.com/gitlab-com/gl-infra/ci-runners/deployer)
+  - [ ]  [argocd/apps](https://gitlab.com/gitlab-com/gl-infra/argocd/apps)
   - [ ]  [infra-mgmt](https://gitlab.com/gitlab-com/gl-infra/infra-mgmt)
   - [ ]  [runbooks](https://gitlab.com/gitlab-com/runbooks)
 
@@ -50,7 +55,7 @@ https://console.cloud.google.com/iam-admin/quotas?project=gitlab-r-saas-l-m-amd6
 
 [reference issue](https://gitlab.com/gitlab-org/ci-cd/shared-runners/infrastructure/-/issues/110)
 
-Create the projects for the ephemeral VMs in the [config-mgmt](https://ops.gitlab.net/gitlab-com/gl-infra/config-mgmt) repo. Each runner manager will point to one of the projects created here.
+Create the projects for the ephemeral VMs in the [config-mgmt](https://ops.gitlab.net/gitlab-com/gl-infra/config-mgmt) repo. Each manager Deployment will point to one of the projects created here.
 
 1. Locate the shard you're scaling in [environments/env-projects/saas-runners.tf](https://ops.gitlab.net/gitlab-com/gl-infra/config-mgmt/-/blob/main/environments/env-projects/saas-runners.tf)
 2. Increase the `count` variable by the desired value.
@@ -70,58 +75,12 @@ Create the projects for the ephemeral VMs in the [config-mgmt](https://ops.gitla
 7. At the root of `config-mgmt`, run `terraform fmt -recursive`
 8. Submit an MR with your changes.
 
-## ****Add chef-repo configs****
+## Add the projects in argocd/apps
 
-[reference issue](https://gitlab.com/gitlab-org/ci-cd/shared-runners/infrastructure/-/issues/112)
-
-Add the chef configs for the new runner-manager VMs. This will associate with `config.toml` settings on the runner managers, as well as some other settings (secrets config, analytics, etc).
-
-1. Copy (and update as needed) the existing config for the `green` settings of one of the existing `runners-manager-<shard name>-green.json` under `roles/`.
-2. Copy (and update as needed) the existing config for the `blue` settings of one of the existing `runners-manager-<shard name>-green.json` under `roles/`.
-
-Note: initial `concurrent` setting should be `0` until we are ready to enable the runners
-
-## ****Add secrets to vault****
-
-[reference issue](https://gitlab.com/gitlab-org/ci-cd/shared-runners/infrastructure/-/issues/114)
-
-1. Locate the secrets vault for the shard you're scaling in [this location](https://vault.gitlab.net/ui/vault/secrets/chef/list/env/ci/cookbook/cookbook-gitlab-runner/).
-2. Add two entries for each new runner-manager you're adding, one for the `green` and one for the `blue` secrets.
-
-## Run chef-client on each new runner manager
-
-[reference issue](https://gitlab.com/gitlab-org/ci-cd/shared-runners/infrastructure/-/issues/115)
-
-Note: will need chef server admin user and secrets in vault!
-
-:warning: Ensure `concurrent` settings for any new runners is set to `0`.
-
-SSH into each new runner-manager and initiate a `chef-client` run:
-
-```bash
-$ ssh runners-manager-private-green-9.c.gitlab-ci-155816.internal
-$ sudo chef-client
-```
-
-## Set up TLS for each new runner manager
-
-[reference issue](https://gitlab.com/gitlab-com/gl-infra/production-engineering/-/issues/24011)
-
-SSH into each new runner-manager and initiate a manual tls-certificate test:
-
-NOTE: you'll need copy the `/tmp/create-machine.sh` and the `/tmp/test-machine.sh` from existing machines into the new VMs.
-
-```bash
-$ ssh runners-manager-private-green-9.c.gitlab-ci-155816.internal
-$ export VM_MACHINE=docker-machine-tls-test-vm-01
-$ /tmp/create-machine.sh && /tmp/test-machine.sh
-```
-
-If the run fails, you'll get an error hinting at the reason.
-
-## Don't forget to remove any machines you manually created
-
-`docker-machine rm -f $VM_MACHINE`
+Bump `projectCount` in the shard's `projects.yaml`, see
+[adding a project to a shard](kubernetes-runner-managers.md#adding-a-project-to-a-shard).
+The new Deployments start at the shard's configured capacity, so merge this
+once the projects, subnets and peering above have applied.
 
 ## Add projects to the reaper
 
@@ -137,45 +96,9 @@ gets the `reaper` role in every project created through the
 
 [reference issue](https://gitlab.com/gitlab-org/ci-cd/shared-runners/infrastructure/-/issues/118)
 
-## Raise concurrent levels
+## Verify
 
-[reference issue](https://gitlab.com/gitlab-com/gl-infra/production-engineering/-/issues/24144)
-
-1. Update the `default_attributes.cookbook-gitlab-runner.global_config.concurrent` value to match max capacity in the json file for the entire shard in chef-repo.
-
-## Enable the new runners on the existing shard
-
-[reference issue](https://gitlab.com/gitlab-com/gl-infra/production-engineering/-/issues/24134)
-
-:warning: Ensure `concurrent` settings for the runners are production ready, usually set to `1200`.
-
-SSH into each new runner-manager and run a `chef-client` as well as start/stop the `gitlab-runner` process depending on which runner is going to be active and which will be inactive. Suppose the `blue` deployment is inactive and the `green` is active, you'd perform the following:
-
-```bash
-$ ssh runners-manager-private-blue-9.c.gitlab-ci-155816.internal
-$ sudo chef-client-disable "Disabling until next deployment"
-$ sudo gitlab-runner stop
-
-$ ssh runners-manager-private-green-9.c.gitlab-ci-155816.internal
-$ sudo chef-client-enable
-$ sudo chef-client
-$ sudo gitlab-runner start
-```
-
-After ensuring the runner process is up, enable the new runner-manager VMs through a GitLab Admin account:
-
-1. Login as an Admin.
-2. Go to [the admin console](https://gitlab.com/admin/runners)
-3. Filter using the shard's tag, for example:
-
-    ![img.png](img.png)
-
-4. Click the play button to enable each of the new machines.
-
-    ![img_1.png](img_1.png)
-
-## Unpause the new runners in GPRD
-
-[reference issue](https://gitlab.com/gitlab-com/gl-infra/production/-/issues/16104)
-
-1. In the gitlab admin account, unpause the runners (only needs to be done once)
+A real job completed on a new project's deployment (the VM name in the job
+log carries the project number), Mimir series with the new project's
+`instance` labels, logs in Elasticsearch. The shard's runner record is
+shared by all deployments, so nothing needs unpausing.

@@ -79,10 +79,12 @@ Under normal operation Redis Sidekiq sits well within its memory budget. Saturat
    | `redis-sidekiq-catchall-a-NN-db-gprd` | `queues_shard_catchall_a` |
    | `redis-sidekiq-catchall-b-NN-db-gprd` | `queues_shard_catchall_b` |
 
+   The `queues_shard_quarantine` shard is not a VM deployment; it runs on Memorystore (see [memorystore-redis-sk-quarantine](../../memorystore-redis-sk-quarantine/README.md)) and is not covered by this alert or these thresholds.
+
    The **Job Argument Size by Worker** panel on the [sidekiq: Shard Detail](https://dashboards.gitlab.net/d/sidekiq-shard-detail/sidekiq-shard-detail) dashboard links to a Kibana table that shows both `destination_shard_redis` and the actual `sidekiq_shard` per worker, a handy reference for this mapping.
 
 3. Find if a worker is driving the growth. Precise attribution is inherently limited: there is no full point-in-time snapshot of queue contents, and job *count* is not a reliable proxy for memory because per-job payload size varies. Treat the signals below as ways to identify a *suspect*, not conclusive proof:
-   - **Check for deferred jobs first.** List currently deferred workers. A worker with `run_sidekiq_jobs_{WorkerName}` disabled will accumulate backlog in the redis-sidekiq queue.
+   - **Check for deferred jobs first.** List currently deferred workers. A worker with `run_sidekiq_jobs_{WorkerName}` disabled will accumulate its backlog in the scheduled set of the Redis store its routing rule names (see `destination_shard_redis`).
 
      ```shell
      /chatops gitlab run feature list --match run_sidekiq_jobs
@@ -102,9 +104,14 @@ Under normal operation Redis Sidekiq sits well within its memory budget. Saturat
 ## Possible Resolutions
 
 > [!WARNING]
-> Before dropping a worker's jobs, sync with the team or someone familiar with the worker to confirm it is safe as discarded jobs are not recoverable. The [Disabling a worker](../../sidekiq/disabling-a-worker.md#1-using-feature-flags-via-chatops) flowchart helps decide whether a worker's backlog can be dropped.
+> Before dropping a worker's jobs, sync with the owning team and the IMOC to confirm it is safe, as discarded jobs are not recoverable ([how to find the owning team](../../sidekiq/disabling-a-worker.md#find-the-owning-team)). Start this conversation as soon as you begin mitigating, so that the drop decision is not delayed. The [Disabling a worker](../../sidekiq/disabling-a-worker.md#1-using-feature-flags-via-chatops) flowchart helps decide whether a worker's backlog can be dropped.
 
-- If a single worker is flooding a queue, the lever that actually relieves memory pressure is to **drop** its jobs via ChatOps. Deferring (`run_sidekiq_jobs_{WorkerName}`) keeps the backlog in Redis, so it does not help here and can thunder-herd on re-enable; dropping (`drop_sidekiq_jobs_{WorkerName}`) discards the jobs and frees the memory. Only drop jobs that can be safely discarded (see [Disabling a worker](../../sidekiq/disabling-a-worker.md) for the full drop-vs-defer flow):
+> [!IMPORTANT]
+> When this alert fires, memory is already past the hard SLO (see [Definitions](#definitions) for the current values; they can change), so you are in the last row of the [decision gate](../../sidekiq/disabling-a-worker.md#decision-gate-defer-or-drop): **set the drop flag now**, with approval from the owning team and the IMOC. Judge memory as a share of node memory, because the Redis deployments differ in size.
+>
+> Deferring frees no memory and does not stop jobs that are already running. See the [decision gate](../../sidekiq/disabling-a-worker.md#decision-gate-defer-or-drop), [Redis is degraded](../../sidekiq/runaway-sidekiq-backlog.md#redis-is-degraded), and [Runaway Sidekiq backlog saturating redis-sidekiq](../../sidekiq/runaway-sidekiq-backlog.md).
+
+- If a single worker is flooding a queue, the lever that actually relieves memory pressure is to **drop** its jobs via ChatOps. Deferring (`run_sidekiq_jobs_{WorkerName}`) keeps the backlog in Redis, so it does not help here and can thunder-herd on re-enable; dropping (`drop_sidekiq_jobs_{WorkerName}`) discards the jobs and frees the memory gradually, as jobs are picked up (see [What each mitigation does](../../sidekiq/runaway-sidekiq-backlog.md#what-each-mitigation-does)). Only drop jobs that can be safely discarded (see [Disabling a worker](../../sidekiq/disabling-a-worker.md) for the full drop-vs-defer flow):
 
   ```shell
   # drop: discard jobs entirely (use only when the backlog can be safely thrown away)
@@ -153,5 +160,6 @@ The definition for this alert can be found at:
 - [Redis Sidekiq service](../README.md)
 - [Sidekiq survival guide for SREs](../../sidekiq/sidekiq-survival-guide-for-sres.md)
 - [Disabling a worker](../../sidekiq/disabling-a-worker.md): how to drop a misbehaving Sidekiq worker
+- [Runaway Sidekiq backlog saturating redis-sidekiq](../../sidekiq/runaway-sidekiq-backlog.md): when and how to drop, and what to do when Redis is degraded
 - [Sidekiq inspection](../../sidekiq/sidekiq-inspection.md): inspecting Sidekiq running state from the Rails console
 - [Memory space analysis with cupcake-rdb](../../redis/memory-space-analysis-cupcake-rdb.md): offline key-space analysis of Redis RDB dumps

@@ -12,9 +12,9 @@ and place a block for that domain through HAproxy.
 [deny-403-pages-domains.lst](https://gitlab.com/gitlab-com/security-tools/front-end-security/-/blob/master/deny-403-pages-domains.lst).
 - Refresh [mirror on ops](https://ops.gitlab.net/infrastructure/lib/front-end-security/-/settings/repository)
   by opening the section mirroring repositories and click on the refresh button.
-- Run chef client on pages front end nodes with: `knife ssh -C 2 "roles:gprd-base-lb-pages" "sudo chef-client"`
-- You can verify that the configuration is applied by checking `/etc/haproxy/front-end-security/deny-403-pages-domains.lst` on a haproxy node.
+- The HAProxy pods pick the list up within about 10 minutes, without a further step. See [Deny lists and other lists](../haproxy/haproxy-kubernetes.md#deny-lists-and-other-lists).
+- You can verify that the configuration is applied by checking `/etc/haproxy/lists/deny-403-pages-domains.lst` in the `haproxy` container of a `pages` pod.
 
 You can observe the [rate at which haproxy denies front end requests in thanos](https://thanos.gitlab.net/graph?g0.expr=rate(haproxy_frontend_requests_denied_total%7Benv%3D%22gprd%22%2C%20type%3D%22pages%22%7D%5B5m%5D)&g0.tab=0&g0.stacked=0&g0.range_input=2d&g0.max_source_resolution=0s&g0.deduplicate=1&g0.partial_response=0&g0.store_matches=%5B%5D).
 
-You can also block [individual IPs or apply net blocks](../frontend/ban-netblocks-on-haproxy.md#blocking-individual-ips-and-net-blocks-on-ha-proxy).
+You can also block [individual IPs or apply net blocks](../haproxy/ban-netblocks-on-haproxy.md#blocking-individual-ips-and-net-blocks-on-ha-proxy).

@@ -106,7 +106,7 @@ sidekiq:
     - ["worker_name=AuthorizedProjectsWorker", "urgent_authorized_projects"] # urgent-authorized-projects
     - ["resource_boundary=cpu&urgency=high", "urgent_cpu_bound"] # urgent-cpu-bound
     - ["resource_boundary=memory", "memory_bound"] # memory-bound
-    - ["feature_category=global_search&urgency=throttled", "elasticsearch"] # elasticsearch
+    - ["feature_category=global_search,semantic_code_search", "elasticsearch"] # elasticsearch
     - ["resource_boundary!=cpu&urgency=high", "urgent_other"] # urgent-other
     - ["resource_boundary=cpu&urgency=default,low", "low_urgency_cpu_bound"] # low-urgency-cpu-bound
     - ["feature_category=database&urgency=throttled", "database_throttled"] # database-throttled

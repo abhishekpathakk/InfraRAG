@@ -16,6 +16,8 @@ while Postgres can keep committing to its separate data disk. Expect:
 - [PatroniNoHealthyPrimary](PatroniNoHealthyPrimary.md) and
   [PatroniNoReplicaStreaming](PatroniNoReplicaStreaming.md) within minutes.
 - SSH to the node hanging or timing out.
+- [PatroniKernelHungTask](PatroniKernelHungTask.md) for the same node, once the kernel's hung-task
+  reports reach Cloud Logging.
 
 **Do not fail over** until the recovery runbook has shown that the old primary's WAL position isn't
 moving. A failover discards every write that only the old primary has.

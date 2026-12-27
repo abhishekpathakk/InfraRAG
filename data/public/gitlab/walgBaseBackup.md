@@ -1,12 +1,15 @@
-# walgBaseBackupDelayed, WALGBaseBackupFailed
+# walgBaseBackupDelayed, WALGBaseBackupFailed, WALGFullBaseBackupMissing
 
 ## Overview
 
-- walgBaseBackupDelayed alert indicates that the `base_backup` for WAL-G has not finished in a certain amount of time.
-- WALGBaseBackupFailed means the most recent `base_backup` has failed.
-- This can be due to load on the database servers, network conditions, or problems with GCS.
-- This is not a user impacting alert.
-- When this alert fires, it is expected that the recipient of the alert will check in on the `base_backup` and try to determine what has interrupted or failed the backup.
+In gprd and gstg, WAL-G base backups (`/opt/wal-g/bin/backup.sh`) run from cron at 00:00 UTC, Monday to Saturday. The cron runs on every replica of a Patroni cluster, and a Consul lock lets only one of them, normally the backup replica, take the backup. Clusters on the full/delta schedule (`gitlab_walg.full_delta_schedule.enabled`) run `--mode full` on Saturday and `--mode delta` Monday to Friday. No base backup runs on Sunday. Every run pushes metrics to the Pushgateway job `walg-basebackup`.
+
+- **walgBaseBackupDelayed:** the last successful `base_backup` is too old: more than 30 hours from Tuesday to Friday, or more than 60 hours from Saturday to Monday (UTC). It usually means a backup is stuck, or has not run.
+- **WALGBaseBackupFailed:** the most recent `base_backup` run failed. On clusters on the full/delta schedule, the title says whether the full or the delta failed.
+- **WALGFullBaseBackupMissing:** the newest full base backup of a cluster on the full/delta schedule is more than 8 days old, so the weekly full has not succeeded and its deltas are still building on an old full.
+- Causes include load on the database servers, network conditions, problems with GCS, or a timeline change during the backup (Patroni switchover).
+- These alerts are not user impacting, but they mean a restore would take longer or need older backups.
+- When one fires, check the `base_backup` on the replica that ran it (`/var/log/wal-g/wal-g_backup_push.log`, or syslog lines tagged `backup.sh`) and find out what interrupted or failed it.
 
 ## Services
 
@@ -17,13 +20,24 @@
 
 ### walgBaseBackupDelayed
 
-- walgBaseBackupDelayed fires if the most recent `base_backup` is older than 30 hours.
+- walgBaseBackupDelayed fires if the most recent successful `base_backup` is older than 30 hours from Tuesday to Friday, or older than 60 hours from Saturday to Monday (UTC).
+- The weekend allowance covers the schedule: no base backup runs on Sunday, and the Saturday full can take more than 24 hours, so on Monday the last success can be Saturday's.
+- It only fires for clusters that are still pushing metrics, so decommissioned clusters are ignored: pushed within 26 hours from Tuesday to Friday, or within 72 hours from Saturday to Monday, because nothing pushes on Sunday. With the 72-hour weekend guard, a Monday run that never starts still fires.
 - This is recorded via the `gitlab_com:last_walg_successful_basebackup_age_in_hours` recording rule.
 
 ### WALGBaseBackupFailed
 
-- walgBaseBackupDelayed fires if the most recent `base_backup` is older than 30 hours.
+- WALGBaseBackupFailed fires if the most recent `base_backup` run failed, while the cluster has pushed metrics in the last 26 hours.
 - This is determined by the metric `gitlab_job_failed{resource="walg-basebackup", type!~".+logical.+", env="gprd"} == 1`
+
+### Clusters on the full/delta schedule
+
+Clusters with `gitlab_walg.full_delta_schedule.enabled` in Chef ([gitlab-walg cookbook](https://gitlab.com/gitlab-cookbooks/gitlab-walg)) run the same `backup.sh` from 2 crons: `--mode full` on Saturday and `--mode delta` Monday to Friday. They push to the same `walg-basebackup` job, with an extra `mode` label (`full` or `delta`) on the metrics.
+
+- The WALGBaseBackupFailed title says which backup failed: "WAL-G full base backup has failed" or "WAL-G delta base backup has failed".
+- `backup.sh` also pushes `gitlab_walg_latest_full_backup_timestamp_seconds`, the finish time of the newest full backup. A successful `--mode full` sets it, and every `--mode delta` sets it from the full it builds on (`wal-g backup-list`). **WALGFullBaseBackupMissing** fires when it is more than 8 days old: the weekly full has not succeeded, even if the Monday delta has already cleared a failed full's `gitlab_job_failed`, or no `--mode full` has succeeded on the cluster yet. Clusters not on the schedule never push this metric. It only fires while the cluster's latest run used `--mode` (`gitlab_job_failed` has a `mode` label), so after a rollback to the count-based schedule, the first run without `--mode` clears it, even though the old metric stays in the Pushgateway.
+- A `--mode delta` run fails (and alerts) if there is no full backup to build on. Check `wal-g backup-list` and take a full with `/opt/wal-g/bin/backup.sh --mode full`.
+- In the log, `start backup pgbackup_<cluster>_<date>_<mode>` shows which run it was.
 
 ## Alert Behavior
 

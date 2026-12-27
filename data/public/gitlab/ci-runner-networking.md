@@ -331,37 +331,37 @@ the case now.
 | `GCP/gitlab-r-saas-l-p-amd64-7`     | `gitlab-ci/saas-l-p-amd64/p7`                                       | `10.12.96.0/21`  |
 | `GCP/gitlab-r-saas-l-p-amd64-8`     | `gitlab-ci/saas-l-p-amd64/p8`                                       | `10.12.104.0/21` |
 | `GCP/gitlab-r-saas-l-p-amd64-9`     | `gitlab-ci/saas-l-p-amd64/p9`                                       | `10.12.136.0/21` |
-| `GCP/gitlab-ci`                     | `gitlab-ci/saas-l-p-amd64/gke-runners` (nodes, all clusters)        | `10.50.0.0/20`   |
-| `GCP/gitlab-ci`                     | `gitlab-ci/saas-l-p-amd64/gke-runners` (pods)                       | `10.51.0.0/16`   |
-| `GCP/gitlab-ci`                     | `gitlab-ci/saas-l-p-amd64/gke-runners` (services)                   | `10.52.0.0/20`   |
-| `GCP/gitlab-ci`                     | `gitlab-ci/saas-l-p-amd64/gke-runners` (pods runner-2)              | `10.56.0.0/16`   |
-| `GCP/gitlab-ci`                     | `gitlab-ci/saas-l-p-amd64/gke-runners` (pods runner-3)              | `10.57.0.0/16`   |
-| `GCP/gitlab-ci`                     | `gitlab-ci/saas-l-p-amd64/gke-runners` (services runner-2)          | `10.50.16.0/20`  |
-| `GCP/gitlab-ci`                     | `gitlab-ci/saas-l-p-amd64/gke-runners` (services runner-3)          | `10.50.32.0/20`  |
+| `GCP/gitlab-r-saas-l-p-amd64-10`    | `gitlab-ci/saas-l-p-amd64/p10`                                      | `10.12.152.0/21` |
+| `GCP/gitlab-ci`                     | `gitlab-ci/saas-l-p-amd64/runner-workloads` (nodes, all clusters)   | `10.50.0.0/18`   |
+| `GCP/gitlab-r-saas-l-p-amd64-*`     | `gitlab-ci/saas-l-p-amd64/saas-l-p-amd64-us-east4-0` (us-east4)     | `10.38.0.0/16`   |
 | `GCP/gitlab-r-saas-l-p-amd64-*`     | `gitlab-ci/saas-l-p-amd64/saas-l-p-amd64-us-east5-0` (us-east5)     | `10.17.0.0/16`   |
 | `GCP/gitlab-r-saas-l-m-amd64-1`     | `gitlab-ci/saas-l-m-amd64/p1`                                       | `10.13.64.0/21`  |
 | `GCP/gitlab-r-saas-l-m-amd64-2`     | `gitlab-ci/saas-l-m-amd64/p2`                                       | `10.13.72.0/21`  |
 | `GCP/gitlab-r-saas-l-m-amd64-3`     | `gitlab-ci/saas-l-m-amd64/p3`                                       | `10.13.80.0/21`  |
 | `GCP/gitlab-r-saas-l-m-amd64-4`     | `gitlab-ci/saas-l-m-amd64/p4`                                       | `10.13.88.0/21`  |
 | `GCP/gitlab-r-saas-l-m-amd64-5`     | `gitlab-ci/saas-l-m-amd64/p5`                                       | `10.13.96.0/21`  |
+| `GCP/gitlab-r-saas-l-m-amd64-*`     | `gitlab-ci/saas-l-m-amd64/saas-l-m-amd64-us-east4-0` (us-east4)     | `10.39.0.0/16`   |
 | `GCP/gitlab-r-saas-l-m-amd64-*`     | `gitlab-ci/saas-l-m-amd64/saas-l-m-amd64-us-east5-0` (us-east5)     | `10.18.0.0/16`   |
 | `GCP/gitlab-r-saas-l-l-amd64-1`     | `gitlab-ci/saas-l-l-amd64/p1`                                       | `10.13.104.0/21` |
 | `GCP/gitlab-r-saas-l-l-amd64-2`     | `gitlab-ci/saas-l-l-amd64/p2`                                       | `10.13.112.0/21` |
 | `GCP/gitlab-r-saas-l-l-amd64-3`     | `gitlab-ci/saas-l-l-amd64/p3`                                       | `10.13.120.0/21` |
 | `GCP/gitlab-r-saas-l-l-amd64-4`     | `gitlab-ci/saas-l-l-amd64/p4`                                       | `10.13.128.0/21` |
 | `GCP/gitlab-r-saas-l-l-amd64-5`     | `gitlab-ci/saas-l-l-amd64/p5`                                       | `10.13.136.0/21` |
+| `GCP/gitlab-r-saas-l-l-amd64-*`     | `gitlab-ci/saas-l-l-amd64/saas-l-l-amd64-us-east4-0` (us-east4)     | `10.28.0.0/16`   |
 | `GCP/gitlab-r-saas-l-l-amd64-*`     | `gitlab-ci/saas-l-l-amd64/saas-l-l-amd64-us-east5-0` (us-east5)     | `10.21.0.0/16`   |
 | `GCP/gitlab-r-saas-l-xl-amd64-1`    | `gitlab-ci/saas-l-xl-amd64/p1`                                      | `10.13.144.0/21` |
 | `GCP/gitlab-r-saas-l-xl-amd64-2`    | `gitlab-ci/saas-l-xl-amd64/p2`                                      | `10.13.152.0/21` |
 | `GCP/gitlab-r-saas-l-xl-amd64-3`    | `gitlab-ci/saas-l-xl-amd64/p3`                                      | `10.13.160.0/21` |
 | `GCP/gitlab-r-saas-l-xl-amd64-4`    | `gitlab-ci/saas-l-xl-amd64/p4`                                      | `10.13.168.0/21` |
 | `GCP/gitlab-r-saas-l-xl-amd64-5`    | `gitlab-ci/saas-l-xl-amd64/p5`                                      | `10.13.176.0/21` |
+| `GCP/gitlab-r-saas-l-xl-amd64-*`    | `gitlab-ci/saas-l-xl-amd64/saas-l-xl-amd64-us-east4-0` (us-east4)   | `10.29.0.0/16`   |
 | `GCP/gitlab-r-saas-l-xl-amd64-*`    | `gitlab-ci/saas-l-xl-amd64/saas-l-xl-amd64-us-east5-0` (us-east5)   | `10.22.0.0/16`   |
 | `GCP/gitlab-r-saas-l-2xl-amd64-1`   | `gitlab-ci/saas-l-2xl-amd64/p1`                                     | `10.13.184.0/21` |
 | `GCP/gitlab-r-saas-l-2xl-amd64-2`   | `gitlab-ci/saas-l-2xl-amd64/p2`                                     | `10.13.192.0/21` |
 | `GCP/gitlab-r-saas-l-2xl-amd64-3`   | `gitlab-ci/saas-l-2xl-amd64/p3`                                     | `10.13.200.0/21` |
 | `GCP/gitlab-r-saas-l-2xl-amd64-4`   | `gitlab-ci/saas-l-2xl-amd64/p4`                                     | `10.13.208.0/21` |
 | `GCP/gitlab-r-saas-l-2xl-amd64-5`   | `gitlab-ci/saas-l-2xl-amd64/p5`                                     | `10.13.216.0/21` |
+| `GCP/gitlab-r-saas-l-2xl-amd64-*`   | `gitlab-ci/saas-l-2xl-amd64/saas-l-2xl-amd64-us-east4-0` (us-east4) | `10.31.0.0/16`   |
 | `GCP/gitlab-r-saas-l-2xl-amd64-*`   | `gitlab-ci/saas-l-2xl-amd64/saas-l-2xl-amd64-us-east5-0` (us-east5) | `10.23.0.0/16`   |
 | `GCP/gitlab-r-saas-l-m-arm64-1`     | `gitlab-ci/saas-l-m-arm64/p1`                                       | `10.13.224.0/21` |
 | `GCP/gitlab-r-saas-l-m-arm64-2`     | `gitlab-ci/saas-l-m-arm64/p2`                                       | `10.13.232.0/21` |
@@ -381,6 +381,7 @@ the case now.
 | `GCP/gitlab-r-saas-l-m-amd64-org-4` | `gitlab-ci/saas-l-m-org/p4`                                         | `10.14.40.0/21`  |
 | `GCP/gitlab-r-saas-l-m-amd64-org-5` | `gitlab-ci/saas-l-m-org/p5`                                         | `10.14.48.0/21`  |
 | `GCP/gitlab-r-saas-l-m-amd64-org-6` | `gitlab-ci/saas-l-m-org/p6`                                         | `10.14.56.0/21`  |
+| `GCP/gitlab-r-saas-l-m-amd64-org-*` | `gitlab-ci/saas-l-m-org/saas-l-m-org-us-east4-0` (us-east4)         | `10.33.0.0/16`   |
 | `GCP/gitlab-r-saas-l-m-amd64-org-*` | `gitlab-ci/saas-l-m-org/saas-l-m-org-us-east5-0` (us-east5)         | `10.24.0.0/16`   |
 | `GCP/gitlab-r-saas-l-s-amd64-1`     | `gitlab-ci/saas-l-s-amd64/p1`                                       | `10.14.64.0/21`  |
 | `GCP/gitlab-r-saas-l-s-amd64-2`     | `gitlab-ci/saas-l-s-amd64/p2`                                       | `10.14.72.0/21`  |
@@ -417,10 +418,16 @@ the case now.
 | `GCP/gitlab-ci`                     | `gitlab-ci/saas-l-s-amd64/gke-runners-saas-l-s-amd64`               | `10.53.0.0/20`   |
 | `GCP/gitlab-ci`                     | `gitlab-ci/saas-l-s-amd64/gke-runners-saas-l-s-amd64` (pods)        | `10.54.0.0/16`   |
 | `GCP/gitlab-ci`                     | `gitlab-ci/saas-l-s-amd64/gke-runners-saas-l-s-amd64` (services)    | `10.55.0.0/20`   |
+| `GCP/gitlab-r-saas-l-s-amd64-*`     | `gitlab-ci/saas-l-s-amd64/saas-l-s-amd64-us-east4-0` (us-east4)     | `10.32.0.0/16`   |
 | `GCP/gitlab-r-saas-l-s-amd64-*`     | `gitlab-ci/saas-l-s-amd64/saas-l-s-amd64-us-east5-0` (us-east5)     | `10.16.0.0/16`   |
+| `GCP/gitlab-ci-windows`             | `gitlab-ci/saas-w-m-amd64/saas-w-m-amd64-0`                         | `10.25.0.0/16`   |
+| `GCP/gitlab-ci-windows`             | `gitlab-ci/saas-w-p-amd64/saas-w-p-amd64-0`                         | `10.27.0.0/16`   |
 | `AWS/r-saas-m-staging`              | `jobs-vpc`                                                          | `10.20.0.0/16`   |
 | `AWS/r-saas-m-m1`                   | `jobs-vpc`                                                          | `10.30.0.0/16`   |
 | `AWS/r-saas-m-l-m2pro`              | `jobs-vpc`                                                          | `10.40.0.0/16`   |
+
+The pods and services ranges of the `runner-workloads` clusters are in the
+[subnet allocations](../uncategorized/subnet-allocations.md) table.
 
 ##### `ci-gateway` ILB firewall
 
@@ -467,12 +474,19 @@ The `runners-gke` network, at least for now, is in the expected state.
 | Network Name   | Subnet Name          | CIDR          | Purpose                                                        |
 | -------------- | -------------------- | ------------- | -------------------------------------------------------------- |
 | `windows-ci`   | `manager-subnet`     | `10.1.0.0/16` | Vault PSC endpoint (the manager VMs were here until 2026-10)   |
-| `windows-ci`   | `executor-subnet`    | `10.2.0.0/16` | Ephemeral runner machines                                      |
+| `windows-ci`   | `executor-subnet`    | `10.2.0.0/16` | Ephemeral runner machines until 2026-11, see below             |
 | `windows-ci`   | `runner-windows-ci`  | `10.3.0.0/24` | Runner for the packer image builds                             |
 | `windows-ci`   | `bastion-windows-ci` | `10.3.1.0/24` | bastion network                                                |
 
-The Windows runner managers are pods on `runner-managers-{gstg,gprd}-1` in `gitlab-ci-155816`; they reach the
-executor VMs over WinRM through the per-environment Cloud NAT, see [Windows runners](./windows/README.md).
+The Windows executor VMs no longer run in `windows-ci`. `gitlab-ci-windows` is a service project of the
+`gitlab-ci-155816` shared VPC, and the VMs attach to the Windows shard networks there: `saas-w-m-amd64`
+(`10.25.0.0/16`) for `saas-windows-medium-amd64`, `saas-w-p-amd64` (`10.27.0.0/16`) for the gstg shard and the
+two gitlab-org private shards. The networks are `executor_os = "windows"` entries in `ephemeral_project_networks`
+and get WinRM firewall rules instead of SSH/Docker ones. The Windows runner managers are pods on
+`runner-managers-{gstg,gprd}-1` in the `ci` network and reach the VMs over WinRM on the internal address through
+the `ci` peering. Clones go through `ci-gateway` like the Linux shards. See [Windows runners](./windows/README.md).
+`executor-subnet` and the `runners-manager-to-executors` NAT allowlist are pending removal
+([#30332](https://gitlab.com/gitlab-com/gl-infra/production-engineering/-/work_items/30332)).
 
 ### `ci-gateway` Internal Load Balancers
 
@@ -606,7 +620,9 @@ configuration is created in GSTG.
 HaProxy got a new frontend named `https_git_ci_gateway` and listening on port `8989`. This
 fronted passes the detected `git+https` traffic and a limited amount of API endpoints (purely
 for Runner communication, which includes requesting for a job, sending trace update and sending
-job update) to GitLab backends. Other requests are redirected with `307` HTTP response code
+job update) to GitLab backends. With `allow_artifacts` set in the `haproxy-ci` roles, it also
+passes artifact uploads and downloads (`GET`/`POST /api/v4/jobs/:id/artifacts`) from any source
+in the peered networks. Other requests are redirected with `307` HTTP response code
 to `staging.gitlab.com` or `gitlab.com` - depending on the requested resource.
 
 To reduce the cost that is created by traffic made across availability zones, in each project
@@ -643,9 +659,9 @@ one of the HaProxy nodes. TLS certificate is verified using the CAChain resolved
 earlier.
 
 When job reaches the step when artifact needs to be downloaded or uploaded, it
-also tries to talk with the ILB. However, HaProxy frontend detects that this
-communication is unsupported and redirects it to the public Internet gateway
-of GitLab instance that the job belongs to.
+also talks with the ILB, and HaProxy passes the request to the API backend.
+Any other API call from the job script is redirected to the public Internet
+gateway of GitLab instance that the job belongs to.
 
 In the meantime, Runner receives job logs and transfers them back - together
 with updating the status of the job - to GitLab's API. For that the communication
@@ -653,12 +669,13 @@ through VPC peering and the dedicaed ILB is used as well.
 
 ### Private Service Connect for runner manager traffic
 
-Since October 2026 the runner managers' own API calls do not go through `ci-gateway`. They use
+The runner managers' own API calls do not go through `ci-gateway`. They use
 two [Private Service Connect](https://cloud.google.com/vpc/docs/private-service-connect) endpoints
 in the `ci` VPC that point at internal load balancers in front of HAProxy main in the GitLab
 project. PSC connects the two VPCs for exactly those load balancers without peering them, and is
-billed on volume, which is why only the control-plane traffic uses it. `ci-gateway` keeps the job
-traffic: clones, artifacts, cache.
+billed on volume, which is why only the control-plane traffic uses it. Job clones and artifacts
+still go through `ci-gateway`. The cache goes straight to GCS (S3 for macOS) with pre-signed URLs,
+bypassing GitLab entirely.
 
 The runner configuration expresses the split with four URLs:
 
@@ -674,7 +691,8 @@ The runner configuration expresses the split with four URLs:
 `services/gitlab-runner-gvisor/env/gprd-ci/values.yaml`). A shard opts out with an empty value in its own
 file, which puts it back on `ci-gateway` for the API and on `kas.gitlab.com` for Relay. The delivery-build
 and qa shards keep `url` on the public `gitlab.com` but set `api_url` and `job_router_url` in their own files,
-so they are on PSC too. The Windows shard and the macOS VM managers are not on PSC.
+so they are on PSC too. The Windows shards do the same from `services/gitlab-runner-windows/env/<env>-ci/values.yaml`,
+with `clone_url` on `ci-gateway` in each shard file. The macOS managers are not on PSC.
 
 ```mermaid
 graph LR
@@ -689,13 +707,13 @@ graph LR
 
   subgraph project::gitlab-production
     subgraph VPC::gprd
-      sa_api[service attachment internal-gateway<br/>NAT 10.218.11.0/28]
-      sa_kas[service attachment internal-kas<br/>NAT 10.218.11.16/28]
-      ilb_api[ILB internal-gateway :11443]
-      ilb_kas[ILB internal-kas :8150]
-      subgraph HAProxy main
-        fe_https[https frontend]
-        fe_kas[kas frontend]
+      sa_api[service attachment internal-gateway-gke<br/>NAT 10.218.11.32/28]
+      sa_kas[service attachment internal-kas-gke<br/>NAT 10.218.11.48/28]
+      ilb_api[ILB main-internal-http :11443]
+      ilb_kas[ILB main-internal-kas :8150]
+      subgraph HAProxy on GKE
+        fe_https[main-internal-http pods<br/>https frontend]
+        fe_kas[main-internal-kas pods<br/>kas frontend]
       end
       api[Rails API]
       relay[Relay / KAS]
@@ -712,21 +730,39 @@ graph LR
   mgr -->|url, only as the job's default| cigw
 ```
 
-The same layout exists in gstg with `internal-gateway.gstg.gitlab.net`, `kas-internal.gstg.gitlab.net`,
-NAT subnets `10.224.109.0/28` and `10.224.109.16/28`, and in gstg the internal gateway is also served
-by the `main-internal-http` and `main-internal-kas` HAProxy releases on GKE.
+The same layout exists in gstg with `internal-gateway.gstg.gitlab.net` and `kas-internal.gstg.gitlab.net`.
+In both environments the attachments are on the load balancers of the `main-internal-http` and
+`main-internal-kas` HAProxy releases on GKE, and the HAProxy VMs are not on this path for the runner
+managers.
+
+The attachments and their NAT subnets:
+
+| Environment | Attachment | Target | NAT subnet |
+| ----------- | ---------- | ------ | ---------- |
+| gprd | `internal-gateway-gke` | ILB of the `main-internal-http` HAProxy release on GKE | `10.218.11.32/28` |
+| gprd | `internal-kas-gke` | ILB of the `main-internal-kas` HAProxy release on GKE | `10.218.11.48/28` |
+| gstg | `internal-gateway-gke` | ILB of the `main-internal-http` HAProxy release on GKE | `10.224.109.32/28` |
+| gstg | `internal-kas-gke` | ILB of the `main-internal-kas` HAProxy release on GKE | `10.224.109.48/28` |
+
+An attachment's target cannot be changed. The internal gateway and internal kas were moved from the
+HAProxy VMs to the pods with a second attachment on the GKE load balancer and endpoints on that attachment
+([production-engineering#29644](https://gitlab.com/gitlab-com/gl-infra/production-engineering/-/work_items/29644)),
+which is why the attachments have `-gke` in their names.
 
 #### Where it is configured
 
-* Service attachments and the internal kas forwarding rule: `environments/<env>/internal-gateway-psc.tf`
-  and `module.gcp-tcp-lb-internal-kas` in [config-mgmt](https://ops.gitlab.net/gitlab-com/gl-infra/config-mgmt).
-  Each attachment has its own NAT subnet; GCP allows one attachment per NAT subnet.
+* Service attachments: `environments/<env>/internal-gateway-psc.tf` in
+  [config-mgmt](https://ops.gitlab.net/gitlab-com/gl-infra/config-mgmt). Each attachment has its own NAT
+  subnet; GCP allows one attachment per NAT subnet. The load balancers they target belong to the
+  `main-internal-http` and `main-internal-kas` Services of the HAProxy chart.
 * Endpoints, private DNS zones and firewall: the `private_service_connect_consumer` map in
   `environments/ci/private_service_connect.tf`. The private zone makes the real hostname resolve to the
   endpoint inside the `ci` VPC, so the certificates HAProxy already serves (`*.<env>.gitlab.net`) match.
-* HAProxy: the kas frontend serves `internal.pem` next to `kas.pem` (`frontend.kas.extra_certificates`
-  in the `<env>-base-haproxy-main-config` role). The https frontend sets `X-GitLab-RateLimit-Bypass: 1`
-  for requests from both NAT subnets, the same header `ci-gateway` sets for the manager source ranges.
+* HAProxy: `services/haproxy/env/<env>/shards/` in argocd-apps. The kas frontend of `main-internal-kas`
+  serves `internal.pem` next to `kas.pem`. The https frontend of `main-internal-http` sets
+  `X-GitLab-RateLimit-Bypass: 1` for requests from the attachments' NAT subnets, the same header
+  `ci-gateway` sets for the manager source ranges. The HAProxy VMs have the same two settings in the
+  `<env>-base-haproxy-main-config` role until they are removed.
 
 #### What Rails sees as the client address
 
@@ -735,11 +771,10 @@ pod's `10.59.x` address, and that matters for two checks:
 
 * The group IP allowlist. Rails checks the source address against the instance-wide globally allowed IP
   ranges (Admin → Settings → General → Visibility and access controls). On GitLab.com that setting is
-  `10.0.0.0/8` since
-  [production-engineering#30087](https://gitlab.com/gitlab-com/gl-infra/production-engineering/-/work_items/30087),
+  `10.0.0.0/8` ([production-engineering#30087](https://gitlab.com/gitlab-com/gl-infra/production-engineering/-/work_items/30087)),
   which covers the NAT subnets, the manager pod ranges and the KAS pod ranges (`10.222.0.0/16` and
-  `10.223.0.0/16` in gprd). Before that each range was listed separately and a missing entry failed
-  job requests for every group with IP restrictions
+  `10.223.0.0/16` in gprd). A list of separate ranges fails job requests for every group with IP
+  restrictions as soon as one range is missing
   ([production-engineering#29616](https://gitlab.com/gitlab-com/gl-infra/production-engineering/-/work_items/29616)).
 * Rate limits. The bypass header is keyed on the NAT subnet as source. On the Relay path the request
   reaches Rails from Relay, so Relay forwards the manager's address as `GitLab-Real-IP` and HAProxy
@@ -755,10 +790,10 @@ rule if it should be exempt from rate limits. The global allowlist covers it as 
 
 From a manager pod, `getent hosts internal-gateway.gprd.gitlab.net` returns the endpoint address
 (`10.1.5.x`), and `curl https://internal-gateway.gprd.gitlab.net:11443/-/health` answers with a
-`gitlab-lb` header naming an HAProxy main node. On the HAProxy nodes, manager requests show up in the
-`https` frontend log with a `10.218.11.x` source. In Kibana, `json.remote_ip: 10.218.11.*` on the
-Rails API log selects the manager traffic, and the job router calls on
-`/api/:version/internal/ci/job_router/jobs/request` come from `10.218.11.16/28`.
+`gitlab-lb` header naming a `main-internal-http` pod. In the HAProxy logs of those pods, manager
+requests show up in the `https` frontend with a `10.218.11.x` source. In Kibana,
+`json.remote_ip: 10.218.11.*` on the Rails API log selects the manager traffic, and the job router calls on
+`/api/:version/internal/ci/job_router/jobs/request` come from `10.218.11.48/28`.
 
 Reverting a shard is a values-file change in argocd-apps. Nothing on the GitLab side needs to change
 to go back to `ci-gateway`.

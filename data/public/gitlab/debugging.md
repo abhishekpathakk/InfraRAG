@@ -1,10 +1,11 @@
 # Hosted Runners Debugging Guide
 
-**Kubernetes-based managers:** the private shard's runner managers are pods,
-not VMs. The SSH and knife steps below do not apply to them; see
-[kubernetes-runner-managers.md](kubernetes-runner-managers.md) for the
-equivalents. Everything about the ephemeral job VMs themselves applies to
-both fleets.
+The Linux runner managers are pods on the `runner-managers-<env>-1` GKE
+clusters, not VMs: every "on the manager" step below starts with a
+`kubectl exec` into the manager pod (see
+[access and logs](kubernetes-runner-managers.md#access-and-logs)). The
+macOS managers are still VMs and have their own
+[debugging guide](../macos/debugging.md).
 
 Debugging a hosted runner involves two main steps:
 
@@ -21,22 +22,32 @@ For a visual walkthrough, check out this video: [Hosted Runners Testing](https:/
 
 ## Part 1: Testing Ephemeral VM Creation
 
-The most challenging aspect of testing runner-managers is composing the `docker-machine` command with all the required custom options. These options vary by manager, so we've created handy scripts to automate this process.
+Every manager pod already does this at startup: the boot_verify canary
+creates and deletes one VM before the pod reports `Ready`, so a pod that is
+`Ready` could create a VM when it started, and a pod stuck `0/1 Running`
+with restarts could not. Check `kubectl logs` for the failing create step
+first; see
+[debugging ephemeral VM creation](kubernetes-runner-managers.md#debugging-ephemeral-vm-creation).
 
-### Using `generate-create-machine.sh`
+To reproduce a creation by hand, exec into the pod and run `docker-machine
+create` with the `MachineOptions` from the pod's `config.toml`, which is at
+`/home/gitlab-runner/.gitlab-runner/config.toml`:
 
-This script is typically located in the `/tmp` folder of runner-manager VMs. It generates another script based on the configurations in the `/etc/gitlab-runner/config.toml` file of each runner-manager.
-
-#### Steps to Run
+### Steps to Run
 
 ```bash
-$ sudo su
-# cd /tmp
-# export VM_MACHINE=test1
-# ./generate-create-machine.sh
-# less create-machine.sh  # Review the generated script
-# ./create-machine.sh     # Run the script
+glsh kube use-cluster runner-managers-gprd-1
+POD=$(kubectl get pods -n gitlab-runner -l app=gitlab-runner-l-s-amd64-1 -o name | head -1)
+kubectl exec -it -n gitlab-runner ${POD#pod/} -- sh
+
+# inside the pod
+export VM_MACHINE=test1
+opts=$(sed -n '/MachineOptions/,/\]/p' /home/gitlab-runner/.gitlab-runner/config.toml | grep -o '"[^"]*"' | tr -d '"' | sed 's/^/--/' | tr '\n' ' ')
+docker-machine create -d google $opts $VM_MACHINE
 ```
+
+Delete the machine afterwards (`docker-machine rm -f $VM_MACHINE`); the
+runner does not know about it and will not clean it up.
 
 #### Example Output of a Successful Run
 
@@ -100,30 +111,13 @@ It will look something like this:
 
 ```
 Running with gitlab-runner 18.4.0~pre.115.gb2218bab (b2218bab)
-  on blue-4.saas-linux-small-amd64.runners-manager.gitlab.com/default J2nyww-sK, system ID: s_cf1798852952
+  on k8s.saas-linux-small-amd64.runners-manager.gitlab.com/default J2nyww-sK, system ID: r_cf1798852952
 ```
 
-This needs to be translated into the actual hostname, which in this case would be:
-
-```
-runners-manager-saas-linux-small-amd64-blue-4.c.gitlab-ci-155816.internal
-```
-
-This mapping is implicit, but can be discovered via:
-
-```
-host="$(cd ~/code/chef-repo && knife node list | grep -vE '^INFO:' | fzf -0 -1 | awk -F: '{print $1}')"
-if [[ -n $host && "$hostname" != *".internal" ]]
-then
-  host="$(cd ~/code/chef-repo && knife node show "$host" | grep -vE '^INFO:' | yq '.FQDN')"
-fi
-```
-
-Or via:
-
-```
-knife search 'roles:runners-manager' --attribute 'fqdn' --attribute 'cookbook-gitlab-runner.runners.default.global.name' --format json | grep -vE '^INFO:' | jq -r '.rows[].[]|[.fqdn, ."cookbook-gitlab-runner.runners.default.global.name"]|@tsv' | sort -n
-```
+The runner name maps to the shard directory (`l-s-amd64` here) and the job
+VM name below carries the project number (`-1`), which together name the
+Deployment, `gitlab-runner-l-s-amd64-1`. The `system ID` picks the replica;
+see [mapping a job to a manager pod](kubernetes-runner-managers.md#mapping-a-job-to-a-manager-pod).
 
 ### Get runner (job VM) and container
 
@@ -139,16 +133,18 @@ The second part is the job VM, the first part is the container name on that job 
 
 Now we have all the pieces to get a shell inside of the job.
 
-First, SSH into the runner-manager:
+First, exec into the manager pod that runs the job (the `docker-machine`
+state is per pod, so it has to be the right replica):
 
 ```
-ssh runners-manager-saas-linux-small-amd64-blue-4.c.gitlab-ci-155816.internal
+glsh kube use-cluster runner-managers-gprd-1
+kubectl exec -it -n gitlab-runner <pod> -- sh
 ```
 
 Next up, SSH into the job VM. We do this through `docker-machine`.
 
 ```
-iwiedler@runners-manager-saas-linux-small-amd64-blue-4.c.gitlab-ci-155816.internal:~# sudo -H docker-machine ssh runner-j2nyww-sk-s-l-s-amd64-1759673243-5f16ceff
+~ $ docker-machine ssh runner-j2nyww-sk-s-l-s-amd64-1759673243-5f16ceff
 ```
 
 This is a containerd-based container-optimized OS. It is possible to run a toolbox:

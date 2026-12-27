@@ -4,6 +4,11 @@ This runbook covers diagnosing and mitigating a total or partial failure of
 project and group deletions on GitLab.com, where deletions are enqueued but
 never complete and the project or group stays in _Pending deletion_.
 
+> [!IMPORTANT]
+> This runbook is for deletions that **fail and roll back**. In that case, defer the destroy workers and do **not** drop their jobs, unless the Redis shard is at its hard SLO (see the [decision gate](disabling-a-worker.md#decision-gate-defer-or-drop)). Even then, get approval from the owning team and the IMOC first, because dropped destroy jobs leave projects and groups in _Pending deletion_.
+>
+> If instead a backlog of destroy jobs is saturating `redis-sidekiq`, deferring is not enough: it keeps the backlog in Redis and does not stop jobs that are already running. Follow [Runaway Sidekiq backlog saturating redis-sidekiq](runaway-sidekiq-backlog.md) and the [decision gate](disabling-a-worker.md#decision-gate-defer-or-drop) instead.
+
 ## Symptom
 
 * Customers report projects or groups stuck in _Pending deletion_ well past
@@ -145,7 +150,9 @@ done with the standard Sidekiq worker feature flags (see
   stop consuming database resources on doomed `DELETE`s.
 * **Does**: preserve queued deletions. Jobs are *deferred*, not dropped — nothing
   is lost, so when the blocker is fixed the backlog drains without manual
-  re-queuing. Do **not** drop these jobs.
+  re-queuing. Do **not** drop these jobs while deletions are failing and Redis
+  is healthy. For a backlog that is saturating Redis, see the banner at the top
+  of this page.
 * **Does not**: fix the deletions. Nothing completes while the workers are off;
   projects and groups stay in _Pending deletion_.
 * **Does not**: stop users from *requesting* deletions. New requests keep
@@ -205,5 +212,7 @@ In this case, here are some points to note from our experience resolving inciden
 ## Related
 
 * [Disabling Sidekiq workers](disabling-a-worker.md)
+* [Runaway Sidekiq backlog saturating redis-sidekiq](runaway-sidekiq-backlog.md)
+* [Workers whose concurrency limit comes from application settings](sidekiq-concurrency-limit.md#workers-whose-concurrency-limit-comes-from-application-settings), which covers the destroy workers
 * [INC-13111 incident review](https://gitlab.com/gitlab-com/gl-infra/production/-/work_items/22727)
 * [#609534 — project/group deletions failing (bug)](https://gitlab.com/gitlab-org/gitlab/-/work_items/609534)

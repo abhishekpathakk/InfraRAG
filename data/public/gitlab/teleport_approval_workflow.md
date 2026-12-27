@@ -51,6 +51,29 @@ customer (no bulk changes)**.
 For more information on this use-case, refer to the
 [customers-gitlab-com repository](https://gitlab.com/gitlab-org/customers-gitlab-com/-/blob/main/doc/setup/teleport.md).
 
+### Kubernetes
+
+> **Note:** This section overrides the general intro note and the approver table
+> above. Kubernetes requests are **not** read-only, and the approvers listed here
+> replace those in the table for all Kubernetes access requests.
+
+Kubernetes access requests have their own approvers. Only the groups below hold
+the Kubernetes approver roles, so other engineering managers can't approve these
+requests and [#eng-managers](https://gitlab.enterprise.slack.com/archives/CU4RJDQTY)
+isn't the right place to ask.
+
+**Treat Kubernetes requests as read/write.** The requestable roles map to the
+Kubernetes `system:masters` group (full cluster admin in Kubernetes), so they
+aren't read-only access.
+
+| Environment | Role requested              | Approvers                                                                                              |
+| ----------- | --------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Non-prod    | `non-prod-kubernetes-admin` | SREs, DBREs, Infrastructure Security engineers, SRE managers, and Infrastructure Security managers     |
+| Prod        | `prod-kubernetes-admin`     | SREs, DBREs, Infrastructure Security engineers, SRE managers, and Infrastructure Security managers     |
+
+Teleport doesn't let requesters approve their own requests. For the full
+request flow, see [GKE Cluster Access via Teleport](./gke_access.md).
+
 ## Process
 
 > [!warning] Security compliance requirement
@@ -59,7 +82,7 @@ For more information on this use-case, refer to the
 > Failure to do so may lead to an incomplete audit trail, which could result in
 > negative findings during a compliance audit. Thank you for your assistance.
 >
-> If you have any questions please reach out in [#security_help](https://gitlab.enterprise.slack.com/archives/C094L6F5D2A).
+> If you have any questions please reach out in [#security_help](https://gitlab.enterprise.slack.com/archives/C094L6F5D2A) and ping `@infrasec-team` in Slack, or mention `@gitlab-com/gl-security/product-security/infrastructure-security` in GitLab.
 
 This process is typically initiated when a requester tags you in the
 [#teleport-requests](https://gitlab.enterprise.slack.com/archives/C06Q2JK3YPM)
@@ -122,7 +145,7 @@ tsh request review <request_id>                  # Review a request
 ## Support
 
 - For help with Teleport or the approval process, ask in
-  [#security_help](https://gitlab.enterprise.slack.com/archives/C094L6F5D2A).
+  [#security_help](https://gitlab.enterprise.slack.com/archives/C094L6F5D2A) and ping `@infrasec-team` in Slack, or mention `@gitlab-com/gl-security/product-security/infrastructure-security` in GitLab.
 - To report a Teleport bug, [open an issue](https://gitlab.com/gitlab-com/gl-security/product-security/product-security-engagements/product-security-requests/-/issues/new?description_template=infrasec-teleport)
   with Infrastructure Security.
 

@@ -36,23 +36,25 @@ Create silences on [alerts.gitlab.net](https://alerts.gitlab.net/):
 
 ## 3. Drain traffic from the zonal cluster
 
-Gracefully stop all HAProxy nodes in the same zone as the target cluster. `SIGUSR1` tells HAProxy to stop accepting new connections and drain existing ones — the default `systemctl stop` sends `SIGTERM`, which closes connections immediately.
+Drain the backend servers of the target zone in HAProxy through consul KV, from a console node.
+There is one key per backend row, 11 rows per zone in gprd, and the HAProxy pods apply a key within seconds.
+See the [agent runbook](../haproxy/agent.md#changing-server-state).
 
 ```sh
 zone=b   # target zone
 
-knife ssh -C 5 "chef_environment:gprd AND roles:gprd-base-haproxy AND zone:projects\\/805818759045\\/zones\\/us-east1-$zone" \
-  'sudo systemctl mask haproxy.service; \
-   sudo systemctl kill --signal SIGUSR1 haproxy.service; \
-   while [ $(systemctl is-active haproxy.service) != "inactive" ] && [ ${i:=1} -lt 150 ]; do sleep 2; i=$((i + 1)); done; \
-   sudo systemctl stop haproxy.service; \
-   systemctl status haproxy.service; \
-   sleep 30'
+for row in web/web-gke main_web/web-gke api/api-gke main_api/api-gke https_git/git-https-gke \
+           websockets/ws-gke ai_assisted/ai-assisted-gke ssh/shell-gke \
+           registry/registry pages_http/pages pages_https/pages; do
+  consul kv put "gitlab-haproxy-agent/state/$row-us-east1-$zone" drain
+done
+
+consul kv get -recurse gitlab-haproxy-agent/state/
 ```
 
-Verify from the [HAProxy dashboard](https://dashboards.gitlab.net/d/haproxy/haproxy) that traffic to `us-east1-<zone>` backends has ceased before proceeding.
+The rows of a zone can be listed in Mimir with `count by (proxy, server) (haproxy_server_status{env="gprd", server=~".*-us-east1-b"})`.
 
-The alternative, draining per backend row through [consul KV](../frontend/agent.md#draining-a-server), is one `consul kv put` per row from a console node (11 rows per zone in gprd) and applies within seconds; when this section was written the tooling drained over ssh to every load balancer and was too slow for a rebuild. Bulk `systemctl mask` per zone remains the documented approach here.
+Verify from the [HAProxy dashboard](https://dashboards.gitlab.net/d/haproxy/haproxy) that traffic to `us-east1-<zone>` backends has ceased before proceeding.
 
 ## 4. Replace the cluster
 
@@ -106,34 +108,27 @@ Atlantis will auto-merge on success.
 ### 4d. Collect the new reserved IPs
 
 ```sh
-gcloud compute addresses list --project gitlab-production | grep -E '(ai-assisted|api|git-https|nginx|pages|registry|ssh|web|websockets)-gke-gprd-us-east1-b'
+gcloud compute addresses list --project gitlab-production | grep -E '(ai-assisted|api|git-https|pages|registry|ssh|web|websockets)-gke-gprd-us-east1-b'
 ```
 
 ### 4e. Update HAProxy backend IPs
 
-In [`chef-repo`](https://gitlab.com/gitlab-com/gl-infra/chef-repo), open an MR replacing the backend server IPs for the target zone with the new IPs collected above:
+In [`argocd/apps`](https://gitlab.com/gitlab-com/gl-infra/argocd/apps), open an MR replacing the addresses of the target zone's servers in the `pools` of `services/haproxy/env/gprd/values.yaml` with the new IPs collected above:
 
 ```yaml
-# roles/gprd-base-haproxy-main-config.json
-"api-gke-us-east1-b":         "<nginx-gke-gprd-us-east1-b>"
-"web-gke-us-east1-b":         "<web-gke-gprd-us-east1-b>"
-"shell-gke-us-east1-b":       "<ssh-gke-gprd-us-east1-b>"
-"ws-gke-us-east1-b":          "<websockets-gke-gprd-us-east1-b>"
-"ai-assisted-gke-us-east1-b": "<ai-assisted-gke-gprd-us-east1-b>"
-"git-https-gke-us-east1-b":   "<git-https-gke-gprd-us-east1-b>"
-
-# roles/gprd-base-haproxy-registry.json
-"registry-us-east1-b": "<registry-gke-gprd-us-east1-b>"
-
-# roles/gprd-base-haproxy-pages.json
-"pages-us-east1-b": "<pages-gke-gprd-us-east1-b>"
+# pool: server                                 address
+web:         web-gke-us-east1-b             # <web-gke-gprd-us-east1-b>
+api:         api-gke-us-east1-b             # <api-gke-gprd-us-east1-b>
+https_git:   git-https-gke-us-east1-b       # <git-https-gke-gprd-us-east1-b>
+websockets:  ws-gke-us-east1-b              # <websockets-gke-gprd-us-east1-b>
+ai_assisted: ai-assisted-gke-us-east1-b     # <ai-assisted-gke-gprd-us-east1-b>
+ssh:         shell-gke-us-east1-b           # <ssh-gke-gprd-us-east1-b>
+registry:    registry-us-east1-b            # <registry-gke-gprd-us-east1-b>
+pages_http:  pages-us-east1-b               # <pages-gke-gprd-us-east1-b>
+pages_https: pages-us-east1-b               # <pages-gke-gprd-us-east1-b>
 ```
 
-Get the MR merged. Run `chef-client` on all HAProxy nodes in the background:
-
-```sh
-knife ssh -C 10 'chef_environment:gprd AND roles:gprd-base-haproxy' 'sudo chef-client'
-```
+Get the MR merged. The merge rolls the HAProxy pods, see [HAProxy on Kubernetes](../haproxy/haproxy-kubernetes.md#configuration).
 
 ### 4f. Update service LB IPs in `k8s-workloads/gitlab-com`
 
@@ -207,16 +202,17 @@ From the [ArgoCD UI](https://argocd.gitlab.net/), filter applications by the reb
 
 ## 9. Restore traffic
 
-Restart HAProxy nodes one at a time, 30 seconds apart, to give the cluster time to scale as traffic returns:
+Delete the consul KV keys set in [step 3](#3-drain-traffic-from-the-zonal-cluster), one row at a time, 30 seconds apart, to give the cluster time to scale as traffic returns:
 
 ```sh
 zone=b
 
-knife ssh -C 1 "chef_environment:gprd AND roles:gprd-base-haproxy AND zone:projects\\/805818759045\\/zones\\/us-east1-$zone" \
-  'sudo systemctl unmask haproxy.service; \
-   sudo systemctl start haproxy.service; \
-   systemctl status haproxy.service; \
-   sleep 30'
+for row in web/web-gke main_web/web-gke api/api-gke main_api/api-gke https_git/git-https-gke \
+           websockets/ws-gke ai_assisted/ai-assisted-gke ssh/shell-gke \
+           registry/registry pages_http/pages pages_https/pages; do
+  consul kv delete "gitlab-haproxy-agent/state/$row-us-east1-$zone"
+  sleep 30
+done
 ```
 
 Verify from the HAProxy dashboard that traffic has resumed.
@@ -228,7 +224,7 @@ Verify from the HAProxy dashboard that traffic has resumed.
 
 ## Rollback
 
-There is no rollback once the cluster is destroyed. If HAProxy has been drained but the Atlantis apply has not started, restart HAProxy per [step 9](#9-restore-traffic) to restore traffic and abort. Once `atlantis apply` runs, the only path is forward.
+There is no rollback once the cluster is destroyed. If HAProxy has been drained but the Atlantis apply has not started, restore traffic per [step 9](#9-restore-traffic) and abort. Once `atlantis apply` runs, the only path is forward.
 
 ## Related
 

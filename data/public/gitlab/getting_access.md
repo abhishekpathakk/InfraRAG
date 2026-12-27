@@ -106,6 +106,7 @@ You can use Teleport to:
 * [Access the Rails console](./Connect_to_Rails_Console_via_Teleport.md)
 * [Access a database](./Connect_to_Database_Console_via_Teleport.md)
 * [Access a host via SSH](./ssh_access.md)
+* [Access a GKE cluster](./gke_access.md)
 * [Approve an access request](./teleport_approval_workflow.md) (if you've been
   granted an approver role)
 
@@ -114,7 +115,7 @@ You can use Teleport to:
 If you have any issues using Teleport or the approval process, ask the
 Infrastructure Security team in the
 [#security_help](https://gitlab.enterprise.slack.com/archives/C094L6F5D2A) Slack
-channel.
+channel and ping `@infrasec-team` in Slack, or mention `@gitlab-com/gl-security/product-security/infrastructure-security` in GitLab.
 
 To report a bug or problem with Teleport, [open an issue](https://gitlab.com/gitlab-com/gl-security/product-security/product-security-engagements/product-security-requests/-/issues/new?description_template=infrasec-teleport)
 with Infrastructure Security.

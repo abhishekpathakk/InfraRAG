@@ -136,21 +136,25 @@ appears under `snapshot_source_disks` in
 If it does, the node is a snapshot source and the references below must be updated.
 
 That pipeline clones the **latest GCP snapshot of a hardcoded source disk**
-name. If the disk name or size changes and `vars.yml` is not updated, the
-rebuild will **silently restore a stale snapshot from the decommissioned
-disk** with no error (this caused [production-engineering#27595](https://gitlab.com/gitlab-com/gl-infra/production-engineering/-/issues/27595) / INC-3957).
+name. If the disk name changes and `vars.yml` is not updated, the rebuild
+will **silently restore a stale snapshot from the decommissioned disk** with
+no error (this caused [production-engineering#27595](https://gitlab.com/gitlab-com/gl-infra/production-engineering/-/issues/27595) / INC-3957).
+
+The disk size no longer needs updating. Since
+[data-server-rebuild-ansible!110](https://gitlab.com/gitlab-com/gl-infra/data-server-rebuild-ansible/-/merge_requests/110)
+the pipeline reads the size from the snapshot it is about to restore, so a
+production disk resize needs no change in `vars.yml`.
 
 For the affected shard (`main`, `ci`, `sec`, `test`), confirm and update as needed:
 
 - `snapshot_source_disks[<shard>]` - must match the current prod disk name
-  (e.g. `patroni-sec-v17-02-db-gprd`).
-- `snapshot_source_disk_size[<shard>]` - must match the current disk size.
+  (e.g. `patroni-sec-v18-102-db-gprd`). The `test` shard sources from the
+  same disk as `sec`, so a change to `sec` needs both entries updated.
 
 Verify the disk name still exists in production before the next rebuild runs.
 GCP disks are zone-scoped, so a `--zone` flag is required (the disk naming
 convention encodes the node number but not the zone; find the zone from the
-Terraform config or the GCP console). Compare the `sizeGb` field in the output
-against `snapshot_source_disk_size`:
+Terraform config or the GCP console):
 
 ```
 gcloud compute disks describe <snapshot_source_disk> --project gitlab-production --zone <zone>

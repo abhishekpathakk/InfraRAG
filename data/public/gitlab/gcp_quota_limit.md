@@ -59,7 +59,7 @@ And an example condition that is less likely to directly impact customers, and m
   - Validate that the alert condition is accurate for the resource using the GCP console.
   - Determine whether utilization has been steadily increasing, or if the alert is the result of a spike.
     - The mechanism to do this will vary  depending on the resource type, but a few things to check might be:
-      - [Traffic throughput](https://dashboards.gitlab.net/d/frontend-main/frontend3a-overview?orgId=1). Unusually high traffic (perhaps from a DDoS attack) can cause instance groups and node pools to scale up and saturate quota limits.
+      - [Traffic throughput](https://dashboards.gitlab.net/d/haproxy-main/haproxy-overview?orgId=1). Unusually high traffic (perhaps from a DDoS attack) can cause instance groups and node pools to scale up and saturate quota limits.
       - [ci-runner saturation](https://dashboards.gitlab.net/d/ci-runners-main/ci-runners3a-overview?orgId=1&viewPanel=1217942947)
   - If utilization has been climbing gradually, submit a [quota increase request](https://docs.cloud.google.com/docs/quotas/view-manage#requesting_higher_quota), and consider creating a silence for the alert while the request is being processed if it is not approved immediately.
 

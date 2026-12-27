@@ -59,10 +59,10 @@ Any of the following scenarios will qualify a system for enrollment in Ubuntu Pr
 
 The major Linux fleets that support GitLab.com are:
 
-| Service | Owner | Exposure | Maintenance Impact | Automation | Ubuntu Pro |Cadence (weeks) |
-| ------- | ----- | -------- | :----------------: | :--------: | ---------- |--------------- |
-| [GKE](systems/gke.md)     | runway | external | low | partial | N/A | external |
-| [Runner Managers](systems/runner-managers.md) | scalability:practices | internal | low | partial| no | 8 |
+| Service | Owner | Exposure | Maintenance Impact | Automation | Ubuntu Pro | Cadence (weeks) |
+| ------- | ----- | -------- | :----------------: | :--------: | ---------- | --------------- |
+| [GKE](systems/gke.md) | runway | external | low | partial | N/A | external |
+| [Runner Managers](systems/runner-managers.md) | scalability:practices | internal | low | partial | no | 8 |
 | [HAProxy](systems/haproxy.md) | networking_and_incident_management | external | low | partial | no | 8 |
 | [Gitaly](systems/gitaly.md) | tenant_services | internal | high | no | yes | as needed |
 | [Patroni](systems/patroni.md) | reliability_database_reliability | internal | low | no | yes | 8 |
@@ -102,16 +102,28 @@ General guidance for patching cadence will look like:
 
 | Impact | Automation | Cadence |
 | ------ | ---------- | ------- |
-| low    | yes        | 4 weeks |
-| low    | no         | 8 weeks |
-| medium | yes        | 4 weeks |
-| medium | no         | 12 weeks |
-| high   | no         | as needed* |
-| high   | yes        | as needed* |
+| low | yes | 4 weeks |
+| low | no | 8 weeks |
+| medium | yes | 4 weeks |
+| medium | no | 12 weeks |
+| high | no | as needed* |
+| high | yes | as needed* |
 
 _*As needed means that patching and reboots will be done to maintain security compliance by following guidance for "Unscheduled Patching"_
 
 Systems where the patch management lifecycle is controlled by a 3rd party may be designated as "external"
+
+## Patching issues
+
+[patching-notifier](https://gitlab.com/gitlab-com/gl-infra/ops-team/toolkit/patching-notifier) opens one confidential issue per service in `gitlab-com/gl-infra/production-engineering` when Wiz reports critical or high vulnerabilities on that fleet, and opens no further issue for the service within its cadence. The issue lists the findings and the hosts they were found on, is assigned to the owning manager, `/cc`s the owning group, and carries the service's `Service::` label, the owning team's label, a due date and `workflow-infra::Ready`.
+
+The workflow labels carry it from there:
+
+1. `workflow-infra::Ready` — the owning team patches and reboots the fleet, then sets `workflow-infra::Verify`.
+1. `workflow-infra::Verify` — on its next run the notifier refreshes its Wiz cache, re-queries the fleet and comments with whatever findings are left. That comment assigns the service's security reviewer.
+1. If no findings remain, the same comment closes the issue and sets `workflow-infra::Done`. If findings remain, the reviewer takes them back to the owning team, and removing `patching-notification::updated` has the notifier regenerate the comment on its next run.
+
+Owners, reviewers, labels and cadence are set per service in [`configs/service-config.yml`](https://gitlab.com/gitlab-com/gl-infra/ops-team/toolkit/patching-notifier/-/blob/main/configs/service-config.yml). Onboarding a new service is covered in [notifications.md](notifications.md).
 
 ## Unscheduled Patching
 

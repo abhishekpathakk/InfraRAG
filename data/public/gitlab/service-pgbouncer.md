@@ -16,7 +16,7 @@
 
 ## Troubleshooting Pointers
 
-* [../frontend/gitlab-com-is-down.md](../frontend/gitlab-com-is-down.md)
+* [../haproxy/gitlab-com-is-down.md](../haproxy/gitlab-com-is-down.md)
 * [../logging/README.md](../logging/README.md)
 * [../patroni/patroni-management.md](../patroni/patroni-management.md)
 * [../patroni/performance-degradation-troubleshooting.md](../patroni/performance-degradation-troubleshooting.md)

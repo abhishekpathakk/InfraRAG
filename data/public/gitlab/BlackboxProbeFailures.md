@@ -11,6 +11,8 @@
   - `https://new-sentry.gitlab.net`
   - `https://staging.gitlab.com.*`
 
+- The alert `BlackboxSSHProbeFailures` has the same condition for the `ssh_banner` probes of `gitlab.com:22` and `altssh.gitlab.com:443`. A probe opens a connection every 5 seconds and waits up to 4 seconds for the ssh banner. It fails when ssh is down. It also fails when HAProxy is slow to accept connections. The ssh SLIs count a connection only once HAProxy has accepted it, and do not show that wait.
+
 - A variety of factors can cause a probe to fail: a GCP outage, Cloudflare event, expired SSL certificate, or a breaking change.
 
 - The service affected depends on the endpoint the probes failed for, the team owning the service can be determined in the [Service Catalog](https://gitlab.com/gitlab-com/runbooks/-/blob/master/services/service-catalog.yml) by searching for the service name.

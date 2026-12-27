@@ -489,18 +489,52 @@ release that we consume: <https://github.com/wal-g/wal-g/pull/833>.
 Backups restore testing is fully automated with GitLab CI pipelines, see
 <https://ops.gitlab.net/gitlab-com/gl-infra/gitlab-restore>.
 
-1. [`postgres-gprd`](https://ops.gitlab.net/gitlab-com/gl-infra/gitlab-restore/postgres-gprd/-/pipeline_schedules): Backups of production GitLab.com backup are tested twice per day:
-    1. Slightly after the time when `backup-push` is expected to be finished on
-       the primary (at 11:30 a.m. UTC as of June 2020). This verifies the fresh
-       full backup and small addition of WALs.
-    1. Right after `backup-push` is invoked on the primary (at 00:05 a.m.).
-       This allows to ensure that not only full backups are in a good state,
-       but also WAL stream, all the WALs in the archive are OK, without gaps.
-1. [`postgres-prdsub`](https://ops.gitlab.net/gitlab-com/gl-infra/gitlab-restore/postgres-prdsub/-/pipeline_schedules): Backups of produciton customers.GitLab.com are tested once per day
-1. [`Dev`](https://ops.gitlab.net/gitlab-com/gl-infra/gitlab-restore/postgres-gprd/-/pipeline_schedules): Backups of dev.gitlab.org are tested once per day
-1. [`Registry`](https://ops.gitlab.net/gitlab-com/gl-infra/gitlab-restore/postgres-gprd/-/pipeline_schedules): Backups of the registry database are tested once per day
+1. [`postgres-gprd`](https://ops.gitlab.net/gitlab-com/gl-infra/gitlab-restore/postgres-gprd/-/pipeline_schedules): backups of the production GitLab.com Patroni clusters — `main`, `ci`, `sec` and `registry` — are each tested **twice per week** (Mondays and Thursdays at 22:00 UTC, shortly after the daily `backup-push` window). Each run performs a full restore from the WAL-G archive plus PITR to the pipeline start time, verifying both the basebackup and the WAL stream (no gaps).
+1. The same project also hosts a daily restore test of dev.gitlab.org (`[Dev]` schedule).
+1. [`postgres-prdsub`](https://ops.gitlab.net/gitlab-com/gl-infra/gitlab-restore/postgres-prdsub/-/pipeline_schedules): backups of production customers.gitlab.com are tested once per day.
 
 When a backup is verified via the CI job, the job will send a notification to Dead Man's Snitch. If the job fails to check in after a specified number of times, Dead Man's Snitch will send a page.
+
+### Setting up restore verification for a new cluster
+
+Each Patroni cluster needs its **own** snitch and its **own** pipeline schedule.
+When a cluster is added (e.g. by decomposition) without these, its restores are
+silently untested. Checklist:
+
+1. **Create the snitch via Terraform** — snitches are managed in
+   [`config-mgmt/environments/dmsnitch/main.tf`](https://ops.gitlab.net/gitlab-com/gl-infra/config-mgmt/-/blob/main/environments/dmsnitch/main.tf).
+   Add a `dmsnitch_snitch` resource named `gitlab-restore/postgres-<cluster>-<env>`,
+   mirroring an existing cluster's resource (production: `interval = "weekly"`,
+   `alert_type = "basic"`, tags `database, restore, pager, production, terraform`;
+   staging: `non-production` instead of `pager`/`production`). Apply via Atlantis —
+   the DMS API key comes from Vault, no manual credentials needed.
+1. **Create (or update) the pipeline schedule** in the relevant
+   [`gitlab-restore` project](https://ops.gitlab.net/gitlab-com/gl-infra/gitlab-restore/postgres-gprd/-/pipeline_schedules),
+   keeping it **disabled** for now. Required variables: `ENVIRONMENT`, `APPLICATION`,
+   `PSQL_VERSION`, `BACKUP_PATH` (the cluster's WAL-G prefix, e.g. `pitr-walg-sec-v18`),
+   `GCE_INSTANCE_TYPE`, `GCE_DATADISK_SIZE` (size for the restored data directory
+   plus ~50–90% headroom — check `data directory size` in a recent `bootstrap.log`
+   artifact, do not blindly copy another cluster's value), `ONLY_TODAY`, and
+   `SUCCESS_HOOK` — the new snitch's check-in URL with `?m=pipeline%20${CI_PIPELINE_ID}`
+   appended. The check-in URL is a secret: anyone holding it can fake a healthy
+   restore. Note that pipeline-*schedule* variables cannot be masked (masking only
+   exists for project/group CI/CD variables), so: the URL must live only in this
+   variable, pipeline scripts must never echo it (the restore scripts curl it
+   without logging the URL), and it must never be pasted into issues, MRs or chat.
+   Access to edit/reveal schedule variables is the effective access boundary.
+1. **Test-play the schedule while it is still disabled.** The `restore` job creates
+   the worker VM; the VM's bootstrap performs the restore and then triggers the
+   manual `verify` job via API (a pipeline "blocked" on `verify` is the normal
+   mid-restore state). Note: if the play happens right after the daily
+   `backup-push` window opens, the freshest basebackup may be a day old and the
+   run can take 12h+ replaying WAL — this is normal.
+1. **Verify the check-in on both sides**: the new snitch shows a check-in
+   timestamped at pipeline completion, and no *other* cluster's snitch received a
+   coinciding check-in (proves the hook was not copied from another schedule).
+1. **Enable the schedule** and confirm the first scheduled run checks in clean.
+1. **Update the version fields after major upgrades** — `PSQL_VERSION` and
+   `BACKUP_PATH` must track the cluster's PostgreSQL version; a stale prefix makes
+   every restore test fail (or worse, test the wrong archive).
 
 ### Troubleshooting: What to Do if Backup Restore Verification Fails
 

@@ -65,7 +65,7 @@ sum_over_time(
 
 - [Recent Siphon changes](https://gitlab.com/gitlab-com/gl-infra/production/-/issues/?sort=updated_desc&state=opened&label_name%5B%5D=Service%3A%3ASiphon)
 - Producer config and deployments live on the `orbit-prd` / `orbit-stg` clusters in the `siphon` namespace. Roll back via the usual Kubernetes rollback.
-- See also [Producer in failover mode](../README.md#producer-in-failover-mode-nats-unavailable) in the service runbook.
+- See also [NATS unavailable (producer in emergency mode)](../README.md#nats-unavailable-producer-in-emergency-mode) in the service runbook.
 
 ## Troubleshooting
 
@@ -78,7 +78,7 @@ sum_over_time(
    ```shell
    glsh kube use-cluster orbit-prd --no-proxy
    kubectl get pods -n siphon -o wide
-   kubectl logs -n siphon -l app=postgres-producer-<db> --tail=200
+   kubectl logs -n siphon -l app=postgres-<db>-producer --tail=200
    ```
 
 1. **Size the backlog.** The in-flight backlog is `siphon_failover_writes_total - siphon_failover_drain_published_total`. A large backlog replayed into a still-fragile NATS can fail NATS health again and push the producer back into emergency mode.
@@ -96,7 +96,7 @@ sum_over_time(
 
 - NATS JetStream: the primary write path emergency mode bypasses.
 - Object storage: the fallback write path holding the backlog.
-- Siphon producer (`postgres-producer-*` pods in the `siphon` namespace).
+- Siphon producer (`postgres-*-producer` pods in the `siphon` namespace).
 - ClickHouse consumers: starved of events while emergency mode is on.
 
 ## Escalation

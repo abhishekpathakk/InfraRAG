@@ -54,7 +54,9 @@ in-flight searches.
 
 3. **Check whether it is one node or the fleet.** One node repeatedly OOMing
    usually holds an unusually large namespace; the whole fleet OOMing after a
-   deploy points at the Zoekt version or a config change. Compare against
+   deploy points at the Zoekt version or a config change. Compare against the
+   "Running and expected Zoekt versions" panel (Versions row of the
+   [observability dashboard](https://dashboards.gitlab.net/d/zoekt-observability/zoekt3a-zoekt-observability-orr)),
    [gprd.zoekt-versions.yaml](https://gitlab.com/gitlab-com/gl-infra/k8s-workloads/gitlab-com/-/blob/master/releases/gitlab/values/gprd.zoekt-versions.yaml)
    and recent k8s-workloads pipelines.
 

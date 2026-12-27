@@ -5,8 +5,10 @@ This page covers the alerts generated from the `job_router` SLI of the GitLab Re
 | Alert | Severity | Pages? | Measures |
 | --- | --- | --- | --- |
 | [`KasServiceJobRouterErrorSLOViolation`](#kasservicejobroutererrorsloviolation) | `s2` | yes (PagerDuty) | Too many `GetJob` calls failing on Relay's side. The error ratio is burning the 99.5% SLO. |
+| [`KasServiceJobRouterApdexSLOViolation`](#kasservicejobrouterapdexsloviolation) | `s2` | yes (PagerDuty) | Too many `GetJob` calls that return a job take longer than 2.5 seconds. The apdex is burning the 99% SLO. |
 | [`KasServiceJobRouterTrafficCessation`](#kasservicejobroutertrafficcessation-and-kasservicejobroutertrafficabsent) | `s2` | yes (PagerDuty) | The 30-minute `GetJob` rate at zero for 5 minutes, for an SLI that was running at 10 or more requests per minute an hour earlier. |
 | [`KasServiceJobRouterTrafficAbsent`](#kasservicejobroutertrafficcessation-and-kasservicejobroutertrafficabsent) | `s2` | yes (PagerDuty) | The `GetJob` rate series missing for 30 minutes, after being present an hour earlier. |
+| [`KasServiceJobRouterGitlabRequestsErrorSLOViolation`](#kasservicejobroutergitlabrequestserrorsloviolation) | `s4` | no (Slack) | GitLab failing the calls Relay makes for the Job Router: 5xx, timeouts, or broken connections. The error ratio is burning the 99.5% SLO. |
 
 Runners with the Job Router enabled request CI jobs from Relay over gRPC (`GetJob`) instead of polling Rails directly. Read the [Job Router page](../job-router.md) first if the feature is new to you.
 
@@ -71,12 +73,12 @@ sum by (shard, reason) (rate(gitlab_runner_job_router_fallbacks_total{environmen
 
 - The [Relay overview](https://dashboards.gitlab.net/d/kas-main) draws the SLI, its SLO, and the burn rate on the `job_router` rows.
 - On the [Job Router dashboard](https://dashboards.gitlab.net/d/kas-job-router), `GetJob by Response Code` shows what is failing and `GetJob Requests/sec` whether traffic is still arriving.
-- Relay logs: [`Unavailable` responses](https://log.gprd.gitlab.net/app/kibana#/discover?_a=(columns:!(json.msg,json.mod_name,json.gl_project_path,json.commit_id,json.error_message,json.grpc_code,json.correlation_id,json.agent_key),filters:!(),index:'78f49290-709e-11eb-b821-df2c3b5b1510',query:(language:kuery,query:'json.grpc_code:+"Unavailable"'))&_g=(time:(from:'now-6h',to:'now'))) and [failed job requests](https://log.gprd.gitlab.net/app/kibana#/discover?_a=(columns:!(json.msg,json.mod_name,json.gl_project_path,json.commit_id,json.error_message,json.grpc_code,json.correlation_id,json.agent_key),filters:!(),index:'78f49290-709e-11eb-b821-df2c3b5b1510',query:(language:kuery,query:'json.msg:+"Failed+to+request+a+CI+job+from+GitLab"'))&_g=(time:(from:'now-6h',to:'now'))), which carry the error and `json.correlation_id`. A poll the runner cancels comes back as `Canceled`, is not counted, and is not logged.
+- Relay logs: [`Unavailable` responses](https://log.gprd.gitlab.net/app/kibana#/discover?_a=(columns:!(json.msg,json.mod_name,json.gl_project_path,json.commit_id,json.error_message,json.grpc_code,json.status,json.url_path,json.correlation_id,json.agent_key),filters:!(),index:'78f49290-709e-11eb-b821-df2c3b5b1510',query:(language:kuery,query:'json.grpc_code:+"Unavailable"'))&_g=(time:(from:'now-6h',to:'now'))) and [failed job requests](https://log.gprd.gitlab.net/app/kibana#/discover?_a=(columns:!(json.msg,json.mod_name,json.gl_project_path,json.commit_id,json.error_message,json.grpc_code,json.status,json.url_path,json.correlation_id,json.agent_key),filters:!(),index:'78f49290-709e-11eb-b821-df2c3b5b1510',query:(language:kuery,query:'json.msg:+"Failed+to+request+a+CI+job+from+GitLab"'))&_g=(time:(from:'now-6h',to:'now'))), which carry the error and `json.correlation_id`. A poll the runner cancels comes back as `Canceled`, is not counted, and is not logged.
 
 #### Troubleshooting
 
 1. **Is it Relay or GitLab?** Open `GetJob by Response Code`. Then check the direct path on the [CI Runners incident dashboard](https://dashboards.gitlab.net/d/ci-runners-incident-gitlab-application) and the [API dashboard](https://dashboards.gitlab.net/d/api-main). If `POST /api/v4/jobs/request` is failing too, this is a Rails or Workhorse incident and the Job Router is a symptom. Treat it as such.
-2. **What does Relay say?** Open [failed job requests](https://log.gprd.gitlab.net/app/kibana#/discover?_a=(columns:!(json.msg,json.mod_name,json.gl_project_path,json.commit_id,json.error_message,json.grpc_code,json.correlation_id,json.agent_key),filters:!(),index:'78f49290-709e-11eb-b821-df2c3b5b1510',query:(language:kuery,query:'json.msg:+"Failed+to+request+a+CI+job+from+GitLab"'))&_g=(time:(from:'now-6h',to:'now'))) in Kibana. The error text says whether Relay could not connect, timed out, or got a 5xx from Workhorse. Take a `json.correlation_id` to the [Rails](https://log.gprd.gitlab.net/app/kibana#/discover?_a=(columns:!(json.status,json.method,json.meta.caller_id,json.meta.feature_category,json.path,json.request_urgency,json.duration_s,json.target_duration_s,json.correlation_id),filters:!((meta:(index:'7092c4e2-4eb5-46f2-8305-a7da2edad090',key:json.controller,negate:!t,params:GraphqlController,type:phrase),query:(match:(json.controller:(query:GraphqlController,type:phrase))))),index:'7092c4e2-4eb5-46f2-8305-a7da2edad090',query:(language:kuery,query:'json.route:+"/api/:version/internal/ci/job_router/jobs/request"'))&_g=(time:(from:'now-6h',to:'now'))) and [Workhorse](https://log.gprd.gitlab.net/app/kibana#/discover?_a=(columns:!(json.method,json.remote_ip,json.status,json.uri,json.duration_ms,json.correlation_id),filters:!(),index:'a4f5b470-edde-11ea-81e5-155ba78758d4',query:(language:kuery,query:'json.uri:+"/api/v4/internal/ci/job_router/jobs/request"'))&_g=(time:(from:'now-6h',to:'now'))) logs for the internal endpoint to see how far the request got.
+2. **What does Relay say?** Open [failed job requests](https://log.gprd.gitlab.net/app/kibana#/discover?_a=(columns:!(json.msg,json.mod_name,json.gl_project_path,json.commit_id,json.error_message,json.grpc_code,json.status,json.url_path,json.correlation_id,json.agent_key),filters:!(),index:'78f49290-709e-11eb-b821-df2c3b5b1510',query:(language:kuery,query:'json.msg:+"Failed+to+request+a+CI+job+from+GitLab"'))&_g=(time:(from:'now-6h',to:'now'))) in Kibana. `json.status` is GitLab's HTTP status when it answered; the error text says whether Relay could not connect or timed out. Take a `json.correlation_id` to the [Rails](https://log.gprd.gitlab.net/app/kibana#/discover?_a=(columns:!(json.status,json.method,json.meta.caller_id,json.meta.feature_category,json.path,json.request_urgency,json.duration_s,json.target_duration_s,json.correlation_id),filters:!((meta:(index:'7092c4e2-4eb5-46f2-8305-a7da2edad090',key:json.controller,negate:!t,params:GraphqlController,type:phrase),query:(match:(json.controller:(query:GraphqlController,type:phrase))))),index:'7092c4e2-4eb5-46f2-8305-a7da2edad090',query:(language:kuery,query:'json.route:+"/api/:version/internal/ci/job_router/jobs/request"'))&_g=(time:(from:'now-6h',to:'now'))) and [Workhorse](https://log.gprd.gitlab.net/app/kibana#/discover?_a=(columns:!(json.method,json.remote_ip,json.status,json.uri,json.duration_ms,json.correlation_id),filters:!(),index:'a4f5b470-edde-11ea-81e5-155ba78758d4',query:(language:kuery,query:'json.uri:+"/api/v4/internal/ci/job_router/jobs/request"'))&_g=(time:(from:'now-6h',to:'now'))) logs for the internal endpoint to see how far the request got.
 3. **Is the internal endpoint healthy?** `gitlab_workhorse_http_requests_total{route_id="api_job_router_jobs_request"}` by `code`. 5xx here is Rails; no traffic here while Relay reports `Unavailable` means Relay cannot reach Workhorse.
 4. **Is Relay itself in trouble?** Saturation and pod restarts on the [Relay overview](https://dashboards.gitlab.net/d/kas-main), `kubectl -n gitlab get pods -l app=kas`, and the [Relay Sentry project](https://new-sentry.gitlab.net/organizations/gitlab/issues/?project=11). A deploy in progress explains a short burst. A pod crash-looping or out of memory explains a sustained one.
 5. **Are runners falling back?** On the runner-side row, `Runner-side Fallbacks/sec` and `Runner-side Circuit Breakers Not Closed`. Breakers open across the shards means runners are on the direct path and the user impact is bounded. Breakers closed while errors continue means a fraction of calls are failing and pickup is slow. Note that `Runner-side Circuit Breakers Not Closed` is empty both when every breaker is closed and when nothing reports; `Runner-side GetJob Outcomes/sec` tells you which.
@@ -90,7 +92,66 @@ sum by (shard, reason) (rate(gitlab_runner_job_router_fallbacks_total{environmen
 - A shard restart or rolling deploy of runner managers: nothing to do, the burst ends with the restart.
 - Rails 5xx on the internal endpoint: a Rails incident. The direct endpoint shares the code path for acquiring a job, so expect it to be failing too.
 
-No incidents so far have been caught by this alert; add them here as they happen.
+No incident has been caught by this alert. Add them here as they happen.
+
+### KasServiceJobRouterApdexSLOViolation
+
+Too many `GetJob` calls that return a job are slow: Relay took longer than 2.5 seconds to hand the job to the runner, counting its call to GitLab and the admission lookup. Empty polls, errors, rate limiting, and rejected tokens are not counted.
+
+Impact: slower job pickup on the routed shards. Nothing fails, and runners do not fall back, because the circuit breaker counts failures, not slowness.
+
+#### Metrics
+
+The apdex of the `job_router` SLI in [`kas.jsonnet`](../../../metrics-catalog/services/kas.jsonnet) uses `job_router_get_job_duration_seconds` with `result="job"`. A call under 2.5 seconds is satisfied, under 5 seconds tolerated, slower unsatisfied. The SLO is 99%, evaluated at 98% confidence like the error ratio, with the metrics catalog's standard multi-window burn-rate alerting ([how-to](https://gitlab-com.gitlab.io/gl-infra/observability/docs-hub/alert-routing/howto-slo-alerting/)). The per-shard view is the runner queue apdex on the [CI Runners dashboards](https://dashboards.gitlab.net/d/ci-runners-main).
+
+#### Alert behavior
+
+- Severity S2. It pages, and it posts to `#alerts-ci-cd` because the SLI carries `feature_category: runner_core`.
+- Silence during a planned Relay outage with the matchers `type="kas"` and `component="job_router"` on [alerts.gitlab.net](https://alerts.gitlab.net/#/silences/new). A Relay deploy makes `Unavailable` errors, not slow jobs, so it needs no silence.
+
+#### Severities
+
+- S1 or S2 when `POST /api/v4/jobs/request` on the direct path is slow too. The cause is Rails or Workhorse and all CI is affected.
+- S2 while the routed shards pick up jobs slowly and the direct path is fine.
+- S3 when one Relay pod is slow and the shard queue apdex holds. Restarting that pod ends it.
+
+Who is affected: only projects whose jobs run on routed shards. The [Job Router page](../job-router.md#where-each-piece-runs-on-gitlabcom) says how to list them.
+
+#### Verification
+
+```promql
+# What the alert evaluates: the apdex ratio at 98% confidence, long and short window
+gitlab_component_apdex:confidence:ratio_1h{component="job_router", confidence="98%", type="kas", env="gprd", monitor="global"}
+gitlab_component_apdex:confidence:ratio_5m{component="job_router", confidence="98%", type="kas", env="gprd", monitor="global"}
+
+# Relay, per pod: median for calls that returned a job
+histogram_quantile(0.5, sum by (le, pod) (rate(job_router_get_job_duration_seconds_bucket{env="gprd", type="kas", result="job"}[5m])))
+
+# Rails: the internal endpoint next to the direct endpoint
+histogram_quantile(0.5, sum by (le, action) (rate(gitlab_transaction_duration_seconds_bucket{env="gprd", controller="Grape", action=~"POST /api/internal/ci/job_router/jobs/request|POST /api/jobs/request"}[5m])))
+
+# Runners, by shard
+histogram_quantile(0.5, sum by (le, shard) (rate(gitlab_runner_job_router_get_job_duration_seconds_bucket{environment="gprd", result="job"}[5m])))
+```
+
+- The [Relay overview](https://dashboards.gitlab.net/d/kas-main) draws the apdex, its SLO, and the burn rate on the `job_router` rows.
+- On the [Job Router dashboard](https://dashboards.gitlab.net/d/kas-job-router), `GetJob Duration - GitLab returned a job` on both rows is the signal, and `Runner Controller Lookup Duration` is the admission lookup inside every job.
+
+#### Troubleshooting
+
+1. **Is it Rails?** Compare the internal endpoint with the direct `POST /api/v4/jobs/request` on the [API dashboard](https://dashboards.gitlab.net/d/api-main). Both slow is a Rails or Workhorse incident, and the Job Router is a symptom.
+2. **Is it one pod?** The per-pod median above. One pod far above the others holds most of a shard's polls, which happens after a deploy ([production-engineering#30032](https://gitlab.com/gitlab-com/gl-infra/production-engineering/-/work_items/30032)), or is saturated. Check its CPU, memory, and `grpc_server_requests_in_flight` on the [Relay overview](https://dashboards.gitlab.net/d/kas-main). Deleting the pod moves its connections to other pods.
+3. **Is it the admission lookup?** `Runner Controller Lookup Duration` on the Job Router dashboard. The endpoint is `GET /api/v4/internal/ci/job_router/runner_controllers/job_admission` on Rails.
+4. **Mitigate.** If the cause is on the router path and pickup is unacceptably slow, turn the Rails flag off. Runners are on the direct path within one poll. Details in the [Job Router page](../job-router.md#rollback).
+
+#### Possible resolutions
+
+- Rails or Workhorse slow: a Rails incident. The direct path is slow too.
+- One pod holding most of a shard's polls: delete the pod. Note it on [production-engineering#30032](https://gitlab.com/gitlab-com/gl-infra/production-engineering/-/work_items/30032).
+- Relay full: raise `gitlab.kas.minReplicas` in k8s-workloads, or wait for the HPA.
+- A Relay regression after a deploy: roll Relay back.
+
+[INC-14845](https://app.incident.io/gitlab/incidents/14845) predates this alert and would have fired it within the hour. Add incidents it catches here as they happen.
 
 ### KasServiceJobRouterTrafficCessation and KasServiceJobRouterTrafficAbsent
 
@@ -140,7 +201,7 @@ Read the `reason` on `Runner-side Fallbacks/sec`:
 
 1. **`router_disabled`**, and `Unimplemented` on `GetJob by Response Code` just before the traffic stopped: the Rails flag is off. Check whether it was intentional in feature-flag-log. If it was, resolve the alert. If not, find out who turned it off before turning it back on.
 2. **`no_discovery`**: discovery did not return a router. 501 is the flag off, or Relay disabled in the Rails configuration, seen by runners that had no cached router. It is also recorded for a 403, a 5xx, or a failed request, and any of these is cached for five minutes, so one bad answer keeps that manager on the direct path for that long. The runner log line `Discovering Job Router...` has the status.
-3. **`dial_failed`**: runners cannot open a connection to `kas.gitlab.com`. The runner log line `Job router dial failed` ([Kibana](https://log.gprd.gitlab.net/app/kibana#/discover?_a=(columns:!(json.operation,json.job,json.operation,json.repo_url,json.project,json.msg,json.shard,json.runner,json.job_router_url,json.error_message),filters:!(),index:'pubsub-runner-inf-gprd',query:(language:kuery,query:'json.msg:+("Job+router+circuit+breaker+tripped,+falling+back+to+direct+job+requests"+OR+"Job+router+circuit+breaker+tripped+on+dial+failure,+falling+back+to+direct+job+requests"+OR+"Job+router+dial+failed,+falling+back+to+direct+job+requests"+OR+"Job+router+is+disabled,+falling+back+to+direct+job+requests"+OR+"Job+router+recovered,+resuming+routing"+OR+"Using+job+router+at")'))&_g=(time:(from:'now-6h',to:'now')))) has the error: DNS, TLS handshake, connection refused, or a timeout. Check the HAProxy gRPC backend for Relay on the [Relay overview](https://dashboards.gitlab.net/d/kas-main) transport row and the [frontend runbook](../../frontend/README.md), and the certificate on `kas.gitlab.com`.
+3. **`dial_failed`**: runners cannot open a connection to `kas.gitlab.com`. The runner log line `Job router dial failed` ([Kibana](https://log.gprd.gitlab.net/app/kibana#/discover?_a=(columns:!(json.operation,json.job,json.operation,json.repo_url,json.project,json.msg,json.shard,json.runner,json.job_router_url,json.error_message),filters:!(),index:'pubsub-runner-inf-gprd',query:(language:kuery,query:'json.msg:+("Job+router+circuit+breaker+tripped,+falling+back+to+direct+job+requests"+OR+"Job+router+circuit+breaker+tripped+on+dial+failure,+falling+back+to+direct+job+requests"+OR+"Job+router+dial+failed,+falling+back+to+direct+job+requests"+OR+"Job+router+is+disabled,+falling+back+to+direct+job+requests"+OR+"Job+router+recovered,+resuming+routing"+OR+"Using+job+router+at")'))&_g=(time:(from:'now-6h',to:'now')))) has the error: DNS, TLS handshake, connection refused, or a timeout. Check the HAProxy gRPC backend for Relay on the [Relay overview](https://dashboards.gitlab.net/d/kas-main) transport row and the [HAProxy runbook](../../haproxy/haproxy-kubernetes.md), and the certificate on `kas.gitlab.com`.
 4. **`breaker_tripped` followed by a steady `breaker_open`**: connections open but `GetJob` fails with `Unavailable`, `DeadlineExceeded`, or `Canceled`. Relay is up at the transport level but not answering. Check Relay pods, saturation, and Sentry as in the [error alert's troubleshooting](#troubleshooting). Runners retry Relay with one trial request every 30 seconds and resume on their own when it answers.
 5. **No fallbacks either, and the runner-side row is flat**: the shards stopped polling altogether, or the shard flag was removed. Check `gitlab_runner_jobs` and `gitlab_runner_request_concurrency` for the shards, `RunnerManagerNotRequestingJobs`, and the shard configuration. If the runner-side metrics are absent, the runner managers or their scraping are the problem, not Relay.
 6. **Traffic absent with everything else healthy**: Relay's metrics stopped being scraped. Check the Relay pods' `/metrics` and the Prometheus targets for `type="kas"` before anything else.
@@ -150,6 +211,36 @@ Read the `reason` on `Runner-side Fallbacks/sec`:
 - Rollback done on purpose: resolve, and re-enable when ready. Runners rediscover the router within five minutes or on restart.
 - Flag turned off by mistake: turn it back on. Traffic returns within five minutes as discovery caches expire, faster if the shards are restarted.
 - Relay unreachable: restore Relay or the HAProxy backend. No runner action is needed; breakers close on the first successful trial request.
+
+### KasServiceJobRouterGitlabRequestsErrorSLOViolation
+
+GitLab is failing the calls Relay makes for the Job Router: 5xx, timeouts, or connections that break. The `job_router` SLI sees the same failures as `Unavailable` and pages for them. This alert names the cause and goes to Slack only.
+
+#### Metrics
+
+The `job_router_gitlab_requests` SLI in [`kas.jsonnet`](../../../metrics-catalog/services/kas.jsonnet) counts `job_router_gitlab_responses_total` by `call` and `status`. Errors are 5xx, `timeout` and `transport_error`. Not errors: 2xx, 4xx (404 on admission is admission control switched off), 501 (the Job Router switched off, or admission control switched off on GitLab versions before 19.7), and `canceled` (the runner went away mid-poll). The runner token lookup before each job request is made by the RPC layer and is not counted. SLO 99.5% at 98% confidence, the same budget as the error alert above. The SLI is excluded from the Relay service aggregation so the failures are not counted twice.
+
+#### Alert behavior
+
+- Severity S4. It does not page. It posts to `#alerts-ci-cd` because the SLI carries `feature_category: runner_core`.
+- No traffic alerts: the `job_router` SLI covers traffic stopping.
+- Relay versions without the counter show no data and cannot fire it.
+
+#### Verification
+
+```promql
+# What the alert evaluates
+gitlab_component_errors:confidence:ratio_1h{component="job_router_gitlab_requests", confidence="98%", type="kas", env="gprd", monitor="global"}
+
+# What GitLab answered, by call
+sum by (call, status) (rate(job_router_gitlab_responses_total{env="gprd", type="kas"}[5m]))
+```
+
+The [Relay overview](https://dashboards.gitlab.net/d/kas-main) draws the SLI, its SLO, and the rate by `call` and `status` on the `job_router_gitlab_requests` rows.
+
+#### Troubleshooting
+
+Steps 1 to 4 of the [error alert's troubleshooting](#troubleshooting) apply. The `status` says where to look: 5xx means Rails or Workhorse answered with an error, and `timeout` or `transport_error` means Relay could not reach Workhorse or the connection broke. A steady 404 on `get_runner_controllers_for_job_admission` is normal on GitLab.com (501 on GitLab versions before 19.7); 501 on `get_ci_jobs` is the Job Router switched off, which the traffic alerts cover.
 
 ## Recent changes
 

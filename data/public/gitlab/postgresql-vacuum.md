@@ -31,14 +31,15 @@ To archive this PostgreSQL has a mechanism to execute [VACUUM automatically](htt
 
 ## General cluster vide settings via Chef
 
-The general settings of our PostgreSQL clusters are managed by Chef and can be found in the corresponding roles like [gprd-base-db-postgres.json](https://gitlab.com/gitlab-com/gl-infra/chef-repo/-/blob/master/roles/gprd-base-db-postgres.json).
+The general settings of our PostgreSQL clusters are managed by Chef and can be found in the corresponding roles like [gprd-base-db-patroni-main-v17.json](https://gitlab.com/gitlab-com/gl-infra/chef-repo/-/blob/master/roles/gprd-base-db-patroni-main-v17.json).
 
 ```ini
 "autovacuum_analyze_scale_factor": "0.005",
-"autovacuum_max_workers": "6",
+"autovacuum_max_workers": "10",
 "autovacuum_vacuum_cost_delay": "5ms",
 "autovacuum_vacuum_cost_limit": 6000,
 "autovacuum_vacuum_scale_factor": "0.005",
+"autovacuum_naptime": "1s",
 ...
 "log_autovacuum_min_duration": "0",
 ```

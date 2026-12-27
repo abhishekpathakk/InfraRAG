@@ -1,11 +1,15 @@
-# Linux CI/CD Runners fleet configuration changes
+# macOS runner managers: configuration changes
+
+This applies to the macOS runner managers. Configuration of the Linux shards
+is Helm values in argocd/apps, see
+[Kubernetes runner managers](../linux/kubernetes-runner-managers.md#configuration-changes-deploys-rollbacks).
 
 ## Preflight checklist
 
 Before you will start any work
 
-1. [ ] Make sure that you meet [Administrator prerequisites](README.md#administrator-prerequisites) before you will
-   start any work.
+1. [ ] Make sure that you have [access to the macOS runner infrastructure](access.md) and a working `knife`
+   setup for [chef-repo](https://gitlab.com/gitlab-com/gl-infra/chef-repo).
 1. [ ] [Not in a PCL time window](../README.md#production-change-lock-pcl).
 1. [ ] [Change Management](https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/change-management/) issue was
    created for this configuration change.
@@ -13,7 +17,7 @@ Before you will start any work
 ## What is the configuration change in CI Runners fleet case
 
 Configuration change is any change related to Runner's configuration that is not
-a [different version of GitLab Runner Deployment](../macos/deployment.md). However, some configuration changes require
+a [different version of GitLab Runner Deployment](deployment.md). However, some configuration changes require
 full Runner restart, which... is easiest to do by following the deployment procedure. I know - it's complicated.
 
 ## When configuration change applying requires Runner restart
@@ -38,27 +42,19 @@ For a reference - all `config.toml` settings are documented at: <https://docs.gi
 Apart of that Runner should automatically reload the updated configuration file within a minute since the file
 update and should apply all other settings.
 
-### Re-usable Docker Machine settings specific case
+### Autoscaler VM settings specific case
 
-On some of our Runner Managers - `private-runners-manager-X` and `gitlab-shared-runners-manager-X` to be precise -
-the Docker Machine executor is configured to re-use an existing autoscaled VM for several subsequent jobs.
-
-This means that if we will change
-[any settings of the autoscaled VMs](https://docs.gitlab.com/runner/configuration/advanced-configuration/#the-runnersmachine-section)
-(for simplification read: anything that's in the `[runners.machine] => MachineOptions` setting), it will be immediately
-applied to newly created created VMs but will have no effect on the exiting ones. This includes both machines that
-are currently in use **and** idle machines that were already created. Usually it takes up to 24 hours for
-all of the "old" VMs to be recycled and replaced by a new ones that are using a "new" configuration.
-
-If you want or need to apply the changed VM settings immediately, then apply the changes by following the
-[deployment procedure](../macos/deployment.md). This will enforce Runner to finish all jobs, go down, **cleanup all existing
-autoscaled VMs**, start up and create new VMs **with the new configuration** accordingly to the autoscaling settings.
+Changes to the settings of the autoscaled job VMs (anything under `[runners.autoscaler]`, including the plugin
+and instance group configuration) apply to newly created VMs only and have no effect on the existing ones,
+whether in use or idle. If you want or need to apply the changed VM settings immediately, follow the
+[deployment procedure](deployment.md): the Runner finishes all jobs, goes down, cleans up its VMs, starts up
+and creates new VMs with the new configuration.
 
 ## Configuration changes procedures
 
 ### Configuration change requiring Runner restart
 
-Just follow the [deployment procedure](../macos/deployment.md). Just skip the part of updating version information in the
+Just follow the [deployment procedure](deployment.md). Just skip the part of updating version information in the
 chef role, as in this case it's not what you want to change.
 
 However, if additionally you need the Runner Manager's VM to be stopped or rebooted, then follow the
@@ -71,21 +67,21 @@ However, if additionally you need the Runner Manager's VM to be stopped or reboo
     In `chef-repo` directory execute:
 
     ```shell
-    $EDITOR roles/gitlab-runner-prm.json
+    $EDITOR roles/runners-manager-saas-macos-medium-m1.json
     ```
 
-    where `gitlab-runner-prm` is a role used by nodes that you are updating. Please check the
-    [roles to runners mapping section](README.md#roles-dependency) to find which role you're interested in.
+    where `runners-manager-saas-macos-medium-m1` is the shard role. Settings that differ per deployment colour
+    live in `runners-manager-saas-macos-medium-m1-blue.json` and `-green.json`.
 
 1. Commit and push changes to the remote repository:
 
     ```shell
     git checkout master && \
         git pull && \
-        git checkout -b origin update-prmx-configuration && \
-        git add roles/gitlab-runner-prm.json && \
-        git commit -m "Update prmX configuration" && \
-        git push -u origin update-prmx-configuration
+        git checkout -b update-macos-m1-configuration && \
+        git add roles/runners-manager-saas-macos-medium-m1.json && \
+        git commit -m "Update saas-macos-medium-m1 configuration" && \
+        git push -u origin update-macos-m1-configuration
     ```
 
    After pushing the commit, create, review and work upon a merge of the MR. When the MR gets approved and merged,
@@ -106,5 +102,5 @@ However, if additionally you need the Runner Manager's VM to be stopped or reboo
    an updated version was reloaded by the Runner, by using the following command:
 
     ```shell
-    knife ssh -C1 -afqdn 'roles:gitlab-runner-prm' -- 'sudo -i journalctl -u gitlab-runner | grep "Configuration loaded"'
+    knife ssh -C1 -afqdn 'roles:runners-manager-saas-macos-medium-m1-blue' -- 'sudo -i journalctl -u gitlab-runner | grep "Configuration loaded"'
     ```

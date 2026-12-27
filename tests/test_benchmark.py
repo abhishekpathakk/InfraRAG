@@ -242,4 +242,6 @@ def test_second_blind_set_is_valid_locked_and_backed_by_the_corpus():
         )
     ]
     unchecked = [item["id"] for item in items if not item["answerable"] and not item["checked"]["files_matching"]]
-    assert unsupported == unchecked == []
+    # GitLab replaced the sentence this question is about in December 2026. The locked question stays, and now counts as a miss
+    assert unsupported == ["bench-blind-v2-006"]
+    assert unchecked == []

@@ -19,17 +19,22 @@ C -->E[alertmanager configured endpoints]
 end
 subgraph alertmanager cluster
 E --> H[routing rules]
-H --> I["pagerduty receiver (its config includes a PD service key)"]
+H --> I["incident.io receiver (webhook to an incident.io Alertmanager alert source)"]
 H --> J["slack receiver (Slack Channel Alerts)"]
 H --> S[Slackline webhook]
 H --> T[DeadMan's snitch webhook]
+H --> X["pagerduty receivers (a few teams' own PD services)"]
 H --> M[other receivers]
 end
+subgraph incidentio["incident.io"]
+I --> K[alert source]
+K --> O["alert routes (e.g. page the EOC when the pager label contains pagerduty)"]
+O --> P["escalation paths (e.g. GitLab.com Production)"]
+P --> R["on-call schedules: SRE EOC, team rotations, etc"]
+O --> Q[incidents]
+end
 subgraph Pagerduty
-I --> |PD Prometheus service integration| K[PD service]
-K --> O["PD Escalation policy (e.g. if no response in 5 mins send a text)"]
-O --> P[individual PD users]
-O --> R[PD schedules: SRE, DBRE, Support, etc]
+X --> Y[PD service and escalation policy]
 end
 subgraph GCP cloud functions
 S --> V[alertManagerBridge]
@@ -54,7 +59,7 @@ end
 
 Generally speaking alerts are triggered by Prometheus, and then grouped by label, prioritized and deduped by the Alertmanager.
 
-Currently most alerts are being grouped by environment and alert name. These alerts are then shipped to the alert manager which applies a template to them to ship them to slack or pagerduty, depending on the `pager` label.
+Currently most alerts are being grouped by environment and alert name. These alerts are then shipped to Alertmanager, which applies templates and sends them to Slack and, for production environments, to incident.io (some staging alerts go to a separate incident.io source). incident.io's alert routes decide whether to page, based mainly on the `pager` label and, for teams with their own routes, the service.
 
 ## Alert rule sample
 
@@ -85,7 +90,7 @@ groups:
 * labels: any alert that triggers will include all the labels that come from the prometheus metric, here we can add more labels to manage the alert behavior. We could, for example add more labels like this:
   * `team`: which team the alert should go to. Teams are defined in [teams.yml](../../services/teams.yml)
   * `severity`: `s1`, `s2`, `s3`, and `s4`
-  * `pager`: if `pagerduty` then the alert will be also sent to pagerduty to the production on-call
+  * `pager`: if `pagerduty`, incident.io pages the production on-call: the EOC, or for some services that team's own escalation path. The value is a legacy name: paging happens in incident.io, not PagerDuty. A few teams use their own values (for example `database_operations_pagerduty`); Alertmanager sends those alerts to that team's PagerDuty service and, in production, also to incident.io.
   * `environment`: this one generally comes with the metric, we can override it to send to different channels (stg, pre, or geo)
 * annotations: there are 2 annotations that will be always used: title and descriptions. These should be static (they can't have any variable in them) more on this later on. Additionally we can define as many other annotations as we want, more on this later.
 
@@ -106,7 +111,7 @@ each host.
 
 ## Alertmanager
 
-Alerts raised by Prometheus, as defined by alert rules, are sent to alertmanager. Alertmanager is configured with routing rules and receivers. Incoming alerts from Prometheus are routed to receivers based on routing rules.
+Alerts raised by Prometheus, as defined by alert rules, are sent to alertmanager. Alertmanager is configured with routing rules and receivers. Incoming alerts from Prometheus are routed to receivers based on routing rules. See the [Alertmanager README](../../alertmanager/README.md) for how routes are ordered, including routes that keep alerts away from incident.io.
 
 ## How to add new alerts
 
@@ -115,7 +120,7 @@ Alerts raised by Prometheus, as defined by alert rules, are sent to alertmanager
 1. Create a new file in [`/mimir-rules/<tenant>`](https://gitlab.com/gitlab-com/runbooks/-/tree/master/mimir-rules) or add to an existing one.
 1. Add the appropriate [fields](#fields)
     1. Add `team` label if you want it routed to a specific Slack channel for a product team.
-    1. Add [severity](https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/incident-management/#severities) (`severity: s2`/`severity: s1`) & `pager: pagerduty` if you want it to page the on-call.
+    1. Add [severity](https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/incident-management/#severities) (`severity: s2`/`severity: s1`) & `pager: pagerduty` if you want it to page the on-call through incident.io.
 
 Example: [registry queue](../../mimir-rules/gitlab-gprd/registry/registry-gc-queues.yml)
 

@@ -92,6 +92,7 @@ sum by (worker) (rate(sidekiq_concurrency_limit_deferred_jobs_total{worker=~"Ci:
 - [ci-orchestration service overview dashboard](https://dashboards.gitlab.net/d/ci-orchestration-main/ci-orchestration-overview) — burn rate panels
 - [Pipeline Observability dashboard](https://dashboards.gitlab.net/d/ci-orchestration-pipeline-observability) — Pipeline Processing section
 - [Kibana — Sidekiq pipeline processing worker logs](https://log.gprd.gitlab.net/app/discover#/?_g=()&_a=(filters:!((query:(match_phrase:(json.class:'PipelineProcessWorker'))))))
+- For `ops` and `gstg` alerts, open [PipelineProcessWorker logs on nonprod-log.gitlab.net](https://nonprod-log.gitlab.net/app/discover#/?_g=()&_a=(filters:!((query:(match_phrase:(json.class:'PipelineProcessWorker')))))) and select the data view `pubsub-sidekiq-inf-ops*` for `ops` or `pubsub-sidekiq-inf-gstg*` for `gstg`.
 
 ## Recent Changes
 

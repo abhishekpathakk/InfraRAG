@@ -65,6 +65,8 @@ As always, tracing entails peeling back a layer of facade.
 We will see a little of Git's internal behavior, but our main focus in this tutorial is to show the observability tools available to you.
 You are not expected to understand the inner workings of git.  Just being able to see the discrete phases of a request can aid in troubleshooting a stall or error.
 
+The map of GitLab.com follows two captured Git requests from the client to Gitaly and back, with their figures at each place: [The Voyage of the Git Clone](https://runbooks.gitlab.com/map/#quest=git-clone/1), a clone over HTTPS, and [The Saga of the Git Push](https://runbooks.gitlab.com/map/#quest=git-push/1), a push over SSH.
+
 ### Client-side view
 
 Normally the daily-use high-level "porcelain" git commands like `git clone` and `git fetch` only output a summary of results, but with tracing enabled,

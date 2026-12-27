@@ -402,6 +402,7 @@ Gitlab::Redis::Queues.with { |c| c.del(duplicate_key) }
 ### Deferring Sidekiq jobs
 
 In case there's an incident and the cause is runaway worker instances, you can use [Deferring Sidekiq middleware](./disabling-a-worker.md#1-using-feature-flags-via-chatops) to stop the worker from running immediately.
+Deferring does not free memory in `redis-sidekiq`, so check the [decision gate](./disabling-a-worker.md#decision-gate-defer-or-drop) before choosing between deferring and dropping. For a flood of jobs saturating `redis-sidekiq`, see [Runaway Sidekiq backlog saturating redis-sidekiq](./runaway-sidekiq-backlog.md).
 
 ### Removing a slow worker from alerting
 

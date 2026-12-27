@@ -202,6 +202,66 @@ To disable throttling for a worker:
 /chatops gitlab run feature set `disable_sidekiq_throttling_middleware_Security::SecretDetection::GitlabTokenVerificationWorker` true
 ```
 
+## PgBouncer pool evaluator (shadow mode)
+
+Sidekiq checks whether its PgBouncer pools are making jobs wait for a connection, and names the workers holding the most connections on a pool that is. Today this only logs: no concurrency limit changes. It is the groundwork for throttling the worker that fills a pool, tracked in [the design issue](https://gitlab.com/gitlab-org/gitlab/-/work_items/638594).
+
+### How it works
+
+1. One Sidekiq process fleet-wide holds a lease and runs a pass about every 30 seconds.
+1. Each pass runs one Mimir query per configured pool, from the `pgbouncer_saturation_sli_query`, `pgbouncer_saturation_slo` and `pgbouncer_saturation_recovery_slo` keys of the `prometheus_alert_db_indicators_settings` application setting. The query reads the pool's client wait time; a pool stops at the stop mark and returns to normal only below the lower recovery mark.
+1. The pass stores a verdict per pool in Redis SharedState: `stop`, `normal` or `no_signal`, with the leading workers when it stops.
+1. In shadow mode, a job whose worker leads a stopped pool logs `Sidekiq worker would be throttled by PgBouncer pool saturation`. The line comes from the throttling middleware, so it never appears while `sidekiq_throttling_middleware` is off, `disable_sidekiq_throttling_middleware_<Worker>` is set, or a concurrency limit override is active for the worker. Each worker logs it at most once every 5 seconds, and not at all while the DB duration throttle already holds it.
+
+Any error, missing setting or unreachable Mimir becomes `no_signal`, which never throttles.
+
+### Feature flags
+
+Both are `ops` flags checked with the `:instance` actor, so each is all or nothing per environment.
+
+| Feature flag | Turns on |
+| --- | --- |
+| `sidekiq_throttling_pgbouncer_evaluator` | the per-pool verdicts and the gauge |
+| `sidekiq_throttling_pgbouncer_shadow` | the leader lookup and the shadow log line |
+
+### Reading it
+
+- Gauge `sidekiq_throttling_pool_verdict{database, pool}`: `1` stop, `0` normal, `-1` no signal. Each Sidekiq process reports its own series, and a process that held the lease earlier keeps its series at `-1`, so read it as:
+
+  ```promql
+  max by (database, pool) (sidekiq_throttling_pool_verdict{env="gprd"})
+  ```
+
+  `-1` or no data there means no process is evaluating that pool. A series exists only after a process has reported a verdict, and a restart removes it.
+- Logs from `Gitlab::Metrics::Samplers::PgbouncerSaturationSampler`: `PgBouncer pool verdict changed` on every status change (with `stop_duration_s` when a pool recovers) and `PgBouncer pool leaders changed` while a pool stays stopped.
+- Shadow lines: `json.message: "Sidekiq worker would be throttled by PgBouncer pool saturation"`, with `database`, `pool`, `leaders` and `db_duration_throttle` (true when the existing DB duration throttle fired in the same pass).
+
+A shadow line needs no action. It is data for deciding whether to enforce.
+
+### When to turn it off
+
+Turn the evaluator off if either check fails in the hour after a feature flag change. The change time is in the [feature flag log](https://gitlab.com/gitlab-com/gl-infra/feature-flag-log/-/issues).
+
+- **Sentry**: search [Sentry for `PgbouncerSaturationSampler`](https://new-sentry.gitlab.net/organizations/gitlab/issues/?project=3&query=is%3Aunresolved+PgbouncerSaturationSampler&statsPeriod=24h) and [for the throttling middleware](https://new-sentry.gitlab.net/organizations/gitlab/issues/?project=3&query=is%3Aunresolved+Gitlab%3A%3ASidekiqMiddleware%3A%3AThrottling&statsPeriod=24h). Count only issues first seen after the change: the middleware search also matches errors from the existing DB duration throttle, which these feature flags do not touch. Any repeating new middleware exception is a reason to turn it off, because the middleware runs on every job. The sampler runs in one process, so more than about two events a minute that are not Mimir timeouts or connection errors is a reason too.
+- **Redis SharedState**: the Rails client Apdex drops below its 99.99% SLO from the time of the change. Check it with this query, or the `rails_redis_client` Apdex on the [redis-cluster-shared-state overview](https://dashboards.gitlab.net/d/redis-cluster-shared-state-main/redis-cluster-shared-state-overview). `RedisClusterSharedStateServiceRailsRedisClientApdexSLOViolation` pages if it keeps falling.
+
+  ```promql
+  gitlab_component_apdex:ratio_5m{component="rails_redis_client", type="redis-cluster-shared-state", env="gprd", monitor="global"}
+  ```
+
+```plaintext
+/chatops gitlab run feature set sidekiq_throttling_pgbouncer_shadow false
+/chatops gitlab run feature set sidekiq_throttling_pgbouncer_evaluator false
+```
+
+With the evaluator off, readers ignore stored verdicts at once, and the stored verdicts expire from Redis within a few minutes. To confirm it is off, wait about a minute and check that this returns `-1` or no data for every pool:
+
+```promql
+max by (database, pool) (sidekiq_throttling_pool_verdict{env="gprd"})
+```
+
+Shadow log lines also stop. During a Mimir outage it does not need turning off: it records `no_signal`, and only one process at a time keeps retrying.
+
 ## SidekiqConcurrencyLimitQueueBacklogged Alert
 
 This alert fires when a Sidekiq worker has accumulated too many jobs in the Concurrency Limit queue (>100,000 jobs for more than 1 hour).
@@ -277,9 +337,9 @@ Related: [INC-14022](https://app.incident.io/gitlab/incidents/14022), [INC-13984
 
 #### Temporary ChatOps override
 
-This procedure requires deployment of the application API and ChatOps command tracked in
-[production-engineering#29754](https://gitlab.com/gitlab-com/gl-infra/production-engineering/-/work_items/29754).
-Do not use these commands before both changes are deployed.
+The application API ([gitlab!260641](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/260641)) and ChatOps command
+([chatops!802](https://gitlab.com/gitlab-com/chatops/-/merge_requests/802)) are deployed to staging and production as of 2026-11-06.
+Parent: [production-engineering#29754](https://gitlab.com/gitlab-com/gl-infra/production-engineering/-/work_items/29754).
 
 An override lets on-call raise or lower one worker's limit without disabling throttling globally, addressing incidents such as
 [INC-14022](https://app.incident.io/gitlab/incidents/14022).
@@ -305,28 +365,40 @@ Running jobs are not interrupted.
 The TTL means a forgotten override reverts without action from on-call.
 Set it to the expected drain time. Run `set` again to extend it, or `reset` to end it early.
 
+#### Root cause first
+
+The override buys drain time; it does not fix the cause of the backlog.
+Before raising a limit, check for a job influx from a single user or project, and for jobs stalling on pgbouncer.
+
 #### Procedure
+
+The worker name must match the Sidekiq worker class exactly. Otherwise the API returns `404 Sidekiq worker Not Found`.
+The `get` example uses `Ci::ExecuteBuildHooksWorker` and is safe to run as written.
+The `set` and `reset` examples use `<WorkerClass>` so that an unedited copy fails with a 404 instead of changing a limit.
 
 1. Check database load using the [database usage indicators](#database-usage-indicators) before increasing the limit.
 
 1. Inspect the worker's current limits and backlog:
 
    ```text
-   /chatops gitlab run sidekiq concurrency-limit get Example::Worker --production
+   /chatops gitlab run sidekiq concurrency-limit get Ci::ExecuteBuildHooksWorker --production
    ```
 
-1. Set an absolute limit and a TTL covering the expected drain time, replacing the worker and example values:
+1. Set an absolute limit and a TTL covering the expected drain time, replacing `<WorkerClass>` and the example values:
 
    ```text
-   /chatops gitlab run sidekiq concurrency-limit set Example::Worker 20 --ttl 1800 --production
+   /chatops gitlab run sidekiq concurrency-limit set <WorkerClass> 20 --ttl 1800 --production
    ```
+
+1. Post the worker, the new limit and the TTL in the incident channel.
+   [production-engineering#30213](https://gitlab.com/gitlab-com/gl-infra/production-engineering/-/work_items/30213) tracks automating this.
 
 1. Monitor throughput, deferred backlog and database saturation while the override is active.
 
 1. Clear the override to restore normal limit handling:
 
    ```text
-   /chatops gitlab run sidekiq concurrency-limit reset Example::Worker --production
+   /chatops gitlab run sidekiq concurrency-limit reset <WorkerClass> --production
    ```
 
 Use `--staging` instead of `--production` for staging validation.
@@ -338,6 +410,8 @@ If the worker can safely handle more concurrent jobs:
 1. Locate the worker definition in the codebase
 2. Check current concurrency limit setting from the [dashboard](https://dashboards.gitlab.net/d/sidekiq-concurrency/sidekiq-worker-concurrency-detail?from=now-6h&to=now&timezone=utc&var-PROMETHEUS_DS=mimir-gitlab-gprd&var-environment=gprd&var-stage=main&var-worker=ProcessCommitWorker&orgId=1&viewPanel=panel-1043686054) or the worker class definition.
 3. Create an MR to increase the limit to an appropriate value based on [concurrent jobs](https://dashboards.gitlab.net/d/sidekiq-concurrency/sidekiq-worker-concurrency-detail?from=now-6h&to=now&timezone=utc&var-PROMETHEUS_DS=mimir-gitlab-gprd&var-environment=gprd&var-stage=main&var-worker=ProcessCommitWorker&orgId=1&viewPanel=panel-3669824294)
+
+If the worker reads its limit from an application setting, follow [Workers whose concurrency limit comes from application settings](#workers-whose-concurrency-limit-comes-from-application-settings) instead of creating an MR.
 
 If `concurrency_limit` attribute is not set in the worker class, consider overriding
 [`max_concurrency_limit_percentage` attribute](https://gitlab.com/gitlab-org/gitlab/-/blob/fee2b14e9d2f47bbae7638cce1c04205703e6241/app/workers/flush_counter_increments_worker.rb#L27-27) to use higher percentage of max total threads in the Sidekiq shard. The default
@@ -412,6 +486,60 @@ Then:
 - Open an issue against the worker's owning group with the findings.
 - If the throttle is causing a backlog, follow [SidekiqConcurrencyLimitQueueBacklogged](#sidekiqconcurrencylimitqueuebacklogged-alert).
 - Disabling throttling for the worker ([Disabling the Throttling/Circuit Breaker feature entirely](#disabling-the-throttlingcircuit-breaker-feature-entirely)) is a last resort. Open a tracking issue to re-enable it.
+
+## Workers whose concurrency limit comes from application settings
+
+Some workers read their concurrency limit from an `ApplicationSetting` column instead of a fixed value in the worker class:
+
+```ruby
+concurrency_limit -> { Gitlab::CurrentSettings.<setting_name>.nonzero? }
+```
+
+To find them, search the worker classes in `gitlab-org/gitlab` for [`concurrency_limit -> { Gitlab::CurrentSettings`](https://gitlab.com/search?search=concurrency_limit%20-%3E%20%7B%20Gitlab%3A%3ACurrentSettings%20file%3Aapp%2Fworkers&project_id=278964&scope=blobs).
+
+> [!warning]
+> Be mindful of changing these settings to `0`. Review the [relevant change requests (CRs)](https://gitlab.com/gitlab-com/gl-infra/production/-/work_items?sort=created_date&state=all&search=concurrency&label_name%5B%5D=change&first_page_size=20) to understand why the current limits were chosen.
+> A value of `0` or unset does not mean "no limit".
+> The worker falls back to the calculated default: a percentage of the shard's maximum Sidekiq threads.
+> That default is sized for Sidekiq threads, not database capacity, so it can be far higher than the database can take.
+> The settings default to `0` and are only validated as `>= 0`, so nothing stops a reset.
+
+Example: `ProjectDestroyWorker` and `GroupDestroyWorker` use `project_deletion_jobs_concurrency_limit` and `group_deletion_jobs_concurrency_limit`.
+Leaving them at `0` contributed to [INC-15189](https://app.incident.io/gitlab/incidents/15189).
+
+### Read the effective limit
+
+- Check the [Max limit panel](https://dashboards.gitlab.net/goto/fg4pkw4bw4bnka?orgId=1) on the sidekiq: Worker Concurrency Detail dashboard for the worker.
+  This is the configured or default ceiling. While the worker is throttled, Sidekiq enforces a lower value: check the [Current limit panel](https://dashboards.gitlab.net/d/sidekiq-concurrency/sidekiq-worker-concurrency-detail?from=now-6h&to=now&timezone=utc&var-PROMETHEUS_DS=mimir-gitlab-gprd&var-environment=gprd&var-stage=main&var-worker=$__all&orgId=1&viewPanel=panel-3955486249).
+- To check the configured limit from a Rails console, use the setting name identified in [Workers whose concurrency limit comes from application settings](#workers-whose-concurrency-limit-comes-from-application-settings):
+
+  ```ruby
+  ApplicationSetting.current.<setting_name>
+  ```
+
+  If it returns `0`, the worker is on the calculated default.
+  `<WorkerClass>.get_concurrency_limit` does not show that default reliably from a console,
+  because the calculation uses the Sidekiq pod's environment. Use the Max limit panel instead.
+
+### Change the limit permanently
+
+These settings are not in the settings API or the admin UI.
+A permanent change needs a production Rails console change under a C2 change request.
+For a temporary change during an incident, use the [ChatOps override](#temporary-chatops-override) instead; it expires on its own.
+
+In the change request, record the current value, the new value and why. Then run:
+
+```ruby
+ApplicationSetting.current.update!(<setting_name>: <new_limit>)
+```
+
+Use a positive integer for `<new_limit>`.
+
+Jobs over the limit wait in the concurrency limit queue and are not dropped.
+After the change, check that the Max limit panel shows the new value. To see jobs waiting under the limit, use these panels on the same dashboard:
+
+- [Concurrency limit queue sizes](https://dashboards.gitlab.net/goto/cg4pmouxly6tcd?orgId=1): the number of jobs waiting in the queue at that moment.
+- [Worker deferment rate](https://dashboards.gitlab.net/goto/bg4pmrvymeepsc?orgId=1): how fast jobs are deferred. It shows a rate only, because the metric is a cumulative counter.
 
 ## Useful Dashboards
 

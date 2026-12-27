@@ -1,19 +1,55 @@
 {
   "split": "blind_v3",
   "dataset_sha256": "a01fd6520579f14f66c883a5ed603701b57a5db280ffe7bc4f9bcc9d29c9589b",
-  "chunks": 12566,
+  "chunks": 13527,
   "threshold": 0.7,
   "generator": "extractive (no LLM)",
   "retrieval": {
     "recall@1": {
-      "pct": 64.5,
-      "n": "80/124",
+      "pct": 65.3,
+      "n": "81/124",
       "ci95": [
-        55.8,
-        72.4
+        56.6,
+        73.1
       ]
     },
     "recall@3": {
+      "pct": 79.0,
+      "n": "98/124",
+      "ci95": [
+        71.0,
+        85.3
+      ]
+    },
+    "recall@5": {
+      "pct": 87.9,
+      "n": "109/124",
+      "ci95": [
+        81.0,
+        92.5
+      ]
+    },
+    "recall@10": {
+      "pct": 91.1,
+      "n": "113/124",
+      "ci95": [
+        84.8,
+        95.0
+      ]
+    },
+    "mrr@10": 0.737,
+    "ndcg@10": 0.779
+  },
+  "end_to_end": {
+    "evidence_on_first_page": {
+      "pct": 71.0,
+      "n": "88/124",
+      "ci95": [
+        62.4,
+        78.2
+      ]
+    },
+    "evidence_in_answer": {
       "pct": 78.2,
       "n": "97/124",
       "ci95": [
@@ -21,48 +57,12 @@
         84.6
       ]
     },
-    "recall@5": {
-      "pct": 86.3,
-      "n": "107/124",
-      "ci95": [
-        79.1,
-        91.3
-      ]
-    },
-    "recall@10": {
-      "pct": 90.3,
-      "n": "112/124",
-      "ci95": [
-        83.8,
-        94.4
-      ]
-    },
-    "mrr@10": 0.732,
-    "ndcg@10": 0.773
-  },
-  "end_to_end": {
-    "evidence_on_first_page": {
-      "pct": 70.2,
-      "n": "87/124",
-      "ci95": [
-        61.6,
-        77.5
-      ]
-    },
-    "evidence_in_answer": {
-      "pct": 76.6,
-      "n": "95/124",
-      "ci95": [
-        68.4,
-        83.2
-      ]
-    },
     "correct": {
-      "pct": 76.6,
-      "n": "95/124",
+      "pct": 78.2,
+      "n": "97/124",
       "ci95": [
-        68.4,
-        83.2
+        70.2,
+        84.6
       ]
     },
     "false_refusal": {
@@ -74,11 +74,11 @@
       ]
     },
     "precision_when_answering": {
-      "pct": 85.6,
-      "n": "95/111",
+      "pct": 87.4,
+      "n": "97/111",
       "ci95": [
-        77.9,
-        90.9
+        79.9,
+        92.3
       ]
     },
     "negative_rejection": {
@@ -89,7 +89,7 @@
         93.7
       ]
     },
-    "truthfulness": 0.663
+    "truthfulness": 0.686
   },
   "by_confidence": {
     "high": {
@@ -124,27 +124,27 @@
       "questions": 117,
       "answered": 117,
       "evidence_on_first_page": {
-        "pct": 74.4,
-        "n": "87/117",
+        "pct": 75.2,
+        "n": "88/117",
         "ci95": [
-          65.8,
-          81.4
+          66.7,
+          82.2
         ]
       },
       "evidence_in_answer": {
-        "pct": 81.2,
-        "n": "95/117",
+        "pct": 82.9,
+        "n": "97/117",
         "ci95": [
-          73.2,
-          87.2
+          75.1,
+          88.7
         ]
       },
       "cited_right_passage": {
-        "pct": 81.2,
-        "n": "95/117",
+        "pct": 82.9,
+        "n": "97/117",
         "ci95": [
-          73.2,
-          87.2
+          75.1,
+          88.7
         ]
       }
     },
@@ -205,8 +205,8 @@
     }
   },
   "latency_ms": {
-    "p50": 270.0,
-    "p95": 396.4
+    "p50": 240.2,
+    "p95": 341.4
   },
   "rows": [
     {
@@ -538,11 +538,11 @@
       "id": "bench-blind-v3-032",
       "query": "patroni is paused and there is no leader, is it safe to resume?",
       "answerable": true,
-      "rank": null,
+      "rank": 1,
       "refused": false,
-      "grade": -1,
-      "in_answer": false,
-      "on_first_page": false,
+      "grade": 1,
+      "in_answer": true,
+      "on_first_page": true,
       "confidence": "medium",
       "related": 0,
       "in_related": false
@@ -570,7 +570,7 @@
       "in_answer": false,
       "on_first_page": false,
       "confidence": "low",
-      "related": 3,
+      "related": 2,
       "in_related": false
     },
     {
@@ -616,11 +616,11 @@
       "id": "bench-blind-v3-039",
       "query": "SPIRE agent sds config for istio, what value goes in default_all_bundles_name",
       "answerable": true,
-      "rank": 6,
+      "rank": 5,
       "refused": false,
-      "grade": -1,
-      "in_answer": false,
-      "on_first_page": false,
+      "grade": 1,
+      "in_answer": true,
+      "on_first_page": true,
       "confidence": "medium",
       "related": 0,
       "in_related": false
@@ -817,7 +817,7 @@
       "in_answer": false,
       "on_first_page": false,
       "confidence": "low",
-      "related": 2,
+      "related": 3,
       "in_related": false
     },
     {
@@ -1051,7 +1051,7 @@
       "in_answer": false,
       "on_first_page": false,
       "confidence": "low",
-      "related": 2,
+      "related": 3,
       "in_related": false
     },
     {
@@ -1110,7 +1110,7 @@
       "id": "bench-blind-v3-084",
       "query": "istio webhooks time out, webhook pod is healthy. could proxy env vars on the kube-apiserver be to blame?",
       "answerable": true,
-      "rank": 2,
+      "rank": 3,
       "refused": true,
       "grade": 0,
       "in_answer": false,
@@ -1129,7 +1129,7 @@
       "in_answer": false,
       "on_first_page": false,
       "confidence": "low",
-      "related": 2,
+      "related": 1,
       "in_related": false
     },
     {
@@ -1227,11 +1227,11 @@
       "id": "bench-blind-v3-094",
       "query": "which metric shows prometheus falling behind on sending alerts to alertmanager",
       "answerable": true,
-      "rank": 4,
+      "rank": 5,
       "refused": false,
       "grade": 1,
       "in_answer": true,
-      "on_first_page": true,
+      "on_first_page": false,
       "confidence": "medium",
       "related": 0,
       "in_related": false
@@ -2176,7 +2176,7 @@
       "id": "bench-blind-v3-178",
       "query": "how many logins a second does gitlab.com normally see, trying to judge if this graph is bad",
       "answerable": true,
-      "rank": 2,
+      "rank": 3,
       "refused": true,
       "grade": 0,
       "in_answer": false,

@@ -24,7 +24,7 @@ Each environment runs one regional cluster plus three zonal clusters in `us-east
 
 Regional clusters host Sidekiq (all shards), Mailroom, KAS, Zoekt, and canary web/Shell/Registry in the `gitlab-cny` namespace. Zonal clusters host the main-stage user-facing traffic: web, API, Git, Shell, Registry, Pages, websockets.
 
-Traffic is kept zone-local: each HAProxy node prefers the zonal cluster in its own zone as the active backend, with the other two zones as backup. See [HAProxy](../frontend/haproxy.md) for details.
+Traffic is kept zone-local: each HAProxy node prefers the zonal cluster in its own zone as the active backend, with the other two zones as backup. See [HAProxy](../haproxy/haproxy.md) for details.
 
 Regional consolidation is being considered — see [production-engineering#29065](https://gitlab.com/gitlab-com/gl-infra/production-engineering/-/work_items/29065).
 
@@ -120,5 +120,5 @@ Other `component_saturation_slo_out_of_bounds:kube_*` alerts (node IPs, containe
 
 - [ArgoCD](../argocd/README.md) — GitOps for platform workloads
 - [`config-mgmt` HOWTO](https://ops.gitlab.net/gitlab-com/gl-infra/config-mgmt/-/blob/main/HOWTO.md) — Terraform operations
-- [HAProxy](../frontend/haproxy.md) — zonal traffic routing
+- [HAProxy](../haproxy/haproxy.md) — zonal traffic routing
 - [Vault administration](../vault/kube-administration.md) — Kubernetes auth backend

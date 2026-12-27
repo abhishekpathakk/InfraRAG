@@ -91,6 +91,7 @@ gitlab_component_errors:ratio_5m{component="pipeline_creation_sidekiq_execution"
 - [ci-orchestration service overview dashboard](https://dashboards.gitlab.net/d/ci-orchestration-main/ci-orchestration-overview) — burn rate panels
 - [Pipeline Observability dashboard](https://dashboards.gitlab.net/d/ci-orchestration-pipeline-observability) — Pipeline Creation section
 - [Kibana — Sidekiq CreatePipelineWorker logs](https://log.gprd.gitlab.net/app/discover#/?_g=()&_a=(filters:!((query:(match_phrase:(json.class:'CreatePipelineWorker'))))))
+- For `ops` and `gstg` alerts, Sidekiq logs are in Kibana nonprod: [CreatePipelineWorker logs on nonprod-log.gitlab.net](https://nonprod-log.gitlab.net/app/discover#/?_g=()&_a=(filters:!((query:(match_phrase:(json.class:'CreatePipelineWorker')))))), data views `pubsub-sidekiq-inf-ops*` and `pubsub-sidekiq-inf-gstg*`
 
 ## Recent Changes
 
