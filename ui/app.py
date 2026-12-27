@@ -155,6 +155,9 @@ def show_response(query: str, response: RAGResponse) -> None:
             f"Passages chosen by {'Google Gemini' if response.chosen_by == 'gemini' else 'the built-in search'}. "
             f"Estimated cost: ${response.estimated_cost_usd:.4f}."
         )
+        if response.searched_again_for:
+            words = plain(" / ".join(response.searched_again_for))
+            st.caption(f"The first search found no answer, so it searched again for: {words}")
         for chunk in response.retrieved_chunks:
             st.markdown(f"**{plain(chunk.source_file)}:** {plain(chunk.section_title)}")
             st.code(chunk.content, language="markdown", wrap_lines=True)

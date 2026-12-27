@@ -193,6 +193,7 @@ components:
         - confidence
         - conflict
         - chosen_by
+        - searched_again_for
         - metrics
       properties:
         query:
@@ -226,6 +227,11 @@ components:
           description: What picked the passages, or refused. `gemini` means the question was sent to Google.
           type: string
           enum: [search, gemini]
+        searched_again_for:
+          description: The search words Gemini proposed for a second search, after the first one found no answer. Empty if there was none.
+          type: array
+          items:
+            type: string
         metrics:
           $ref: '#/components/schemas/TelemetryMetrics'
 

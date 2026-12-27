@@ -2231,3 +2231,23 @@ A second run without the pages shows what they change:
 - **CI is stricter:** it fails when a third question of the test set is lost. Before, 5 of 31 right answers could vanish unnoticed.
 - **Tests:** 283 before, 352 now.
 - **Cost:** $0.00.
+
+### A second search in other words (27 Dec 2026)
+
+- **Why:** the same question in everyday words was often refused. "Stop k8s putting api creds in every pod" shares almost no word with the page about `automountServiceAccountToken`.
+- **What was done:** when Gemini finds no answer, it suggests two searches in the words of the documentation. We search again, and it chooses once more. It still writes no part of the answer.
+- **In plain words:** the librarian finds nothing under "the thing that keeps the door open", so they ask a colleague what it is called, and look once more under "door stop".
+- **Result:** of 12 refused questions with an answer in the documents, 10 got passages that fit. 36 refused questions without an answer all stayed refused. The questions had been seen before, so this is not a blind result.
+
+| Issue | Fix |
+| :--- | :--- |
+| The first measurement was too kind. It asked for the best 200, and the search then merges longer lists than the live site does | Measured again through `answer_question` itself, with a recorder in place of Gemini |
+| Merging longer lists looked like a free gain on two questions | Tested on all 442: 412 to 415 against 413, so it was dropped |
+| Google answered with error 503 in the middle of the test | The script waits and asks again. In the app, the first refusal simply stands |
+| Three waits for Gemini could pass the 30 seconds of API Gateway | The second search starts only in the first 12 seconds and gets 12 more. A test adds them up |
+| The page said that Gemini "writes no text" | It now says that it can suggest search words but writes no part of the answer. The page also shows those words |
+
+- **Trade-off:** a refused question takes a few seconds longer and uses three Gemini requests instead of one. Answered questions do not change.
+- **Trade-off:** the second list is not scored by the reranker, which is the slowest part. Only the picked passages are.
+- **Trade-off:** a second search for every question would find a little more, but it could also change answers that are right today.
+- **Cost:** $0.00.

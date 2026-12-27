@@ -140,6 +140,7 @@ def search_runbooks(
         "confidence": response.confidence,
         "conflict": response.conflict,
         "chosen_by": response.chosen_by,
+        "searched_again_for": response.searched_again_for,
         "citations": [c.model_dump() for c in response.citations],
         "related": [c.model_dump() for c in getattr(response, "related", None) or []],
         "metrics": {

@@ -227,6 +227,7 @@ def handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
                 "related": [c.model_dump() for c in getattr(response, "related", None) or []],
                 "conflict": getattr(response, "conflict", False),
                 "chosen_by": getattr(response, "chosen_by", "search"),
+                "searched_again_for": getattr(response, "searched_again_for", []),
                 "metrics": {
                     "latency_ms": response.latency_ms,
                     "retrieval_latency_ms": response.retrieval_latency_ms,

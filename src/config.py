@@ -36,6 +36,10 @@ class Settings(BaseSettings):
     # Keep it low: symptoms in everyday words score as low as 0.0002 although a runbook answers them
     CHOOSER_FLOOR: float = 0.0001
     CHOOSER_TIMEOUT_SECONDS: float = 10.0  # 169 of 174 test questions were faster; the API allows 30 in all
+    # After a refusal the hosted model rewords the question, and the search runs once more. It starts only this soon
+    # after the question arrived, and gets only this long, so that the refusal still arrives in time
+    SECOND_SEARCH_START_SECONDS: float = 12.0
+    SECOND_SEARCH_SECONDS: float = 12.0
 
     # Chunk sizes are in embedding-model tokens; BGE-small truncates at 512
     CHUNK_SIZE: int = 400
