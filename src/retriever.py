@@ -9,7 +9,7 @@ import time
 from src.embeddings import BaseEmbeddingProvider
 from src.models import DocumentChunk
 from src.reranker import BaseReranker
-from src.vector_store import BaseVectorStore
+from src.vector_store import FUSION_DEPTH, BaseVectorStore, reciprocal_rank_fusion
 
 logger = logging.getLogger(__name__)
 
@@ -87,3 +87,25 @@ class Retriever:
             scores = self.reranker.score(query, [chunk.content for chunk in chunks[:scored]])
             matches = list(zip(chunks, scores + [0.0] * (len(chunks) - len(scores)), strict=True))
         return matches
+
+    def merged(self, queries: list[str], k: int, type_filter: str | None = None, hybrid: bool = True) -> list[DocumentChunk]:
+        """The top k of several searches for the same thing, merged by rank. The reranker is not used."""
+        found: list[DocumentChunk] = []
+        place: dict[tuple[str, str], int] = {}
+        rankings = []
+        for query in queries:
+            matches = self.vector_store.similarity_search(
+                query_embedding=self.embedding_provider.embed_text(query),
+                top_k=max(k, FUSION_DEPTH),
+                type_filter=type_filter,
+                query_text=query if hybrid else None,
+            )
+            ranking = []
+            for chunk, _ in matches:
+                key = (chunk.path, chunk.chunk_id)
+                if key not in place:
+                    place[key] = len(found)
+                    found.append(chunk)
+                ranking.append(place[key])
+            rankings.append(ranking)
+        return [found[i] for i in reciprocal_rank_fusion(rankings)[:k]]

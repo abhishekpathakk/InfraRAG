@@ -47,6 +47,7 @@ class RAGResponse(BaseModel):
     retrieved_chunks: list[DocumentChunk] = Field(default_factory=list)
     conflict: bool = False  # the quoted passages give different answers to the question
     chosen_by: Literal["search", "gemini"] = "search"  # what picked the passages, or refused
+    searched_again_for: list[str] = Field(default_factory=list)  # the words of the second search, if there was one
     latency_ms: float = 0.0
     retrieval_latency_ms: float = 0.0
     generation_latency_ms: float = 0.0

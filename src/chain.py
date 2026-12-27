@@ -10,6 +10,7 @@ Coordinates the complete lifecycle:
 import logging
 import time
 from collections.abc import Sequence
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Literal
 
@@ -19,7 +20,7 @@ from src.embeddings import BaseEmbeddingProvider, MockEmbeddingProvider, get_emb
 from src.generator import REFUSAL, BaseLLMProvider, get_llm_provider, is_topic, names_topic, spell_out
 from src.models import Citation, DocumentChunk, RAGResponse
 from src.about import ABOUT_FILE, ABOUT_PASSAGES, ABOUT_THRESHOLD, about_query, asks, is_vague
-from src.chooser import ChooserChain, GeminiChooser, get_chooser
+from src.chooser import Choice, ChooserChain, GeminiChooser, get_chooser
 from src.passages import select_passages
 from src.products import missing_products
 from src.reranker import BaseReranker, get_reranker
@@ -27,6 +28,9 @@ from src.retriever import Retriever
 from src.vector_store import BaseVectorStore, InMemoryVectorStore
 
 logger = logging.getLogger(__name__)
+
+# Waiting for a thread limits the whole second search, as in src/chooser.py
+_SECOND_SEARCHES = ThreadPoolExecutor(max_workers=2, thread_name_prefix="second-search")
 
 
 class RAGChain:
@@ -143,6 +147,28 @@ class RAGChain:
             for chunk, score in [match for match in matches[:3] if match[1] >= floor] or picked
         ]
 
+    def _search_again(
+        self, question: str, type_filter: str | None, hybrid: bool
+    ) -> tuple[list[str], Choice, list[tuple[DocumentChunk, float]]] | None:
+        """Searches in the words the model expects in the documents, and lets it choose once more for the same question.
+
+        Returns the words, the choice and the chosen passages, or None when the model cannot be used right now.
+        """
+        reworded = self.chooser.reword(question) if self.chooser else None
+        if not reworded or not self.chooser or not self.reranker:
+            return None
+        queries = [self.vector_store.fix_spelling(spell_out(query)) for query in reworded.queries]
+        chunks = self.retriever.merged(queries, settings.CHOOSER_CANDIDATES, type_filter, hybrid)
+        choice = self.chooser.choose(question, [chunk.content for chunk in chunks]) if chunks else None
+        if not choice:
+            return None
+        choice.input_tokens += reworded.input_tokens
+        choice.output_tokens += reworded.output_tokens
+        picked = [chunks[i] for i in choice.picks]
+        # Only what was picked is scored, because scoring takes most of the time of a search
+        scores = self.reranker.score(queries[0], [chunk.content for chunk in picked]) if picked else []
+        return queries, choice, list(zip(picked, scores, strict=True))
+
     def answer_question(
         self,
         query: str,
@@ -160,6 +186,7 @@ class RAGChain:
         top_k = self.retriever.top_k
         about = self._about_project(query, type_filter)
         question = asked  # as the hosted model gets it
+        topic = False
         if about:
             query, candidates = about
             question, search_query, further = query, query, []
@@ -196,7 +223,6 @@ class RAGChain:
         choice_start = time.perf_counter()
         if self.chooser and self.reranker and best_score >= settings.CHOOSER_FLOOR:
             choice = self.chooser.choose(question, [chunk.content for chunk, _ in candidates + further])
-        choice_latency_ms = (time.perf_counter() - choice_start) * 1000.0
         chosen_by: Literal["search", "gemini"] = "gemini" if choice else "search"
         picked = [(candidates + further)[i] for i in choice.picks] if choice else []
         # The reranker scores the topic, not the answer: at any cutoff, about a quarter of its passages
@@ -211,6 +237,28 @@ class RAGChain:
         else:
             answered = bool(matched_chunks) and best_score >= min_threshold
 
+        # The right page is often missing from the first search when the question is in everyday words, such as
+        # "api creds in every pod" for automountServiceAccountToken. So a refusal gets one more search in other words
+        searched_again_for: list[str] = []
+        waited = time.perf_counter() - total_start
+        if choice and not answered and not about and not topic and waited <= settings.SECOND_SEARCH_START_SECONDS:
+            try:
+                second = _SECOND_SEARCHES.submit(self._search_again, question, type_filter, hybrid).result(
+                    timeout=settings.SECOND_SEARCH_SECONDS
+                )
+            except Exception as e:  # the refusal stands whatever goes wrong here
+                logger.warning(f"The second search failed ({type(e).__name__}).")
+                second = None
+            if second:
+                searched_again_for, again, found = second
+                again.input_tokens += choice.input_tokens
+                again.output_tokens += choice.output_tokens
+                sure = again.complete and not again.conflict
+                if found and (sure or max(score for _, score in found) >= settings.RELATED_THRESHOLD):
+                    picked, complete, answered = found, sure, True
+                choice = again
+        choice_latency_ms = (time.perf_counter() - choice_start) * 1000.0
+
         if not answered:
             total_latency_ms = (time.perf_counter() - total_start) * 1000.0
             return RAGResponse(
@@ -222,6 +270,7 @@ class RAGChain:
                 latency_ms=round(total_latency_ms, 2),
                 retrieval_latency_ms=round(retrieval_latency_ms, 2),
                 chosen_by=chosen_by,
+                searched_again_for=searched_again_for,
                 generation_latency_ms=round(choice_latency_ms, 2),
                 input_tokens=choice.input_tokens if choice else 0,
                 output_tokens=choice.output_tokens if choice else 0,
@@ -293,6 +342,7 @@ class RAGChain:
             retrieved_chunks=[c for c, _ in passages],
             conflict=bool(choice and choice.conflict and len(citations) > 1),
             chosen_by=chosen_by,
+            searched_again_for=searched_again_for,
             latency_ms=round(total_latency_ms, 2),
             retrieval_latency_ms=round(retrieval_latency_ms, 2),
             generation_latency_ms=round(gen_latency_ms, 2),

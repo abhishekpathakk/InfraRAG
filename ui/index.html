@@ -471,8 +471,8 @@
           <div class="node merge" data-node="merge"><svg class="tile step" aria-hidden="true"><use href="#i-direction-merge"/></svg><p><b>Merge both lists</b> Reciprocal Rank Fusion</p></div>
           <div class="ranked" data-node="ranked"><p>best 25</p></div>
           <div class="node score" data-node="score"><svg class="tile step" aria-hidden="true"><use href="#i-meter"/></svg><p><b>Score the first 10</b> MiniLM <span class="keep">cross-encoder</span></p></div>
-          <p class="leaves">Only here does your question leave AWS, together with these passages.</p>
-          <div class="node gemini" data-node="gemini"><svg class="tile outside" aria-hidden="true"><use href="#i-list-checked"/></svg><p><b>Google Gemini</b> reads them all and picks up to 3 that answer the question, or none. It writes no text. <span class="after" id="gemini-note"></span></p></div>
+          <p class="leaves">Only here does your question leave AWS, together with these passages. Gemini writes no part of the answer.</p>
+          <div class="node gemini" data-node="gemini"><svg class="tile outside" aria-hidden="true"><use href="#i-list-checked"/></svg><p><b>Google Gemini</b> picks up to 3 that answer the question. If none does, it suggests words for one more search. <span class="after" id="gemini-note"></span></p></div>
           <h3 class="region back">AWS <small>the same container</small></h3>
           <div class="node quote" data-node="quote"><svg class="tile step" aria-hidden="true"><use href="#i-quotes"/></svg><p><b>Quote, or refuse</b> word for word, with the source</p></div>
           <p class="backup-note">If Gemini is unavailable, the scores choose, and the answer is marked <span class="keep">“Not checked”.</span></p>
@@ -695,16 +695,17 @@
       } else if (level === "low") {
         byId("answer").innerHTML = "<p>Try the exact error text or the name of the tool. You can also ask <em>how does this project work?</em></p>";
       }
-      const m = data.metrics || {};
+      const m = data.metrics || {}, again = data.searched_again_for || [];
       byId("timing").innerText = `Took ${Math.round(m.latency_ms || 0)} ms, of which search took ${Math.round(m.retrieval_latency_ms || 0)} ms. `
         + `Passages chosen by ${data.chosen_by === "gemini" ? "Google Gemini" : "the built-in search"}. `
-        + `Estimated model cost: $${(m.estimated_cost_usd || 0).toFixed(4)}.`;
+        + `Estimated model cost: $${(m.estimated_cost_usd || 0).toFixed(4)}.`
+        + (again.length ? ` The first search found no answer, so it searched again for: ${again.join(" / ")}.` : "");
       byId("details").style.display = "";
-      explain(data.chosen_by === "gemini", citations, m);
+      explain(data.chosen_by === "gemini", citations, m, again.length > 0);
     }
 
     // Shows the way of this question on the diagram. The reply comes in one piece, so nothing is shown before it
-    function explain(gemini, citations, m) {
+    function explain(gemini, citations, m, again) {
       const seconds = ms => `${((ms || 0) / 1000).toFixed(1)} s`;
       const count = (number, word) => `${number.toLocaleString("en")} ${word}${number === 1 ? "" : "s"}`;
       const waited = m.generation_latency_ms || 0;
@@ -715,9 +716,9 @@
       byId("clock-choose").style.flexGrow = waited;
       byId("clock-choose").style.display = waited > 50 ? "" : "none";
       byId("clock-parts").innerHTML = `<span class="key"><i class="at-aws"></i>Search and score ${seconds(m.retrieval_latency_ms)}</span>`
-        + (waited > 50 ? `<span class="key"><i class="at-google"></i>${gemini ? "Gemini" : "Waiting for Gemini"} ${seconds(waited)}</span>` : "");
+        + (waited > 50 ? `<span class="key"><i class="at-google"></i>${again ? "Gemini and second search" : gemini ? "Gemini" : "Waiting for Gemini"} ${seconds(waited)}</span>` : "");
       byId("gemini-note").innerText = !gemini ? (waited > 50 ? "It gave no usable reply this time." : "Not used for this question.")
-        : `This time it read ${count(m.input_tokens || 0, "token")} and returned ${m.output_tokens || 0}.`;
+        : `This time it read ${count(m.input_tokens || 0, "token")} and returned ${m.output_tokens || 0}${again ? ", in two searches" : ""}.`;
       byId("answer-note").innerText = citations.length ? `${count(citations.length, "passage")} quoted` : "Not enough evidence";
     }
 

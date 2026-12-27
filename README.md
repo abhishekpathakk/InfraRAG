@@ -64,7 +64,8 @@ written by an AI model that saw only the corpus. Method, targets and limits:
 ### With Gemini choosing the passages
 
 On the live site, `gemini-3.5-flash-lite` gets the question and the first 25 passages of the search. It returns the
-numbers of up to 3 that answer it, or none, and says if they are complete and if they disagree. It writes no text. The
+numbers of up to 3 that answer it, or none, and says if they are complete and if they disagree. If it picks none,
+it suggests other search words, and the search runs once more. It writes no part of the answer. The
 results of 25 December 2026 on the 130 questions of the newest set, which had been seen before (the built-in choice now
 refuses 26 of 34):
 
@@ -91,6 +92,12 @@ A score check had refused 8 of the 45 before Gemini saw them. After that was fix
 again, which makes 35 or 36 of 45 right, because Gemini judges one of them differently from run to run, and 25 of 27
 refused. That is not a blind result. **Wording still matters:** of 10
 questions that were also asked in other words, 7 got a different grade.
+
+**A second search after a refusal** was added on 27 December 2026 for such questions. For "stop k8s putting api creds in
+every pod" it searches for `automountServiceAccountToken`. Of 12 refused questions that the documents do answer, 10 then got
+passages that fit, and all 36 refused questions without an answer stayed refused. These questions had been seen before, and the 12
+were picked because the search had trouble with them, so this is not a blind result:
+[evaluation/second_search_2026-12-27.json](evaluation/second_search_2026-12-27.json).
 
 If Gemini takes over 10 seconds, fails or reaches its free limit, a second Gemini model is asked. If that
 fails too, the built-in choice answers and the page says "Not checked". The question is sent to Google, whose
@@ -146,7 +153,9 @@ flowchart LR
         S --> F[Reciprocal Rank Fusion<br/>top 10]
         F --> R[Cross-encoder reranker]
         F -->|top 25| L[Gemini picks up to 3 or none<br/>optional, on in the live site]
-        L -->|none| N[I don't know]
+        L -->|none, first time| W[Gemini suggests other search words]
+        W --> S
+        L -->|none again| N[I don't know]
         L -->|up to 3| G[Quote passages<br/>or call Bedrock]
         L -.->|off or failing| R
         R -->|best score below 0.7| N

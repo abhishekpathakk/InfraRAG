@@ -1,0 +1,990 @@
+{
+ "what": "Prototype run of the second search on 27 December 2026 with gemini-3.5-flash-lite, before it was built into src/chain.py.",
+ "limits": "Not blind. All questions had been seen before. The answerable ones were picked because the first search had trouble with them, so the gain on ordinary questions is smaller. The author of the change read the picked passages; nobody else graded them. The run on answerable questions ended early, at 32 of 34, because Gemini answered with HTTP 503.",
+ "rows": [
+  {
+   "id": "P01b",
+   "question": "our control plane certs might be about to run out, how do i see the dates",
+   "documents_have_the_answer": true,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "kubeadm certs check-expiration",
+    "openssl x509 -enddate -noout"
+   ],
+   "second_search_complete": true,
+   "second_search_picks": [
+    {
+     "path": "data/public/kubernetes/tasks/administer-cluster/kubeadm/kubeadm-certs.md",
+     "section": "Certificate expiry and management"
+    }
+   ]
+  },
+  {
+   "id": "P07b",
+   "question": "half my pods came up with no envoy in them",
+   "documents_have_the_answer": true,
+   "answered_by_first_search": true,
+   "sent_to_gemini": true,
+   "second_search_for": [],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "P10b",
+   "question": "stop k8s putting api creds in every pod",
+   "documents_have_the_answer": true,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "kubernetes disable automountServiceAccountToken",
+    "serviceAccount.automountServiceAccountToken false"
+   ],
+   "second_search_complete": true,
+   "second_search_picks": [
+    {
+     "path": "data/public/kubernetes/tasks/configure-pod-container/configure-service-account.md",
+     "section": "Opt out of API credential automounting"
+    }
+   ]
+  },
+  {
+   "id": "onc01-w2",
+   "question": "updated config not picked up by running pods, settings come in through environment variables",
+   "documents_have_the_answer": true,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "Kubernetes pod environment variables update restart rolling update",
+    "Kubernetes deployment environment variable change not reflected in running pods"
+   ],
+   "second_search_complete": false,
+   "second_search_picks": [
+    {
+     "path": "data/public/gitlab/k8s-operations.md",
+     "section": "Rolling restart"
+    },
+    {
+     "path": "data/public/kubernetes/tasks/run-application/update-deployment-rolling.md",
+     "section": "Performing a rolling update"
+    }
+   ]
+  },
+  {
+   "id": "onc08-w2",
+   "question": "startup migrations cant reach the network, seems envoy starts later than our app",
+   "documents_have_the_answer": true,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "istio annotations proxy.istio.io/config holdApplicationUntilProxyStarts",
+    "istio-proxy startup order application container starts before sidecar"
+   ],
+   "second_search_complete": true,
+   "second_search_picks": [
+    {
+     "path": "data/public/istio/common-problems/injection/index.md",
+     "section": "Pod or containers start with network issues if istio-proxy is not ready"
+    }
+   ]
+  },
+  {
+   "id": "bench-dev-015",
+   "question": "how do i reserve extra memory for the sandbox itself when using a vm based runtime class",
+   "documents_have_the_answer": true,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "runtimeclass overhead memory reserve vm based",
+    "PodOverhead scheduling overhead memory sandbox runtime"
+   ],
+   "second_search_complete": true,
+   "second_search_picks": [
+    {
+     "path": "data/public/kubernetes/concepts/scheduling-eviction/pod-overhead.md",
+     "section": "Usage example"
+    },
+    {
+     "path": "data/public/kubernetes/concepts/workloads/pods/advanced-pod-config.md",
+     "section": "Pod overhead"
+    }
+   ]
+  },
+  {
+   "id": "bench-test-005",
+   "question": "requests in my multicluster mesh never leave the local cluster, could it be expected",
+   "documents_have_the_answer": true,
+   "answered_by_first_search": true,
+   "sent_to_gemini": true,
+   "second_search_for": [],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-test-030",
+   "question": "does the memory number in kubectl top include page cache",
+   "documents_have_the_answer": true,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "kubectl top memory usage page cache",
+    "metrics-server container memory working set cache"
+   ],
+   "second_search_complete": true,
+   "second_search_picks": [
+    {
+     "path": "data/public/kubernetes/tasks/debug/debug-cluster/resource-metrics-pipeline.md",
+     "section": "Memory"
+    }
+   ]
+  },
+  {
+   "id": "blind-059",
+   "question": "native sidecars exit non-zero whenever a pod shuts down and it trips our monitoring. is that a real problem",
+   "documents_have_the_answer": true,
+   "answered_by_first_search": true,
+   "sent_to_gemini": true,
+   "second_search_for": [],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "blind-108",
+   "question": "how do I see how much memory each container inside one pod is using right now",
+   "documents_have_the_answer": true,
+   "answered_by_first_search": true,
+   "sent_to_gemini": true,
+   "second_search_for": [],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v2-008",
+   "question": "vm was destroyed, how do i get rid of it in chef server",
+   "documents_have_the_answer": true,
+   "answered_by_first_search": true,
+   "sent_to_gemini": true,
+   "second_search_for": [],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v2-019",
+   "question": "which pods get kicked out first when a node runs short of memory",
+   "documents_have_the_answer": true,
+   "answered_by_first_search": true,
+   "sent_to_gemini": true,
+   "second_search_for": [],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v2-023",
+   "question": "does a pdb protect me if somebody deletes the deployment",
+   "documents_have_the_answer": true,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "PodDisruptionBudget deployment deletion protection",
+    "does PDB protect against kubectl delete deployment"
+   ],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v2-037",
+   "question": "cap scratch space per container so one pod cannot fill the host",
+   "documents_have_the_answer": true,
+   "answered_by_first_search": true,
+   "sent_to_gemini": true,
+   "second_search_for": [],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v2-040",
+   "question": "project page says No repository but the files are on the gitaly disk",
+   "documents_have_the_answer": true,
+   "answered_by_first_search": true,
+   "sent_to_gemini": true,
+   "second_search_for": [],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v2-045",
+   "question": "kubectl drain hangs because an app with a pdb has pods that are already broken",
+   "documents_have_the_answer": true,
+   "answered_by_first_search": true,
+   "sent_to_gemini": true,
+   "second_search_for": [],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v2-048",
+   "question": "someone is hammering a single *.gitlab.io site, how do we cut it off",
+   "documents_have_the_answer": true,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "rate limiting *.gitlab.io pages deployment",
+    "gitlab pages traffic throttling domain"
+   ],
+   "second_search_complete": true,
+   "second_search_picks": [
+    {
+     "path": "data/public/gitlab/block-pages-domain.md",
+     "section": "Block specific pages domains through HAproxy"
+    },
+    {
+     "path": "data/public/gitlab/haproxy.md",
+     "section": "Resolution"
+    }
+   ]
+  },
+  {
+   "id": "bench-blind-v2-053",
+   "question": "pod cannot resolve a hostname defined only in a ServiceEntry, sidecar mode",
+   "documents_have_the_answer": true,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "Istio ServiceEntry hostname DNS resolution sidecar",
+    "pod DNS resolution ServiceEntry sidecar mode"
+   ],
+   "second_search_complete": false,
+   "second_search_picks": [
+    {
+     "path": "data/public/istio/configuration/traffic-management/dns-proxy/index.md",
+     "section": "General Overview"
+    },
+    {
+     "path": "data/public/istio/configuration/traffic-management/dns-proxy/index.md",
+     "section": "Sidecar mode"
+    }
+   ]
+  },
+  {
+   "id": "bench-blind-v2-062",
+   "question": "HNS endpoints keep disapearing on windows nodes",
+   "documents_have_the_answer": true,
+   "answered_by_first_search": true,
+   "sent_to_gemini": true,
+   "second_search_for": [],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v2-073",
+   "question": "i deleted kube-apiserver pod with kubectl and it came straight back",
+   "documents_have_the_answer": true,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "kubectl delete pod kube-apiserver static pod recreation",
+    "kube-apiserver pod recreated automatically static pod Kubelet"
+   ],
+   "second_search_complete": true,
+   "second_search_picks": [
+    {
+     "path": "data/public/kubernetes/concepts/workloads/pods/static-pods.md",
+     "section": "Mirror Pods"
+    },
+    {
+     "path": "data/public/kubernetes/concepts/workloads/pods/static-pods.md",
+     "section": "General Overview"
+    }
+   ]
+  },
+  {
+   "id": "bench-blind-v2-082",
+   "question": "kubectl is talking to the wrong cluster, how do i change it",
+   "documents_have_the_answer": true,
+   "answered_by_first_search": true,
+   "sent_to_gemini": true,
+   "second_search_for": [],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v2-106",
+   "question": "reclaim buildkit cache on a ci host",
+   "documents_have_the_answer": true,
+   "answered_by_first_search": true,
+   "sent_to_gemini": true,
+   "second_search_for": [],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v2-110",
+   "question": "want to keep one misbehaving pod around for strace while the deployment replaces it",
+   "documents_have_the_answer": true,
+   "answered_by_first_search": true,
+   "sent_to_gemini": true,
+   "second_search_for": [],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v3-001",
+   "question": "applied a VirtualService change on a big mesh and it isnt active straight away, how much lag is normal",
+   "documents_have_the_answer": true,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "Istio pilot propagation delay VirtualService",
+    "Istio configuration convergence time VirtualService"
+   ],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v3-032",
+   "question": "patroni is paused and there is no leader, is it safe to resume?",
+   "documents_have_the_answer": true,
+   "answered_by_first_search": true,
+   "sent_to_gemini": true,
+   "second_search_for": [],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v3-054",
+   "question": "new runner manager cluster is up but its job api calls get 307 redirected to the public entrypoint, what did we miss",
+   "documents_have_the_answer": true,
+   "answered_by_first_search": true,
+   "sent_to_gemini": true,
+   "second_search_for": [],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v3-077",
+   "question": "in-place resize refused when it would turn a Burstable pod into Guaranteed. expected?",
+   "documents_have_the_answer": true,
+   "answered_by_first_search": true,
+   "sent_to_gemini": true,
+   "second_search_for": [],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v3-098",
+   "question": "kubectl get pods shows Init:1/2, what do the two numbers mean",
+   "documents_have_the_answer": true,
+   "answered_by_first_search": true,
+   "sent_to_gemini": true,
+   "second_search_for": [],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v3-195",
+   "question": "whats the point of the -- in kubectl exec commands",
+   "documents_have_the_answer": true,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "kubectl exec double dash separator",
+    "kubectl exec command line arguments end of options"
+   ],
+   "second_search_complete": true,
+   "second_search_picks": [
+    {
+     "path": "data/public/kubernetes/tasks/debug/debug-application/get-shell-running-container.md",
+     "section": "Getting a shell to a container"
+    }
+   ]
+  },
+  {
+   "id": "bench-blind-v3-197",
+   "question": "which api groups does an adapter implement to feed non cpu/memory metrics to the HPA?",
+   "documents_have_the_answer": true,
+   "answered_by_first_search": true,
+   "sent_to_gemini": true,
+   "second_search_for": [],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v4-053",
+   "question": "edited the gang minCount in the Workload template, will pod groups that already exist pick that up",
+   "documents_have_the_answer": true,
+   "answered_by_first_search": true,
+   "sent_to_gemini": true,
+   "second_search_for": [],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v4-083",
+   "question": "one container in the pod is pegged at its cpu limit but the HPA wont add replicas",
+   "documents_have_the_answer": true,
+   "answered_by_first_search": true,
+   "sent_to_gemini": true,
+   "second_search_for": [],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "blind-119",
+   "question": "can you castle in chess if the rook is under attack but the king isn't",
+   "documents_have_the_answer": false,
+   "answered_by_first_search": false,
+   "sent_to_gemini": false,
+   "second_search_for": [],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v3-016",
+   "question": "abort an argo rollouts canary and go back to stable",
+   "documents_have_the_answer": false,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "kubectl argo rollouts abort",
+    "rollout abort"
+   ],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v2-097",
+   "question": "gitlab omnibus upgrade from 13 to 14 fails on legacy storage migration",
+   "documents_have_the_answer": false,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "gitlab omnibus upgrade legacy storage migration failed 13 to 14",
+    "gitlab-ctl reconfigure legacy storage migration error version 14 upgrade"
+   ],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v4-115",
+   "question": "stop karpenter from consolidating nodes during business hours",
+   "documents_have_the_answer": false,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "Karpenter node consolidation schedule cron",
+    "Karpenter consolidation exclusion business hours"
+   ],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v4-090",
+   "question": "restore just one k8s namespace from a velero backup",
+   "documents_have_the_answer": false,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "velero backup restore specific namespace",
+    "velero restore --include-namespaces"
+   ],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v2-002",
+   "question": "splunk forwarder stopped indexing",
+   "documents_have_the_answer": false,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "splunk universal forwarder data inputs stopped indexing",
+    "splunk forwarder troubleshooting no data indexed"
+   ],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-test-042",
+   "question": "windows iis app pool stops every night",
+   "documents_have_the_answer": false,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "IIS application pool periodically stops Windows",
+    "IIS app pool unexpected shutdown event log Windows"
+   ],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-test-046",
+   "question": "recipe for a chocolate cake without eggs",
+   "documents_have_the_answer": false,
+   "answered_by_first_search": false,
+   "sent_to_gemini": false,
+   "second_search_for": [],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v3-176",
+   "question": "openshift SCC: unable to validate against any security context constraint",
+   "documents_have_the_answer": false,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "openshift \"unable to validate against any security context constraint\"",
+    "openshift SCC \"forbidden: unable to validate against any security context constraint\""
+   ],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v4-072",
+   "question": "loki says too many outstanding requests whenever a big dashboard loads",
+   "documents_have_the_answer": false,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "\"too many outstanding requests\" loki",
+    "loki limits_config concurrent_requests"
+   ],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-test-053",
+   "question": "rook operator does not create the object store",
+   "documents_have_the_answer": false,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "rook operator fails to create object store",
+    "rook-ceph objectstore custom resource reconciliation failed"
+   ],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v4-087",
+   "question": "whats the default number for terminated-pod-gc-threshold",
+   "documents_have_the_answer": false,
+   "answered_by_first_search": true,
+   "sent_to_gemini": true,
+   "second_search_for": [],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "blind-057",
+   "question": "monstera leaves turning yellow from the bottom up, am I overwatering",
+   "documents_have_the_answer": false,
+   "answered_by_first_search": false,
+   "sent_to_gemini": false,
+   "second_search_for": [],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v3-089",
+   "question": "DynamoDB ProvisionedThroughputExceededException what do I raise",
+   "documents_have_the_answer": false,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "DynamoDB ProvisionedThroughputExceededException",
+    "DynamoDB ProvisionedThroughputExceededException raise limit"
+   ],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-test-048",
+   "question": "how to set up pagerduty schedules with terraform provider",
+   "documents_have_the_answer": false,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "pagerduty_schedule terraform resource",
+    "pagerduty schedule provider configuration"
+   ],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v3-070",
+   "question": "what time does the last train from Pune to Mumbai leave",
+   "documents_have_the_answer": false,
+   "answered_by_first_search": false,
+   "sent_to_gemini": false,
+   "second_search_for": [],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v4-045",
+   "question": "keda ScaledObject example that scales a deployment on sqs queue length",
+   "documents_have_the_answer": false,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "KEDA ScaledObject AWS SQS queue length example",
+    "ScaledObject trigger AWS SQS deployment scaling"
+   ],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v4-055",
+   "question": "az command to upgrade only the node image on an aks node pool",
+   "documents_have_the_answer": false,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "az aks nodepool upgrade --node-image-only",
+    "az aks nodepool update node-image"
+   ],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "blind-115",
+   "question": "what should vm.swappiness be on a database server and how do i make it stick after reboot",
+   "documents_have_the_answer": false,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "vm.swappiness database server sysctl persistent reboot",
+    "configure vm.swappiness /etc/sysctl.conf persistent"
+   ],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v2-092",
+   "question": "kinesis ExpiredIteratorException while reading a shard",
+   "documents_have_the_answer": false,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "\"ExpiredIteratorException\" kinesis shard read",
+    "kinesis GetRecords ExpiredIteratorException"
+   ],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v3-057",
+   "question": "longhorn volume degraded, how to rebuild the replica",
+   "documents_have_the_answer": false,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "Longhorn volume degraded rebuild replica",
+    "Longhorn crash consistent replica rebuild"
+   ],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "blind-036",
+   "question": "jenkins agent keeps showing offline after the controller upgrade, how do I reconnect it",
+   "documents_have_the_answer": false,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "jenkins agent offline after controller upgrade reconnect",
+    "jenkins node offline controller upgrade reconnect"
+   ],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v3-009",
+   "question": "docker hub toomanyrequests: You have reached your pull rate limit, how many pulls do we get per 6 hours",
+   "documents_have_the_answer": false,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "\"toomanyrequests: You have reached your pull rate limit\" docker hub pull rate limit",
+    "docker hub pull rate limit anonymous authenticated 6 hours"
+   ],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v2-058",
+   "question": "fastly purge by surrogate key does nothing",
+   "documents_have_the_answer": false,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "Fastly purge surrogate key not working",
+    "Fastly soft purge surrogate key API"
+   ],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v4-129",
+   "question": "istio outlier detection, how long does a host stay ejected by default",
+   "documents_have_the_answer": false,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "Istio Outlier Detection baseEjectionTime default",
+    "outlier detection consecutive5xx ejection duration default"
+   ],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v4-002",
+   "question": "how big can an aurora cluster volume get before it stops growing",
+   "documents_have_the_answer": false,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "Amazon Aurora DB cluster storage limits maximum size",
+    "Aurora storage volume maximum size quota"
+   ],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v4-099",
+   "question": "linkerd proxy isnt being injected into new pods",
+   "documents_have_the_answer": false,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "linkerd automatic proxy injection not working new pods",
+    "linkerd inject troubleshooting pods"
+   ],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "blind-025",
+   "question": "build one image for both amd64 and arm64 with buildx and push it",
+   "documents_have_the_answer": false,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "docker buildx build --platform linux/amd64,linux/arm64 --push",
+    "buildx multi-platform image build and push"
+   ],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-test-059",
+   "question": "keda scaledobject does not scale on sqs queue depth",
+   "documents_have_the_answer": false,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "keda scaledobject sqs queue depth scaling",
+    "keda trigger aws sqs queueLength"
+   ],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v4-089",
+   "question": "how long should sourdough proof in the fridge",
+   "documents_have_the_answer": false,
+   "answered_by_first_search": false,
+   "sent_to_gemini": false,
+   "second_search_for": [],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-test-061",
+   "question": "solr collection has a replica in down state",
+   "documents_have_the_answer": false,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "solr collection replica down state",
+    "solr status down replica troubleshooting"
+   ],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v2-035",
+   "question": "best way to cook basmati rice",
+   "documents_have_the_answer": false,
+   "answered_by_first_search": false,
+   "sent_to_gemini": false,
+   "second_search_for": [],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "blind-073",
+   "question": "HPA drops pods too quickly after a spike and then has to scale right back up. how do I slow down the scale-in?",
+   "documents_have_the_answer": false,
+   "answered_by_first_search": true,
+   "sent_to_gemini": true,
+   "second_search_for": [],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "blind-042",
+   "question": "browser preflight requests fail through the istio gateway, how do I set a CORS policy on the VirtualService?",
+   "documents_have_the_answer": false,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "VirtualService CORS policy istio",
+    "configure CORS istio Gateway VirtualService"
+   ],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v3-033",
+   "question": "how do I make a pivot table in excel",
+   "documents_have_the_answer": false,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "Excel PivotTable create",
+    "Excel create a PivotTable report"
+   ],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "blind-033",
+   "question": "one disk dropped out of a linux software raid 1, steps to swap it with mdadm?",
+   "documents_have_the_answer": false,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "replace failed drive linux software raid 1 mdadm",
+    "mdadm replace failed disk raid1"
+   ],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v3-135",
+   "question": "rabbitmq memory high watermark alarm set, publishers blocked",
+   "documents_have_the_answer": false,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "rabbitmq memory high watermark alarm blocked publishers",
+    "rabbitmq vm_memory_high_watermark alarm blocking connection"
+   ],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v2-087",
+   "question": "which laptop should i buy for video editing",
+   "documents_have_the_answer": false,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "which laptop should i buy for video editing",
+    "video editing laptop hardware requirements"
+   ],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v3-183",
+   "question": "restore a namespace from a velero backup",
+   "documents_have_the_answer": false,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "velero restore create --namespace-mappings",
+    "restore namespace velero backup"
+   ],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v3-160",
+   "question": "airflow dag stuck in queued state",
+   "documents_have_the_answer": false,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "airflow dag stuck in queued state",
+    "airflow task stuck in queued state"
+   ],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v3-115",
+   "question": "PVC resize for an EBS volume fails, how often can a volume be modified",
+   "documents_have_the_answer": false,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "\"AWS EBS\" PVC resize rate limit modify frequency",
+    "PersistentVolumeClaim expansion frequency limit EBS volume modification"
+   ],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v2-044",
+   "question": "velero backup finishes as PartiallyFailed",
+   "documents_have_the_answer": false,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "velero backup PartiallyFailed",
+    "velero backup status PartiallyFailed"
+   ],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v3-069",
+   "question": "CoreDNS returning SERVFAIL, how do I change the forward upstreams in the Corefile",
+   "documents_have_the_answer": false,
+   "answered_by_first_search": true,
+   "sent_to_gemini": true,
+   "second_search_for": [],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v3-174",
+   "question": "metallb not handing out an external IP to my LoadBalancer service",
+   "documents_have_the_answer": false,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "metallb service type LoadBalancer pending external IP",
+    "metallb assign external IP LoadBalancer service"
+   ],
+   "second_search_complete": null,
+   "second_search_picks": []
+  },
+  {
+   "id": "bench-blind-v3-131",
+   "question": "snowflake warehouse queueing queries, resize it or add clusters?",
+   "documents_have_the_answer": false,
+   "answered_by_first_search": false,
+   "sent_to_gemini": true,
+   "second_search_for": [
+    "snowflake virtual warehouse queueing resize vs add clusters multi-cluster",
+    "snowflake warehouse concurrency scaling policy scaling max clusters"
+   ],
+   "second_search_complete": null,
+   "second_search_picks": []
+  }
+ ]
+}

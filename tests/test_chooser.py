@@ -9,7 +9,7 @@ import pytest
 
 from src import chooser as chooser_module
 from src.chain import RAGChain
-from src.chooser import Choice, ChooserChain, GeminiChooser, get_chooser
+from src.chooser import MAX_QUERY_CHARS, Choice, ChooserChain, GeminiChooser, Reworded, get_chooser
 from src.config import Settings, settings
 from src.embeddings import MockEmbeddingProvider
 from src.generator import REFUSAL, MockLLMProvider
@@ -84,6 +84,7 @@ def test_a_reply_that_drips_in_is_given_up_in_time(monkeypatch):
 def test_two_silent_models_leave_time_for_the_search():
     """API Gateway gives up after 30 seconds, and then the visitor gets an error instead of an answer."""
     assert 2 * settings.CHOOSER_TIMEOUT_SECONDS + 5 <= 30
+    assert settings.SECOND_SEARCH_START_SECONDS + settings.SECOND_SEARCH_SECONDS + 5 <= 30
 
 
 def test_missing_token_counts_are_zero(monkeypatch):
@@ -147,7 +148,11 @@ class Reranker:
 
 class Chooser:
     def __init__(self, choose):
-        self.answer, self.asked = choose, []
+        self.answer, self.asked, self.words, self.reworded = choose, [], None, []
+
+    def reword(self, question):
+        self.reworded.append(question)
+        return self.words
 
     def choose(self, question, passages):
         self.asked.append((question, passages))
@@ -251,3 +256,110 @@ def test_the_model_reads_more_passages_than_the_reranker_scores():
     assert response.citations[0].relevance_score == 0.0  # not scored
     fallback, _ = ask(names, None)
     assert all(c.relevance_score == 0.5 for c in fallback.citations)
+
+
+# The second search after a refusal
+
+
+def ask_twice(second, words=("the beta word",), scores=None, question="restart the pod", first=None, **filters):
+    """The model finds nothing in the first list, and `second` chooses from the next one."""
+    scores = scores or {"alpha": 0.2, "beta": 0.2}
+    provider, store = MockEmbeddingProvider(), InMemoryVectorStore()
+    chunks = [
+        DocumentChunk(
+            chunk_id=f"{name}-c0", source_file=f"{name}.md", path=f"data/{name}.md", content=f"restart the pod {name}",
+            type="public" if name == "beta" else "internal",
+        )
+        for name in scores
+    ]
+    store.add_documents(chunks, provider.embed_batch([c.content for c in chunks]))
+    replies = [first or (lambda passages: Choice([], input_tokens=20, output_tokens=3)), second]
+    chooser = Chooser(lambda passages: replies[len(chooser.asked) - 1](passages))
+    chooser.words = Reworded(list(words), 7, 2) if words else None
+    chain = RAGChain(provider, store, MockLLMProvider(), reranker=Reranker(scores), chooser=chooser)
+    return chain.answer_question(question, **filters), chooser
+
+
+def test_a_refusal_gets_a_second_search_in_other_words():
+    response, chooser = ask_twice(pick("beta", complete=True))
+    assert [c.source_file for c in response.citations] == ["beta.md"] and "restart the pod beta" in response.answer
+    assert (response.confidence, response.chosen_by, response.searched_again_for) == ("high", "gemini", ["the beta word"])
+    assert [question for question, _ in chooser.asked] == ["restart the pod"] * 2  # judged by the visitor's own question
+    assert (response.input_tokens, response.output_tokens) == (47, 8)  # all three requests
+    assert "the beta word" not in response.answer
+
+
+def test_there_is_only_one_more_search_and_the_refusal_can_stand():
+    response, chooser = ask_twice(pick("nothing"))
+    assert (response.answer, response.citations, response.searched_again_for) == (REFUSAL, [], ["the beta word"])
+    assert len(chooser.asked) == 2 and len(chooser.reworded) == 1
+
+
+def test_an_answered_question_is_not_searched_again():
+    response, chooser = ask_twice(None, first=pick("alpha"))
+    assert response.citations and not chooser.reworded and response.searched_again_for == []
+
+
+@pytest.mark.parametrize("judgement", [{}, {"complete": True, "conflict": True}])
+def test_the_second_answer_follows_the_same_rule_as_the_first(judgement):
+    low = {"alpha": 0.0002, "beta": 0.0002}
+    assert ask_twice(pick("beta", **judgement), scores=low)[0].answer == REFUSAL
+    assert ask_twice(pick("beta", **judgement))[0].confidence == "medium"
+    assert ask_twice(pick("beta", complete=True), scores=low)[0].confidence == "high"
+
+
+def test_a_bare_word_gets_one_search():
+    response, chooser = ask_twice(pick("beta"), question="restart")
+    assert response.answer == REFUSAL and len(chooser.asked) == 1 and not chooser.reworded
+
+
+def test_the_second_search_keeps_the_filter():
+    response, chooser = ask_twice(lambda passages: Choice([0], complete=True), type_filter="internal")
+    assert all("alpha" in text for _, passages in chooser.asked for text in passages)
+    assert [c.source_file for c in response.citations] == ["alpha.md"]
+
+
+def test_the_refusal_stands_when_the_second_search_fails(monkeypatch):
+    def broken(passages):
+        raise RuntimeError
+
+    for response, _ in (ask_twice(broken), ask_twice(lambda passages: None), ask_twice(None, words=None)):
+        assert (response.answer, response.chosen_by, response.searched_again_for) == (REFUSAL, "gemini", [])
+
+
+def test_a_slow_second_search_is_given_up_in_time(monkeypatch):
+    def slow(passages):
+        time.sleep(1)
+        return Choice([0], complete=True)
+
+    monkeypatch.setattr(settings, "SECOND_SEARCH_SECONDS", 0.05)
+    start = time.monotonic()
+    assert ask_twice(slow)[0].answer == REFUSAL and time.monotonic() - start < 0.9
+    monkeypatch.setattr(settings, "SECOND_SEARCH_START_SECONDS", 0.0)
+    assert not ask_twice(slow)[1].reworded  # too late to start
+
+
+def test_reads_the_search_words(google):
+    google.answer = json.dumps({"queries": ["  kubeadm\ncerts ", "kubeadm certs", 5, "", "x" * 999, "third"]})
+    assert GeminiChooser("key").reword("when do they expire") == Reworded(["kubeadm certs", "x" * MAX_QUERY_CHARS], 20, 3)
+    body = json.loads(google.requests[0][0].data)
+    assert body["store"] is False and "when do they expire" in body["input"]
+
+
+@pytest.mark.parametrize("nothing", ['{"queries": []}', '{"queries": [1]}', "{}", "no"])
+def test_a_reply_without_search_words_counts_as_a_failure(google, nothing):
+    google.answer = nothing
+    assert GeminiChooser("key").reword("why") is None
+
+
+def test_the_backup_model_can_find_the_words_too(google):
+    google.answer = urllib.error.HTTPError("url", 429, "quota", {}, None)
+    first = GeminiChooser("key")
+    assert first.reword("why") is None and first.choose("why", ["a"]) is None
+    assert len(google.requests) == 1  # one pause for both
+
+    class Backup:
+        def reword(self, question):
+            return Reworded(["words"])
+
+    assert ChooserChain([first, Backup()]).reword("why") == Reworded(["words"])

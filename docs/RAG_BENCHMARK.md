@@ -166,3 +166,24 @@ Both cutoffs apply to the reranker score of the best passage and were chosen on 
 
 Until 25 Dec 2026 "high" meant a score of at least 0.95, and the tables above still use that. On the dev set it was right 21 times in 22. On the later blind sets it was right 33 times in 47 and 61 times in 77 (72 in 86 with the current settings and pages), so
 it was dropped. On all 645 seen questions, 74% of the "high" answers showed the evidence, against 70% of the "medium" ones.
+
+## Second search after a refusal (27 December 2026)
+
+When Gemini picks nothing, it is asked for two search queries in the words of the documentation. Both are searched, the two
+lists are merged by rank, and Gemini chooses once more from the best 25, for the visitor's own question. The same rule as
+before decides if the answer is shown. There is no second search for off-topic questions, single words, questions about this
+project, or when Gemini is off.
+
+| Prototype run, questions seen before | Result |
+|---|---|
+| Hard questions with an answer in the documents | 32: 20 answered at first, 12 refused |
+| Those 12 after the second search | 10 got passages that fit, one of them only in part. 2 stayed refused |
+| Questions without an answer | 45: 3 answered at first, 6 not sent to Gemini, 36 refused |
+| Those 36 after the second search | 36 stayed refused |
+
+- **Not a blind result.** The answerable questions were picked because the search had trouble with them, and the author of the
+  change read the passages. The rows are in `evaluation/second_search_2026-12-27.json`.
+- After it was built, 5 of the 10 and 6 new questions without an answer were asked again: 5 answered, 6 refused.
+- The benchmark tables above do not change, because they are measured without Gemini.
+- **Tried and dropped:** merging more than the best 50 of each search. The evidence was among the 25 passages for 412 to 415
+  of 442 questions at every depth from 75 to 1,000, against 413 now.
