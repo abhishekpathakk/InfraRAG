@@ -187,3 +187,15 @@ project, or when Gemini is off.
 - The benchmark tables above do not change, because they are measured without Gemini.
 - **Tried and dropped:** merging more than the best 50 of each search. The evidence was among the 25 passages for 412 to 415
   of 442 questions at every depth from 75 to 1,000, against 413 now.
+
+### The product check comes before the second search (27 December 2026)
+
+A question that names a product is only answered from a passage that names it too. "Postgres WAL receiver won't start after a
+weekend off" was refused, because the passage about Patroni and `pg_stat_wal_receiver` never says "Postgres". Such passages now
+count as Postgres. A passage that fails the check now leads to the second search, and before it led straight to a refusal.
+
+- With Gemini, 15 questions that name a product, 14 of them seen before: that one is now answered as a possible match, 3 with
+  an answer stayed answered, and 11 without one stayed refused.
+- The built-in choice gives the same counts on all six sets.
+- **Tried and dropped:** one more Gemini request that checks if a "possible" answer is about the same component. It kept all 18
+  good answers, but stopped only 1 of the 4 wrong ones that visitors or reviewers had seen.

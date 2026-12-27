@@ -121,6 +121,10 @@ def test_split_text_repeats_the_last_paragraph_in_the_next_chunk():
     ("drain a Talos node", "kubectl drain <node>", set()),  # Talos is Kubernetes, so general steps may answer
     ("upgrade a k3s cluster", "gcloud container clusters upgrade on GKE", {"k3s"}),
     ("Kueue job is pending", "The queue is full", {"kueue"}),
+    ("Postgres WAL receiver won't start", "select status from pg_stat_wal_receiver;", set()),
+    ("postgres has no leader", "Check the Patroni cluster", set()),
+    ("postgres on Aurora is slow", "Run gitlab-psql on the Patroni leader", {"aurora"}),
+    ("postgres is down", "Restart the MySQL server", {"postgres"}),
 ])
 def test_missing_products(question, passage, missing):
     assert missing_products(question, [passage]) == missing
